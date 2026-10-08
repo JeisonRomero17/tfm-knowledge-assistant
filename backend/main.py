@@ -1,0 +1,57 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from backend.app.api.query import (
+    router as query_router,
+)
+from backend.app.services.orchestrator_service import (
+    OrchestratorService,
+)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+
+    print("Inicializando Orchestrator y modelo BGE-M3...")
+
+    app.state.orchestrator = OrchestratorService()
+
+    print("Orchestrator inicializado correctamente.")
+
+    yield
+
+    print("Cerrando aplicación...")
+
+
+app = FastAPI(
+    title="NovaCorp Knowledge Assistant",
+    description=(
+        "API del prototipo de consulta unificada de "
+        "conocimiento corporativo mediante IA generativa."
+    ),
+    version="0.1.0",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
+
+app.include_router(query_router)
+
+
+@app.get("/api/health")
+def health():
+    return {
+        "status": "ok",
+        "service": "novacorp-knowledge-assistant",
+    }

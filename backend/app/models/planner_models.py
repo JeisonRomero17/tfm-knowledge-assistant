@@ -1,0 +1,104 @@
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+
+ToolName = Literal[
+    "rag_search",
+    "monday_search",
+    "sql_query",
+]
+
+PlanStatus = Literal[
+    "ready",
+    "missing_capability",
+]
+
+DomainName = str
+
+
+class PlanStep(BaseModel):
+
+    step_id: str = Field(
+        description=(
+            "Identificador único del paso, "
+            "por ejemplo step_1."
+        )
+    )
+
+    tool: ToolName
+
+    domain: DomainName = Field(
+        description=(
+            "Identificador dinámico del proyecto o dominio "
+            "al que corresponde la consulta, por ejemplo "
+            "atlas, boreal, cobalto u orion."
+        )
+    )
+
+    query: str | None = Field(
+        default=None,
+        description=(
+            "Tema o concepto específico que debe buscar la "
+            "herramienta. Para monday_search puede ser null "
+            "cuando la consulta pueda resolverse únicamente "
+            "mediante filtros estructurados como status, "
+            "priority o group."
+        ),
+    )
+
+    status: str | None = Field(
+        default=None,
+        description=(
+            "Filtro de estado para monday_search. "
+            "Usar solo cuando sea aplicable."
+        ),
+    )
+
+    priority: str | None = Field(
+        default=None,
+        description=(
+            "Filtro de prioridad para monday_search. "
+            "Usar solo cuando sea aplicable."
+        ),
+    )
+
+    group: str | None = Field(
+        default=None,
+        description=(
+            "Filtro de grupo para monday_search. "
+            "Usar solo cuando sea aplicable."
+        ),
+    )
+
+    depends_on: list[str] = Field(
+        default_factory=list,
+        description=(
+            "IDs de los pasos cuyos resultados son "
+            "necesarios antes de ejecutar este paso."
+        )
+    )
+
+
+class QueryPlan(BaseModel):
+
+    reasoning: str
+
+    status: PlanStatus = Field(
+        description=(
+            "Estado general del plan. "
+            "Usar 'ready' cuando el plan puede ejecutarse. "
+            "Usar 'missing_capability' cuando una fuente "
+            "necesaria no está disponible para el proyecto."
+        )
+    )
+
+    message: str | None = Field(
+        default=None,
+        description=(
+            "Explicación para el usuario cuando el plan "
+            "no puede ejecutarse por una capacidad faltante."
+        )
+    )
+
+    steps: list[PlanStep]

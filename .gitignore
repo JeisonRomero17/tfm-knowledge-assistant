@@ -1,0 +1,53 @@
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Frontend
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+
+# IDE y sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs y archivos temporales
+*.log
+*.tmp
+*.bak
+*.zip
+
+# Datos locales y exportaciones
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.backup
+
+# Modelos y cachés locales
+.cache/
+models_cache/
+
+# Exportaciones locales de conectores
+data/confluence/chunks.json
+data/confluence/documents.json
+data/monday/monday_export.json

@@ -1,0 +1,27 @@
+# API REST
+fastapi==0.143.0
+uvicorn==0.54.0
+
+# Modelos de lenguaje e IA
+openai==3.14.1
+sentence-transformers==6.1.0
+
+# Base de datos y busqueda vectorial
+psycopg[binary]==3.3.6
+pgvector==0.5.0
+
+# Conectores y configuracion
+requests==2.34.2
+python-dotenv==1.2.3
+
+# Modelos y validacion
+pydantic==2.13.5
+
+# Procesamiento de documentos
+beautifulsoup4==4.15.0
+pymupdf==1.28.2
+pypdf==6.19.0
+python-docx==1.2.0
+python-pptx==1.0.2
+openpyxl==3.1.5
+pillow==12.3.0

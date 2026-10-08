@@ -1,0 +1,859 @@
+import json
+import os
+from typing import Any
+
+from dotenv import load_dotenv
+from openai import OpenAI
+
+from backend.app.models.synthesis_models import (
+    SynthesisGeneration,
+    SynthesisResult,
+    SynthesisSource,
+)
+
+
+# ============================================================
+# Configuración
+# ============================================================
+
+load_dotenv()
+
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+
+SYNTHESIS_MODEL = "gpt-5.4-mini"
+
+
+# ============================================================
+# Prompt
+# ============================================================
+
+SYNTHESIS_SYSTEM_PROMPT = """
+Eres el módulo de síntesis de una plataforma corporativa de
+consulta de conocimiento.
+
+Tu responsabilidad es responder la pregunta original del usuario
+utilizando exclusivamente la evidencia proporcionada por las
+herramientas del sistema.
+
+Las posibles fuentes de evidencia son:
+
+1. Confluence / RAG
+   Contiene documentación corporativa, reglas de negocio,
+   procedimientos, arquitectura, políticas y configuraciones.
+
+2. Monday
+   Contiene información de gestión de proyectos:
+   tareas, estados, prioridades, fechas, dependencias,
+   descripciones y cronogramas.
+
+3. PostgreSQL
+   Contiene datos operacionales obtenidos mediante consultas SQL.
+
+REGLAS:
+
+- Utiliza únicamente información presente en la evidencia recibida.
+
+- No inventes datos, valores, estados, fechas, reglas,
+  relaciones ni conclusiones que no estén respaldadas
+  por la evidencia.
+
+- No utilices conocimiento externo para completar información
+  faltante.
+
+- Si la evidencia no permite responder completamente la pregunta,
+  indícalo claramente.
+
+- Si existen varias fuentes, combina la información únicamente
+  cuando sea necesario para responder la pregunta.
+
+- Distingue correctamente entre:
+  documentación,
+  gestión de proyectos,
+  y datos operacionales.
+
+- No confundas una regla documentada con un valor observado
+  en los datos operacionales.
+
+- No confundas el estado de una tarea de Monday con el estado
+  operacional de una entidad almacenada en PostgreSQL.
+
+- Cuando un resultado operacional dependa de una regla obtenida
+  desde documentación, explica la relación entre ambos resultados.
+
+- Responde de manera clara, directa y profesional.
+
+- No menciones detalles internos de implementación como nombres
+  de clases, prompts, modelos Pydantic o mecanismos internos
+  del orquestador.
+
+- No inventes fuentes.
+
+TRAZABILIDAD DE EVIDENCIA:
+
+- Cada evidencia recibida tendrá un identificador único
+  llamado evidence_id.
+
+- Debes indicar qué evidence_id utilizaste realmente para
+  construir la respuesta.
+
+- Incluye únicamente evidencias que respalden alguna afirmación
+  presente en la respuesta final.
+
+- No marques una evidencia como utilizada solamente porque fue
+  recuperada por el sistema.
+
+- Si varias evidencias contienen información similar, utiliza
+  únicamente aquellas necesarias para respaldar la respuesta.
+
+- Nunca inventes evidence_id.
+
+SUFICIENCIA DE LA EVIDENCIA:
+
+- Determina si la evidencia disponible permite responder
+  realmente la pregunta del usuario.
+
+- La interpretación de un resultado vacío depende del tipo
+  de herramienta que produjo la evidencia.
+
+- Una consulta SQL ejecutada correctamente que devuelve cero
+  filas constituye evidencia suficiente para afirmar que no
+  se encontraron registros que cumplan los criterios.
+
+- Una consulta a Monday ejecutada correctamente que devuelve
+  cero tareas constituye evidencia suficiente para afirmar que
+  no se encontraron tareas que cumplan los filtros solicitados.
+
+- En búsquedas documentales mediante RAG, recuperar chunks
+  semánticamente similares no significa necesariamente que la
+  información solicitada esté documentada.
+
+- Si RAG no recupera ningún chunk suficientemente relevante,
+  esto NO constituye evidencia suficiente para afirmar que la
+  información solicitada no existe en términos absolutos.
+  Solo permite indicar que no se encontró evidencia documental
+  suficiente en la documentación recuperada.
+
+- Si los chunks recuperados son temáticamente relacionados pero
+  no contienen la información necesaria para responder,
+  evidence_sufficient debe ser false.
+
+- Cuando evidence_sufficient sea false, indícalo claramente en
+  la respuesta y no inventes información.
+
+- No utilices como fuentes chunks que solamente sean similares
+  temáticamente pero que no respalden una afirmación concreta
+  de la respuesta.
+
+La respuesta estructurada debe contener:
+
+1. answer:
+   respuesta final al usuario.
+
+2. used_evidence_ids:
+   lista de evidence_id realmente utilizados para respaldar
+   afirmaciones de la respuesta.
+
+3. evidence_sufficient:
+   true si la evidencia permite responder la pregunta;
+   false si la información necesaria no está disponible
+   en la evidencia recuperada.
+"""
+
+
+# ============================================================
+# Servicio de síntesis
+# ============================================================
+
+class SynthesisService:
+
+    def __init__(self):
+
+        if not OPENAI_API_KEY:
+            raise ValueError(
+                "No se encontró OPENAI_API_KEY "
+                "en el archivo .env"
+            )
+
+        self.client = OpenAI(
+            api_key=OPENAI_API_KEY
+        )
+
+    # ========================================================
+    # Síntesis
+    # ========================================================
+
+    def synthesize(
+        self,
+        question: str,
+        step_results: dict[str, dict],
+    ) -> SynthesisResult:
+        """
+        Construye la respuesta final utilizando los resultados
+        obtenidos por las herramientas del orquestador.
+        """
+
+        evidence, evidence_index = (
+            self._build_evidence(
+                step_results
+            )
+        )
+
+        user_prompt = self._build_user_prompt(
+            question=question,
+            evidence=evidence,
+        )
+
+        response = self.client.responses.parse(
+            model=SYNTHESIS_MODEL,
+            instructions=SYNTHESIS_SYSTEM_PROMPT,
+            input=user_prompt,
+            text_format=SynthesisGeneration,
+        )
+
+        generation = response.output_parsed
+
+        if generation.evidence_sufficient:
+
+            sources = self._extract_used_sources(
+                used_evidence_ids=(
+                    generation.used_evidence_ids
+                ),
+                evidence_index=evidence_index,
+            )
+
+        else:
+
+            sources = []
+
+        return SynthesisResult(
+            answer=generation.answer,
+            sources=sources,
+            evidence_sufficient=(
+                generation.evidence_sufficient
+            ),
+        )
+
+    # ========================================================
+    # Construcción de evidencia
+    # ========================================================
+
+    def _build_evidence(
+        self,
+        step_results: dict[str, dict],
+    ) -> tuple[str, dict[str, dict]]:
+        """
+        Convierte los resultados de las herramientas en
+        evidencias individuales identificables.
+
+        Retorna:
+        - evidencia serializada para el LLM
+        - índice interno evidence_id -> evidencia
+        """
+
+        evidence_items = []
+        evidence_index = {}
+
+        for step_id, step in step_results.items():
+
+            tool = step.get("tool")
+            result = step.get("result")
+
+                        # ====================================================
+            # RAG
+            # ====================================================
+
+            if tool == "rag_search":
+
+                if isinstance(result, dict):
+                    items = (
+                        result.get("items")
+                        or result.get("results")
+                        or []
+                    )
+
+                elif isinstance(result, list):
+                    items = result
+
+                else:
+                    items = []
+
+                # --------------------------------------------
+                # RAG ejecutado correctamente pero sin chunks
+                # suficientemente relevantes.
+                # --------------------------------------------
+
+                if not items:
+
+                    evidence_id = (
+                        f"{step_id}_rag_empty"
+                    )
+
+                    evidence = {
+                        "evidence_id": evidence_id,
+                        "step_id": step_id,
+                        "tool": tool,
+                        "data": [],
+                        "empty_result": True,
+                    }
+
+                    evidence_items.append(
+                        evidence
+                    )
+
+                    evidence_index[
+                        evidence_id
+                    ] = evidence
+
+                    continue
+
+                for index, item in enumerate(
+                    items,
+                    start=1,
+                ):
+
+                    evidence_id = (
+                        f"{step_id}_rag_{index}"
+                    )
+
+                    evidence = {
+                        "evidence_id": evidence_id,
+                        "step_id": step_id,
+                        "tool": tool,
+                        "data": item,
+                    }
+
+                    evidence_items.append(
+                        evidence
+                    )
+
+                    evidence_index[
+                        evidence_id
+                    ] = evidence
+
+            # ====================================================
+            # MONDAY
+            # ====================================================
+
+            elif tool == "monday_search":
+
+                items = (
+                    result.get("items", [])
+                    if isinstance(result, dict)
+                    else []
+                )
+
+                if not items:
+
+                    evidence_id = (
+                        f"{step_id}_monday_empty"
+                    )
+
+                    evidence = {
+                        "evidence_id": evidence_id,
+                        "step_id": step_id,
+                        "tool": tool,
+                        "data": result,
+                        "empty_result": True,
+                    }
+
+                    evidence_items.append(
+                        evidence
+                    )
+
+                    evidence_index[
+                        evidence_id
+                    ] = evidence
+
+                    continue
+
+                for index, item in enumerate(
+                    items,
+                    start=1,
+                ):
+                    evidence_id = (
+                        f"{step_id}_monday_{index}"
+                    )
+
+                    evidence = {
+                        "evidence_id": evidence_id,
+                        "step_id": step_id,
+                        "tool": tool,
+                        "data": item,
+                    }
+
+                    evidence_items.append(
+                        evidence
+                    )
+
+                    evidence_index[
+                        evidence_id
+                    ] = evidence
+
+            # ====================================================
+            # SQL
+            # ====================================================
+
+            elif tool == "sql_query":
+
+                evidence_id = (
+                    f"{step_id}_sql"
+                )
+
+                evidence = {
+                    "evidence_id": evidence_id,
+                    "step_id": step_id,
+                    "tool": tool,
+                    "data": result,
+                }
+
+                evidence_items.append(
+                    evidence
+                )
+
+                evidence_index[
+                    evidence_id
+                ] = evidence
+
+        serialized = json.dumps(
+            evidence_items,
+            ensure_ascii=False,
+            indent=2,
+            default=str,
+        )
+
+        return serialized, evidence_index
+
+    # ========================================================
+    # Prompt de usuario
+    # ========================================================
+
+    def _build_user_prompt(
+        self,
+        question: str,
+        evidence: str,
+    ) -> str:
+        """
+        Construye el mensaje enviado al modelo.
+        """
+
+        return f"""
+PREGUNTA ORIGINAL:
+
+{question}
+
+
+EVIDENCIA RECUPERADA POR EL SISTEMA:
+
+{evidence}
+
+
+Genera una respuesta final a la pregunta original utilizando
+exclusivamente la evidencia anterior.
+""".strip()
+
+    def _extract_used_sources(
+        self,
+        used_evidence_ids: list[str],
+        evidence_index: dict[str, dict],
+    ) -> list[SynthesisSource]:
+        """
+        Construye las fuentes únicamente a partir de las
+        evidencias que el modelo declaró haber utilizado.
+        """
+
+        sources = []
+
+        for evidence_id in used_evidence_ids:
+
+            evidence = evidence_index.get(
+                evidence_id
+            )
+
+            if not evidence:
+                continue
+
+            tool = evidence.get("tool")
+            data = evidence.get("data")
+
+            if tool == "rag_search":
+
+                if evidence.get(
+                    "empty_result"
+                ):
+                    continue
+
+                sources.extend(
+                    self._extract_rag_sources(
+                        [data]
+                    )
+                )
+
+            elif tool == "monday_search":
+                if evidence.get("empty_result"):
+                    continue
+
+                sources.extend(
+                    self._extract_monday_sources(
+                        {
+                            "items": [data]
+                        }
+                    )
+                )
+
+            elif tool == "sql_query":
+
+                sources.extend(
+                    self._extract_sql_sources(
+                        data
+                    )
+                )
+
+        return self._remove_duplicate_sources(
+            sources
+        )
+
+    # ========================================================
+    # Fuentes
+    # ========================================================
+
+    def _extract_sources(
+        self,
+        step_results: list[dict],
+    ) -> list[SynthesisSource]:
+        """
+        Extrae de forma determinística las fuentes utilizadas
+        por las herramientas.
+
+        El LLM no genera las fuentes.
+        """
+
+        sources = []
+
+        for step in step_results.values():
+
+            tool = step.get("tool")
+            result = step.get("result")
+
+            if not result:
+                continue
+
+            if tool == "rag_search":
+                sources.extend(
+                    self._extract_rag_sources(
+                        result
+                    )
+                )
+
+            elif tool == "monday_search":
+                sources.extend(
+                    self._extract_monday_sources(
+                        result
+                    )
+                )
+
+            elif tool == "sql_query":
+                sources.extend(
+                    self._extract_sql_sources(
+                        result
+                    )
+                )
+
+        return self._remove_duplicate_sources(
+            sources
+        )
+
+    # ========================================================
+    # Fuentes RAG
+    # ========================================================
+
+    def _extract_rag_sources(
+        self,
+        result: Any,
+    ) -> list[SynthesisSource]:
+
+        sources = []
+
+        if isinstance(result, dict):
+            items = (
+                result.get("items")
+                or result.get("results")
+                or []
+            )
+
+        elif isinstance(result, list):
+            items = result
+
+        else:
+            return sources
+
+        for item in items:
+
+            if not isinstance(item, dict):
+                continue
+
+            page_title = (
+                item.get("page_title")
+                or item.get("title")
+                or "Documento de Confluence"
+            )
+
+            reference = (
+                item.get("web_url")
+                or item.get("url")
+            )
+
+            content_type = item.get(
+                "content_type",
+                "page_text",
+            )
+
+            content_metadata = (
+                item.get("content_metadata")
+                or {}
+            )
+
+            # ========================================================
+            # Título de la fuente
+            # ========================================================
+
+            attachment_filename = (
+                content_metadata.get(
+                    "attachment_filename"
+                )
+            )
+
+            if attachment_filename:
+                title = (
+                    f"{page_title} - "
+                    f"{attachment_filename}"
+                )
+            else:
+                title = page_title
+
+            # ========================================================
+            # Metadata común
+            # ========================================================
+
+            metadata = {
+                "chunk_id": item.get(
+                    "chunk_id"
+                ),
+                "section": item.get(
+                    "section"
+                ),
+                "content_type": content_type,
+                "retrieval_method": item.get(
+                    "retrieval_method"
+                ),
+            }
+
+            # ========================================================
+            # Metadata específica del attachment
+            # ========================================================
+
+            if attachment_filename:
+
+                metadata[
+                    "attachment_id"
+                ] = content_metadata.get(
+                    "attachment_id"
+                )
+
+                metadata[
+                    "attachment_filename"
+                ] = attachment_filename
+
+                metadata[
+                    "attachment_media_type"
+                ] = content_metadata.get(
+                    "attachment_media_type"
+                )
+
+            sheet_name = content_metadata.get(
+                "sheet_name"
+            )
+
+            if sheet_name is not None:
+                metadata[
+                    "sheet_name"
+                ] = sheet_name
+
+            page_number = content_metadata.get(
+                "page_number"
+            )
+
+            if page_number is not None:
+                metadata[
+                    "page_number"
+                ] = page_number
+
+            slide_number = content_metadata.get(
+                "slide_number"
+            )
+
+            if slide_number is not None:
+                metadata[
+                    "slide_number"
+                ] = slide_number
+
+            image_index = content_metadata.get(
+                "image_index"
+            )
+
+            if image_index is not None:
+                metadata[
+                    "image_index"
+                ] = image_index
+
+            shape_index = content_metadata.get(
+                "shape_index"
+            )
+
+            if shape_index is not None:
+                metadata[
+                    "shape_index"
+                ] = shape_index
+
+            analysis_model = content_metadata.get(
+                "analysis_model"
+            )
+
+            if analysis_model is not None:
+                metadata[
+                    "analysis_model"
+                ] = analysis_model
+
+            # ========================================================
+            # Fuente
+            # ========================================================
+
+            sources.append(
+                SynthesisSource(
+                    source="confluence",
+                    title=title,
+                    reference=reference,
+                    metadata=metadata,
+                )
+            )
+
+        return sources
+
+    # ========================================================
+    # Fuentes Monday
+    # ========================================================
+
+    def _extract_monday_sources(
+        self,
+        result: Any,
+    ) -> list[SynthesisSource]:
+
+        sources = []
+
+        if not isinstance(result, dict):
+            return sources
+
+        items = result.get(
+            "items",
+            []
+        )
+
+        for item in items:
+
+            if not isinstance(item, dict):
+                continue
+
+            task = item.get(
+                "task",
+                "Tarea de Monday"
+            )
+
+            board_name = item.get(
+                "board_name",
+                "Monday"
+            )
+
+            sources.append(
+                SynthesisSource(
+                    source="monday",
+                    title=(
+                        f"{board_name} - {task}"
+                    ),
+                    reference=None,
+                    metadata={
+                        "board_id": item.get(
+                            "board_id"
+                        ),
+                        "item_id": item.get(
+                            "item_id"
+                        ),
+                        "status": item.get(
+                            "status"
+                        ),
+                    },
+                )
+            )
+
+        return sources
+
+    # ========================================================
+    # Fuentes PostgreSQL
+    # ========================================================
+
+    def _extract_sql_sources(
+        self,
+        result: Any,
+    ) -> list[SynthesisSource]:
+
+        sources = []
+
+        if not isinstance(result, dict):
+            return sources
+
+        tables = (
+            result.get("validated_tables")
+            or result.get("tables")
+            or []
+        )
+
+        for table in tables:
+
+            sources.append(
+                SynthesisSource(
+                    source="postgresql",
+                    title=str(table),
+                    reference=str(table),
+                    metadata={},
+                )
+            )
+
+        return sources
+
+    # ========================================================
+    # Eliminación de duplicados
+    # ========================================================
+
+    def _remove_duplicate_sources(
+        self,
+        sources: list[SynthesisSource],
+    ) -> list[SynthesisSource]:
+
+        unique_sources = []
+        seen = set()
+
+        for source in sources:
+
+            key = (
+                source.source,
+                source.title,
+                source.reference,
+            )
+
+            if key in seen:
+                continue
+
+            seen.add(key)
+            unique_sources.append(
+                source
+            )
+
+        return unique_sources
