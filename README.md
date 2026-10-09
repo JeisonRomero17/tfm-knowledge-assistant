@@ -2,34 +2,25 @@
 
 Prototipo desarrollado como parte del Trabajo de Fin de Máster (TFM) de la Universidad Internacional de La Rioja (UNIR).
 
-## Descripción
+## 1. Descripción
 
-Plataforma de consulta de conocimiento corporativo basada en inteligencia artificial generativa, recuperación aumentada por generación (RAG) y conectores empresariales.
+Plataforma de consulta de conocimiento corporativo basada en inteligencia artificial generativa, recuperación aumentada por generación (RAG) y conectores empresariales. Permite formular preguntas en lenguaje natural, recuperar documentación de Confluence, consultar información de proyectos de Monday.com y generar consultas SQL controladas sobre datos relacionales simulados en PostgreSQL. La respuesta presenta las fuentes utilizadas cuando existe evidencia recuperada.
 
-El sistema permite formular preguntas en lenguaje natural y consultar información procedente de diferentes fuentes, combinando recuperación documental, consultas a sistemas de gestión de proyectos y acceso controlado a bases de datos relacionales.
+Este repositorio es un **prototipo académico local**, no una aplicación preparada para exposición pública.
 
-## Tecnologías
+## 2. Tecnologías y funcionalidades
 
-- **Backend:** Python y FastAPI.
-- **Modelo de lenguaje:** OpenAI GPT-5.4-mini.
-- **Embeddings:** BAAI/bge-m3.
-- **Base de datos:** PostgreSQL 17 con pgvector.
-- **Conectores:** Confluence y Monday.com.
-- **Frontend previsto:** React.
-- **Contenedores:** Docker Compose.
+- **Backend:** Python, FastAPI.
+- **Frontend:** React (servidor de desarrollo Vite).
+- **Modelo de lenguaje:** OpenAI `gpt-5.4-mini` (requiere acceso autorizado a la API).
+- **Embeddings:** `BAAI/bge-m3` (1024 dimensiones).
+- **Base de datos:** PostgreSQL 17 con extensión `pgvector`.
+- **Fuentes externas:** Confluence y Monday.com.
+- **Contenedores:** Docker Compose para PostgreSQL.
 
-## Funcionalidades implementadas
+Funcionalidades implementadas: planificación de consultas, búsqueda semántica RAG, integración con Monday.com, generación y validación de SQL de solo lectura, síntesis de respuestas con fuentes, y sincronización incremental de páginas de Confluence mediante API. La eliminación automática de páginas ausentes está deshabilitada por defecto como medida de seguridad.
 
-- Interpretación de preguntas en lenguaje natural.
-- Planificación y selección de fuentes de información.
-- Recuperación semántica de documentación mediante RAG.
-- Consulta de información de proyectos en Monday.com.
-- Generación, validación y ejecución controlada de consultas SQL.
-- Síntesis de respuestas a partir de múltiples fuentes.
-- Trazabilidad de las fuentes utilizadas.
-- API REST para consultar el asistente.
-
-## Estructura del proyecto
+## 3. Estructura principal
 
 ```text
 prototype/
@@ -43,26 +34,63 @@ prototype/
 │   │   └── services/
 │   └── main.py
 ├── data/
-│   ├── confluence/
-│   └── monday/
 ├── frontend/
 ├── scripts/
 ├── .env.example
-├── .gitignore
 ├── docker-compose.yml
 ├── requirements.txt
 └── README.md
 ```
 
-## Requisitos
+## 4. Requisitos previos
 
-- Python y pip.
-- Docker Desktop con Docker Compose.
-- Acceso autorizado a OpenAI, Confluence y Monday.com para las funcionalidades que utilizan estos servicios.
+- Windows con PowerShell (los comandos siguientes están escritos para este entorno).
+- Python y `pip`, en una versión compatible con `requirements.txt`.
+- Node.js y npm compatibles con el proyecto React/Vite.
+- Docker Desktop con Docker Compose habilitado.
+- Conexión a Internet para instalar dependencias y descargar inicialmente el modelo BGE-M3.
+- Credenciales y permisos propios para OpenAI, Confluence y Monday.com si se desea utilizar esas integraciones.
 
-## Instalación del backend
+**Importante:** el repositorio no proporciona cuentas ni credenciales de los servicios externos. Las exportaciones de datos externos utilizadas durante el desarrollo no se distribuyen automáticamente con el código.
 
-Desde la raíz del repositorio:
+## 5. Preparación de variables de entorno
+
+Desde la raíz `prototype/`:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Editar `.env` y configurar los valores correspondientes:
+
+```dotenv
+# OpenAI
+OPENAI_API_KEY=
+
+# Confluence
+CONFLUENCE_BASE_URL=
+CONFLUENCE_EMAIL=
+CONFLUENCE_API_TOKEN=
+CONFLUENCE_SPACE_KEY=
+
+# Monday.com
+MONDAY_API_TOKEN=
+
+# PostgreSQL local (Docker Compose)
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5433
+POSTGRES_DB=tfm_prototype
+POSTGRES_USER=tfm_user
+POSTGRES_PASSWORD=
+```
+
+`POSTGRES_PASSWORD` debe tener un valor no vacío antes de iniciar Docker. La contraseña configurada en `.env` se usa para crear el usuario de PostgreSQL **cuando se inicializa un volumen nuevo**. Cambiarla posteriormente en `.env` no modifica por sí solo la contraseña de una base ya existente.
+
+No subir `.env`, claves de API ni contraseñas al repositorio. Mantener `.env.example` únicamente como plantilla.
+
+## 6. Instalación del backend
+
+Ejecutar desde `prototype/`:
 
 ```powershell
 python -m venv .venv
@@ -70,21 +98,30 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Crear un archivo `.env` a partir de `.env.example` y configurar las variables de entorno correspondientes.
+Si PowerShell bloquea la activación, revisar la política de ejecución del entorno o utilizar directamente el intérprete de `.venv`; no es necesario modificar la política del sistema para todo el equipo.
 
-```powershell
-Copy-Item .env.example .env
-```
+## 7. Base de datos: instalación inicial
 
-## Base de datos
+### 7.1. Iniciar PostgreSQL
 
-Iniciar PostgreSQL y pgvector:
+El archivo `docker-compose.yml` utiliza `pgvector/pgvector:pg17`, publica PostgreSQL solo en `127.0.0.1:5433` y mantiene sus datos en el volumen persistente `tfm_postgres_data`.
 
 ```powershell
 docker compose up -d
+docker compose ps
 ```
 
-Inicializar las estructuras necesarias:
+Esperar a que PostgreSQL esté listo. Si es necesario, revisar:
+
+```powershell
+docker compose logs postgres
+```
+
+**Nota:** `docker compose up -d` crea/inicia el servidor, pero **no** crea automáticamente todas las tablas de la aplicación ni inserta los datos académicos.
+
+### 7.2. Crear extensión, tablas e índices
+
+Desde `prototype/`, con el entorno virtual activo y `.env` configurado:
 
 ```powershell
 python -m scripts.init_vector_schema
@@ -92,31 +129,89 @@ python -m scripts.init_operational_schema
 python -m scripts.init_sync_schema
 ```
 
-Estos comandos están previstos para preparar los esquemas. Su ejecución completa en una base de datos nueva aún debe validarse.
+Estos scripts preparan:
 
-Los datos operacionales simulados y la indexación documental requieren pasos adicionales de preparación. Los scripts de carga o reconstrucción pueden modificar datos existentes y deben revisarse antes de ejecutarse.
+- Extensión `vector`, tabla `public.knowledge_chunks` con embeddings `VECTOR(1024)`, metadatos, dominio e índice por dominio.
+- Esquemas y tablas operacionales de los proyectos simulados Atlas, Boreal y Cobalto, incluidas sus relaciones.
+- Tabla `confluence_sync_pages` para registrar versiones y estados de sincronización documental.
 
-## Ejecución de la API
+No es necesario ejecutar manualmente en pgAdmin las sentencias `CREATE EXTENSION`, `CREATE TABLE` y `ALTER TABLE` utilizadas durante el desarrollo: están incorporadas en los scripts de inicialización.
 
-Desde la raíz del repositorio:
+### 7.3. Cargar y verificar los datos operacionales simulados
+
+**Solo durante la preparación inicial de una base de demostración o cuando se desee restablecer deliberadamente esos datos:**
 
 ```powershell
-python -m uvicorn backend.main:app --reload
+python -m scripts.seed_operational_data
+python -m scripts.test_operational_data
 ```
 
-La API estará disponible en:
+`seed_operational_data.py` puede eliminar o reemplazar registros operacionales previos. **No ejecutarlo contra una base con datos que se necesiten conservar.** La validación comprueba las cantidades y reglas previstas por el conjunto de datos simulado.
 
-- `http://127.0.0.1:8000`
-- Documentación Swagger: `http://127.0.0.1:8000/docs`
-- Estado del servicio: `http://127.0.0.1:8000/api/health`
+### 7.4. Persistencia y precauciones
 
-El inicio de la API requiere las dependencias y configuraciones necesarias para los servicios utilizados por el orquestador.
+El volumen Docker conserva los datos entre reinicios. **No ejecutar `docker compose down -v`** sobre el entorno habitual, porque elimina el volumen de PostgreSQL y sus datos. Para pruebas de instalación limpia, usar un proyecto/volumen Docker separado o una base de datos de prueba.
 
-## Endpoint de consulta
+## 8. Índice documental de Confluence (RAG)
 
-**POST** `/api/query`
+La tabla `knowledge_chunks` comienza vacía al crear una base desde cero. Para que el asistente responda preguntas documentales, es necesario poblar el índice con contenido accesible de Confluence.
 
-Ejemplo de solicitud:
+### 8.1. Sincronización inicial o incremental
+
+1. Configurar `CONFLUENCE_BASE_URL`, `CONFLUENCE_EMAIL`, `CONFLUENCE_API_TOKEN` y `CONFLUENCE_SPACE_KEY` en `.env`.
+2. Crear las tablas indicadas en la sección 7.
+3. Levantar la API (sección 10).
+4. Invocar `POST /api/confluence/sync` desde Swagger o PowerShell.
+
+```powershell
+Invoke-RestMethod `
+    -Uri "http://127.0.0.1:8000/api/confluence/sync" `
+    -Method POST | ConvertTo-Json -Depth 6
+```
+
+En una base vacía, las páginas detectadas como nuevas se procesarán y se generarán sus chunks y embeddings. En sincronizaciones posteriores, las páginas sin cambios no deberían reindexarse y las modificadas se actualizarán selectivamente. El procesamiento puede tardar varios minutos y consumir recursos de CPU/memoria; no lanzar peticiones simultáneas.
+
+**Seguridad:** el endpoint actual invoca `sync(allow_deletions=False)`; no elimina automáticamente las páginas que hayan dejado de aparecer en el listado remoto. El endpoint está destinado a pruebas locales y todavía no incorpora autenticación ni control de concurrencia para despliegue público.
+
+### 8.2. Scripts de indexación antiguos
+
+Los scripts `index_confluence.py`, `chunk_confluence.py` y `embed_confluence.py` pertenecen al flujo de indexación completa. **No utilizar `embed_confluence.py` como actualización incremental sobre una base existente:** su procedimiento elimina previamente los chunks de la fuente Confluence antes de reconstruirlos.
+
+`bootstrap_confluence_sync_state.py` está destinado a registrar en `confluence_sync_pages` páginas **ya indexadas** durante una migración. No es necesario para una instalación nueva que utilice directamente la sincronización incremental.
+
+### 8.3. Limitación de reproducibilidad documental
+
+La documentación de Confluence no se crea con Docker Compose ni con los scripts SQL. El evaluador necesitará acceso a un espacio autorizado con contenido de demostración o un conjunto documental alternativo preparado expresamente para evaluación. **No se garantiza obtener exactamente las mismas respuestas documentales sin las mismas fuentes e índice.**
+
+## 9. Monday.com
+
+Configurar `MONDAY_API_TOKEN` con acceso a los tableros autorizados. La conexión consulta datos del servicio externo: iniciar PostgreSQL y cargar datos operacionales **no** crea automáticamente los tableros de Monday.com.
+
+Existen scripts de exportación/importación y migración de tableros en `scripts/`, pero pueden crear o modificar recursos remotos. Su uso debe revisarse antes de ejecutarlos; **no forman parte de la instalación automática recomendada**. La reproducción integral de las consultas de Monday requiere disponer de tableros de prueba adecuados.
+
+## 10. Ejecutar FastAPI
+
+Desde `prototype/`, con `.venv` activado:
+
+```powershell
+python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Direcciones locales:
+
+- API: http://127.0.0.1:8000
+- Swagger: http://127.0.0.1:8000/docs
+- Salud: http://127.0.0.1:8000/api/health
+
+Endpoints principales:
+
+| Método | Ruta                   | Propósito                         |
+| ------ | ---------------------- | --------------------------------- |
+| `GET`  | `/api/health`          | Verificar que la API responde     |
+| `POST` | `/api/query`           | Consultar al asistente            |
+| `POST` | `/api/confluence/sync` | Sincronizar páginas de Confluence |
+
+Ejemplo de consulta desde Swagger (`POST /api/query`):
 
 ```json
 {
@@ -124,24 +219,60 @@ Ejemplo de solicitud:
 }
 ```
 
-La respuesta se genera mediante el orquestador, que selecciona las fuentes pertinentes y procesa la información recuperada.
+La disponibilidad de una respuesta depende de las credenciales configuradas, de los datos de demostración y de las fuentes accesibles.
 
-## Datos de prueba
+## 11. Ejecutar el frontend React
 
-El prototipo utiliza documentación y datos simulados para fines académicos.
+Abrir **otra terminal** desde `prototype/`:
 
-Las exportaciones locales de Confluence y Monday.com no se incluyen en el repositorio por contener referencias específicas a los entornos utilizados durante las pruebas.
+```powershell
+cd frontend
+npm install
+npm run dev
+```
 
-Para reproducir todas las funcionalidades se requiere preparar datos de ejemplo, configurar los conectores e indexar la documentación correspondiente.
+Abrir la dirección local que indique Vite (habitualmente `http://localhost:5173`). Mantener FastAPI ejecutándose en la otra terminal. Si el frontend tiene una URL de API configurable, comprobar que apunte al backend local en el puerto `8000`.
 
-## Estado del desarrollo
+## 12. Comprobaciones recomendadas
 
-- Backend: prototipo funcional.
-- Integración con PostgreSQL y pgvector: implementada.
-- Integración con Confluence y Monday.com: implementada.
-- Frontend React: pendiente de desarrollo.
-- Reproducción completa desde un entorno limpio: pendiente de validación.
+Después de la instalación:
 
-## Contexto académico
+1. Confirmar que `docker compose ps` muestra PostgreSQL en ejecución.
+2. Ejecutar `python -m scripts.test_operational_data` sobre la base de demostración.
+3. Abrir `http://127.0.0.1:8000/api/health` y `http://127.0.0.1:8000/docs`.
+4. Comprobar que el frontend carga y se comunica con `/api/query`.
+5. Para RAG, comprobar que Confluence se ha sincronizado y que la consulta devuelve evidencia documental.
+6. Para Monday.com, verificar que el token permite acceder a los tableros de demostración.
 
-Este repositorio corresponde al desarrollo práctico del Trabajo de Fin de Máster de UNIR. Su finalidad es evaluar la viabilidad de una plataforma de consulta unificada de conocimiento corporativo mediante inteligencia artificial generativa, RAG y conectores empresariales.
+Pruebas automatizadas específicas disponibles en el repositorio:
+
+```powershell
+python -m scripts.test_confluence_sync_unchanged
+python -m scripts.test_confluence_sync_updated
+python -m scripts.test_confluence_sync_transaction
+python -m scripts.test_confluence_sync_api
+```
+
+Estas pruebas utilizan simulaciones para ciertos componentes y **no sustituyen** una prueba completa de instalación desde cero. Algunas pruebas pueden inicializar el modelo local BGE-M3.
+
+## 13. Problemas conocidos y limitaciones
+
+- **Planificación de documentación general:** algunas preguntas sobre páginas de Confluence sin proyecto explícito pueden recibir `missing_capability`; pendiente de corregir la selección obligatoria de dominio.
+- **Enlaces de fuentes:** algunos enlaces «Abrir fuente» pueden devolver `Not Found`; pendiente de revisar las URL almacenadas y su presentación.
+- **Rendimiento:** la sincronización de páginas con adjuntos y contenido enriquecido puede tardar varios minutos; pendiente de optimizar la reutilización/carga del modelo de embeddings.
+- **Sincronización:** las eliminaciones automáticas permanecen deshabilitadas; falta verificación segura de páginas ausentes.
+- **Seguridad:** el endpoint de sincronización no debe exponerse públicamente sin autenticación, autorización y control de concurrencia.
+- **Reproducibilidad:** la secuencia completa en una base y equipo limpios aún no ha sido validada de extremo a extremo.
+
+## 14. Alcance académico
+
+Los datos operacionales son simulados. Las fuentes Confluence y Monday.com requieren entornos externos autorizados. Las pruebas del prototipo evalúan el diseño, la recuperación de información, la consulta de datos y la sincronización incremental en un entorno local controlado. No se deben utilizar datos empresariales confidenciales en el material entregado.
+
+## 15. Estado del desarrollo
+
+- Backend FastAPI y orquestación: funcionales en entorno local.
+- Frontend React: implementado y utilizado en pruebas funcionales.
+- PostgreSQL y pgvector: integrados; esquema y datos operacionales inicializables mediante scripts.
+- Confluence: consulta RAG y sincronización incremental implementadas y probadas localmente con una actualización de página.
+- Monday.com: conector implementado; requiere acceso externo para reproducir consultas.
+- Instalación completa en entorno limpio: **pendiente de validación**.
