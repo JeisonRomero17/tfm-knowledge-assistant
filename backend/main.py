@@ -6,6 +6,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.app.api.query import (
     router as query_router,
 )
+
+from backend.app.api.confluence_sync import (
+    router as confluence_sync_router,
+)
+
 from backend.app.services.orchestrator_service import (
     OrchestratorService,
 )
@@ -47,7 +52,7 @@ app.add_middleware(
 )
 
 app.include_router(query_router)
-
+app.include_router(confluence_sync_router)
 
 @app.get("/api/health")
 def health():

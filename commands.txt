@@ -1,0 +1,54 @@
+COMANDOS PARA LEVANTAR EL PROTOTIPO
+==================================
+
+Ejecutar los comandos desde PowerShell en Windows.
+
+1. BASE DE DATOS (Docker)
+-------------------------
+Desde la carpeta prototype/ (si allí está docker-compose.yml):
+
+docker compose up -d
+
+Nota: si el archivo compose está en otra carpeta, ejecutar el comando desde esa ubicación.
+
+2. BACKEND (FastAPI)
+--------------------
+Abrir una terminal PowerShell en prototype/.
+
+Activar el entorno virtual (si está en prototype/.venv):
+
+.\.venv\Scripts\Activate.ps1
+
+Iniciar la API:
+
+python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+
+API: http://localhost:8000
+Documentación: http://localhost:8000/docs
+
+Si el archivo que define `app = FastAPI(...)` está en otra ruta, ajustar `backend.main:app`.
+
+3. FRONTEND (React + Vite)
+-------------------------
+Abrir otra terminal PowerShell en prototype/.
+
+cd frontend
+npm install
+npm run dev
+
+Abrir en el navegador la URL indicada por Vite (habitualmente http://localhost:5173).
+
+4. APAGAR
+---------
+Backend: Ctrl + C en su terminal.
+Frontend: Ctrl + C en su terminal.
+Base de datos: desde la carpeta que contiene el compose, ejecutar:
+
+docker compose down
+
+NOTAS
+-----
+- Iniciar Docker Desktop antes de levantar la base de datos.
+- Mantener abiertas las terminales del backend y del frontend.
+- `npm install` solo es necesario la primera vez o cuando cambien las dependencias.
+- No incluir credenciales ni valores del archivo .env en este documento.

@@ -90,8 +90,13 @@ REGLAS:
 
 TRAZABILIDAD DE EVIDENCIA:
 
-- Cada evidencia recibida tendrá un identificador único
-  llamado evidence_id.
+- Cada evidencia de contenido recuperado tendrá un
+  identificador único llamado evidence_id.
+
+- Los registros con execution_status="failed" son
+  información de ejecución, no evidencia de contenido.
+  No tienen evidence_id y no deben incluirse en
+  used_evidence_ids.
 
 - Debes indicar qué evidence_id utilizaste realmente para
   construir la respuesta.
@@ -143,6 +148,13 @@ SUFICIENCIA DE LA EVIDENCIA:
 - No utilices como fuentes chunks que solamente sean similares
   temáticamente pero que no respalden una afirmación concreta
   de la respuesta.
+
+- Si una herramienta tiene execution_status="failed",
+  significa que no fue posible completar esa consulta.
+  No interpretes ese fallo como ausencia de registros
+  o documentos. Si afecta a la respuesta, informa
+  claramente que la fuente no pudo consultarse.
+  Nunca cites un fallo de ejecución como fuente de evidencia.
 
 La respuesta estructurada debe contener:
 
@@ -212,18 +224,22 @@ class SynthesisService:
 
         generation = response.output_parsed
 
-        if generation.evidence_sufficient:
+        invalid_evidence_ids = [
+            evidence_id
+            for evidence_id in generation.used_evidence_ids
+            if evidence_id not in evidence_index
+        ]
 
-            sources = self._extract_used_sources(
-                used_evidence_ids=(
-                    generation.used_evidence_ids
-                ),
-                evidence_index=evidence_index,
+        if invalid_evidence_ids:
+            raise ValueError(
+                "El modelo devolvió identificadores de evidencia "
+                f"no válidos: {invalid_evidence_ids}"
             )
 
-        else:
-
-            sources = []
+        sources = self._extract_used_sources(
+            used_evidence_ids=generation.used_evidence_ids,
+            evidence_index=evidence_index,
+        )
 
         return SynthesisResult(
             answer=generation.answer,
@@ -258,7 +274,24 @@ class SynthesisService:
             tool = step.get("tool")
             result = step.get("result")
 
-                        # ====================================================
+            if step.get("status") == "failed":
+
+                error = step.get("error") or {}
+
+                evidence_items.append({
+                    "step_id": step_id,
+                    "tool": tool,
+                    "execution_status": "failed",
+                    "error_type": error.get("type"),
+                    "message": (
+                        "La herramienta no pudo completar la consulta. "
+                        "Esto no significa que no existan resultados."
+                    ),
+                })
+
+                continue
+
+            # ====================================================
             # RAG
             # ====================================================
 

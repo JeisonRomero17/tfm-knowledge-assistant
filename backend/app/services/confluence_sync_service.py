@@ -68,17 +68,21 @@ class ConfluenceSyncService:
 
     def detect_changes(
         self,
+        space: dict | None = None,
+        pages: list[dict] | None = None,
     ) -> dict:
 
         # ====================================================
         # 1. Estado actual de Confluence
         # ====================================================
 
-        space = get_space()
+        if space is None:
+            space = get_space()
 
-        pages = get_pages(
-            space["id"]
-        )
+        if pages is None:
+            pages = get_pages(
+                space["id"]
+            )
 
         remote_pages = {}
 
@@ -676,6 +680,7 @@ class ConfluenceSyncService:
 
     def sync(
         self,
+        allow_deletions: bool = False,
     ) -> dict:
         """
         Ejecuta una sincronización incremental de Confluence.
@@ -692,16 +697,17 @@ class ConfluenceSyncService:
         # 1. Detectar cambios
         # ========================================================
 
-        changes = self.detect_changes()
-
-        # ========================================================
-        # 2. Obtener snapshot actual de Confluence
-        # ========================================================
-
+        # Obtener un único snapshot de Confluence
         space = get_space()
 
         pages = get_pages(
             space["id"]
+        )
+
+        # Detectar cambios utilizando el mismo snapshot
+        changes = self.detect_changes(
+            space=space,
+            pages=pages,
         )
 
         pages_by_id = {
@@ -811,7 +817,11 @@ class ConfluenceSyncService:
         # 5. Páginas eliminadas
         # ========================================================
 
-        for change in changes["deleted"]:
+        for change in (
+            changes["deleted"]
+            if allow_deletions
+            else []
+        ):
 
             page_id = str(
                 change["page_id"]
