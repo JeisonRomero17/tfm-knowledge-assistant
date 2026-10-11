@@ -31,3 +31,39 @@ export async function queryAssistant(
 
   return (await response.json()) as QueryResponse;
 }
+
+
+// Resumen devuelto por la sincronización incremental de Confluence.
+export interface ConfluenceSyncResponse {
+  space: {
+    id: string;
+    key: string;
+    name: string;
+  };
+  summary: {
+    new: number;
+    updated: number;
+    deleted: number;
+    unchanged: number;
+    succeeded: number;
+    failed: number;
+  };
+}
+
+// Ejecuta la sincronización incremental de Confluence.
+export async function syncConfluence(): Promise<ConfluenceSyncResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/confluence/sync`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `No se pudo sincronizar Confluence (HTTP ${response.status}).`
+    );
+  }
+
+  return (await response.json()) as ConfluenceSyncResponse;
+}

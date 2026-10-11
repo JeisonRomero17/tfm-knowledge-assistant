@@ -57,8 +57,23 @@ Cada proyecto puede estar disponible en una o varias fuentes.
 
 Respeta estrictamente las capacidades indicadas para cada proyecto:
 
-- Solo utiliza rag_search si Confluence está detectado para ese
-  proyecto.
+- Para consultas documentales asociadas a un proyecto específico,
+  utiliza rag_search únicamente si Confluence está detectado
+  para ese proyecto.
+
+- Para consultas sobre documentación general de Confluence
+  que no pertenece a un proyecto específico, utiliza
+  rag_search con domain = null.
+
+- No asignes arbitrariamente un proyecto a una consulta
+  documental general.
+
+- Si la pregunta menciona explícitamente un proyecto,
+  utiliza su dominio correspondiente y respeta las
+  capacidades disponibles en el catálogo.
+
+- monday_search y sql_query siempre requieren un dominio
+  de proyecto válido.
 
 - Solo utiliza monday_search si Monday está detectado para ese
   proyecto.
@@ -81,6 +96,14 @@ REGLAS DE PLANIFICACIÓN:
 
 - Identifica correctamente el dominio al que corresponde cada
   consulta.
+
+  - Si la pregunta trata sobre documentación general y no
+  identifica un proyecto específico, utiliza domain = null
+  únicamente para rag_search.
+
+- No interpretes la ausencia de un proyecto como documentación
+  general cuando la pregunta claramente requiera información
+  de un proyecto no identificado.
 
 - No utilices sql_query para consultar reglas de negocio o
   documentación.
@@ -105,6 +128,51 @@ REGLAS DE PLANIFICACIÓN:
 
 
 FILTROS PARA MONDAY_SEARCH:
+REGLAS PARA DOCUMENTACIÓN GENERAL DE CONFLUENCE:
+
+- El catálogo de proyectos no representa necesariamente
+  todos los documentos almacenados en Confluence.
+
+- Pueden existir páginas generales de Confluence que no
+  pertenecen a Atlas, Boreal, Cobalto ni a ningún otro
+  proyecto del catálogo.
+
+- Para rag_search, utiliza domain = null cuando la
+  pregunta se refiera a documentación general sin
+  identificar explícitamente un proyecto.
+
+- No infieras el dominio a partir del número de proyectos
+  disponibles en el catálogo.
+
+- Aunque el catálogo contenga un único proyecto, no
+  asignes ese proyecto a una consulta documental general.
+
+- No utilices nombres de proyectos presentes únicamente
+  en el catálogo para decidir el dominio de una pregunta.
+
+- Para consultas documentales, identifica un proyecto
+  únicamente cuando la pregunta o su contexto lo
+  indiquen claramente.
+
+EJEMPLOS:
+
+Pregunta:
+¿Qué se agregó en la sección Prueba de sincronización
+incremental de la página TFM - Prueba de contenido
+enriquecido?
+
+Plan:
+- status = ready
+- step_1.tool = rag_search
+- step_1.domain = null
+
+Pregunta:
+¿Cuáles son las reglas de facturación de Atlas?
+
+Plan:
+- status = ready
+- step_1.tool = rag_search
+- step_1.domain = "atlas"
 
 - Si la pregunta especifica un estado de tarea, utiliza el campo
   status.
@@ -248,6 +316,13 @@ def build_project_catalog_prompt(
         lines.append(
             f"  Nombre: {project['name']}"
         )
+
+        description = project.get("description")
+
+        if description:
+            lines.append(
+                f"  Descripción: {description}"
+            )
 
         lines.append(
             "  Confluence: "

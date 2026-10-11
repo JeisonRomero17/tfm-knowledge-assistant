@@ -399,6 +399,14 @@ class ProjectCatalogService:
                 "project_id": key,
                 "name": name,
 
+                # Descripción semántica del proyecto, cuando
+                # está configurada en el Schema Registry.
+                "description": (
+                    sql.get("description")
+                    if sql
+                    else None
+                ),
+
                 "confluence": {
                     "detected": (
                         confluence

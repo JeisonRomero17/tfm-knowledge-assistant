@@ -14,7 +14,7 @@ PlanStatus = Literal[
     "missing_capability",
 ]
 
-DomainName = str
+DomainName = str | None
 
 
 class PlanStep(BaseModel):
@@ -31,8 +31,12 @@ class PlanStep(BaseModel):
     domain: DomainName = Field(
         description=(
             "Identificador dinámico del proyecto o dominio "
-            "al que corresponde la consulta, por ejemplo "
-            "atlas, boreal, cobalto u orion."
+            "al que corresponde la consulta. "
+            "Para rag_search, utilizar null cuando la pregunta "
+            "trate sobre documentación general de Confluence "
+            "que no pertenece a un proyecto específico. "
+            "Para monday_search y sql_query, debe indicarse "
+            "un proyecto válido del catálogo."
         )
     )
 

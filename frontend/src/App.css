@@ -639,3 +639,314 @@
     cursor: pointer;
   }
 }
+
+/* Botón de sincronización de Confluence */
+
+.confluence-sync-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  width: 100%;
+  min-height: 40px;
+  padding: 10px 12px;
+
+  border: 1px solid #60a5fa;
+  border-radius: 8px;
+
+  background: #1d4ed8;
+  color: #ffffff;
+
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.confluence-sync-button:hover:not(:disabled) {
+  background: #2563eb;
+  border-color: #93c5fd;
+}
+
+.confluence-sync-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Mensaje de resultado de la sincronización */
+
+.confluence-sync-message {
+  padding: 12px;
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  border-radius: 8px;
+
+  background: rgba(255, 255, 255, 0.08);
+  color: #dbeafe;
+
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   SINCRONIZACIÓN DE CONFLUENCE
+   ========================================================= */
+
+/* Fondo que bloquea la aplicación durante la sincronización */
+.sync-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+/* Tarjeta de carga centrada */
+.sync-loading-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 40px 32px;
+
+  border: 1px solid #dbeafe;
+  border-radius: 20px;
+  background: #ffffff;
+
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+  text-align: center;
+}
+
+.sync-hourglass {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  height: 100px;
+  margin-bottom: 18px;
+
+  font-size: 70px;
+  transform-origin: center;
+
+  animation: sync-hourglass-rotate 2.4s ease-in-out infinite;
+}
+
+/* El reloj de arena gira y vuelve a su posición inicial */
+@keyframes sync-hourglass-rotate {
+  0%, 35% {
+    transform: rotate(0deg);
+  }
+
+  50%, 85% {
+    transform: rotate(180deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.sync-loading-card h2 {
+  margin: 0 0 12px;
+  color: #172554;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.sync-loading-card p {
+  margin: 0 0 18px;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.sync-loading-card > span {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* =========================================================
+   POPUP DE RESULTADOS
+   ========================================================= */
+
+.sync-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2001;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(3px);
+}
+
+.sync-modal {
+  width: 100%;
+  max-width: 440px;
+  padding: 32px;
+
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.25);
+
+  text-align: center;
+}
+
+.sync-modal-icon {
+  margin-bottom: 12px;
+  font-size: 44px;
+}
+
+.sync-modal h2 {
+  margin: 0 0 12px;
+  color: #172554;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.sync-modal-description {
+  margin: 0 0 24px;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.sync-results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.sync-result-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  padding: 18px 12px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.sync-result-item strong {
+  color: #1d4ed8;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.sync-result-item span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.sync-modal-error {
+  margin: 16px 0 24px;
+  padding: 14px;
+
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #b91c1c;
+
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.sync-modal-close {
+  width: 100%;
+  min-height: 46px;
+
+  border: none;
+  border-radius: 10px;
+
+  background: #2563eb;
+  color: #ffffff;
+
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  transition: background 0.2s;
+}
+
+.sync-modal-close:hover {
+  background: #1d4ed8;
+}
+
+.sync-modal-close:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+/* Adaptación a pantallas pequeñas */
+@media (max-width: 600px) {
+  .sync-loading-card,
+  .sync-modal {
+    padding: 28px 20px;
+  }
+
+  .sync-loading-card h2,
+  .sync-modal h2 {
+    font-size: 19px;
+  }
+
+  .sync-hourglass {
+    font-size: 56px;
+  }
+}
+
+/* Respeta la preferencia de reducir animaciones */
+@media (prefers-reduced-motion: reduce) {
+  .sync-hourglass {
+    animation: none;
+  }
+}
+
+/* =========================================================
+   COLORES DE LOS RESULTADOS DE SINCRONIZACIÓN
+   ========================================================= */
+
+/* Páginas nuevas y actualizadas */
+.sync-result-item:nth-child(1),
+.sync-result-item:nth-child(2) {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.sync-result-item:nth-child(1) strong,
+.sync-result-item:nth-child(2) strong {
+  color: #15803d;
+}
+
+/* Páginas sin cambios */
+.sync-result-item:nth-child(3) {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.sync-result-item:nth-child(3) strong {
+  color: #475569;
+}
+
+/* Errores */
+.sync-result-item:nth-child(4) {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.sync-result-item:nth-child(4) strong {
+  color: #dc2626;
+}

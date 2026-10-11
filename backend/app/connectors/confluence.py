@@ -336,18 +336,32 @@ def build_page_path(ancestors, page_title):
 def build_page_url(page):
     """
     Construye la URL navegable de una página de Confluence
-    a partir del enlace relativo devuelto por la API.
+    utilizando el enlace devuelto por la API.
+
+    Soporta enlaces absolutos y rutas relativas,
+    evitando duplicar el segmento /wiki.
     """
 
-    webui = page.get(
-        "_links",
-        {},
-    ).get("webui")
+    webui = page.get("_links", {}).get("webui")
 
     if not webui:
         return None
 
-    return f"{CONFLUENCE_BASE_URL}{webui}"
+    # Si Confluence devuelve una URL absoluta,
+    # la conservamos directamente.
+    if webui.startswith(("https://", "http://")):
+        return webui
+
+    # Normalizamos la URL base y la ruta relativa.
+    base_url = CONFLUENCE_BASE_URL.rstrip("/")
+    relative_path = "/" + webui.lstrip("/")
+
+    # Las rutas navegables de Confluence Cloud
+    # deben incluir el contexto /wiki.
+    if not relative_path.startswith("/wiki/"):
+        relative_path = "/wiki" + relative_path
+
+    return base_url + relative_path
 
 def get_page_labels(page_id):
     """

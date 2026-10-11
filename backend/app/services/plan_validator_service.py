@@ -57,6 +57,27 @@ class PlanValidatorService:
 
         for step in plan.steps:
 
+            # Las consultas documentales generales pueden
+            # ejecutarse sin un dominio de proyecto.
+            if step.domain is None:
+
+                if step.tool == "rag_search":
+                    continue
+
+                issues.append({
+                    "step_id": step.step_id,
+                    "domain": None,
+                    "tool": step.tool,
+                    "type": "missing_domain",
+                    "capability": TOOL_CAPABILITIES.get(step.tool),
+                    "message": (
+                        f"La herramienta '{step.tool}' requiere "
+                        "un dominio de proyecto válido."
+                    ),
+                })
+
+                continue
+
             project_key = normalize_project_key(
                 step.domain
             )

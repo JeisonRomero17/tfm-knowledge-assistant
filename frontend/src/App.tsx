@@ -1,6 +1,10 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { queryAssistant } from "./services/api";
+import {
+  queryAssistant,
+  syncConfluence,
+  type ConfluenceSyncResponse,
+} from "./services/api";
 import type { QueryResponse } from "./types/api";
 import SourceList from "./components/SourceList";
 import ReactMarkdown from 'react-markdown'
@@ -18,11 +22,64 @@ function App() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  // Controla si hay una sincronización de Confluence en ejecución.
+  const [syncingConfluence, setSyncingConfluence] = useState(false);
+
+  // Guarda el resultado de la última sincronización.
+  const [syncResult, setSyncResult] =
+    useState<ConfluenceSyncResponse | null>(null);
+
+  // Guarda un posible error de sincronización.
+  const [syncError, setSyncError] = useState("");
+
+  // Controla la ventana emergente de resultados.
+  const [showSyncModal, setShowSyncModal] = useState(false);
   const latestQuestionRef = useRef<HTMLElement | null>(null);
   const messagesContainerRef = useRef<HTMLElement | null>(null);
   const [scrollSpacerHeight, setScrollSpacerHeight] = useState(0);
 
-    useEffect(() => {
+  // Referencia al botón que inicia la sincronización.
+  const syncButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Referencia al botón que cierra el popup.
+  const syncCloseButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Referencia al campo donde el usuario escribe su pregunta.
+  const questionInputRef = useRef<HTMLInputElement>(null);
+
+  // Controla el teclado y el foco mientras el popup está abierto.
+  useEffect(() => {
+    if (!showSyncModal) return;
+
+    // Coloca el foco en el botón "Cerrar" al abrir el popup.
+    syncCloseButtonRef.current?.focus();
+
+    function handleModalKeyDown(event: KeyboardEvent) {
+      // Permite cerrar el popup presionando Escape.
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setShowSyncModal(false);
+        return;
+      }
+
+      // Impide que Tab lleve el foco fuera del popup.
+      if (event.key === "Tab") {
+        event.preventDefault();
+        syncCloseButtonRef.current?.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleModalKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleModalKeyDown);
+
+      // Al cerrar el popup, prepara el chat para una nueva pregunta.
+      questionInputRef.current?.focus();
+    };
+  }, [showSyncModal]);
+
+  useEffect(() => {
     if (!loading) return;
 
     const container = messagesContainerRef.current;
@@ -64,15 +121,45 @@ function App() {
     observer.observe(container);
 
     return () => observer.disconnect();
-    }, [loading]);
+  }, [loading]);
 
+  async function handleConfluenceSync() {
+    // Evita ejecutar la sincronización mientras existe
+    // otra operación en curso.
+    if (syncingConfluence || loading) return;
 
+    setSyncingConfluence(true);
+    setSyncResult(null);
+    setSyncError("");
+    setShowSyncModal(false);
+
+    try {
+      // Ejecuta la sincronización incremental.
+      const result = await syncConfluence();
+
+      // Guarda la respuesta completa del backend.
+      setSyncResult(result);
+
+    } catch (error) {
+      setSyncError(
+        error instanceof Error
+          ? error.message
+          : "Ocurrió un error al sincronizar Confluence."
+      );
+
+    } finally {
+      // Oculta el reloj de arena y presenta el resultado.
+      setSyncingConfluence(false);
+      setShowSyncModal(true);
+    }
+  }
+  
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const text = question.trim();
 
-    if (!text || loading) return;
+    if (!text || loading || syncingConfluence) return;
 
     setMessages((previous) => [
       ...previous,
@@ -154,17 +241,31 @@ function App() {
             setScrollSpacerHeight(0);
             setSidebarOpen(false);
             }}
-          disabled={loading}
+          disabled={loading || syncingConfluence}
         >
           + Nueva conversación
         </button>
 
         <div className="sidebar-section">
           <h3>Fuentes de conocimiento</h3>
+
           <p>📄 Confluence</p>
-          <p>📋 Monday</p>
-          <p>🗄️ PostgreSQL</p>
-        </div>
+
+          <button
+            ref={syncButtonRef}
+            type="button"
+            className="confluence-sync-button"
+            onClick={handleConfluenceSync}
+            disabled={syncingConfluence || loading}
+          >
+            {syncingConfluence
+              ? "⏳ Sincronizando..."
+              : "🔄 Sincronizar Confluence"}
+          </button>
+
+        <p>📋 Monday</p>
+        <p>🗄️ PostgreSQL</p>
+      </div>
       </aside>
 
       <main className="chat">
@@ -266,17 +367,121 @@ function App() {
 
         <form className="chat-form" onSubmit={handleSubmit}>
           <input
+            ref={questionInputRef}
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
-            placeholder="Escribe tu pregunta..."
-            disabled={loading}
+            placeholder={
+              syncingConfluence
+                ? "Sincronización en curso..."
+                : "Escribe tu pregunta..."
+            }
+            disabled={loading || syncingConfluence}
           />
 
-          <button type="submit" disabled={loading || !question.trim()}>
+          <button
+            type="submit"
+            disabled={loading || syncingConfluence || !question.trim()}
+          >
             Enviar
           </button>
         </form>
-      </main>
+            </main>
+
+      {/* Pantalla de carga durante la sincronización */}
+      {syncingConfluence && (
+        <div
+          className="sync-overlay"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="sync-loading-card">
+            <div className="sync-hourglass" aria-hidden="true">
+              ⏳
+            </div>
+
+            <h2>Sincronizando Confluence</h2>
+
+            <p>
+              Estamos verificando los documentos y
+              actualizando el índice de conocimiento.
+            </p>
+
+            <span>
+              Por favor, espera a que termine el proceso.
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Ventana emergente con el resultado */}
+      {showSyncModal && (
+        <div className="sync-modal-backdrop">
+          <div
+            className="sync-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="sync-modal-title"
+          >
+            <div className="sync-modal-icon">
+              {syncError || (syncResult?.summary.failed ?? 0) > 0
+                ? "⚠️"
+                : "✅"}
+            </div>
+
+            <h2 id="sync-modal-title">
+              {syncError
+                ? "Error de sincronización"
+                : (syncResult?.summary.failed ?? 0) > 0
+                  ? "Sincronización con errores"
+                  : "Sincronización finalizada"}
+            </h2>
+
+            {syncError ? (
+              <p className="sync-modal-error">
+                {syncError}
+              </p>
+            ) : syncResult ? (
+              <>
+                <p className="sync-modal-description">
+                  Espacio: {syncResult.space.name}
+                </p>
+
+                <div className="sync-results-grid">
+                  <div className="sync-result-item">
+                    <strong>{syncResult.summary.new}</strong>
+                    <span>Nuevas</span>
+                  </div>
+
+                  <div className="sync-result-item">
+                    <strong>{syncResult.summary.updated}</strong>
+                    <span>Actualizadas</span>
+                  </div>
+
+                  <div className="sync-result-item">
+                    <strong>{syncResult.summary.unchanged}</strong>
+                    <span>Sin cambios</span>
+                  </div>
+
+                  <div className="sync-result-item">
+                    <strong>{syncResult.summary.failed}</strong>
+                    <span>Errores</span>
+                  </div>
+                </div>
+              </>
+            ) : null}
+
+            <button
+              ref={syncCloseButtonRef}
+              type="button"
+              className="sync-modal-close"
+              onClick={() => setShowSyncModal(false)}
+            >
+              Cerrar
+            </button>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
