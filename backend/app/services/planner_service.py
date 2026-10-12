@@ -11,6 +11,8 @@ from backend.app.services.project_catalog_service import (
     ProjectCatalogService,
 )
 
+from backend.app.services.monday_service import MondayService
+
 load_dotenv()
 
 
@@ -127,7 +129,6 @@ REGLAS DE PLANIFICACIÓN:
 - Divide una pregunta compleja en subconsultas cuando sea necesario.
 
 
-FILTROS PARA MONDAY_SEARCH:
 REGLAS PARA DOCUMENTACIÓN GENERAL DE CONFLUENCE:
 
 - El catálogo de proyectos no representa necesariamente
@@ -174,65 +175,93 @@ Plan:
 - step_1.tool = rag_search
 - step_1.domain = "atlas"
 
-- Si la pregunta especifica un estado de tarea, utiliza el campo
-  status.
 
-- Los valores habituales de status son:
-  No iniciado
-  En curso
-  Bloqueado
-  Listo
+FILTROS ESTRUCTURADOS PARA MONDAY_SEARCH:
 
-- Si la pregunta especifica una prioridad, utiliza el campo
-  priority.
+- Utiliza el campo filters para representar los filtros
+  solicitados por el usuario sobre columnas de Monday.
 
-- Los valores habituales de priority son:
-  Baja
-  Media
-  Alta
-  Crítica
+- Cada filtro debe contener:
+  column_name: nombre exacto de la columna identificada
+  en la metadata dinámica del tablero.
+  requested_term: expresión original del usuario que
+  representa el valor o concepto que desea filtrar.
 
-- Si la pregunta especifica un grupo del tablero, utiliza el campo
-  group.
+- Utiliza únicamente columnas existentes en la metadata
+  del proyecto correspondiente.
 
-- La query de monday_search debe contener únicamente el tema,
-  tarea o concepto específico que se desea buscar.
+- No inventes columnas, etiquetas ni identificadores.
 
-- No incluyas en query filtros que ya puedan expresarse mediante
-  status, priority o group.
+- No sustituyas conceptos empresariales por etiquetas
+  de Monday basándote únicamente en tu interpretación.
 
-- Si la pregunta solo solicita tareas mediante filtros
-  estructurados y no contiene un tema específico de búsqueda,
+- Por ejemplo, expresiones como "no terminadas",
+  "pendientes de cierre" o "sin completar" deben
+  conservarse como requested_term.
+
+- Si el usuario menciona una etiqueta literal existente,
+  conserva también su expresión en requested_term.
+
+- Cuando una pregunta contenga varios filtros, genera
+  un elemento independiente dentro de filters para cada
+  columna y condición solicitada.
+
+- No elimines filtros que ya hayas identificado.
+
+- Los campos heredados status, priority y group deben
+  establecerse en null para los nuevos planes de Monday.
+  Los filtros se representarán mediante filters.
+
+- Para rag_search y sql_query, filters debe ser [].
+
+- La query de monday_search debe contener únicamente
+  el tema específico que se desea buscar.
+
+- No incluyas en query condiciones ya representadas
+  mediante filters.
+
+- Si la pregunta solo contiene filtros estructurados,
   query debe ser null.
 
-- Para herramientas distintas de monday_search, los campos
-  status, priority y group deben ser null.
+- Si una expresión no puede asociarse con seguridad
+  a una columna disponible, no inventes la asociación.
+  No conviertas esa expresión en un filtro ejecutable.
 
-EJEMPLOS DE MONDAY_SEARCH:
+- Tu responsabilidad es identificar la intención
+  del usuario, no decidir si una interpretación
+  empresarial es correcta.
+
+- El backend resolverá posteriormente las etiquetas
+  y los conceptos de negocio utilizando metadata
+  técnica y reglas empresariales aprobadas.
+
+EJEMPLO CONCEPTUAL:
 
 Pregunta:
-¿Qué tareas de Boreal están actualmente en curso?
+¿Qué tareas de un proyecto tienen prioridad alta
+y no están terminadas?
 
-Configuración:
+Si la metadata del proyecto contiene columnas
+denominadas "Prioridad" y "Estado", genera:
+
 query = null
-status = "En curso"
+status = null
+priority = null
+group = null
+filters = [
+  {
+    "column_name": "Prioridad",
+    "requested_term": "alta"
+  },
+  {
+    "column_name": "Estado",
+    "requested_term": "no están terminadas"
+  }
+]
 
-Pregunta:
-¿Qué tareas de Boreal de prioridad Alta están bloqueadas?
-
-Configuración:
-query = null
-status = "Bloqueado"
-priority = "Alta"
-
-Pregunta:
-¿Qué tareas relacionadas con integración WMS de Boreal están
-en curso?
-
-Configuración:
-query = "integración WMS"
-status = "En curso"
-
+Los nombres "Prioridad" y "Estado" son únicamente
+ilustrativos. Debes utilizar los nombres reales
+de las columnas del tablero consultado.
 
 DEPENDENCIAS ENTRE PASOS:
 
@@ -355,26 +384,126 @@ def build_project_catalog_prompt(
 
     return "\n".join(lines)
 
+
+def build_monday_metadata_prompt(
+    metadata_by_project: dict[str, dict],
+) -> str:
+    """
+    Construye el contexto técnico de Monday para el Planner.
+
+    Recibe metadata previamente recuperada por el backend.
+    No consulta Monday ni interpreta reglas empresariales.
+    """
+
+    lines = [
+        "METADATA DINÁMICA DE MONDAY:",
+        "",
+        "Las columnas y etiquetas siguientes provienen "
+        "de la configuración real de cada tablero.",
+        "",
+        "No inventes columnas ni etiquetas.",
+        "No interpretes etiquetas como conceptos de negocio "
+        "sin una regla aprobada.",
+        "Conserva la expresión original del usuario "
+        "cuando requiera resolución semántica.",
+        "",
+    ]
+
+    for project, metadata in metadata_by_project.items():
+        lines.append(f"Proyecto: {project}")
+        lines.append(
+            f"Tablero: {metadata.get('board_name', '')}"
+        )
+
+        for column in metadata.get("columns", []):
+            column_name = column.get("name", "")
+            column_id = column.get("id", "")
+            column_type = column.get("type", "")
+
+            lines.append(
+                f"- Columna: {column_name} "
+                f"(id={column_id}, tipo={column_type})"
+            )
+
+            # Mostrar las etiquetas configuradas,
+            # sin inferir su significado empresarial.
+            for label in column.get("labels", []):
+                lines.append(
+                    f"  - Etiqueta: {label.get('name', '')} "
+                    f"(id={label.get('id', '')})"
+                )
+
+        lines.append("")
+
+    return "\n".join(lines)
+
 class PlannerService:
 
     def __init__(self):
 
-        api_key = os.getenv("OPENAI_API_KEY")
+      api_key = os.getenv("OPENAI_API_KEY")
 
-        if not api_key:
-            raise ValueError(
-                "OPENAI_API_KEY no está configurada."
-            )
+      if not api_key:
+          raise ValueError(
+              "OPENAI_API_KEY no está configurada."
+          )
 
-        self.client = OpenAI(
-            api_key=api_key
-        )
+      self.client = OpenAI(
+          api_key=api_key
+      )
 
-        self.model = "gpt-5.4-mini"
+      self.model = "gpt-5.4-mini"
 
-        self.project_catalog_service = (
-          ProjectCatalogService()
-        )
+      self.project_catalog_service = (
+        ProjectCatalogService()
+      )
+
+      self.monday_service = MondayService()
+
+    
+    def get_monday_metadata_context(
+      self,
+      catalog: dict[str, dict],
+    ) -> dict[str, dict]:
+      """
+      Recupera la metadata de los tableros Monday
+      disponibles en el catálogo actual.
+
+      Reutiliza los board_id ya descubiertos,
+      evitando volver a listar todos los tableros.
+      """
+
+      metadata_by_project = {}
+
+      for project_id, project in catalog.items():
+
+          monday = project.get("monday", {})
+
+          if not monday.get("detected"):
+              continue
+
+          board_id = monday.get("board_id")
+
+          if not board_id:
+              continue
+
+          # Obtener las columnas y etiquetas reales
+          # utilizando el ID descubierto en el catálogo.
+          metadata = self.monday_service.get_board_metadata(
+              str(board_id)
+          )
+
+          # Verificar que la respuesta corresponda
+          # al tablero solicitado.
+          if str(metadata.get("board_id")) != str(board_id):
+              raise ValueError(
+                  "La metadata de Monday no corresponde "
+                  f"al tablero del proyecto '{project_id}'."
+              )
+
+          metadata_by_project[project_id] = metadata
+
+      return metadata_by_project
 
     def plan(
       self,
@@ -387,14 +516,29 @@ class PlannerService:
       if catalog is None:
           catalog = self.project_catalog_service.get_catalog()
 
+      
       catalog_prompt = build_project_catalog_prompt(
           catalog
       )
 
+      # Recuperar metadata real de los tableros Monday
+      # presentes en el catálogo.
+      monday_metadata = self.get_monday_metadata_context(
+          catalog
+      )
+
+      monday_prompt = build_monday_metadata_prompt(
+          monday_metadata
+      )
+
+      # El Planner recibe el catálogo de proyectos
+      # y la estructura técnica de Monday.
       system_prompt = (
           PLANNER_SYSTEM_PROMPT
           + "\n\n"
           + catalog_prompt
+          + "\n\n"
+          + monday_prompt
       )
 
       response = self.client.responses.parse(

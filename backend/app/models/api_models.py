@@ -11,6 +11,7 @@ QueryStatus = Literal[
     "success",
     "missing_capability",
     "failed",
+    "confirmation_required",
 ]
 
 
@@ -25,6 +26,11 @@ class QueryRequest(BaseModel):
             "Pregunta en lenguaje natural que debe resolver "
             "el asistente."
         ),
+    )
+
+    conversation_id: str | None = Field(
+        default=None,
+        min_length=1,
     )
 
 
@@ -53,3 +59,8 @@ class QueryResponse(BaseModel):
     )
 
     error: dict[str, Any] | None = None
+
+    conversation_id: str | None = None
+
+    request_id: str | None = None
+    project: str | None = None

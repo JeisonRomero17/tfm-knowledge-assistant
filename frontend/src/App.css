@@ -950,3 +950,130 @@
 .sync-result-item:nth-child(4) strong {
   color: #dc2626;
 }
+
+
+/* Confirmación de interpretaciones de Monday */
+
+.monday-confirmation {
+  margin-top: 16px;
+  padding: 20px;
+  border: 1px solid #bfdbfe;
+  border-radius: 14px;
+  background: #f8fbff;
+}
+
+.monday-confirmation h3 {
+  margin: 0 0 12px;
+  color: #172554;
+  font-size: 16px;
+}
+
+.monday-confirmation > p {
+  margin: 10px 0;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.monday-confirmation-column {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 18px 0 12px;
+}
+
+.monday-confirmation-column strong {
+  color: #1e40af;
+  font-size: 14px;
+}
+
+.monday-confirmation-column span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.monday-confirmation-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.monday-confirmation-options legend {
+  padding: 0 6px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.monday-confirmation-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.monday-confirmation-option:hover {
+  background: #eff6ff;
+}
+
+.monday-confirmation-option input {
+  width: 17px;
+  height: 17px;
+  accent-color: #2563eb;
+}
+
+.monday-confirmation-option span {
+  flex: 1;
+  font-size: 14px;
+}
+
+.monday-confirmation-option small {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 11px;
+}
+
+.monday-confirmation-button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 16px;
+  border: none;
+  border-radius: 9px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.monday-confirmation-button:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.monday-confirmation-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.monday-confirmation-error {
+  color: #b91c1c !important;
+}
+
+.monday-confirmation-success {
+  color: #15803d !important;
+  font-weight: 600;
+}
+
+.monday-confirmation-note {
+  margin-top: 14px !important;
+  color: #64748b !important;
+  font-size: 12px !important;
+}

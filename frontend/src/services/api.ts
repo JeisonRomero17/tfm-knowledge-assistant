@@ -67,3 +67,118 @@ export async function syncConfluence(): Promise<ConfluenceSyncResponse> {
 
   return (await response.json()) as ConfluenceSyncResponse;
 }
+
+
+/**
+ * Opción de una columna status de Monday.
+ * Los valores provienen dinámicamente del backend.
+ */
+export interface MondayConfirmationOption {
+  id: string;
+  name: string;
+  suggested: boolean;
+}
+
+/**
+ * Información que React necesita para mostrar
+ * una solicitud de confirmación pendiente.
+ */
+export interface MondayPendingConfirmation {
+  request_id: string;
+  status: "confirmation_required";
+  project: string;
+  original_question: string;
+  requested_term: string;
+  column: {
+    id: string;
+    name: string;
+    type: string;
+  };
+  options: MondayConfirmationOption[];
+  expires_at: string;
+}
+
+/**
+ * Resultado devuelto cuando el usuario confirma
+ * o corrige los estados seleccionados.
+ */
+export interface MondayConfirmationResult {
+  status: "confirmed";
+  request_id: string;
+  project: string;
+  original_question: string;
+  confirmed_selection: {
+    status: string;
+    column_id: string;
+    column_name: string;
+    label_ids: string[];
+    label_names: string[];
+  };
+  query_plan: Record<string, unknown>;
+}
+
+/**
+ * Obtiene una solicitud de confirmación.
+ *
+ * El backend devuelve las opciones de Monday,
+ * pero mantiene el plan interno en PostgreSQL.
+ */
+export async function getMondayPendingConfirmation(
+  requestId: string,
+  conversationId: string,
+): Promise<MondayPendingConfirmation> {
+  const params = new URLSearchParams({
+    conversation_id: conversationId,
+  });
+
+  const response = await fetch(
+    `${API_BASE_URL}/api/monday/pending/${encodeURIComponent(requestId)}?${params.toString()}`,
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `No se pudo recuperar la confirmación (HTTP ${response.status}).`,
+    );
+  }
+
+  return (await response.json()) as MondayPendingConfirmation;
+}
+
+/**
+ * Envía los estados seleccionados explícitamente
+ * por el usuario.
+ *
+ * No modifica reglas empresariales permanentes.
+ * Todavía no ejecuta la consulta original.
+ */
+export async function confirmMondayPendingQuery(
+  requestId: string,
+  conversationId: string,
+  labelIds: string[],
+): Promise<MondayConfirmationResult> {
+  if (labelIds.length === 0) {
+    throw new Error("Debes seleccionar al menos un estado.");
+  }
+
+  const response = await fetch(
+    `${API_BASE_URL}/api/monday/pending/${encodeURIComponent(requestId)}/confirm`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        conversation_id: conversationId,
+        label_ids: labelIds,
+      }),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `No se pudo confirmar la selección (HTTP ${response.status}).`,
+    );
+  }
+
+  return (await response.json()) as MondayConfirmationResult;
+}

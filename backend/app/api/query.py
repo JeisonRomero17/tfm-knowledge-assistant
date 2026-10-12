@@ -1,6 +1,6 @@
 import logging
 import time
-
+from uuid import uuid4
 from fastapi import APIRouter, HTTPException, Request
 
 from backend.app.models.api_models import (
@@ -38,9 +38,17 @@ def query(
             "[API] Iniciando Orchestrator..."
         )
 
+        # Reutilizar la conversación o generar un identificador nuevo.
+        conversation_id = payload.conversation_id or str(uuid4())
+
+        # Enviar la pregunta y la conversación al orquestador.
         result = orchestrator.ask(
-            payload.question.strip()
+            payload.question.strip(),
+            conversation_id=conversation_id,
         )
+
+        # Incorporar el identificador a la respuesta.
+        result["conversation_id"] = conversation_id
 
         logger.warning(
             "[API] Orchestrator terminó. Status=%s, tiempo=%.2fs",

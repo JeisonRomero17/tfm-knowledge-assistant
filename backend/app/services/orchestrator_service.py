@@ -36,6 +36,21 @@ from backend.app.services.project_catalog_service import (
     ProjectCatalogService,
 )
 
+from backend.app.services.monday_semantic_context_service import (
+    MondaySemanticContextService,
+)
+from backend.app.services.monday_plan_filter_service import (
+    resolve_monday_plan_filters,
+)
+
+from backend.app.services.monday_pending_payload_service import (
+    build_monday_pending_payload,
+)
+
+from backend.app.repositories.monday_pending_queries_repository import (
+    create_pending_query,
+)
+
 import logging
 import time
 
@@ -55,6 +70,7 @@ class OrchestratorService:
     def ask(
         self,
         question: str,
+        conversation_id: str | None = None,
     ) -> dict:
         start_time = time.perf_counter()
         logger.warning("[ORCH] Iniciando Planner...")
@@ -124,6 +140,83 @@ class OrchestratorService:
                 "status": "missing_capability",
                 "error": None,
             }
+
+        
+        # ====================================================
+        # Detectar filtros Monday que requieren confirmación.
+        # Esta revisión ocurre ANTES de ejecutar herramientas.
+        # ====================================================
+
+        for step in plan.steps:
+
+            if step.tool != "monday_search" or not step.filters:
+                continue
+
+            project = catalog.get(step.domain)
+
+            if project is None:
+                continue
+
+            board_id = project["monday"]["board_id"]
+
+            context = (
+                MondaySemanticContextService()
+                .get_project_context(step.domain)
+            )
+
+            # Verificar que el tablero coincida con el catálogo.
+            if str(context["board_id"]) != str(board_id):
+                raise ValueError(
+                    "El tablero de Monday no coincide "
+                    "con el catálogo del proyecto."
+                )
+
+            resolution = resolve_monday_plan_filters(
+                context=context,
+                filters=step.filters,
+            )
+
+            if resolution["status"] == "clarification_required":
+
+                # El endpoint ya genera un conversation_id,
+                # pero mantenemos una validación defensiva.
+                if not conversation_id:
+                    raise ValueError(
+                        "Se requiere conversation_id "
+                        "para crear una confirmación."
+                    )
+
+                pending = self._create_monday_pending(
+                    step=step,
+                    board_id=str(board_id),
+                    original_plan=plan.model_dump(),
+                    original_question=question,
+                    conversation_id=conversation_id,
+                )
+
+                # Detener toda la ejecución hasta que
+                # el usuario confirme las etiquetas.
+                return {
+                    "question": question,
+                    "status": "confirmation_required",
+                    "answer": (
+                        "Necesito que confirmes qué estados "
+                        "deseas incluir en la consulta."
+                    ),
+                    "sources": [],
+                    "evidence_sufficient": None,
+                    "error": None,
+                    "conversation_id": conversation_id,
+                    "request_id": pending["request_id"],
+                    "project": pending["project"],
+                }
+
+            # Las consultas con filtros estructurados
+            # que aún no tienen ejecución integrada
+            # permanecen bloqueadas en _execute_monday().
+
+        # Continúa aquí el flujo original del orquestador.
+
 
         # 3. Aquí almacenaremos los resultados
         #    de cada step_id.
@@ -435,12 +528,63 @@ class OrchestratorService:
             domain=step.domain,
         )
 
+    
     def _execute_monday(
         self,
         step,
         board_id: str | None = None,
     ):
+        # Protección temporal:
+        # El buscador antiguo no interpreta los filtros
+        # estructurados generados por el Planner.
+        #
+        # Hasta integrar la resolución semántica,
+        # bloqueamos estas consultas para evitar
+        # resultados incorrectos o incompletos.
+        
+        if step.filters:
+            # Obtener metadata y reglas semánticas del proyecto.
+            context = (
+                MondaySemanticContextService()
+                .get_project_context(step.domain)
+            )
 
+            # Verificar que estamos trabajando con el tablero
+            # que identificó el catálogo del orquestador.
+            if (
+                board_id is None
+                or str(context["board_id"]) != str(board_id)
+            ):
+                raise ValueError(
+                    "El tablero de Monday no coincide "
+                    "con el catálogo del proyecto."
+                )
+
+            # Resolver todos los filtros estructurados.
+            resolution = resolve_monday_plan_filters(
+                context=context,
+                filters=step.filters,
+            )
+
+            # Todavía no ejecutamos consultas estructuradas.
+            # En el siguiente paso conectaremos los filtros
+            # resueltos con el buscador correspondiente.
+            if resolution["can_execute"]:
+                raise ValueError(
+                    "Los filtros estructurados fueron resueltos, "
+                    "pero su ejecución aún no está integrada."
+                )
+
+            # Las consultas ambiguas deben detenerse hasta
+            # que el usuario confirme su interpretación.
+            raise ValueError(
+                "La consulta requiere resolución adicional "
+                f"de filtros Monday: {resolution['status']}."
+            )
+
+
+        # Mantener el comportamiento anterior únicamente
+        # para consultas sin filtros estructurados.
         return self.monday_service.search(
             query=step.query,
             project=step.domain,
@@ -450,6 +594,7 @@ class OrchestratorService:
             top_k=5,
             board_id=board_id,
         )
+
 
     def _execute_sql(
         self,
@@ -596,3 +741,106 @@ class OrchestratorService:
         return "\n\n".join(
             messages
         )
+
+    
+    def _prepare_monday_pending(
+        self,
+        step,
+        board_id: str,
+        original_plan: dict,
+    ) -> dict:
+        """
+        Prepara una confirmación para filtros ambiguos de Monday.
+
+        Conserva el plan original y los filtros resueltos.
+        No ejecuta consultas ni escribe en PostgreSQL.
+        """
+
+        # Obtener el contexto real del proyecto.
+        context = (
+            MondaySemanticContextService()
+            .get_project_context(step.domain)
+        )
+
+        # Evitar preparar una confirmación para otro tablero.
+        if str(context["board_id"]) != str(board_id):
+            raise ValueError(
+                "El tablero de Monday no coincide "
+                "con el catálogo del proyecto."
+            )
+
+        # Resolver todos los filtros del Planner.
+        resolution = resolve_monday_plan_filters(
+            context=context,
+            filters=step.filters,
+        )
+
+        # Este método solamente prepara solicitudes
+        # que necesitan aclaración del usuario.
+        if resolution["status"] != "clarification_required":
+            raise ValueError(
+                "La consulta no requiere una aclaración "
+                "compatible con este flujo."
+            )
+
+        # Construir el payload reutilizando el servicio
+        # que ya validamos anteriormente.
+        payload = build_monday_pending_payload(
+            original_plan=original_plan,
+            filter_result=resolution,
+            context=context,
+        )
+
+        return {
+            "status": "confirmation_required",
+            "project": step.domain,
+            "board_id": str(board_id),
+            "resolution": resolution,
+            "pending_payload": payload,
+        }
+
+    
+    def _create_monday_pending(
+        self,
+        step,
+        board_id: str,
+        original_plan: dict,
+        original_question: str,
+        conversation_id: str,
+    ) -> dict:
+        """
+        Prepara y guarda una consulta pendiente de Monday.
+
+        No ejecuta la búsqueda ni modifica reglas
+        semánticas permanentes.
+        """
+
+        if not conversation_id or not conversation_id.strip():
+            raise ValueError(
+                "Se requiere un identificador de conversación."
+            )
+
+        # Preparar la confirmación con los servicios
+        # semánticos ya validados.
+        prepared = self._prepare_monday_pending(
+            step=step,
+            board_id=board_id,
+            original_plan=original_plan,
+        )
+
+        # Guardar la propuesta y el plan en PostgreSQL.
+        request_id = create_pending_query(
+            conversation_id=conversation_id,
+            project_domain=prepared["project"],
+            board_id=prepared["board_id"],
+            original_question=original_question,
+            proposed_selection=prepared["pending_payload"],
+        )
+
+        return {
+            "status": "confirmation_required",
+            "request_id": str(request_id),
+            "conversation_id": conversation_id,
+            "project": prepared["project"],
+            "board_id": prepared["board_id"],
+        }

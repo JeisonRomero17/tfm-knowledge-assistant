@@ -334,6 +334,7 @@ def get_board(board_id: str) -> dict:
                 id
                 title
                 type
+                settings_str
             }
 
             items_page(limit: 100) {

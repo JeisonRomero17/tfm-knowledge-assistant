@@ -17,6 +17,32 @@ PlanStatus = Literal[
 DomainName = str | None
 
 
+class MondayFilter(BaseModel):
+    """
+    Filtro solicitado por el usuario para una columna
+    de Monday.
+
+    El Planner identifica la intención.
+    La resolución de IDs y reglas empresariales
+    corresponde al backend.
+    """
+
+    column_name: str = Field(
+        description=(
+            "Nombre de la columna de Monday a la que "
+            "se refiere el filtro, según la metadata "
+            "disponible. No inventar columnas."
+        )
+    )
+
+    requested_term: str = Field(
+        description=(
+            "Expresión original que el usuario desea "
+            "aplicar como filtro, sin sustituirla "
+            "por una interpretación no confirmada."
+        )
+    )
+
 class PlanStep(BaseModel):
 
     step_id: str = Field(
@@ -73,6 +99,17 @@ class PlanStep(BaseModel):
             "Filtro de grupo para monday_search. "
             "Usar solo cuando sea aplicable."
         ),
+    )
+
+    filters: list[MondayFilter] = Field(
+        default_factory=list,
+        description=(
+            "Filtros estructurados solicitados para "
+            "monday_search. Cada filtro identifica "
+            "una columna y conserva el término del "
+            "usuario. Para otras herramientas, "
+            "utilizar una lista vacía."
+        )
     )
 
     depends_on: list[str] = Field(

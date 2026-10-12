@@ -11,6 +11,14 @@ from backend.app.api.confluence_sync import (
     router as confluence_sync_router,
 )
 
+from backend.app.api.monday_metadata import (
+    router as monday_metadata_router,
+)
+
+from backend.app.api.monday_pending_confirmation import (
+    router as monday_pending_confirmation_router,
+)
+
 from backend.app.services.orchestrator_service import (
     OrchestratorService,
 )
@@ -53,6 +61,8 @@ app.add_middleware(
 
 app.include_router(query_router)
 app.include_router(confluence_sync_router)
+app.include_router(monday_metadata_router)
+app.include_router(monday_pending_confirmation_router)
 
 @app.get("/api/health")
 def health():

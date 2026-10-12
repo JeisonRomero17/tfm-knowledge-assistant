@@ -13,6 +13,8 @@ from backend.app.services.project_catalog_service import (
     extract_monday_project_domain,
 )
 
+import json
+
 # ============================================================
 # Normalización textual
 # ============================================================
@@ -177,6 +179,108 @@ def has_meaningful_query(
 # ============================================================
 
 class MondayService:
+    
+    def get_board_metadata(self, board_id: str) -> dict:
+        """
+        Obtiene y normaliza la metadata técnica de un tablero
+        de Monday.
+
+        Las etiquetas se recuperan de la configuración real
+        de las columnas, no de los valores usados por las tareas.
+
+        No interpreta reglas de negocio como "cerrado".
+        """
+
+        board = get_board(str(board_id))
+
+        columns_metadata = []
+
+        for column in board.get("columns", []):
+            settings_raw = column.get("settings_str")
+
+            # Monday devuelve la configuración como texto JSON.
+            try:
+                settings = json.loads(settings_raw or "{}")
+            except (json.JSONDecodeError, TypeError):
+                settings = {}
+
+            # Extraemos las etiquetas configuradas.
+            labels_config = settings.get("labels", {})
+
+            # Algunas columnas no tienen etiquetas.
+            if not isinstance(labels_config, dict):
+                labels_config = {}
+
+            # Monday utiliza done_colors para identificar
+            # etiquetas marcadas como finalizadas.
+            done_colors = {
+                str(label_id)
+                for label_id in settings.get("done_colors", [])
+            }
+
+            labels = []
+
+            for label_id, label_name in labels_config.items():
+                labels.append({
+                    "id": str(label_id),
+                    "name": label_name,
+                    "is_done": str(label_id) in done_colors,
+                })
+
+            columns_metadata.append({
+                "id": column.get("id"),
+                "name": column.get("title"),
+                "type": column.get("type"),
+                "labels": labels,
+            })
+
+        return {
+            "board_id": str(board.get("id")),
+            "board_name": board.get("name"),
+            "columns": columns_metadata,
+        }
+
+    
+    def get_project_metadata(self, project: str) -> dict:
+        """
+        Descubre dinámicamente el tablero asociado a un proyecto
+        y devuelve su metadata técnica.
+
+        No utiliza IDs de tablero hardcodeados.
+        """
+
+        project_normalized = normalize_text(project)
+
+        # Recuperamos los tableros disponibles en Monday.
+        boards = get_boards()
+
+        for board_summary in boards:
+
+            # Obtenemos el dominio lógico desde la descripción.
+            domain = extract_monday_project_domain(
+                board_summary.get("description")
+            )
+
+            if not domain:
+                continue
+
+            # Identificamos el tablero correspondiente al proyecto.
+            if normalize_text(domain) != project_normalized:
+                continue
+
+            # Reutilizamos el método que acabamos de validar.
+            metadata = self.get_board_metadata(
+                str(board_summary["id"])
+            )
+
+            metadata["project"] = domain
+
+            return metadata
+
+        raise ValueError(
+            f"No se encontró un tablero de Monday "
+            f"asociado al proyecto '{project}'."
+        )
 
     def get_all_items(
         self,
@@ -387,4 +491,119 @@ class MondayService:
                 "group": group,
             },
             "items": ranked_items,
+        }
+
+    
+    def search_by_column_filters(
+        self,
+        project: str,
+        board_id: str,
+        filters: list[dict],
+    ) -> dict:
+        """
+        Busca tareas utilizando IDs reales de columnas
+        y etiquetas de Monday.
+
+        Aplica AND entre columnas y OR entre etiquetas
+        de una misma columna.
+
+        No utiliza nombres fijos de columnas.
+        """
+
+        # Evitar consultas sin filtros confirmados.
+        if not filters:
+            raise ValueError(
+                "Se requiere al menos un filtro estructurado."
+            )
+
+        # Validar la estructura antes de consultar Monday.
+        for column_filter in filters:
+            if (
+                not isinstance(column_filter, dict)
+                or not isinstance(
+                    column_filter.get("column_id"), str
+                )
+                or not isinstance(
+                    column_filter.get("label_ids"), list
+                )
+                or not column_filter["label_ids"]
+                or not all(
+                    isinstance(label_id, str)
+                    for label_id in column_filter["label_ids"]
+                )
+            ):
+                raise ValueError(
+                    "La estructura de filtros es inválida."
+                )
+
+        # Recuperar los datos originales del tablero,
+        # conservando los valores de cada columna.
+        board = get_board(str(board_id))
+
+        # Comprobar que el tablero corresponde al proyecto.
+        actual_domain = extract_monday_project_domain(
+            board.get("description")
+        )
+
+        if (
+            not actual_domain
+            or normalize_text(actual_domain)
+            != normalize_text(project)
+        ):
+            raise ValueError(
+                "El tablero no corresponde al proyecto solicitado."
+            )
+
+        # Compatible con la estructura actual del conector.
+        items = board.get("items_page", {}).get("items", [])
+
+        if not items:
+            items = board.get("items", [])
+
+        matching_items = []
+
+        for item in items:
+            # Indexar los valores por ID de columna.
+            values_by_column = {
+                str(value["id"]): value
+                for value in item.get("column_values", [])
+            }
+
+            matches_all_filters = True
+
+            for column_filter in filters:
+                column_id = column_filter["column_id"]
+                accepted_ids = set(column_filter["label_ids"])
+
+                column_value = values_by_column.get(column_id)
+
+                if column_value is None:
+                    matches_all_filters = False
+                    break
+
+                # El índice de la etiqueta viene dentro
+                # del JSON de la columna status.
+                try:
+                    raw_value = column_value.get("value")
+                    parsed_value = json.loads(raw_value or "{}")
+                    index = parsed_value.get("index")
+                except (TypeError, ValueError):
+                    matches_all_filters = False
+                    break
+
+                # Sin etiqueta válida, no hay coincidencia.
+                if index is None or str(index) not in accepted_ids:
+                    matches_all_filters = False
+                    break
+
+            if matches_all_filters:
+                matching_items.append(item)
+
+        return {
+            "source": "monday",
+            "project": project,
+            "board_id": str(board_id),
+            "filters": filters,
+            "count": len(matching_items),
+            "items": matching_items,
         }

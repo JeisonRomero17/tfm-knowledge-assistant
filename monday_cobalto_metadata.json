@@ -1,0 +1,91 @@
+{
+  "board_id": "18433805069",
+  "board_name": "Proyecto Cobalto",
+  "columns": [
+    {
+      "id": "name",
+      "name": "Name",
+      "type": "name",
+      "labels": []
+    },
+    {
+      "id": "color_mm7r8s4s",
+      "name": "Estado",
+      "type": "status",
+      "labels": [
+        {
+          "id": "0",
+          "name": "En curso",
+          "is_done": false
+        },
+        {
+          "id": "1",
+          "name": "Listo",
+          "is_done": true
+        },
+        {
+          "id": "2",
+          "name": "Bloqueado",
+          "is_done": false
+        },
+        {
+          "id": "17",
+          "name": "No iniciado",
+          "is_done": false
+        }
+      ]
+    },
+    {
+      "id": "date_mm7rf6gv",
+      "name": "Vencimiento",
+      "type": "date",
+      "labels": []
+    },
+    {
+      "id": "color_mm7r7kx0",
+      "name": "Prioridad",
+      "type": "status",
+      "labels": [
+        {
+          "id": "7",
+          "name": "Baja",
+          "is_done": false
+        },
+        {
+          "id": "10",
+          "name": "Crítica ⚠️",
+          "is_done": false
+        },
+        {
+          "id": "109",
+          "name": "Media",
+          "is_done": false
+        },
+        {
+          "id": "110",
+          "name": "Alta",
+          "is_done": false
+        }
+      ]
+    },
+    {
+      "id": "timerange_mm7rmexy",
+      "name": "Cronograma",
+      "type": "timeline",
+      "labels": []
+    },
+    {
+      "id": "dependency_mm7r18g6",
+      "name": "Depende de",
+      "type": "dependency",
+      "labels": []
+    },
+    {
+      "id": "long_text_mm7r3sqz",
+      "name": "Descripción",
+      "type": "long_text",
+      "labels": []
+    }
+  ],
+  "project": "cobalto"
+}
