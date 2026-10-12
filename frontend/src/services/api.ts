@@ -4,11 +4,19 @@ import type { QueryRequest, QueryResponse } from "../types/api";
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
 
+
 export async function queryAssistant(
   question: string,
+  conversationId?: string,
 ): Promise<QueryResponse> {
   const payload: QueryRequest = {
     question: question.trim(),
+
+    // Reutilizamos el identificador cuando existe.
+    // Si no existe, el backend generará uno nuevo.
+    ...(conversationId
+      ? { conversation_id: conversationId }
+      : {}),
   };
 
   if (!payload.question) {
@@ -181,4 +189,58 @@ export async function confirmMondayPendingQuery(
   }
 
   return (await response.json()) as MondayConfirmationResult;
+}
+
+
+/**
+ * Resultado de una consulta Monday ejecutada
+ * después de confirmar sus filtros ambiguos.
+ */
+export interface MondayExecutionResult {
+  status: "success";
+  project: string;
+  original_question: string;
+  count: number;
+  items: Array<{
+    id: string;
+    name: string;
+    [key: string]: unknown;
+  }>;
+  filters: Array<{
+    column_id: string;
+    label_ids: string[];
+  }>;
+}
+
+/**
+ * Ejecuta una consulta previamente confirmada.
+ *
+ * El backend recupera el plan almacenado en PostgreSQL
+ * y aplica todos los filtros, incluidos los resueltos
+ * automáticamente y los confirmados por el usuario.
+ */
+export async function executeMondayPendingQuery(
+  requestId: string,
+  conversationId: string,
+): Promise<MondayExecutionResult> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/monday/pending/${encodeURIComponent(requestId)}/execute`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        conversation_id: conversationId,
+      }),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `No se pudo ejecutar la consulta confirmada (HTTP ${response.status}).`,
+    );
+  }
+
+  return (await response.json()) as MondayExecutionResult;
 }

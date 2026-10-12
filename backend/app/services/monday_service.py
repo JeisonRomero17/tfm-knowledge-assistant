@@ -4,6 +4,7 @@ import unicodedata
 from backend.app.connectors.monday import (
     get_boards,
     get_board,
+    get_board_metadata_only,
 )
 from backend.app.services.monday_normalizer import (
     normalize_board,
@@ -14,7 +15,7 @@ from backend.app.services.project_catalog_service import (
 )
 
 import json
-
+import time
 # ============================================================
 # Normalización textual
 # ============================================================
@@ -191,7 +192,7 @@ class MondayService:
         No interpreta reglas de negocio como "cerrado".
         """
 
-        board = get_board(str(board_id))
+        board = get_board_metadata_only(str(board_id))
 
         columns_metadata = []
 
@@ -538,8 +539,13 @@ class MondayService:
 
         # Recuperar los datos originales del tablero,
         # conservando los valores de cada columna.
+        start_board = time.perf_counter()
         board = get_board(str(board_id))
-
+        print(
+            f"[MONDAY SEARCH] get_board: "
+            f"{time.perf_counter() - start_board:.2f}s"
+        )
+        
         # Comprobar que el tablero corresponde al proyecto.
         actual_domain = extract_monday_project_domain(
             board.get("description")
@@ -599,6 +605,11 @@ class MondayService:
             if matches_all_filters:
                 matching_items.append(item)
 
+        print(
+            f"[MONDAY SEARCH] Items recuperados: {len(items)}, "
+            f"coincidencias: {len(matching_items)}"
+        )
+        
         return {
             "source": "monday",
             "project": project,

@@ -3,23 +3,32 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   queryAssistant,
   syncConfluence,
+  getMondayPendingConfirmation,
+  type MondayPendingConfirmation,
   type ConfluenceSyncResponse,
+  executeMondayPendingQuery,
 } from "./services/api";
 import type { QueryResponse } from "./types/api";
 import SourceList from "./components/SourceList";
 import ReactMarkdown from 'react-markdown'
 import "./App.css";
+import MondayConfirmation from "./components/MondayConfirmation";
 
 interface ChatMessage {
   id: number;
   role: "user" | "assistant";
   content: string;
   response?: QueryResponse;
+  // Opciones de confirmación obtenidas desde Monday.
+  confirmation?: MondayPendingConfirmation;
 }
 
 function App() {
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  // Identificador de la conversación actual.
+  // Se conserva entre preguntas y confirmaciones.
+  const [conversationId, setConversationId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   // Controla si hay una sincronización de Confluence en ejecución.
@@ -154,6 +163,59 @@ function App() {
     }
   }
   
+  
+  async function handleMondayConfirmed(
+    requestId: string,
+    confirmedConversationId: string,
+  ) {
+    setLoading(true);
+
+    try {
+      // El backend recupera los filtros guardados
+      // y ejecuta la consulta confirmada en Monday.
+      const result = await executeMondayPendingQuery(
+        requestId,
+        confirmedConversationId,
+      );
+
+      // Construimos la respuesta usando datos reales.
+      // No utilizamos tareas ni cantidades predefinidas.
+      const taskList = result.items
+        .map((item, index) => `${index + 1}. ${item.name}`)
+        .join("\n");
+
+      const answer =
+        `Se encontraron **${result.count} tareas** ` +
+        `en el proyecto **${result.project}**, ` +
+        `aplicando los filtros confirmados.` +
+        (taskList ? `\n\n${taskList}` : "");
+
+      // Agregamos el resultado como un nuevo mensaje.
+      setMessages((previous) => [
+        ...previous,
+        {
+          id: Date.now(),
+          role: "assistant",
+          content: answer,
+        },
+      ]);
+    } catch (error) {
+      setMessages((previous) => [
+        ...previous,
+        {
+          id: Date.now(),
+          role: "assistant",
+          content:
+            error instanceof Error
+              ? error.message
+              : "No se pudo ejecutar la consulta confirmada.",
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -174,7 +236,38 @@ function App() {
     setLoading(true);
 
     try {
-      const response = await queryAssistant(text);
+      const response = await queryAssistant(
+        text,
+        conversationId ?? undefined,
+      );
+
+      // Guardamos el identificador devuelto por FastAPI.
+      // La primera pregunta recibe un UUID nuevo del backend.
+      if (response.conversation_id) {
+        setConversationId(response.conversation_id);
+      }
+
+      let confirmation: MondayPendingConfirmation | undefined;
+
+      // Cuando el backend detecta una ambigüedad,
+      // recuperamos las opciones reales de Monday.
+      if (
+        response.status === "confirmation_required" &&
+        response.request_id &&
+        response.conversation_id
+      ) {
+        try {
+          confirmation = await getMondayPendingConfirmation(
+            response.request_id,
+            response.conversation_id,
+          );
+        } catch (error) {
+          console.error(
+            "No se pudieron recuperar las opciones de Monday:",
+            error,
+          );
+        }
+      }
 
       setMessages((previous) => [
         ...previous,
@@ -183,6 +276,7 @@ function App() {
           role: "assistant",
           content: response.answer ?? "No se obtuvo una respuesta.",
           response,
+          confirmation,
         },
       ]);
     } catch (error) {
@@ -238,9 +332,10 @@ function App() {
           className="new-chat"
           onClick={() => {
             setMessages([]);
+            setConversationId(null);
             setScrollSpacerHeight(0);
             setSidebarOpen(false);
-            }}
+          }}
           disabled={loading || syncingConfluence}
         >
           + Nueva conversación
@@ -322,9 +417,23 @@ function App() {
                     <p>{message.content}</p>
                 )}
 
+                {message.confirmation && conversationId && (
+                <MondayConfirmation
+                  confirmation={message.confirmation}
+                  conversationId={conversationId}
+                  onConfirmed={(result) => {
+                    void handleMondayConfirmed(
+                      result.request_id,
+                      conversationId,
+                    );
+                  }}
+                />
+                )}
+
                 {message.response && (
                   <>
-                    {message.response.status !== "success" && (
+                    {message.response.status !== "success" &&
+                    message.response.status !== "confirmation_required" && (
                       <p className="status">
                         Estado: {message.response.status}
                       </p>

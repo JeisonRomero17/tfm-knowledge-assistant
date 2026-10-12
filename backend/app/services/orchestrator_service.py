@@ -146,7 +146,8 @@ class OrchestratorService:
         # Detectar filtros Monday que requieren confirmación.
         # Esta revisión ocurre ANTES de ejecutar herramientas.
         # ====================================================
-
+        # Contextos semánticos válidos solo para esta solicitud.
+        monday_contexts = {}
         for step in plan.steps:
 
             if step.tool != "monday_search" or not step.filters:
@@ -163,7 +164,7 @@ class OrchestratorService:
                 MondaySemanticContextService()
                 .get_project_context(step.domain)
             )
-
+            monday_contexts[(step.domain, str(board_id))] = context
             # Verificar que el tablero coincida con el catálogo.
             if str(context["board_id"]) != str(board_id):
                 raise ValueError(
@@ -257,6 +258,11 @@ class OrchestratorService:
                 step=step,
                 dependency_context=dependency_context,
                 board_id=board_id,
+                monday_context=(
+                    monday_contexts.get((step.domain, str(board_id)))
+                    if step.tool == "monday_search" and board_id is not None
+                    else None
+                ),
             )
 
             logger.warning(
@@ -454,6 +460,7 @@ class OrchestratorService:
         step,
         dependency_context: str | None,
         board_id: str | None = None,
+        monday_context: dict | None = None,
     ) -> dict:
         """
         Ejecuta un step aislando sus fallos para impedir que
@@ -466,6 +473,7 @@ class OrchestratorService:
                 step=step,
                 dependency_context=dependency_context,
                 board_id=board_id,
+                monday_context=monday_context,
             )
 
             return {
@@ -490,6 +498,7 @@ class OrchestratorService:
         step,
         dependency_context: str | None,
         board_id: str | None = None,
+        monday_context: dict | None = None,
     ):
 
         if step.tool == "rag_search":
@@ -503,6 +512,7 @@ class OrchestratorService:
             return self._execute_monday(
                 step,
                 board_id=board_id,
+                monday_context=monday_context,
             )
 
         if step.tool == "sql_query":
@@ -533,6 +543,7 @@ class OrchestratorService:
         self,
         step,
         board_id: str | None = None,
+        monday_context: dict | None = None,
     ):
         # Protección temporal:
         # El buscador antiguo no interpreta los filtros
@@ -544,10 +555,15 @@ class OrchestratorService:
         
         if step.filters:
             # Obtener metadata y reglas semánticas del proyecto.
-            context = (
-                MondaySemanticContextService()
-                .get_project_context(step.domain)
-            )
+            # Reutilizar el contexto validado durante esta solicitud.
+            # Si no existe, conservar el comportamiento anterior.
+            context = monday_context
+
+            if context is None:
+                context = (
+                    MondaySemanticContextService()
+                    .get_project_context(step.domain)
+                )
 
             # Verificar que estamos trabajando con el tablero
             # que identificó el catálogo del orquestador.
@@ -566,14 +582,41 @@ class OrchestratorService:
                 filters=step.filters,
             )
 
-            # Todavía no ejecutamos consultas estructuradas.
-            # En el siguiente paso conectaremos los filtros
-            # resueltos con el buscador correspondiente.
+            
+            # Ejecutar directamente cuando TODOS los filtros
+            # estructurados hayan sido resueltos correctamente.
             if resolution["can_execute"]:
-                raise ValueError(
-                    "Los filtros estructurados fueron resueltos, "
-                    "pero su ejecución aún no está integrada."
+
+                resolved_filters = []
+
+                for item in resolution["resolved_filters"]:
+                    filter_resolution = item["resolution"]
+
+                    resolved_filters.append({
+                        "column_id": filter_resolution["column_id"],
+                        "label_ids": filter_resolution["label_ids"],
+                    })
+
+                # Protección: no ejecutar una búsqueda sin filtros
+                # cuando el Planner sí solicitó filtros.
+                if len(resolved_filters) != len(step.filters):
+                    raise ValueError(
+                        "No se resolvieron todos los filtros de Monday."
+                    )
+
+                return self.monday_service.search_by_column_filters(
+                    project=step.domain,
+                    board_id=board_id,
+                    filters=resolved_filters,
                 )
+
+            # Si existe alguna ambigüedad o configuración inválida,
+            # impedir la ejecución sin filtros.
+            raise ValueError(
+                "La consulta requiere resolución adicional "
+                f"de filtros Monday: {resolution['status']}."
+            )
+
 
             # Las consultas ambiguas deben detenerse hasta
             # que el usuario confirme su interpretación.

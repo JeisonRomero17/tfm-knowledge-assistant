@@ -2,7 +2,7 @@ import os
 
 from dotenv import load_dotenv
 from openai import OpenAI
-
+from concurrent.futures import ThreadPoolExecutor
 from backend.app.models.planner_models import (
     QueryPlan,
 )
@@ -12,6 +12,8 @@ from backend.app.services.project_catalog_service import (
 )
 
 from backend.app.services.monday_service import MondayService
+
+import time
 
 load_dotenv()
 
@@ -461,49 +463,70 @@ class PlannerService:
       self.monday_service = MondayService()
 
     
+    
     def get_monday_metadata_context(
-      self,
-      catalog: dict[str, dict],
+        self,
+        catalog: dict[str, dict],
     ) -> dict[str, dict]:
-      """
-      Recupera la metadata de los tableros Monday
-      disponibles en el catálogo actual.
+        """
+        Recupera metadata actual de Monday en paralelo.
 
-      Reutiliza los board_id ya descubiertos,
-      evitando volver a listar todos los tableros.
-      """
+        - Máximo 3 consultas simultáneas.
+        - No utiliza caché.
+        - Verifica que cada respuesta corresponda
+          al tablero solicitado.
+        """
 
-      metadata_by_project = {}
+        projects_to_fetch = []
 
-      for project_id, project in catalog.items():
+        for project_id, project in catalog.items():
 
-          monday = project.get("monday", {})
+            monday = project.get("monday", {})
 
-          if not monday.get("detected"):
-              continue
+            if not monday.get("detected"):
+                continue
 
-          board_id = monday.get("board_id")
+            board_id = monday.get("board_id")
 
-          if not board_id:
-              continue
+            if not board_id:
+                continue
 
-          # Obtener las columnas y etiquetas reales
-          # utilizando el ID descubierto en el catálogo.
-          metadata = self.monday_service.get_board_metadata(
-              str(board_id)
-          )
+            projects_to_fetch.append(
+                (project_id, str(board_id))
+            )
 
-          # Verificar que la respuesta corresponda
-          # al tablero solicitado.
-          if str(metadata.get("board_id")) != str(board_id):
-              raise ValueError(
-                  "La metadata de Monday no corresponde "
-                  f"al tablero del proyecto '{project_id}'."
-              )
+        if not projects_to_fetch:
+            return {}
 
-          metadata_by_project[project_id] = metadata
+        def fetch_metadata(project_board):
+            project_id, board_id = project_board
 
-      return metadata_by_project
+            metadata = self.monday_service.get_board_metadata(
+                board_id
+            )
+
+            if str(metadata.get("board_id")) != board_id:
+                raise ValueError(
+                    "La metadata de Monday no corresponde "
+                    f"al tablero del proyecto '{project_id}'."
+                )
+
+            return project_id, metadata
+
+        metadata_by_project = {}
+
+        with ThreadPoolExecutor(
+            max_workers=min(3, len(projects_to_fetch))
+        ) as executor:
+
+            for project_id, metadata in executor.map(
+                fetch_metadata,
+                projects_to_fetch,
+            ):
+                metadata_by_project[project_id] = metadata
+
+        return metadata_by_project
+
 
     def plan(
       self,
@@ -523,8 +546,16 @@ class PlannerService:
 
       # Recuperar metadata real de los tableros Monday
       # presentes en el catálogo.
+      
+      metadata_start = time.perf_counter()
+
       monday_metadata = self.get_monday_metadata_context(
           catalog
+      )
+
+      print(
+          "[PLANNER] Metadata Monday: "
+          f"{time.perf_counter() - metadata_start:.2f}s"
       )
 
       monday_prompt = build_monday_metadata_prompt(
@@ -541,6 +572,8 @@ class PlannerService:
           + monday_prompt
       )
 
+      llm_start = time.perf_counter()
+      
       response = self.client.responses.parse(
           model=self.model,
           input=[
@@ -555,5 +588,8 @@ class PlannerService:
           ],
           text_format=QueryPlan,
       )
-
+      print(
+          "[PLANNER] OpenAI responses.parse: "
+          f"{time.perf_counter() - llm_start:.2f}s"
+      )
       return response.output_parsed

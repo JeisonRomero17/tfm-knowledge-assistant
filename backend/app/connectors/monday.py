@@ -488,3 +488,43 @@ def get_board(board_id: str) -> dict:
     }
 
     return board
+
+
+def get_board_metadata_only(board_id: str) -> dict:
+    """
+    Recupera únicamente la configuración actual
+    del tablero de Monday.
+
+    No descarga tareas, grupos ni dependencias.
+    No utiliza caché.
+    """
+
+    query = """
+    query GetBoardMetadata($boardIds: [ID!]!) {
+        boards(ids: $boardIds) {
+            id
+            name
+
+            columns {
+                id
+                title
+                type
+                settings_str
+            }
+        }
+    }
+    """
+
+    data = execute_monday_query(
+        query,
+        {"boardIds": [str(board_id)]},
+    )
+
+    boards = data.get("boards", [])
+
+    if not boards:
+        raise RuntimeError(
+            f"No se encontró el tablero {board_id}"
+        )
+
+    return boards[0]

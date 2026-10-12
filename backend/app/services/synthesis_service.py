@@ -353,6 +353,19 @@ class SynthesisService:
                         "step_id": step_id,
                         "tool": tool,
                         "data": item,
+
+                        # Conservar el contexto real del resultado Monday.
+                        # No se modifica la tarea original.
+                        "board_id": (
+                            result.get("board_id")
+                            if isinstance(result, dict)
+                            else None
+                        ),
+                        "project": (
+                            result.get("project")
+                            if isinstance(result, dict)
+                            else None
+                        ),
                     }
 
                     evidence_items.append(
@@ -398,7 +411,7 @@ class SynthesisService:
                     ] = evidence
 
                     continue
-
+                
                 for index, item in enumerate(
                     items,
                     start=1,
@@ -412,6 +425,19 @@ class SynthesisService:
                         "step_id": step_id,
                         "tool": tool,
                         "data": item,
+
+                        # Contexto real del tablero, conservado
+                        # junto con cada evidencia individual.
+                        "board_id": (
+                            result.get("board_id")
+                            if isinstance(result, dict)
+                            else None
+                        ),
+                        "project": (
+                            result.get("project")
+                            if isinstance(result, dict)
+                            else None
+                        ),
                     }
 
                     evidence_items.append(
@@ -520,7 +546,7 @@ exclusivamente la evidencia anterior.
                         [data]
                     )
                 )
-
+            
             elif tool == "monday_search":
                 if evidence.get("empty_result"):
                     continue
@@ -528,7 +554,9 @@ exclusivamente la evidencia anterior.
                 sources.extend(
                     self._extract_monday_sources(
                         {
-                            "items": [data]
+                            "items": [data],
+                            "board_id": evidence.get("board_id"),
+                            "project": evidence.get("project"),
                         }
                     )
                 )
@@ -775,6 +803,7 @@ exclusivamente la evidencia anterior.
     # Fuentes Monday
     # ========================================================
 
+    
     def _extract_monday_sources(
         self,
         result: Any,
@@ -785,48 +814,63 @@ exclusivamente la evidencia anterior.
         if not isinstance(result, dict):
             return sources
 
-        items = result.get(
-            "items",
-            []
-        )
+        items = result.get("items", [])
 
         for item in items:
 
             if not isinstance(item, dict):
                 continue
 
-            task = item.get(
-                "task",
-                "Tarea de Monday"
+            # Compatibilidad con el formato anterior
+            # y con la respuesta real de Monday.
+            task_name = (
+                item.get("name")
+                or item.get("task")
+                or "Tarea de Monday"
             )
 
-            board_name = item.get(
-                "board_name",
-                "Monday"
+            item_id = (
+                item.get("id")
+                or item.get("item_id")
+            )
+
+            board_name = (
+                item.get("board_name")
+                or result.get("board_name")
+                or "Monday"
+            )
+
+            board_id = (
+                item.get("board_id")
+                or result.get("board_id")
+            )
+
+            # Usar solamente enlaces que realmente
+            # hayan sido devueltos por el conector.
+            reference = (
+                item.get("url")
+                or item.get("web_url")
             )
 
             sources.append(
                 SynthesisSource(
                     source="monday",
-                    title=(
-                        f"{board_name} - {task}"
-                    ),
-                    reference=None,
+                    title=f"{board_name} - {task_name}",
+                    reference=reference,
                     metadata={
-                        "board_id": item.get(
-                            "board_id"
+                        "board_id": board_id,
+                        "item_id": (
+                            str(item_id)
+                            if item_id is not None
+                            else None
                         ),
-                        "item_id": item.get(
-                            "item_id"
-                        ),
-                        "status": item.get(
-                            "status"
-                        ),
+                        "status": item.get("status"),
                     },
                 )
             )
 
         return sources
+
 
     # ========================================================
     # Fuentes PostgreSQL
