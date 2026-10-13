@@ -34,6 +34,27 @@ class SQLService:
             )
         )
 
+        # Verificamos si el esquema del dominio permite
+        # responder semánticamente a la pregunta.
+        if not generation.answerable:
+            return {
+                "source": "postgresql",
+                "domain": domain,
+                "question": question,
+                "status": "not_answerable",
+                "generated_sql": None,
+                "original_sql": None,
+                "sql_repaired": False,
+                "repair_error": None,
+                "declared_tables": [],
+                "validated_tables": [],
+                "explanation": generation.explanation,
+                "columns": [],
+                "rows": [],
+                "row_count": 0,
+                "truncated": False,
+            }
+
         original_sql = generation.sql
 
         repaired = False

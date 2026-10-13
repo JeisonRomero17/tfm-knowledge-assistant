@@ -24,18 +24,55 @@ from backend.app.services.orchestrator_service import (
 )
 
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    import time
 
     print("Inicializando Orchestrator y modelo BGE-M3...")
 
-    app.state.orchestrator = OrchestratorService()
+    start = time.perf_counter()
 
-    print("Orchestrator inicializado correctamente.")
+    orchestrator = OrchestratorService()
+
+    print(
+        f"[STARTUP] Orchestrator inicializado en "
+        f"{time.perf_counter() - start:.2f}s"
+    )
+
+    # Calentamiento del mismo modelo que utilizará el RAG.
+    print("[STARTUP] Iniciando warm-up de BGE-M3...")
+
+    warmup_start = time.perf_counter()
+
+    embedding = (
+        orchestrator.rag_service.embedding_service.embed_query(
+            "Consulta de prueba para inicializar el modelo de embeddings."
+        )
+    )
+
+    if len(embedding) != 1024:
+        raise RuntimeError(
+            f"Dimensión inesperada del embedding: {len(embedding)}"
+        )
+
+    print(
+        f"[STARTUP] Warm-up completado en "
+        f"{time.perf_counter() - warmup_start:.2f}s"
+    )
+
+    # Publicamos el Orchestrator solo después del calentamiento.
+    app.state.orchestrator = orchestrator
+
+    print(
+        f"[STARTUP] Backend listo en "
+        f"{time.perf_counter() - start:.2f}s"
+    )
 
     yield
 
     print("Cerrando aplicación...")
+
 
 
 app = FastAPI(

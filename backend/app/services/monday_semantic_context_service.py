@@ -20,12 +20,22 @@ class MondaySemanticContextService:
     def __init__(self):
         self.monday_service = MondayService()
 
-    def get_project_context(self, project: str) -> dict:
+    def get_project_context(
+        self,
+        project: str,
+        technical_metadata: dict | None = None,
+    ) -> dict:
         # 1. Consultamos la metadata técnica directamente
         # desde Monday. No usamos columnas hardcodeadas.
-        metadata = self.monday_service.get_project_metadata(
-            project
-        )
+        # Reutilizar la metadata obtenida durante esta solicitud.
+        # Si no se proporciona, consultar Monday como antes.
+        if technical_metadata is None:
+            metadata = self.monday_service.get_project_metadata(project)
+        else:
+            metadata = {
+                **technical_metadata,
+                "project": project,
+            }
 
         board_id = metadata["board_id"]
 

@@ -66,11 +66,22 @@ def _execute_monday_query_once(
 
     try:
 
+        # Medir exclusivamente la solicitud HTTP a Monday.
+        http_start = time.perf_counter()
+
         response = requests.post(
             MONDAY_API_URL,
             headers=headers,
             json=payload,
             timeout=MONDAY_TIMEOUT_SECONDS,
+        )
+
+        http_elapsed = time.perf_counter() - http_start
+
+        print(
+            f"[MONDAY HTTP] "
+            f"Duración={http_elapsed:.2f}s, "
+            f"Status={response.status_code}"
         )
 
         response.raise_for_status()
@@ -343,6 +354,7 @@ def get_board(board_id: str) -> dict:
                 items {
                     id
                     name
+                    url
 
                     group {
                         id
@@ -424,6 +436,7 @@ def get_board(board_id: str) -> dict:
             items {
                 id
                 name
+                url
 
                 group {
                     id

@@ -48,6 +48,7 @@ def normalize_item(
         "board_name": board["name"],
         "domain": board.get("domain"),
         "item_id": item["id"],
+        "url": item.get("url"),
         "task": item["name"],
         "group": (
             item["group"]["title"]

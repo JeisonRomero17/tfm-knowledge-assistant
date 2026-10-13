@@ -46,6 +46,22 @@ Reglas obligatorias:
 13. Si un valor numérico necesario para la consulta aparece
     explícitamente en el contexto obtenido de pasos anteriores,
     puedes utilizar directamente dicho valor en la condición SQL.
+
+14. Antes de generar SQL, verifica si las entidades,
+    atributos y relaciones necesarios para responder
+    la pregunta están representados en el esquema.
+
+15. No sustituyas una entidad solicitada por otra
+    diferente, aunque ambas puedan contarse o
+    compartan características similares.
+
+16. Si el esquema no permite responder la pregunta,
+    devuelve answerable=false, sql="", tables_used=[]
+    y explica brevemente qué información falta.
+
+17. No generes consultas aproximadas ni cambies
+    el significado de la pregunta para producir
+    una respuesta.
 """.strip()
 
 

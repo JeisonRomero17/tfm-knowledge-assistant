@@ -15,6 +15,9 @@ from backend.app.services.monday_service import MondayService
 
 import time
 
+import re
+import unicodedata
+
 load_dotenv()
 
 
@@ -439,6 +442,111 @@ def build_monday_metadata_prompt(
 
     return "\n".join(lines)
 
+def select_monday_metadata_catalog(
+    question: str,
+    catalog: dict[str, dict],
+) -> dict[str, dict]:
+    """
+    Reduce los proyectos cuya metadata Monday se consulta
+    cuando existen referencias explicitas y no ambiguas.
+
+    No decide las herramientas del plan.
+    Ante incertidumbre, devuelve el catalogo completo.
+    """
+
+    def normalize(value: str) -> str:
+        value = unicodedata.normalize("NFKD", value.casefold())
+        value = "".join(
+            char for char in value
+            if not unicodedata.combining(char)
+        )
+        return re.sub(r"\s+", " ", value).strip()
+
+    normalized_question = normalize(question)
+    collective_patterns = [
+      r"\btodos?\s+los\s+proyectos\b",
+      r"\btodas?\s+las\s+iniciativas\b",
+      r"\blos\s+demas\b",
+      r"\blos\s+otros\s+proyectos\b",
+      r"\bel\s+resto\s+de\s+(?:los\s+)?proyectos\b",
+      r"\bentre\s+proyectos\b",
+      r"\bque\s+proyectos\b",
+      r"\bcuales?\s+proyectos\b",
+      r"\ben\s+que\s+proyectos\b",
+      r"\bpor\s+proyecto\b",
+      r"\bcada\s+proyecto\b",
+      r"\btodos?\s+los\s+tableros\b",
+      r"\blos\s+demas\s+tableros\b",
+      r"\bel\s+resto\s+de\s+(?:los\s+)?tableros\b",
+    ]
+
+    if any(
+      re.search(pattern, normalized_question)
+      for pattern in collective_patterns
+    ):
+      return catalog
+    matched_projects = set()
+
+    for project_id, project in catalog.items():
+        candidates = {
+            normalize(project_id),
+            normalize(project.get("name") or ""),
+        }
+
+        for candidate in candidates:
+            if not candidate:
+                continue
+
+            pattern = (
+                r"(?<!\w)"
+                + re.escape(candidate)
+                + r"(?!\w)"
+            )
+
+            if re.search(pattern, normalized_question):
+                matched_projects.add(project_id)
+                break
+
+    # Sin referencias explicitas: conservar todos.
+    if not matched_projects:
+        return catalog
+
+    # Referencias a todos los proyectos: no hay reduccion.
+    if len(matched_projects) == len(catalog):
+        return catalog
+
+    return {
+        project_id: project
+        for project_id, project in catalog.items()
+        if project_id in matched_projects
+    }
+
+
+def get_missing_monday_metadata_projects(
+  plan: QueryPlan,
+  monday_metadata: dict[str, dict],
+) -> set[str]:
+  """
+  Detecta pasos Monday cuyo proyecto no dispone
+  de metadata tecnica en la planificacion actual.
+
+  No modifica el plan ni ejecuta consultas.
+  """
+
+  missing_projects = set()
+
+  for step in plan.steps:
+      if step.tool != "monday_search":
+          continue
+
+      if step.domain is None:
+          continue
+
+      if step.domain not in monday_metadata:
+          missing_projects.add(step.domain)
+
+  return missing_projects
+
 class PlannerService:
 
     def __init__(self):
@@ -528,11 +636,11 @@ class PlannerService:
         return metadata_by_project
 
 
-    def plan(
+    def plan_with_metadata(
       self,
       question: str,
       catalog: dict[str, dict] | None = None,
-    ) -> QueryPlan:
+    ) -> tuple[QueryPlan, dict[str, dict]]:
 
       # Compatibilidad con scripts existentes:
       # si no se proporciona catálogo, se descubre normalmente.
@@ -549,6 +657,8 @@ class PlannerService:
       
       metadata_start = time.perf_counter()
 
+      # Recuperar la metadata de todos los tableros disponibles
+      # antes de generar el plan.
       monday_metadata = self.get_monday_metadata_context(
           catalog
       )
@@ -592,4 +702,80 @@ class PlannerService:
           "[PLANNER] OpenAI responses.parse: "
           f"{time.perf_counter() - llm_start:.2f}s"
       )
-      return response.output_parsed
+      
+      plan = response.output_parsed
+
+      missing_projects = get_missing_monday_metadata_projects(
+          plan,
+          monday_metadata,
+      )
+
+      if missing_projects:
+          print(
+              "[PLANNER] Metadata insuficiente para:",
+              sorted(missing_projects),
+              "| Replanificando con metadata completa.",
+          )
+
+          remaining_catalog = {
+              project_id: project
+              for project_id, project in catalog.items()
+              if (
+                  project.get("monday", {}).get("detected")
+                  and project_id not in monday_metadata
+              )
+          }
+
+          additional_metadata = self.get_monday_metadata_context(
+              remaining_catalog
+          )
+
+          monday_metadata.update(additional_metadata)
+          
+          system_prompt = (
+              PLANNER_SYSTEM_PROMPT
+              + "\n\n"
+              + catalog_prompt
+              + "\n\n"
+              + build_monday_metadata_prompt(monday_metadata)
+          )
+
+          response = self.client.responses.parse(
+              model=self.model,
+              input=[
+                  {
+                      "role": "system",
+                      "content": system_prompt,
+                  },
+                  {
+                      "role": "user",
+                      "content": question,
+                  },
+              ],
+              text_format=QueryPlan,
+          )
+
+          plan = response.output_parsed
+
+      return plan, monday_metadata
+
+
+    def plan(
+      self,
+      question: str,
+      catalog: dict[str, dict] | None = None,
+    ) -> QueryPlan:
+      """
+      Mantiene la interfaz original del Planner.
+
+      Los consumidores existentes reciben únicamente QueryPlan.
+      El orquestador podrá utilizar plan_with_metadata()
+      cuando necesite reutilizar la metadata de Monday.
+      """
+
+      plan, _ = self.plan_with_metadata(
+          question=question,
+          catalog=catalog,
+      )
+
+      return plan

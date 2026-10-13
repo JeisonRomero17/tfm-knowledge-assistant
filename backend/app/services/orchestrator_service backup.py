@@ -1,0 +1,889 @@
+import json
+
+from backend.app.services.planner_service import (
+    PlannerService,
+)
+
+from backend.app.services.rag import (
+    RAGService,
+)
+
+from backend.app.services.monday_service import (
+    MondayService,
+)
+
+from backend.app.services.sql_service import (
+    SQLService,
+)
+
+from backend.app.services.synthesis_service import (
+    SynthesisService,
+)
+
+from backend.app.services.plan_validator_service import (
+    PlanValidatorService,
+)
+
+from backend.app.connectors.monday import (
+    MondayExternalError,
+)
+
+from backend.app.connectors.confluence import (
+    ConfluenceExternalError,
+)
+
+from backend.app.services.project_catalog_service import (
+    ProjectCatalogService,
+)
+
+from backend.app.services.monday_semantic_context_service import (
+    MondaySemanticContextService,
+)
+from backend.app.services.monday_plan_filter_service import (
+    resolve_monday_plan_filters,
+)
+
+from backend.app.services.monday_pending_payload_service import (
+    build_monday_pending_payload,
+)
+
+from backend.app.repositories.monday_pending_queries_repository import (
+    create_pending_query,
+)
+
+import logging
+import time
+
+logger = logging.getLogger(__name__)
+
+class OrchestratorService:
+
+    def __init__(self):
+        self.planner = PlannerService()
+        self.rag_service = RAGService()
+        self.monday_service = MondayService()
+        self.sql_service = SQLService()
+        self.synthesis_service = SynthesisService()
+        self.plan_validator = PlanValidatorService()
+        self.project_catalog_service = ProjectCatalogService()
+
+    def ask(
+        self,
+        question: str,
+        conversation_id: str | None = None,
+    ) -> dict:
+        start_time = time.perf_counter()
+        logger.warning("[ORCH] Iniciando Planner...")
+        
+        # 1. Generar plan.
+        # Obtener una instantánea dinámica del catálogo
+        # para toda esta consulta.
+        catalog_start = time.perf_counter()
+        catalog = self.project_catalog_service.get_catalog()
+        logger.warning(
+            "[ORCH] Catálogo obtenido en %.2fs. Proyectos=%d",
+            time.perf_counter() - catalog_start,
+            len(catalog),
+        )
+        # Medir únicamente el Planner, sin incluir el catálogo.
+        planner_start = time.perf_counter()
+
+        plan = self.planner.plan(
+            question,
+            catalog=catalog,
+        )
+
+        logger.warning(
+            "[ORCH] Planner terminó en %.2fs. Status=%s",
+            time.perf_counter() - planner_start,
+            plan.status,
+        )
+
+        if plan.status == "missing_capability":
+            return {
+                "question": question,
+                "status": "missing_capability",
+                "plan": plan.model_dump(),
+                "steps": {},
+                "answer": plan.message,
+                "sources": [],
+                "evidence_sufficient": None,
+                "error": None,
+            }
+        # 2. Validar el plan contra las capacidades
+        #    realmente disponibles para cada proyecto.
+        validation_start = time.perf_counter()
+
+        validation = self.plan_validator.validate(
+            plan,
+            catalog=catalog,
+        )
+
+        logger.warning(
+            "[ORCH] Validator terminó en %.4fs. Valid=%s",
+            time.perf_counter() - validation_start,
+            validation["valid"],
+        )
+
+        if not validation["valid"]:
+
+            return {
+                "question": question,
+                "plan": plan.model_dump(),
+                "steps": {},
+                "answer": self._build_validation_message(
+                    validation["issues"]
+                ),
+                "sources": [],
+                "evidence_sufficient": None,
+                "validation": validation,
+                "status": "missing_capability",
+                "error": None,
+            }
+
+        
+        # ====================================================
+        # Detectar filtros Monday que requieren confirmación.
+        # Esta revisión ocurre ANTES de ejecutar herramientas.
+        # ====================================================
+        # Contextos semánticos válidos solo para esta solicitud.
+        monday_contexts = {}
+        for step in plan.steps:
+
+            if step.tool != "monday_search" or not step.filters:
+                continue
+
+            project = catalog.get(step.domain)
+
+            if project is None:
+                continue
+
+            board_id = project["monday"]["board_id"]
+
+            context = (
+                MondaySemanticContextService()
+                .get_project_context(step.domain)
+            )
+            monday_contexts[(step.domain, str(board_id))] = context
+            # Verificar que el tablero coincida con el catálogo.
+            if str(context["board_id"]) != str(board_id):
+                raise ValueError(
+                    "El tablero de Monday no coincide "
+                    "con el catálogo del proyecto."
+                )
+
+            resolution = resolve_monday_plan_filters(
+                context=context,
+                filters=step.filters,
+            )
+
+            if resolution["status"] == "clarification_required":
+
+                # El endpoint ya genera un conversation_id,
+                # pero mantenemos una validación defensiva.
+                if not conversation_id:
+                    raise ValueError(
+                        "Se requiere conversation_id "
+                        "para crear una confirmación."
+                    )
+
+                pending = self._create_monday_pending(
+                    step=step,
+                    board_id=str(board_id),
+                    original_plan=plan.model_dump(),
+                    original_question=question,
+                    conversation_id=conversation_id,
+                )
+
+                # Detener toda la ejecución hasta que
+                # el usuario confirme las etiquetas.
+                return {
+                    "question": question,
+                    "status": "confirmation_required",
+                    "answer": (
+                        "Necesito que confirmes qué estados "
+                        "deseas incluir en la consulta."
+                    ),
+                    "sources": [],
+                    "evidence_sufficient": None,
+                    "error": None,
+                    "conversation_id": conversation_id,
+                    "request_id": pending["request_id"],
+                    "project": pending["project"],
+                }
+
+            # Las consultas con filtros estructurados
+            # que aún no tienen ejecución integrada
+            # permanecen bloqueadas en _execute_monday().
+
+        # Continúa aquí el flujo original del orquestador.
+
+
+        # 3. Aquí almacenaremos los resultados
+        #    de cada step_id.
+        step_results = {}
+
+        # 4. Ejecutar los pasos en el orden
+        #    definido por el Planner.
+        for step in plan.steps:
+
+            dependency_context = (
+                self._build_dependency_context(
+                    step=step,
+                    step_results=step_results,
+                )
+            )
+
+            logger.warning(
+                "[ORCH] Ejecutando step=%s, tool=%s, domain=%s",
+                step.step_id,
+                step.tool,
+                step.domain,
+            )
+            
+            step_start = time.perf_counter()
+
+            board_id = None
+
+            if step.tool == "monday_search":
+
+                project = catalog.get(
+                    step.domain
+                )
+
+                if project is not None:
+                    board_id = project["monday"]["board_id"]
+
+            execution = self._execute_step_safely(
+                step=step,
+                dependency_context=dependency_context,
+                board_id=board_id,
+                monday_context=(
+                    monday_contexts.get((step.domain, str(board_id)))
+                    if step.tool == "monday_search" and board_id is not None
+                    else None
+                ),
+            )
+
+            logger.warning(
+                "[ORCH] Step=%s, tool=%s terminó en %.2fs. Status=%s",
+                step.step_id,
+                step.tool,
+                time.perf_counter() - step_start,
+                execution["status"],
+            )
+            
+            step_results[
+                step.step_id
+            ] = {
+                "step_id": step.step_id,
+                "tool": step.tool,
+                "domain": step.domain,
+                "query": step.query,
+                "depends_on": step.depends_on,
+                "status": execution[
+                    "status"
+                ],
+                "result": execution[
+                    "result"
+                ],
+                "error": execution[
+                    "error"
+                ],
+            }
+
+        # ====================================================
+        # Verificar si todas las herramientas fallaron
+        # ====================================================
+
+        failed_steps = [
+            step_result
+            for step_result in step_results.values()
+            if step_result.get("status") == "failed"
+        ]
+
+        successful_steps = [
+            step_result
+            for step_result in step_results.values()
+            if step_result.get("status") == "success"
+        ]
+
+        if (
+            step_results
+            and not successful_steps
+        ):
+
+            errors = [
+                step_result["error"]
+                for step_result in failed_steps
+                if step_result.get("error")
+            ]
+
+            error_types = {
+                error["type"]
+                for error in errors
+            }
+
+            if "timeout" in error_types:
+                overall_error_type = "timeout"
+
+            elif "external_service_error" in error_types:
+                overall_error_type = "external_service_error"
+
+            else:
+                overall_error_type = "tool_execution_error"
+
+            return {
+                "question": question,
+                "plan": plan.model_dump(),
+                "validation": validation,
+                "steps": step_results,
+                "answer": None,
+                "sources": [],
+                "evidence_sufficient": None,
+                "status": "failed",
+                "error": {
+                    "type": overall_error_type,
+                    "message": (
+                        "No fue posible completar la consulta "
+                        "porque fallaron todas las herramientas "
+                        "requeridas."
+                    ),
+                    "details": errors,
+                },
+            }
+
+        logger.warning("[ORCH] Iniciando Synthesis...")
+
+        synthesis_start = time.perf_counter()
+
+        synthesis = self.synthesis_service.synthesize(
+            question=question,
+            step_results=step_results,
+        )
+
+        logger.warning(
+            "[ORCH] Synthesis terminó en %.2fs",
+            time.perf_counter() - synthesis_start,
+        )
+
+        logger.warning(
+            "[ORCH] Consulta completa en %.2fs",
+            time.perf_counter() - start_time,
+        )
+            
+        return {
+            "question": question,
+            "plan": plan.model_dump(),
+            "steps": step_results,
+            "answer": synthesis.answer,
+            "sources": [
+                source.model_dump()
+                for source in synthesis.sources
+            ],
+            "evidence_sufficient": synthesis.evidence_sufficient,
+            "status": "success",
+            "error": None,
+        }
+
+    def _classify_step_error(
+        self,
+        error: Exception,
+    ) -> dict:
+        """
+        Convierte excepciones internas en errores controlados
+        que posteriormente podrán exponerse mediante la API.
+        """
+
+        # ====================================================
+        # 1. Errores externos de Monday
+        # ====================================================
+
+        if isinstance(
+            error,
+            MondayExternalError,
+        ):
+
+            if (
+                error.error_type
+                == "timeout"
+            ):
+                error_type = "timeout"
+
+            else:
+                error_type = (
+                    "external_service_error"
+                )
+
+            return {
+                "type": error_type,
+                "message": str(error),
+                "retryable": error.retryable,
+                "service": "monday",
+                "status_code":
+                    error.status_code,
+            }
+
+        # ====================================================
+        # 2. Errores externos de Confluence
+        # ====================================================
+
+        if isinstance(
+            error,
+            ConfluenceExternalError,
+        ):
+
+            return {
+                "type":
+                    "external_service_error",
+                "message": str(error),
+                "retryable": error.retryable,
+                "service": "confluence",
+                "status_code":
+                    error.status_code,
+            }
+
+        # ====================================================
+        # 3. Cualquier otro fallo interno de herramienta
+        # ====================================================
+
+        return {
+            "type": "tool_execution_error",
+            "message": str(error),
+            "retryable": False,
+            "service": None,
+            "status_code": None,
+        }
+
+    def _execute_step_safely(
+        self,
+        step,
+        dependency_context: str | None,
+        board_id: str | None = None,
+        monday_context: dict | None = None,
+    ) -> dict:
+        """
+        Ejecuta un step aislando sus fallos para impedir que
+        una herramienta interrumpa toda la consulta.
+        """
+
+        try:
+
+            result = self._execute_step(
+                step=step,
+                dependency_context=dependency_context,
+                board_id=board_id,
+                monday_context=monday_context,
+            )
+
+            return {
+                "status": "success",
+                "result": result,
+                "error": None,
+            }
+
+        except Exception as error:
+
+            return {
+                "status": "failed",
+                "result": None,
+                "error":
+                    self._classify_step_error(
+                        error
+                    ),
+            }
+        
+    def _execute_step(
+        self,
+        step,
+        dependency_context: str | None,
+        board_id: str | None = None,
+        monday_context: dict | None = None,
+    ):
+
+        if step.tool == "rag_search":
+
+            return self._execute_rag(
+                step
+            )
+
+        if step.tool == "monday_search":
+
+            return self._execute_monday(
+                step,
+                board_id=board_id,
+                monday_context=monday_context,
+            )
+
+        if step.tool == "sql_query":
+
+            return self._execute_sql(
+                step=step,
+                dependency_context=dependency_context,
+            )
+
+        raise ValueError(
+            f"Herramienta no soportada: "
+            f"{step.tool}"
+        )
+
+    def _execute_rag(
+        self,
+        step,
+    ):
+
+        return self.rag_service.search(
+            query=step.query,
+            top_k=5,
+            domain=step.domain,
+        )
+
+    
+    def _execute_monday(
+        self,
+        step,
+        board_id: str | None = None,
+        monday_context: dict | None = None,
+    ):
+        # Protección temporal:
+        # El buscador antiguo no interpreta los filtros
+        # estructurados generados por el Planner.
+        #
+        # Hasta integrar la resolución semántica,
+        # bloqueamos estas consultas para evitar
+        # resultados incorrectos o incompletos.
+        
+        if step.filters:
+            # Obtener metadata y reglas semánticas del proyecto.
+            # Reutilizar el contexto validado durante esta solicitud.
+            # Si no existe, conservar el comportamiento anterior.
+            context = monday_context
+
+            if context is None:
+                context = (
+                    MondaySemanticContextService()
+                    .get_project_context(step.domain)
+                )
+
+            # Verificar que estamos trabajando con el tablero
+            # que identificó el catálogo del orquestador.
+            if (
+                board_id is None
+                or str(context["board_id"]) != str(board_id)
+            ):
+                raise ValueError(
+                    "El tablero de Monday no coincide "
+                    "con el catálogo del proyecto."
+                )
+
+            # Resolver todos los filtros estructurados.
+            resolution = resolve_monday_plan_filters(
+                context=context,
+                filters=step.filters,
+            )
+
+            
+            # Ejecutar directamente cuando TODOS los filtros
+            # estructurados hayan sido resueltos correctamente.
+            if resolution["can_execute"]:
+
+                resolved_filters = []
+
+                for item in resolution["resolved_filters"]:
+                    filter_resolution = item["resolution"]
+
+                    resolved_filters.append({
+                        "column_id": filter_resolution["column_id"],
+                        "label_ids": filter_resolution["label_ids"],
+                    })
+
+                # Protección: no ejecutar una búsqueda sin filtros
+                # cuando el Planner sí solicitó filtros.
+                if len(resolved_filters) != len(step.filters):
+                    raise ValueError(
+                        "No se resolvieron todos los filtros de Monday."
+                    )
+
+                return self.monday_service.search_by_column_filters(
+                    project=step.domain,
+                    board_id=board_id,
+                    filters=resolved_filters,
+                )
+
+            # Si existe alguna ambigüedad o configuración inválida,
+            # impedir la ejecución sin filtros.
+            raise ValueError(
+                "La consulta requiere resolución adicional "
+                f"de filtros Monday: {resolution['status']}."
+            )
+
+
+            # Las consultas ambiguas deben detenerse hasta
+            # que el usuario confirme su interpretación.
+            raise ValueError(
+                "La consulta requiere resolución adicional "
+                f"de filtros Monday: {resolution['status']}."
+            )
+
+
+        # Mantener el comportamiento anterior únicamente
+        # para consultas sin filtros estructurados.
+        return self.monday_service.search(
+            query=step.query,
+            project=step.domain,
+            status=step.status,
+            priority=step.priority,
+            group=step.group,
+            top_k=5,
+            board_id=board_id,
+        )
+
+
+    def _execute_sql(
+        self,
+        step,
+        dependency_context: str | None,
+    ):
+
+        return self.sql_service.ask(
+            question=step.query,
+            domain=step.domain,
+            dependency_context=dependency_context,
+        )
+
+    def _build_dependency_context(
+        self,
+        step,
+        step_results: dict,
+    ) -> str | None:
+
+        if not step.depends_on:
+            return None
+
+        dependencies = []
+
+        for dependency_id in step.depends_on:
+
+            if dependency_id not in step_results:
+                raise ValueError(
+                    f"El paso {step.step_id} depende de "
+                    f"{dependency_id}, pero dicho paso "
+                    f"todavía no fue ejecutado."
+                )
+
+            dependency = (
+                step_results[
+                    dependency_id
+                ]
+            )
+
+            dependencies.append(
+                {
+                    "step_id": dependency[
+                        "step_id"
+                    ],
+                    "tool": dependency[
+                        "tool"
+                    ],
+                    "domain": dependency[
+                        "domain"
+                    ],
+                    "query": dependency[
+                        "query"
+                    ],
+                    "status": dependency.get(
+                        "status",
+                        "success",
+                    ),
+                    "result": dependency.get(
+                        "result"
+                    ),
+                    "error": dependency.get(
+                        "error"
+                    ),
+                }
+            )
+
+        return json.dumps(
+            dependencies,
+            ensure_ascii=False,
+            default=str,
+            indent=2,
+        )
+
+    def _build_validation_message(
+        self,
+        issues: list[dict],
+    ) -> str:
+
+        messages = []
+
+        for issue in issues:
+
+            issue_type = issue.get("type")
+            domain = issue.get("domain")
+            capability = issue.get("capability")
+            message = issue.get("message")
+
+            # Proyecto completamente desconocido
+            if issue_type == "unknown_project":
+
+                messages.append(
+                    f"No se encontró el proyecto "
+                    f"'{domain}' en las fuentes "
+                    f"actualmente disponibles."
+                )
+
+                continue
+
+            # El proyecto existe, pero falta una capacidad
+            if issue_type == "missing_capability":
+
+                if capability == "postgresql":
+
+                    messages.append(
+                        f"El proyecto '{domain}' fue detectado, "
+                        f"pero no tiene configurada una fuente "
+                        f"PostgreSQL en el catálogo semántico. "
+                        f"Si las tablas del proyecto ya existen "
+                        f"en la base de datos, es necesario "
+                        f"incorporarlas manualmente al Schema "
+                        f"Registry antes de poder consultar sus "
+                        f"datos operacionales."
+                    )
+
+                    continue
+
+                if capability == "confluence":
+
+                    messages.append(
+                        f"El proyecto '{domain}' fue detectado, "
+                        f"pero actualmente no se encontró una "
+                        f"fuente documental de Confluence "
+                        f"disponible para este proyecto."
+                    )
+
+                    continue
+
+                if capability == "monday":
+
+                    messages.append(
+                        f"El proyecto '{domain}' fue detectado, "
+                        f"pero actualmente no tiene un board "
+                        f"de Monday disponible."
+                    )
+
+                    continue
+
+            # Fallback
+            if message:
+                messages.append(
+                    message
+                )
+
+        return "\n\n".join(
+            messages
+        )
+
+    
+    def _prepare_monday_pending(
+        self,
+        step,
+        board_id: str,
+        original_plan: dict,
+    ) -> dict:
+        """
+        Prepara una confirmación para filtros ambiguos de Monday.
+
+        Conserva el plan original y los filtros resueltos.
+        No ejecuta consultas ni escribe en PostgreSQL.
+        """
+
+        # Obtener el contexto real del proyecto.
+        context = (
+            MondaySemanticContextService()
+            .get_project_context(step.domain)
+        )
+
+        # Evitar preparar una confirmación para otro tablero.
+        if str(context["board_id"]) != str(board_id):
+            raise ValueError(
+                "El tablero de Monday no coincide "
+                "con el catálogo del proyecto."
+            )
+
+        # Resolver todos los filtros del Planner.
+        resolution = resolve_monday_plan_filters(
+            context=context,
+            filters=step.filters,
+        )
+
+        # Este método solamente prepara solicitudes
+        # que necesitan aclaración del usuario.
+        if resolution["status"] != "clarification_required":
+            raise ValueError(
+                "La consulta no requiere una aclaración "
+                "compatible con este flujo."
+            )
+
+        # Construir el payload reutilizando el servicio
+        # que ya validamos anteriormente.
+        payload = build_monday_pending_payload(
+            original_plan=original_plan,
+            filter_result=resolution,
+            context=context,
+        )
+
+        return {
+            "status": "confirmation_required",
+            "project": step.domain,
+            "board_id": str(board_id),
+            "resolution": resolution,
+            "pending_payload": payload,
+        }
+
+    
+    def _create_monday_pending(
+        self,
+        step,
+        board_id: str,
+        original_plan: dict,
+        original_question: str,
+        conversation_id: str,
+    ) -> dict:
+        """
+        Prepara y guarda una consulta pendiente de Monday.
+
+        No ejecuta la búsqueda ni modifica reglas
+        semánticas permanentes.
+        """
+
+        if not conversation_id or not conversation_id.strip():
+            raise ValueError(
+                "Se requiere un identificador de conversación."
+            )
+
+        # Preparar la confirmación con los servicios
+        # semánticos ya validados.
+        prepared = self._prepare_monday_pending(
+            step=step,
+            board_id=board_id,
+            original_plan=original_plan,
+        )
+
+        # Guardar la propuesta y el plan en PostgreSQL.
+        request_id = create_pending_query(
+            conversation_id=conversation_id,
+            project_domain=prepared["project"],
+            board_id=prepared["board_id"],
+            original_question=original_question,
+            proposed_selection=prepared["pending_payload"],
+        )
+
+        return {
+            "status": "confirmation_required",
+            "request_id": str(request_id),
+            "conversation_id": conversation_id,
+            "project": prepared["project"],
+            "board_id": prepared["board_id"],
+        }

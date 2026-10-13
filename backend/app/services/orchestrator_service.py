@@ -88,7 +88,9 @@ class OrchestratorService:
         # Medir únicamente el Planner, sin incluir el catálogo.
         planner_start = time.perf_counter()
 
-        plan = self.planner.plan(
+        # Recuperar el plan y la metadata de Monday
+        # obtenidos durante esta misma solicitud.
+        plan, monday_metadata = self.planner.plan_with_metadata(
             question,
             catalog=catalog,
         )
@@ -160,9 +162,28 @@ class OrchestratorService:
 
             board_id = project["monday"]["board_id"]
 
+            # Construir el contexto semántico utilizando la metadata
+            # que el Planner ya recuperó de Monday.
+            technical_metadata = monday_metadata.get(step.domain)
+
+            if technical_metadata is None:
+                raise ValueError(
+                    "No se dispone de metadata actual de Monday "
+                    f"para el proyecto '{step.domain}'."
+                )
+
+            if str(technical_metadata["board_id"]) != str(board_id):
+                raise ValueError(
+                    "La metadata de Monday no corresponde "
+                    "al tablero del catálogo."
+                )
+
             context = (
                 MondaySemanticContextService()
-                .get_project_context(step.domain)
+                .get_project_context(
+                    project=step.domain,
+                    technical_metadata=technical_metadata,
+                )
             )
             monday_contexts[(step.domain, str(board_id))] = context
             # Verificar que el tablero coincida con el catálogo.
@@ -193,6 +214,7 @@ class OrchestratorService:
                     original_plan=plan.model_dump(),
                     original_question=question,
                     conversation_id=conversation_id,
+                    monday_context=context,
                 )
 
                 # Detener toda la ejecución hasta que
@@ -791,6 +813,7 @@ class OrchestratorService:
         step,
         board_id: str,
         original_plan: dict,
+        monday_context: dict | None = None,
     ) -> dict:
         """
         Prepara una confirmación para filtros ambiguos de Monday.
@@ -799,11 +822,15 @@ class OrchestratorService:
         No ejecuta consultas ni escribe en PostgreSQL.
         """
 
-        # Obtener el contexto real del proyecto.
-        context = (
-            MondaySemanticContextService()
-            .get_project_context(step.domain)
-        )
+        # Reutilizar el contexto obtenido durante esta solicitud.
+        # Si no se proporciona, mantener el comportamiento anterior.
+        context = monday_context
+
+        if context is None:
+            context = (
+                MondaySemanticContextService()
+                .get_project_context(step.domain)
+            )
 
         # Evitar preparar una confirmación para otro tablero.
         if str(context["board_id"]) != str(board_id):
@@ -850,6 +877,7 @@ class OrchestratorService:
         original_plan: dict,
         original_question: str,
         conversation_id: str,
+        monday_context: dict | None = None,
     ) -> dict:
         """
         Prepara y guarda una consulta pendiente de Monday.
@@ -869,6 +897,7 @@ class OrchestratorService:
             step=step,
             board_id=board_id,
             original_plan=original_plan,
+            monday_context=monday_context,
         )
 
         # Guardar la propuesta y el plan en PostgreSQL.

@@ -566,6 +566,25 @@ class MondayService:
         if not items:
             items = board.get("items", [])
 
+        # Identificar la columna de estado mediante su metadata técnica.
+        # No se utiliza un ID fijo ni se confunde con Prioridad.
+        status_columns = [
+            column
+            for column in board.get("columns", [])
+            if (
+                column.get("type") == "status"
+                and normalize_text(column.get("title")) == "estado"
+            )
+        ]
+
+        # Si la columna no es identificable de forma única,
+        # no inferimos un estado.
+        status_column_id = (
+            str(status_columns[0]["id"])
+            if len(status_columns) == 1
+            else None
+        )
+
         matching_items = []
 
         for item in items:
@@ -603,7 +622,20 @@ class MondayService:
                     break
 
             if matches_all_filters:
-                matching_items.append(item)
+                status_value = (
+                    values_by_column.get(status_column_id)
+                    if status_column_id
+                    else None
+                )
+
+                matching_items.append({
+                    **item,
+                    "status": (
+                        status_value.get("text")
+                        if status_value
+                        else None
+                    ),
+                })
 
         print(
             f"[MONDAY SEARCH] Items recuperados: {len(items)}, "

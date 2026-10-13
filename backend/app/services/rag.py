@@ -12,6 +12,10 @@ from backend.app.services.document_reference_parser import (
     DocumentReferenceParser,
 )
 
+import logging
+import time
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_TOP_K = 5
 DEFAULT_MIN_SIMILARITY = 0.55
@@ -49,22 +53,47 @@ class RAGService:
         # ========================================================
         # 1. Recuperación semántica
         # ========================================================
-
+        rag_start = time.perf_counter()
+        embedding_start = time.perf_counter()
+        logger.warning(
+            "[RAG PERF] Query recibida: %r | Caracteres: %d",
+            query,
+            len(query),
+        )
+        
         query_embedding = (
             self.embedding_service.embed_query(
                 query
             )
         )
 
+        logger.warning(
+            "[RAG PERF] Embedding: %.3fs",
+            time.perf_counter() - embedding_start,
+        )
+
+        connection_start = time.perf_counter()
+
         connection = get_connection()
 
+        logger.warning(
+            "[RAG PERF] Conexion PostgreSQL: %.3fs",
+            time.perf_counter() - connection_start,
+        )
+        
         try:
+            search_start = time.perf_counter()
 
             semantic_results = search_similar(
                 connection,
                 query_embedding,
                 top_k=top_k,
                 domain=domain,
+            )
+
+            logger.warning(
+                "[RAG PERF] Busqueda vectorial: %.3fs",
+                time.perf_counter() - search_start,
             )
 
             semantic_results = [
@@ -154,6 +183,11 @@ class RAGService:
                     chunk_id
                 ] = result
 
+        logger.warning(
+            "[RAG PERF] Tiempo total: %.3fs",
+            time.perf_counter() - rag_start,
+        )
+        
         return list(
             merged.values()
         )

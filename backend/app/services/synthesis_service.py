@@ -156,6 +156,37 @@ SUFICIENCIA DE LA EVIDENCIA:
   claramente que la fuente no pudo consultarse.
   Nunca cites un fallo de ejecución como fuente de evidencia.
 
+- Si una herramienta devuelve execution_status="not_answerable",
+  significa que el esquema de datos autorizado no permite responder
+  esa parte de la pregunta.
+
+- En ese caso, no se generó ni ejecutó ninguna consulta SQL.
+  No interpretes esta situación como cero registros.
+
+- Explica brevemente qué información no está disponible,
+  sin afirmar que los datos no existen fuera del esquema consultado.
+
+- Los registros con execution_status="not_answerable" son
+  información de disponibilidad, no evidencia de contenido.
+  No tienen evidence_id y no deben incluirse en used_evidence_ids.
+
+- Si otras herramientas sí proporcionan evidencia suficiente,
+  responde las partes correspondientes y aclara qué parte
+  no pudo determinarse.
+
+REGLAS DE REDACCIÓN PARA INFORMACIÓN NO DISPONIBLE:
+
+- En las respuestas al usuario, evita expresiones como
+  "la consulta SQL no pudo responder" cuando la herramienta
+  indique execution_status="not_answerable".
+
+- En su lugar, explica directamente que las fuentes de datos
+  autorizadas para el proyecto no contienen la información
+  necesaria para responder esa parte de la pregunta.
+
+- No menciones SQL, esquemas internos ni detalles técnicos
+  salvo que el usuario solicite expresamente una explicación técnica.
+
 La respuesta estructurada debe contener:
 
 1. answer:
@@ -388,6 +419,18 @@ class SynthesisService:
                     else []
                 )
 
+                # Conservar el conteo estructurado de Monday.
+                # No depende de cuántas evidencias cite el LLM.
+                if isinstance(result, dict):
+                    evidence_items.append({
+                        "step_id": step_id,
+                        "tool": tool,
+                        "result_summary": {
+                            "total_matching_items": len(items),
+                            "reported_count": result.get("count"),
+                        },
+                    })
+
                 if not items:
 
                     evidence_id = (
@@ -453,7 +496,30 @@ class SynthesisService:
             # ====================================================
 
             elif tool == "sql_query":
+                # El esquema no permite responder la pregunta.
+                # No se generó ni ejecutó una consulta SQL.
+                if (
+                    isinstance(result, dict)
+                    and result.get("status") == "not_answerable"
+                ):
+                    evidence_items.append({
+                        "step_id": step_id,
+                        "tool": tool,
+                        "execution_status": "not_answerable",
+                        "message": (
+                            "El esquema autorizado no contiene "
+                            "información suficiente para responder "
+                            "esta parte de la pregunta. "
+                            "No se generó ni ejecutó ninguna "
+                            "consulta SQL. "
+                            "Esto no significa que existan "
+                            "cero registros."
+                        ),
+                        "explanation": result.get("explanation"),
+                    })
 
+                    continue
+                
                 evidence_id = (
                     f"{step_id}_sql"
                 )

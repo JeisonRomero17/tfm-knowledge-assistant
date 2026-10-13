@@ -28,6 +28,8 @@ from backend.app.connectors.confluence import (
 import logging
 import time
 
+from concurrent.futures import ThreadPoolExecutor
+
 logger = logging.getLogger(__name__)
 
 # ============================================================
@@ -329,21 +331,43 @@ class ProjectCatalogService:
 
         start_total = time.perf_counter()
 
-        start = time.perf_counter()
-        confluence_projects = self._discover_confluence_projects()
-        logger.warning(
-            "[CATALOG] Confluence: %.2fs, proyectos=%d",
-            time.perf_counter() - start,
-            len(confluence_projects),
-        )
+        # ====================================================
+        # Descubrir Confluence y Monday en paralelo.
+        # No se utiliza caché: cada solicitud consulta
+        # nuevamente las fuentes externas.
+        # ====================================================
 
-        start = time.perf_counter()
-        monday_projects = self._discover_monday_projects()
-        logger.warning(
-            "[CATALOG] Monday: %.2fs, proyectos=%d",
-            time.perf_counter() - start,
-            len(monday_projects),
-        )
+        def discover_with_timing(source_name, discover_fn):
+            start = time.perf_counter()
+
+            projects = discover_fn()
+
+            logger.warning(
+                "[CATALOG] %s: %.2fs, proyectos=%d",
+                source_name,
+                time.perf_counter() - start,
+                len(projects),
+            )
+
+            return projects
+
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+
+            confluence_future = executor.submit(
+                discover_with_timing,
+                "Confluence",
+                self._discover_confluence_projects,
+            )
+
+            monday_future = executor.submit(
+                discover_with_timing,
+                "Monday",
+                self._discover_monday_projects,
+            )
+
+            confluence_projects = confluence_future.result()
+            monday_projects = monday_future.result()
 
         start = time.perf_counter()
         sql_projects = self._discover_sql_projects()
