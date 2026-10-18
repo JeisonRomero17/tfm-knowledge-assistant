@@ -80,6 +80,14 @@ def execute_confirmed_monday_query(
 
         column = current_columns[column_id]
 
+        # Comprobar que la columna siga siendo compatible
+        # al ejecutar la selección confirmada.
+        if column.get("type") not in {"status", "dropdown"}:
+            raise ValueError(
+                "La columna ya no es de un tipo "
+                "de opciones compatible."
+            )
+
         available_label_ids = {
             str(label["id"])
             for label in column.get("labels", [])

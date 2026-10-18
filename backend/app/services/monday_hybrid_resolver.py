@@ -192,7 +192,7 @@ def resolve_hybrid_concept(
                 "labels": labels,
                 "question": (
                     f"Para interpretar '{requested_term}', "
-                    f"¿quieres utilizar los estados "
+                    f"¿quieres utilizar los valores "
                     f"{', '.join(label['name'] for label in labels)}?"
                 ),
             }
@@ -213,7 +213,10 @@ def resolve_hybrid_concept(
             ):
                 continue
 
-        if column.get("labels"):
+        if (
+            column.get("type") in {"status", "dropdown"}
+            and column.get("labels")
+        ):
             available_columns.append({
                 "column_id": column["id"],
                 "column_name": column["name"],
@@ -229,6 +232,6 @@ def resolve_hybrid_concept(
         "question": (
             f"No tengo una definición confirmada para "
             f"'{requested_term}'. "
-            "¿Qué estados o valores deseas considerar?"
+            "¿Qué valores de la columna deseas considerar?"
         ),
     }

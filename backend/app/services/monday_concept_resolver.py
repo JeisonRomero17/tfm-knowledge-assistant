@@ -40,9 +40,13 @@ def resolve_literal_label(
     # seleccionar una arbitrariamente.
     if len(matching_columns) != 1:
         return None
-
+    
     column = matching_columns[0]
 
+    # Resolver etiquetas únicamente para tipos compatibles.
+    if column.get("type") not in {"status", "dropdown"}:
+        return None
+    
     matching_labels = [
         label
         for label in column.get("labels", [])

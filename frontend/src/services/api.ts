@@ -96,13 +96,15 @@ export interface MondayPendingConfirmation {
   status: "confirmation_required";
   project: string;
   original_question: string;
-  requested_term: string;
-  column: {
-    id: string;
-    name: string;
-    type: string;
-  };
-  options: MondayConfirmationOption[];
+  conditions: Array<{
+    requested_term: string;
+    column: {
+      id: string;
+      name: string;
+      type: string;
+    };
+    options: MondayConfirmationOption[];
+  }>;
   expires_at: string;
 }
 
@@ -110,17 +112,28 @@ export interface MondayPendingConfirmation {
  * Resultado devuelto cuando el usuario confirma
  * o corrige los estados seleccionados.
  */
+export interface MondayColumnSelection {
+  column_id: string;
+  label_ids: string[];
+}
+
+export interface MondayConfirmedColumnSelection
+  extends MondayColumnSelection {
+  status: string;
+  column_name: string;
+  label_names: string[];
+  requested_term: string;
+}
+
 export interface MondayConfirmationResult {
   status: "confirmed";
   request_id: string;
   project: string;
   original_question: string;
   confirmed_selection: {
-    status: string;
-    column_id: string;
-    column_name: string;
-    label_ids: string[];
-    label_names: string[];
+    status: "confirmed";
+    selections: MondayConfirmedColumnSelection[];
+    persist_as_business_rule: false;
   };
   query_plan: Record<string, unknown>;
 }
@@ -162,10 +175,15 @@ export async function getMondayPendingConfirmation(
 export async function confirmMondayPendingQuery(
   requestId: string,
   conversationId: string,
-  labelIds: string[],
+  selections: MondayColumnSelection[],
 ): Promise<MondayConfirmationResult> {
-  if (labelIds.length === 0) {
-    throw new Error("Debes seleccionar al menos un estado.");
+  if (
+    selections.length === 0 ||
+    selections.some((selection) => selection.label_ids.length === 0)
+  ) {
+    throw new Error(
+      "Debes seleccionar al menos un valor en cada columna.",
+    );
   }
 
   const response = await fetch(
@@ -177,7 +195,7 @@ export async function confirmMondayPendingQuery(
       },
       body: JSON.stringify({
         conversation_id: conversationId,
-        label_ids: labelIds,
+        selections,
       }),
     },
   );
@@ -196,11 +214,10 @@ export async function confirmMondayPendingQuery(
  * Resultado de una consulta Monday ejecutada
  * después de confirmar sus filtros ambiguos.
  */
-export interface MondayExecutionResult {
-  status: "success";
+export interface MondayExecutionResult extends QueryResponse {
   project: string;
   original_question: string;
-  count: number;
+  count: number | null;
   items: Array<{
     id: string;
     name: string;

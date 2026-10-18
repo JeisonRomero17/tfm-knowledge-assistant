@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import {
@@ -10,9 +9,6 @@ import {
 interface MondayConfirmationProps {
   confirmation: MondayPendingConfirmation;
   conversationId: string;
-
-  // Informa al componente padre cuando el backend
-  // confirma correctamente la selección.
   onConfirmed: (result: MondayConfirmationResult) => void;
 }
 
@@ -21,46 +17,64 @@ export default function MondayConfirmation({
   conversationId,
   onConfirmed,
 }: MondayConfirmationProps) {
-  // Inicialmente seleccionamos las opciones
-  // sugeridas por el asistente.
-  const [selectedIds, setSelectedIds] = useState<string[]>(
-    () =>
-      confirmation.options
-        .filter((option) => option.suggested)
-        .map((option) => option.id),
+  // Los IDs de opciones se mantienen separados por columna.
+  const [selectedByColumn, setSelectedByColumn] = useState<
+    Record<string, string[]>
+  >(() =>
+    Object.fromEntries(
+      confirmation.conditions.map((condition) => [
+        condition.column.id,
+        condition.options
+          .filter((option) => option.suggested)
+          .map((option) => option.id),
+      ]),
+    ),
   );
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [confirmed, setConfirmed] = useState(false);
 
-  // Permite aceptar o quitar cualquier estado.
-  // No depende del nombre de la columna.
-  function toggleOption(optionId: string) {
+  const complete =
+    confirmation.conditions.length > 0 &&
+    confirmation.conditions.every(
+      (condition) =>
+        (selectedByColumn[condition.column.id] ?? []).length > 0,
+    );
+
+  function toggleOption(columnId: string, optionId: string) {
     if (submitting || confirmed) return;
 
-    setSelectedIds((previous) =>
-      previous.includes(optionId)
-        ? previous.filter((id) => id !== optionId)
-        : [...previous, optionId],
-    );
+    setSelectedByColumn((previous) => {
+      const selected = previous[columnId] ?? [];
+
+      return {
+        ...previous,
+        [columnId]: selected.includes(optionId)
+          ? selected.filter((id) => id !== optionId)
+          : [...selected, optionId],
+      };
+    });
   }
 
   async function handleConfirm() {
-    if (submitting || confirmed || selectedIds.length === 0) {
-      return;
-    }
+    if (submitting || confirmed || !complete) return;
 
     setSubmitting(true);
     setError("");
 
     try {
-      // Únicamente enviamos los IDs seleccionados.
-      // El plan original permanece en PostgreSQL.
+      const selections = confirmation.conditions.map(
+        (condition) => ({
+          column_id: condition.column.id,
+          label_ids: selectedByColumn[condition.column.id] ?? [],
+        }),
+      );
+
       const result = await confirmMondayPendingQuery(
         confirmation.request_id,
         conversationId,
-        selectedIds,
+        selections,
       );
 
       setConfirmed(true);
@@ -69,7 +83,7 @@ export default function MondayConfirmation({
       setError(
         err instanceof Error
           ? err.message
-          : "No se pudo confirmar la selección.",
+          : "No se pudieron confirmar las selecciones.",
       );
     } finally {
       setSubmitting(false);
@@ -84,42 +98,50 @@ export default function MondayConfirmation({
       <h3>Confirmar interpretación</h3>
 
       <p>
-        Para interpretar <strong>{confirmation.requested_term}</strong>
-        {" "}en el proyecto{" "}
-        <strong>{confirmation.project}</strong>,
-        selecciona los valores que deseas considerar.
+        En el proyecto <strong>{confirmation.project}</strong>,
+        selecciona los valores que deseas considerar en cada columna.
       </p>
 
-      <div className="monday-confirmation-column">
-        <strong>{confirmation.column.name}</strong>
-        <span>Valores disponibles en Monday</span>
-      </div>
+      {confirmation.conditions.map((condition) => (
+        <div key={condition.column.id}>
+          <div className="monday-confirmation-column">
+            <strong>{condition.column.name}</strong>
+            <span>
+              Para interpretar: {condition.requested_term}
+            </span>
+          </div>
 
-      <fieldset
-        className="monday-confirmation-options"
-        disabled={submitting || confirmed}
-      >
-        <legend>Selecciona uno o varios valores</legend>
-
-        {confirmation.options.map((option) => (
-          <label
-            key={option.id}
-            className="monday-confirmation-option"
+          <fieldset
+            className="monday-confirmation-options"
+            disabled={submitting || confirmed}
           >
-            <input
-              type="checkbox"
-              checked={selectedIds.includes(option.id)}
-              onChange={() => toggleOption(option.id)}
-            />
+            <legend>
+              {condition.column.name}: selecciona uno o varios valores
+            </legend>
 
-            <span>{option.name}</span>
+            {condition.options.map((option) => (
+              <label
+                key={option.id}
+                className="monday-confirmation-option"
+              >
+                <input
+                  type="checkbox"
+                  checked={(
+                    selectedByColumn[condition.column.id] ?? []
+                  ).includes(option.id)}
+                  onChange={() =>
+                    toggleOption(condition.column.id, option.id)
+                  }
+                />
 
-            {option.suggested && (
-              <small>Sugerido</small>
-            )}
-          </label>
-        ))}
-      </fieldset>
+                <span>{option.name}</span>
+
+                {option.suggested && <small>Sugerido</small>}
+              </label>
+            ))}
+          </fieldset>
+        </div>
+      ))}
 
       {error && (
         <p className="monday-confirmation-error" role="alert">
@@ -129,25 +151,28 @@ export default function MondayConfirmation({
 
       {confirmed ? (
         <p className="monday-confirmation-success" role="status">
-          Selección confirmada correctamente.
+          Selecciones confirmadas correctamente.
         </p>
       ) : (
         <button
           type="button"
           className="monday-confirmation-button"
           onClick={handleConfirm}
-          disabled={submitting || selectedIds.length === 0}
+          disabled={submitting || !complete}
         >
-          {submitting
-            ? "Confirmando..."
-            : "Confirmar selección"}
+          {submitting ? "Confirmando..." : "Confirmar selección"}
         </button>
       )}
 
       <p className="monday-confirmation-note">
-        Esta selección se utilizará únicamente para la
-        consulta actual. No modificará las reglas
-        empresariales permanentes.
+        Selecciona al menos un valor en cada columna. Se incluirán
+        tareas que cumplan todas las columnas y cualquiera de los
+        valores seleccionados dentro de cada una.
+      </p>
+
+      <p className="monday-confirmation-note">
+        Estas selecciones se utilizarán únicamente para la consulta
+        actual. No modificarán las reglas empresariales permanentes.
       </p>
     </section>
   );

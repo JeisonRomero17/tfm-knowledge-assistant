@@ -1,5 +1,4 @@
-
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from backend.app.services.monday_pending_confirmation_service import (
@@ -19,20 +18,18 @@ from backend.app.repositories.monday_pending_queries_repository import (
     get_confirmed_query,
 )
 
-from backend.app.services.monday_confirmed_execution_service import (
-    execute_confirmed_monday_query,
-)
-
 router = APIRouter(
     prefix="/api/monday",
     tags=["Monday Confirmations"],
 )
 
+class ColumnSelection(BaseModel):
+    column_id: str = Field(min_length=1)
+    label_ids: list[str] = Field(min_length=1)
 
 class ConfirmPendingRequest(BaseModel):
     conversation_id: str = Field(min_length=1)
-    label_ids: list[str] = Field(min_length=1)
-
+    selections: list[ColumnSelection] = Field(min_length=1)
 
 @router.post("/pending/{request_id}/confirm")
 def confirm_pending_request(
@@ -54,7 +51,10 @@ def confirm_pending_request(
     result = confirm_pending_monday_query(
         request_id=request_id,
         conversation_id=body.conversation_id,
-        label_ids=body.label_ids,
+        selections=[
+            item.model_dump()
+            for item in body.selections
+        ],
     )
 
     if result["status"] == "not_found_or_unavailable":
@@ -80,13 +80,6 @@ def get_pending_request(
     request_id: str,
     conversation_id: str = Query(min_length=1),
 ):
-    """
-    Devuelve las opciones de confirmación para React.
-
-    No modifica PostgreSQL.
-    No ejecuta consultas de Monday.
-    """
-
     pending = get_pending_query(
         request_id=request_id,
         conversation_id=conversation_id,
@@ -98,42 +91,39 @@ def get_pending_request(
             detail="La consulta no existe, expiró o ya fue confirmada.",
         )
 
-    stored = pending["proposed_selection"]
-    proposal = stored.get("proposal", {})
-    query_plan = stored.get("query_plan", {})
-
-    column_id = proposal.get("column_id")
-    proposed_ids = proposal.get("label_ids")
-
+    query_plan = pending["proposed_selection"].get(
+        "query_plan", {}
+    )
     unresolved = query_plan.get("unresolved_filters", [])
 
     if (
-        not isinstance(column_id, str)
-        or not isinstance(proposed_ids, list)
-        or not isinstance(unresolved, list)
-        or not all(isinstance(x, str) for x in proposed_ids)
+        not isinstance(unresolved, list)
+        or not unresolved
+        or any(
+            not isinstance(item, dict)
+            or not isinstance(item.get("column_id"), str)
+            or not item["column_id"]
+            or not isinstance(item.get("term"), str)
+            or not item["term"]
+            for item in unresolved
+        )
     ):
         raise HTTPException(
             status_code=409,
-            detail="La propuesta almacenada tiene un formato inválido.",
+            detail="Las condiciones pendientes son inválidas.",
         )
 
-    matching = [
-        item for item in unresolved
-        if isinstance(item, dict)
-        and item.get("column_id") == column_id
-        and isinstance(item.get("term"), str)
-        and item["term"]
+    column_ids = [
+        item["column_id"]
+        for item in unresolved
     ]
 
-    if len(matching) != 1:
+    if len(column_ids) != len(set(column_ids)):
         raise HTTPException(
             status_code=409,
-            detail="La condición pendiente no es válida.",
+            detail="Hay condiciones pendientes duplicadas.",
         )
 
-    # Recuperar metadata actualizada, sin depender
-    # de nombres específicos de columnas.
     context = MondaySemanticContextService().get_project_context(
         pending["project_domain"]
     )
@@ -145,54 +135,59 @@ def get_pending_request(
         )
 
     columns = context["technical_metadata"]["columns"]
+    conditions = []
 
-    column = next(
-        (c for c in columns if c["id"] == column_id),
-        None,
-    )
+    for condition in unresolved:
+        matches = [
+            column
+            for column in columns
+            if column.get("id") == condition["column_id"]
+        ]
 
-    if column is None or column.get("type") != "status":
-        raise HTTPException(
-            status_code=409,
-            detail="La columna ya no existe o no es de tipo status.",
-        )
+        if (
+            len(matches) != 1
+            or matches[0].get("type") not in {"status", "dropdown"}
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail="Una columna ya no es compatible.",
+            )
 
-    available_ids = {
-        str(label["id"]) for label in column.get("labels", [])
-    }
+        column = matches[0]
 
-    if not set(proposed_ids).issubset(available_ids):
-        raise HTTPException(
-            status_code=409,
-            detail="Algunas etiquetas propuestas ya no existen.",
-        )
+        options = [
+            {
+                "id": str(label["id"]),
+                "name": label["name"],
+                "suggested": False,
+            }
+            for label in column.get("labels", [])
+        ]
 
-    # React podrá mostrar todas las opciones
-    # y marcar inicialmente las propuestas.
-    options = [
-        {
-            "id": str(label["id"]),
-            "name": label["name"],
-            "suggested": str(label["id"]) in proposed_ids,
-        }
-        for label in column.get("labels", [])
-    ]
+        if not options:
+            raise HTTPException(
+                status_code=409,
+                detail="Una columna no tiene opciones disponibles.",
+            )
+
+        conditions.append({
+            "requested_term": condition["term"],
+            "column": {
+                "id": column["id"],
+                "name": column["name"],
+                "type": column["type"],
+            },
+            "options": options,
+        })
 
     return {
         "request_id": pending["request_id"],
         "status": "confirmation_required",
         "project": pending["project_domain"],
         "original_question": pending["original_question"],
-        "requested_term": matching[0]["term"],
-        "column": {
-            "id": column["id"],
-            "name": column["name"],
-            "type": column["type"],
-        },
-        "options": options,
+        "conditions": conditions,
         "expires_at": pending["expires_at"],
     }
-
 
 class ExecuteConfirmedRequest(BaseModel):
     conversation_id: str = Field(min_length=1)
@@ -202,16 +197,12 @@ class ExecuteConfirmedRequest(BaseModel):
 def execute_pending_request(
     request_id: str,
     body: ExecuteConfirmedRequest,
+    request: Request,
 ):
     """
-    Ejecuta una consulta previamente confirmada.
-
-    Recupera el plan desde PostgreSQL.
-    No vuelve a confirmar etiquetas.
-    No modifica reglas empresariales.
+    Recupera la confirmación y reanuda el plan original,
+    incluyendo las demás herramientas y la síntesis.
     """
-
-    # Recuperar exclusivamente solicitudes confirmadas.
     stored = get_confirmed_query(
         request_id=request_id,
         conversation_id=body.conversation_id,
@@ -225,7 +216,6 @@ def execute_pending_request(
 
     data = stored["proposed_selection"]
 
-    # Reconstruir el contrato del servicio de ejecución.
     confirmation = {
         "status": stored["status"],
         "request_id": stored["request_id"],
@@ -236,15 +226,15 @@ def execute_pending_request(
         "confirmed_selection": data["confirmed_selection"],
     }
 
-    # Ejecutar la búsqueda real en Monday.
     try:
-        result = execute_confirmed_monday_query(
-            confirmation
+        # Reutilizar el orquestador inicializado al arrancar.
+        return request.app.state.orchestrator.resume_confirmed_query(
+            confirmation=confirmation,
+            conversation_id=body.conversation_id,
         )
+
     except ValueError as error:
         raise HTTPException(
             status_code=409,
             detail=str(error),
         ) from error
-
-    return result

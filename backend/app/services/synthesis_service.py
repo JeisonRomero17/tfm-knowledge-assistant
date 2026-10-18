@@ -88,6 +88,26 @@ REGLAS:
 
 - No inventes fuentes.
 
+PRESENTACIÓN DE REFERENCIAS:
+
+- La interfaz muestra las fuentes y sus enlaces en una sección
+  independiente llamada "Fuentes utilizadas".
+
+- En answer, no repitas URLs de las fuentes, enlaces Markdown
+  ni apartados de enlaces, referencias o bibliografía.
+
+- Conserva en answer los nombres de tareas o documentos,
+  estados, cantidades y demás información necesaria para
+  responder la pregunta.
+
+- Sigue indicando en used_evidence_ids todas las evidencias
+  utilizadas. La interfaz necesita esos identificadores para
+  mostrar las fuentes correspondientes.
+
+- Si el usuario solicita expresamente una URL o un enlace,
+  puedes incluirlo en answer únicamente si está presente
+  en la evidencia.
+
 TRAZABILIDAD DE EVIDENCIA:
 
 - Cada evidencia de contenido recuperado tendrá un

@@ -205,15 +205,11 @@ class MondayService:
             except (json.JSONDecodeError, TypeError):
                 settings = {}
 
-            # Extraemos las etiquetas configuradas.
+            # Las opciones tienen distinta estructura según
+            # el tipo técnico de columna.
+            column_type = column.get("type")
             labels_config = settings.get("labels", {})
 
-            # Algunas columnas no tienen etiquetas.
-            if not isinstance(labels_config, dict):
-                labels_config = {}
-
-            # Monday utiliza done_colors para identificar
-            # etiquetas marcadas como finalizadas.
             done_colors = {
                 str(label_id)
                 for label_id in settings.get("done_colors", [])
@@ -221,12 +217,40 @@ class MondayService:
 
             labels = []
 
-            for label_id, label_name in labels_config.items():
-                labels.append({
-                    "id": str(label_id),
-                    "name": label_name,
-                    "is_done": str(label_id) in done_colors,
-                })
+            if (
+                column_type == "status"
+                and isinstance(labels_config, dict)
+            ):
+                for label_id, label_name in labels_config.items():
+                    labels.append({
+                        "id": str(label_id),
+                        "name": label_name,
+                        "is_done": str(label_id) in done_colors,
+                    })
+
+            elif (
+                column_type == "dropdown"
+                and isinstance(labels_config, list)
+            ):
+                for option in labels_config:
+                    if not isinstance(option, dict):
+                        continue
+
+                    option_id = option.get("id")
+                    option_name = option.get("name")
+
+                    if (
+                        option_id is None
+                        or not isinstance(option_name, str)
+                        or not option_name.strip()
+                    ):
+                        continue
+
+                    labels.append({
+                        "id": str(option_id),
+                        "name": option_name,
+                        "is_done": False,
+                    })
 
             columns_metadata.append({
                 "id": column.get("id"),
@@ -606,18 +630,60 @@ class MondayService:
                     matches_all_filters = False
                     break
 
-                # El índice de la etiqueta viene dentro
-                # del JSON de la columna status.
+                # Recuperar los IDs seleccionados según
+                # el tipo técnico de la columna.
+                column_type = column_value.get("type")
+
                 try:
                     raw_value = column_value.get("value")
-                    parsed_value = json.loads(raw_value or "{}")
-                    index = parsed_value.get("index")
+
+                    parsed_value = (
+                        json.loads(raw_value or "{}")
+                        if isinstance(raw_value, (str, type(None)))
+                        else raw_value
+                    )
                 except (TypeError, ValueError):
                     matches_all_filters = False
                     break
 
-                # Sin etiqueta válida, no hay coincidencia.
-                if index is None or str(index) not in accepted_ids:
+                if not isinstance(parsed_value, dict):
+                    matches_all_filters = False
+                    break
+
+                if column_type == "status":
+                    index = parsed_value.get("index")
+                    selected_ids = (
+                        [] if index is None else [index]
+                    )
+
+                elif column_type == "dropdown":
+                    selected_ids = parsed_value.get("ids", [])
+
+                else:
+                    matches_all_filters = False
+                    break
+
+                # Rechazar valores con una estructura inválida.
+                if (
+                    not isinstance(selected_ids, list)
+                    or any(
+                        isinstance(value, bool)
+                        or not isinstance(value, (str, int))
+                        for value in selected_ids
+                    )
+                ):
+                    matches_all_filters = False
+                    break
+
+                actual_ids = {
+                    str(value)
+                    for value in selected_ids
+                }
+
+                # Basta una opción coincidente dentro de
+                # esta columna: OR entre opciones.
+                # El bucle conserva AND entre columnas.
+                if not actual_ids.intersection(accepted_ids):
                     matches_all_filters = False
                     break
 

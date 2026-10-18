@@ -43,9 +43,9 @@ def confirm_monday_selection(
 
     column = matching_columns[0]
 
-    # Por ahora soportamos columnas con etiquetas
-    # de tipo status.
-    if column.get("type") != "status":
+    # Admitimos columnas de opciones compatibles,
+    # independientemente de su nombre.
+    if column.get("type") not in {"status", "dropdown"}:
         return {
             "status": "invalid_selection",
             "reason": "unsupported_column_type",

@@ -51,6 +51,12 @@ from backend.app.repositories.monday_pending_queries_repository import (
     create_pending_query,
 )
 
+from backend.app.models.planner_models import QueryPlan
+
+from backend.app.services.monday_confirmed_execution_service import (
+    execute_confirmed_monday_query,
+)
+
 import logging
 import time
 
@@ -223,7 +229,7 @@ class OrchestratorService:
                     "question": question,
                     "status": "confirmation_required",
                     "answer": (
-                        "Necesito que confirmes qué estados "
+                        "Necesito que confirmes qué valores "
                         "deseas incluir en la consulta."
                     ),
                     "sources": [],
@@ -240,6 +246,25 @@ class OrchestratorService:
 
         # Continúa aquí el flujo original del orquestador.
 
+        return self._execute_validated_plan(
+            question=question,
+            plan=plan,
+            catalog=catalog,
+            validation=validation,
+            monday_contexts=monday_contexts,
+            start_time=start_time,
+        )
+
+    def _execute_validated_plan(
+        self,
+        question: str,
+        plan: QueryPlan,
+        catalog: dict,
+        validation: dict,
+        monday_contexts: dict,
+        start_time: float,
+        confirmed_query: dict | None = None,
+    ) -> dict:
 
         # 3. Aquí almacenaremos los resultados
         #    de cada step_id.
@@ -283,6 +308,13 @@ class OrchestratorService:
                 monday_context=(
                     monday_contexts.get((step.domain, str(board_id)))
                     if step.tool == "monday_search" and board_id is not None
+                    else None
+                ),
+                confirmation=(
+                    confirmed_query
+                    if confirmed_query is not None
+                    and step.step_id
+                    == confirmed_query["query_plan"]["confirmed_step_id"]
                     else None
                 ),
             )
@@ -379,8 +411,36 @@ class OrchestratorService:
 
         synthesis_start = time.perf_counter()
 
+        synthesis_question = question
+
+        if confirmed_query is not None:
+            selection_group = confirmed_query["confirmed_selection"]
+            selections = selection_group.get("selections")
+
+            # Compatibilidad con confirmaciones anteriores.
+            if selections is None:
+                selections = [selection_group]
+
+            synthesis_question += (
+                "\n\nAclaraciones explícitas del usuario para esta consulta: "
+                + json.dumps(
+                    [
+                        {
+                            "column_name": selection["column_name"],
+                            "label_names": selection["label_names"],
+                            "requested_term": selection["requested_term"],
+                        }
+                        for selection in selections
+                    ],
+                    ensure_ascii=False,
+                )
+                + ". Aplicar AND entre columnas y OR entre opciones "
+                "de una misma columna. Estas selecciones solo se "
+                "aplican a la consulta actual."
+            )
+
         synthesis = self.synthesis_service.synthesize(
-            question=question,
+            question=synthesis_question,
             step_results=step_results,
         )
 
@@ -408,6 +468,147 @@ class OrchestratorService:
             "error": None,
         }
 
+    def resume_confirmed_query(
+        self,
+        confirmation: dict,
+        conversation_id: str,
+    ) -> dict:
+        start_time = time.perf_counter()
+
+        if confirmation.get("status") != "confirmed":
+            raise ValueError(
+                "La consulta todavía no está confirmada."
+            )
+
+        query_plan = confirmation.get("query_plan")
+
+        if not isinstance(query_plan, dict):
+            raise ValueError(
+                "La confirmación no contiene un plan válido."
+            )
+
+        original_plan = query_plan.get("original_plan")
+        step_id = query_plan.get("confirmed_step_id")
+
+        if (
+            not isinstance(original_plan, dict)
+            or not isinstance(step_id, str)
+        ):
+            raise ValueError(
+                "La solicitud no identifica el paso confirmado. "
+                "Vuelve a enviar la pregunta y confirma la nueva solicitud."
+            )
+
+        # Recuperar el plan guardado sin invocar al Planner.
+        plan = QueryPlan.model_validate(original_plan)
+
+        if plan.status != "ready" or not plan.steps:
+            raise ValueError(
+                "El plan guardado no está listo para ejecutarse."
+            )
+
+        # Comprobar identificadores y orden de dependencias.
+        seen = set()
+
+        for step in plan.steps:
+            if step.step_id in seen or any(
+                dependency not in seen
+                for dependency in step.depends_on
+            ):
+                raise ValueError(
+                    "El orden o los identificadores del plan son inválidos."
+                )
+
+            seen.add(step.step_id)
+
+        target = next(
+            (
+                step
+                for step in plan.steps
+                if step.step_id == step_id
+            ),
+            None,
+        )
+
+        if (
+            target is None
+            or target.tool != "monday_search"
+            or target.domain != confirmation.get("project")
+            or not target.filters
+        ):
+            raise ValueError(
+                "La confirmación no corresponde a un paso válido de Monday."
+            )
+
+        # Consultar nuevamente las capacidades actuales.
+        catalog = self.project_catalog_service.get_catalog()
+
+        validation = self.plan_validator.validate(
+            plan,
+            catalog=catalog,
+        )
+
+        if not validation["valid"]:
+            raise ValueError(
+                self._build_validation_message(
+                    validation["issues"]
+                )
+            )
+
+        board_id = catalog[target.domain]["monday"]["board_id"]
+
+        if str(board_id) != str(confirmation.get("board_id")):
+            raise ValueError(
+                "El tablero del proyecto cambió desde la confirmación."
+            )
+
+        logger.warning(
+            "[ORCH] Reanudando plan guardado. Paso confirmado=%s",
+            step_id,
+        )
+
+        result = self._execute_validated_plan(
+            question=confirmation["original_question"],
+            plan=plan,
+            catalog=catalog,
+            validation=validation,
+            monday_contexts={},
+            start_time=start_time,
+            confirmed_query=confirmation,
+        )
+
+        steps = result.get("steps", {})
+
+        monday_result = (
+            steps.get(step_id, {}).get("result") or {}
+        )
+
+        evidence_sufficient = result["evidence_sufficient"]
+
+        # Una respuesta con herramientas fallidas
+        # no debe presentarse como completamente fundamentada.
+        if result["status"] == "success" and any(
+            step.get("status") == "failed"
+            for step in steps.values()
+        ):
+            evidence_sufficient = False
+
+        return {
+            "question": confirmation["original_question"],
+            "status": result["status"],
+            "answer": result["answer"],
+            "sources": result["sources"],
+            "evidence_sufficient": evidence_sufficient,
+            "error": result["error"],
+            "conversation_id": conversation_id,
+            "request_id": confirmation["request_id"],
+            "project": confirmation["project"],
+            "original_question": confirmation["original_question"],
+            "count": monday_result.get("count"),
+            "items": monday_result.get("items", []),
+            "filters": monday_result.get("filters", []),
+        }
+    
     def _classify_step_error(
         self,
         error: Exception,
@@ -483,20 +684,31 @@ class OrchestratorService:
         dependency_context: str | None,
         board_id: str | None = None,
         monday_context: dict | None = None,
+        confirmation: dict | None = None,
     ) -> dict:
         """
-        Ejecuta un step aislando sus fallos para impedir que
-        una herramienta interrumpa toda la consulta.
+        Ejecuta un paso y conserva los fallos como
+        información de ejecución para la síntesis.
         """
-
         try:
+            if confirmation is not None:
+                result = execute_confirmed_monday_query(
+                    confirmation
+                )
 
-            result = self._execute_step(
-                step=step,
-                dependency_context=dependency_context,
-                board_id=board_id,
-                monday_context=monday_context,
-            )
+                # Conservar el contexto para las fuentes.
+                result = {
+                    **result,
+                    "source": "monday",
+                    "board_id": confirmation["board_id"],
+                }
+            else:
+                result = self._execute_step(
+                    step=step,
+                    dependency_context=dependency_context,
+                    board_id=board_id,
+                    monday_context=monday_context,
+                )
 
             return {
                 "status": "success",
@@ -505,14 +717,10 @@ class OrchestratorService:
             }
 
         except Exception as error:
-
             return {
                 "status": "failed",
                 "result": None,
-                "error":
-                    self._classify_step_error(
-                        error
-                    ),
+                "error": self._classify_step_error(error),
             }
         
     def _execute_step(
@@ -860,6 +1068,9 @@ class OrchestratorService:
             filter_result=resolution,
             context=context,
         )
+
+        # Vincular la selección del usuario con un paso concreto.
+        payload["query_plan"]["confirmed_step_id"] = step.step_id
 
         return {
             "status": "confirmation_required",

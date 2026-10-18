@@ -68,10 +68,11 @@ def validate_board_semantics(
 
         column = columns[column_id]
 
-        if column.get("type") != "status":
+        if column.get("type") not in {"status", "dropdown"}:
             errors.append(
                 f"Concepto '{concept_name}': "
-                f"la columna '{column_id}' no es de tipo status."
+                f"la columna '{column_id}' no es de un "
+                "tipo de opciones compatible."
             )
             continue
 

@@ -8,7 +8,7 @@ import {
   type ConfluenceSyncResponse,
   executeMondayPendingQuery,
 } from "./services/api";
-import type { QueryResponse } from "./types/api";
+import type { QueryResponse, SynthesisSource, } from "./types/api";
 import SourceList from "./components/SourceList";
 import ReactMarkdown from 'react-markdown'
 import "./App.css";
@@ -19,6 +19,7 @@ interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   response?: QueryResponse;
+  sources?: SynthesisSource[];
   // Opciones de confirmación obtenidas desde Monday.
   confirmation?: MondayPendingConfirmation;
 }
@@ -164,39 +165,31 @@ function App() {
   }
   
   
-  async function handleMondayConfirmed(
+    async function handleMondayConfirmed(
     requestId: string,
     confirmedConversationId: string,
   ) {
     setLoading(true);
 
     try {
-      // El backend recupera los filtros guardados
-      // y ejecuta la consulta confirmada en Monday.
       const result = await executeMondayPendingQuery(
         requestId,
         confirmedConversationId,
       );
 
-      // Construimos la respuesta usando datos reales.
-      // No utilizamos tareas ni cantidades predefinidas.
-      const taskList = result.items
-        .map((item, index) => `${index + 1}. ${item.name}`)
-        .join("\n");
-
       const answer =
-        `Se encontraron **${result.count} tareas** ` +
-        `en el proyecto **${result.project}**, ` +
-        `aplicando los filtros confirmados.` +
-        (taskList ? `\n\n${taskList}` : "");
+        result.answer ??
+        (typeof result.error?.message === "string"
+          ? result.error.message
+          : "No se pudo completar la consulta.");
 
-      // Agregamos el resultado como un nuevo mensaje.
       setMessages((previous) => [
         ...previous,
         {
           id: Date.now(),
           role: "assistant",
           content: answer,
+          response: result,
         },
       ]);
     } catch (error) {
@@ -430,6 +423,14 @@ function App() {
                 />
                 )}
 
+                <SourceList
+                  sources={
+                    message.response?.sources ??
+                    message.sources ??
+                    []
+                  }
+                />
+
                 {message.response && (
                   <>
                     {message.response.status !== "success" &&
@@ -438,8 +439,6 @@ function App() {
                         Estado: {message.response.status}
                       </p>
                     )}
-
-                    <SourceList sources={message.response.sources} />
 
                     {message.response.evidence_sufficient === false && (
                       <p className="warning">
