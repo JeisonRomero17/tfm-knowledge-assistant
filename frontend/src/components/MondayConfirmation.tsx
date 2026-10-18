@@ -6,6 +6,17 @@ import {
   type MondayConfirmationResult,
 } from "../services/api";
 
+type Condition =
+  MondayPendingConfirmation["conditions"][number];
+
+function conditionKey(condition: Condition) {
+  return JSON.stringify([
+    condition.step_id,
+    condition.board_id,
+    condition.column.id,
+  ]);
+}
+
 interface MondayConfirmationProps {
   confirmation: MondayPendingConfirmation;
   conversationId: string;
@@ -23,7 +34,7 @@ export default function MondayConfirmation({
   >(() =>
     Object.fromEntries(
       confirmation.conditions.map((condition) => [
-        condition.column.id,
+        conditionKey(condition),
         condition.options
           .filter((option) => option.suggested)
           .map((option) => option.id),
@@ -39,7 +50,7 @@ export default function MondayConfirmation({
     confirmation.conditions.length > 0 &&
     confirmation.conditions.every(
       (condition) =>
-        (selectedByColumn[condition.column.id] ?? []).length > 0,
+        (selectedByColumn[conditionKey(condition)] ?? []).length > 0,
     );
 
   function toggleOption(columnId: string, optionId: string) {
@@ -66,8 +77,10 @@ export default function MondayConfirmation({
     try {
       const selections = confirmation.conditions.map(
         (condition) => ({
+          step_id: condition.step_id,
           column_id: condition.column.id,
-          label_ids: selectedByColumn[condition.column.id] ?? [],
+          label_ids:
+            selectedByColumn[conditionKey(condition)] ?? [],
         }),
       );
 
@@ -98,14 +111,14 @@ export default function MondayConfirmation({
       <h3>Confirmar interpretación</h3>
 
       <p>
-        En el proyecto <strong>{confirmation.project}</strong>,
-        selecciona los valores que deseas considerar en cada columna.
+        Selecciona los valores para cada proyecto y condición.
+        Cada selección se aplica únicamente al paso indicado.
       </p>
 
       {confirmation.conditions.map((condition) => (
-        <div key={condition.column.id}>
+        <div key={conditionKey(condition)}>
           <div className="monday-confirmation-column">
-            <strong>{condition.column.name}</strong>
+            <strong>{condition.project} · {condition.column.name}</strong>
             <span>
               Para interpretar: {condition.requested_term}
             </span>
@@ -127,10 +140,10 @@ export default function MondayConfirmation({
                 <input
                   type="checkbox"
                   checked={(
-                    selectedByColumn[condition.column.id] ?? []
+                    selectedByColumn[conditionKey(condition)] ?? []
                   ).includes(option.id)}
                   onChange={() =>
-                    toggleOption(condition.column.id, option.id)
+                    toggleOption(conditionKey(condition), option.id)
                   }
                 />
 
@@ -165,9 +178,9 @@ export default function MondayConfirmation({
       )}
 
       <p className="monday-confirmation-note">
-        Selecciona al menos un valor en cada columna. Se incluirán
-        tareas que cumplan todas las columnas y cualquiera de los
-        valores seleccionados dentro de cada una.
+        Selecciona al menos un valor en cada condición de cada proyecto.
+        Dentro de cada paso, las tareas deben cumplir todas las columnas
+        y cualquiera de las opciones seleccionadas en cada columna.
       </p>
 
       <p className="monday-confirmation-note">

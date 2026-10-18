@@ -8,8 +8,8 @@ from backend.app.services.monday_semantic_context_service import (
 from backend.app.services.monday_confirmation_service import (
     confirm_monday_selection,
 )
-from backend.app.services.monday_confirmed_filters_service import (
-    build_confirmed_monday_filters,
+from backend.app.services.monday_confirmation_scope_service import (
+    build_step_confirmations,
 )
 
 
@@ -26,21 +26,19 @@ def confirm_pending_monday_query(
     if pending is None:
         return {"status": "not_found_or_unavailable"}
 
-    query_plan = pending["proposed_selection"].get(
-        "query_plan", {}
-    )
-
-    selection_group = {
-        "status": "confirmed",
-        "selections": selections,
+    envelope = {
+        "project": pending["project_domain"],
+        "board_id": str(pending["board_id"]),
+        "original_question": pending["original_question"],
+        "query_plan": pending["proposed_selection"].get(
+            "query_plan", {}
+        ),
     }
 
-    # Comprobar que estén todas las columnas, sin duplicados.
-    # Todavía no se guarda ninguna selección.
     try:
-        build_confirmed_monday_filters(
-            query_plan,
-            selection_group,
+        steps = build_step_confirmations(
+            envelope,
+            selections=selections,
         )
     except (ValueError, KeyError, TypeError) as error:
         return {
@@ -48,42 +46,55 @@ def confirm_pending_monday_query(
             "reason": str(error),
         }
 
-    context = MondaySemanticContextService().get_project_context(
-        pending["project_domain"]
-    )
-
-    if str(context["board_id"]) != str(pending["board_id"]):
-        return {
-            "status": "invalid_selection",
-            "reason": "board_changed",
-        }
-
-    by_column = {
-        item["column_id"]: item
-        for item in selections
-    }
-
     validated = []
+    contexts = {}
 
-    # Validar cada selección contra la metadata actual.
-    for condition in query_plan["unresolved_filters"]:
-        column_id = condition["column_id"]
+    for step_id, step in steps.items():
+        project = step["project"]
 
-        validation = confirm_monday_selection(
-            context=context,
-            requested_term=condition["term"],
-            column_id=column_id,
-            label_ids=by_column[column_id]["label_ids"],
-            user_confirmed=True,
-        )
+        # Reutilización únicamente dentro de esta confirmación.
+        if project not in contexts:
+            contexts[project] = (
+                MondaySemanticContextService()
+                .get_project_context(project)
+            )
 
-        if validation["status"] != "confirmed":
+        context = contexts[project]
+
+        if str(context["board_id"]) != step["board_id"]:
             return {
-                **validation,
-                "column_id": column_id,
+                "status": "invalid_selection",
+                "reason": "board_changed",
+                "step_id": step_id,
             }
 
-        validated.append(validation)
+        by_column = {
+            item["column_id"]: item
+            for item in step["confirmed_selection"]["selections"]
+        }
+
+        for condition in step["query_plan"]["unresolved_filters"]:
+            column_id = condition["column_id"]
+
+            validation = confirm_monday_selection(
+                context=context,
+                requested_term=condition["term"],
+                column_id=column_id,
+                label_ids=by_column[column_id]["label_ids"],
+                user_confirmed=True,
+            )
+
+            if validation["status"] != "confirmed":
+                return {
+                    **validation,
+                    "step_id": step_id,
+                    "column_id": column_id,
+                }
+
+            validated.append({
+                **validation,
+                "step_id": step_id,
+            })
 
     confirmed_selection = {
         "status": "confirmed",
@@ -92,7 +103,7 @@ def confirm_pending_monday_query(
         "persist_as_business_rule": False,
     }
 
-    # Una sola escritura, después de validar todas las columnas.
+    # Una sola escritura tras validar todos los pasos.
     confirmed = confirm_pending_query(
         request_id=request_id,
         conversation_id=conversation_id,
@@ -106,6 +117,10 @@ def confirm_pending_monday_query(
         "status": "confirmed",
         "request_id": request_id,
         "project": pending["project_domain"],
+        "projects": list(dict.fromkeys(
+            step["project"]
+            for step in steps.values()
+        )),
         "board_id": str(pending["board_id"]),
         "original_question": pending["original_question"],
         "confirmed_selection": confirmed_selection,

@@ -95,8 +95,12 @@ export interface MondayPendingConfirmation {
   request_id: string;
   status: "confirmation_required";
   project: string;
+  projects: string[];
   original_question: string;
   conditions: Array<{
+    step_id: string;
+    project: string;
+    board_id: string;
     requested_term: string;
     column: {
       id: string;
@@ -107,12 +111,12 @@ export interface MondayPendingConfirmation {
   }>;
   expires_at: string;
 }
-
 /**
  * Resultado devuelto cuando el usuario confirma
  * o corrige los estados seleccionados.
  */
 export interface MondayColumnSelection {
+  step_id: string;
   column_id: string;
   label_ids: string[];
 }
@@ -216,7 +220,9 @@ export async function confirmMondayPendingQuery(
  */
 export interface MondayExecutionResult extends QueryResponse {
   project: string;
+  projects: string[];
   original_question: string;
+
   count: number | null;
   items: Array<{
     id: string;
@@ -226,6 +232,23 @@ export interface MondayExecutionResult extends QueryResponse {
   filters: Array<{
     column_id: string;
     label_ids: string[];
+  }>;
+
+  monday_results: Array<{
+    step_id: string;
+    project: string;
+    board_id: string;
+    status: string;
+    count: number | null;
+    items: Array<{
+      id: string;
+      name: string;
+      [key: string]: unknown;
+    }>;
+    filters: Array<{
+      column_id: string;
+      label_ids: string[];
+    }>;
   }>;
 }
 

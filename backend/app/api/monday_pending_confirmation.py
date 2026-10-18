@@ -18,12 +18,17 @@ from backend.app.repositories.monday_pending_queries_repository import (
     get_confirmed_query,
 )
 
+from backend.app.services.monday_confirmation_scope_service import (
+    get_confirmation_scopes,
+)
+
 router = APIRouter(
     prefix="/api/monday",
     tags=["Monday Confirmations"],
 )
 
 class ColumnSelection(BaseModel):
+    step_id: str | None = Field(default=None, min_length=1)
     column_id: str = Field(min_length=1)
     label_ids: list[str] = Field(min_length=1)
 
@@ -91,99 +96,98 @@ def get_pending_request(
             detail="La consulta no existe, expiró o ya fue confirmada.",
         )
 
-    query_plan = pending["proposed_selection"].get(
-        "query_plan", {}
-    )
-    unresolved = query_plan.get("unresolved_filters", [])
+    envelope = {
+        "project": pending["project_domain"],
+        "board_id": str(pending["board_id"]),
+        "query_plan": pending["proposed_selection"].get(
+            "query_plan", {}
+        ),
+    }
 
-    if (
-        not isinstance(unresolved, list)
-        or not unresolved
-        or any(
-            not isinstance(item, dict)
-            or not isinstance(item.get("column_id"), str)
-            or not item["column_id"]
-            or not isinstance(item.get("term"), str)
-            or not item["term"]
-            for item in unresolved
-        )
-    ):
+    try:
+        scopes = get_confirmation_scopes(envelope)
+    except (ValueError, KeyError, TypeError) as error:
         raise HTTPException(
             status_code=409,
-            detail="Las condiciones pendientes son inválidas.",
-        )
+            detail=str(error),
+        ) from error
 
-    column_ids = [
-        item["column_id"]
-        for item in unresolved
-    ]
-
-    if len(column_ids) != len(set(column_ids)):
-        raise HTTPException(
-            status_code=409,
-            detail="Hay condiciones pendientes duplicadas.",
-        )
-
-    context = MondaySemanticContextService().get_project_context(
-        pending["project_domain"]
-    )
-
-    if str(context["board_id"]) != str(pending["board_id"]):
-        raise HTTPException(
-            status_code=409,
-            detail="El tablero del proyecto cambió.",
-        )
-
-    columns = context["technical_metadata"]["columns"]
+    contexts = {}
     conditions = []
 
-    for condition in unresolved:
-        matches = [
-            column
-            for column in columns
-            if column.get("id") == condition["column_id"]
-        ]
+    for scope in scopes:
+        project = scope["project"]
 
-        if (
-            len(matches) != 1
-            or matches[0].get("type") not in {"status", "dropdown"}
-        ):
-            raise HTTPException(
-                status_code=409,
-                detail="Una columna ya no es compatible.",
+        if project not in contexts:
+            contexts[project] = (
+                MondaySemanticContextService()
+                .get_project_context(project)
             )
 
-        column = matches[0]
+        context = contexts[project]
 
-        options = [
-            {
-                "id": str(label["id"]),
-                "name": label["name"],
-                "suggested": False,
-            }
-            for label in column.get("labels", [])
-        ]
-
-        if not options:
+        if str(context["board_id"]) != scope["board_id"]:
             raise HTTPException(
                 status_code=409,
-                detail="Una columna no tiene opciones disponibles.",
+                detail="El tablero del proyecto cambió.",
             )
 
-        conditions.append({
-            "requested_term": condition["term"],
-            "column": {
-                "id": column["id"],
-                "name": column["name"],
-                "type": column["type"],
-            },
-            "options": options,
-        })
+        columns = context["technical_metadata"]["columns"]
+
+        for condition in scope["unresolved_filters"]:
+            matches = [
+                column
+                for column in columns
+                if column.get("id") == condition["column_id"]
+            ]
+
+            if (
+                len(matches) != 1
+                or matches[0].get("type") not in {"status", "dropdown"}
+            ):
+                raise HTTPException(
+                    status_code=409,
+                    detail="Una columna ya no es compatible.",
+                )
+
+            column = matches[0]
+
+            options = [
+                {
+                    "id": str(label["id"]),
+                    "name": label["name"],
+                    "suggested": False,
+                }
+                for label in column.get("labels", [])
+            ]
+
+            if not options:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Una columna no tiene opciones disponibles.",
+                )
+
+            conditions.append({
+                "step_id": scope["step_id"],
+                "project": project,
+                "board_id": scope["board_id"],
+                "requested_term": condition["term"],
+                "column": {
+                    "id": column["id"],
+                    "name": column["name"],
+                    "type": column["type"],
+                },
+                "options": options,
+            })
 
     return {
         "request_id": pending["request_id"],
         "status": "confirmation_required",
         "project": pending["project_domain"],
+        "projects": list(dict.fromkeys(
+            scope["project"]
+            for scope in scopes
+        )),
         "original_question": pending["original_question"],
         "conditions": conditions,
         "expires_at": pending["expires_at"],

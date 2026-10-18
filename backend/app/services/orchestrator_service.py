@@ -57,6 +57,10 @@ from backend.app.services.monday_confirmed_execution_service import (
     execute_confirmed_monday_query,
 )
 
+from backend.app.services.monday_confirmation_scope_service import (
+    build_step_confirmations,
+)
+
 import logging
 import time
 
@@ -156,6 +160,8 @@ class OrchestratorService:
         # ====================================================
         # Contextos semánticos válidos solo para esta solicitud.
         monday_contexts = {}
+        confirmation_steps = []
+
         for step in plan.steps:
 
             if step.tool != "monday_search" or not step.filters:
@@ -214,36 +220,55 @@ class OrchestratorService:
                         "para crear una confirmación."
                     )
 
-                pending = self._create_monday_pending(
-                    step=step,
-                    board_id=str(board_id),
+                payload = build_monday_pending_payload(
                     original_plan=plan.model_dump(),
-                    original_question=question,
-                    conversation_id=conversation_id,
-                    monday_context=context,
-                )
+                    filter_result=resolution,
+                    context=context,
+                )["query_plan"]
 
-                # Detener toda la ejecución hasta que
-                # el usuario confirme las etiquetas.
-                return {
-                    "question": question,
-                    "status": "confirmation_required",
-                    "answer": (
-                        "Necesito que confirmes qué valores "
-                        "deseas incluir en la consulta."
-                    ),
-                    "sources": [],
-                    "evidence_sufficient": None,
-                    "error": None,
-                    "conversation_id": conversation_id,
-                    "request_id": pending["request_id"],
-                    "project": pending["project"],
-                }
+                confirmation_steps.append({
+                    "step_id": step.step_id,
+                    "project": step.domain,
+                    "board_id": str(board_id),
+                    "resolved_filters": payload["resolved_filters"],
+                    "unresolved_filters": payload["unresolved_filters"],
+                })
 
             # Las consultas con filtros estructurados
             # que aún no tienen ejecución integrada
             # permanecen bloqueadas en _execute_monday().
 
+        if confirmation_steps:
+            first = confirmation_steps[0]
+
+            request_id = create_pending_query(
+                conversation_id=conversation_id,
+                project_domain=first["project"],
+                board_id=first["board_id"],
+                original_question=question,
+                proposed_selection={
+                    "query_plan": {
+                        "original_plan": plan.model_dump(),
+                        "confirmation_steps": confirmation_steps,
+                    }
+                },
+            )
+
+            return {
+                "question": question,
+                "status": "confirmation_required",
+                "answer": (
+                    "Necesito que confirmes qué valores "
+                    "deseas incluir en la consulta."
+                ),
+                "sources": [],
+                "evidence_sufficient": None,
+                "error": None,
+                "conversation_id": conversation_id,
+                "request_id": request_id,
+                "project": first["project"],
+            }
+        
         # Continúa aquí el flujo original del orquestador.
 
         return self._execute_validated_plan(
@@ -264,6 +289,7 @@ class OrchestratorService:
         monday_contexts: dict,
         start_time: float,
         confirmed_query: dict | None = None,
+        confirmed_steps: dict | None = None,
     ) -> dict:
 
         # 3. Aquí almacenaremos los resultados
@@ -310,13 +336,7 @@ class OrchestratorService:
                     if step.tool == "monday_search" and board_id is not None
                     else None
                 ),
-                confirmation=(
-                    confirmed_query
-                    if confirmed_query is not None
-                    and step.step_id
-                    == confirmed_query["query_plan"]["confirmed_step_id"]
-                    else None
-                ),
+                confirmation=(confirmed_steps or {}).get(step.step_id),
             )
 
             logger.warning(
@@ -426,6 +446,9 @@ class OrchestratorService:
                 + json.dumps(
                     [
                         {
+                            "step_id": selection.get("step_id"),
+                            "project": selection.get("project"),
+                            "board_id": selection.get("board_id"),
                             "column_name": selection["column_name"],
                             "label_names": selection["label_names"],
                             "requested_term": selection["requested_term"],
@@ -605,32 +628,23 @@ class OrchestratorService:
 
         query_plan = confirmation.get("query_plan")
 
-        if not isinstance(query_plan, dict):
+        if (
+            not isinstance(query_plan, dict)
+            or not isinstance(query_plan.get("original_plan"), dict)
+        ):
             raise ValueError(
                 "La confirmación no contiene un plan válido."
             )
 
-        original_plan = query_plan.get("original_plan")
-        step_id = query_plan.get("confirmed_step_id")
-
-        if (
-            not isinstance(original_plan, dict)
-            or not isinstance(step_id, str)
-        ):
-            raise ValueError(
-                "La solicitud no identifica el paso confirmado. "
-                "Vuelve a enviar la pregunta y confirma la nueva solicitud."
-            )
-
-        # Recuperar el plan guardado sin invocar al Planner.
-        plan = QueryPlan.model_validate(original_plan)
+        plan = QueryPlan.model_validate(
+            query_plan["original_plan"]
+        )
 
         if plan.status != "ready" or not plan.steps:
             raise ValueError(
                 "El plan guardado no está listo para ejecutarse."
             )
 
-        # Comprobar identificadores y orden de dependencias.
         seen = set()
 
         for step in plan.steps:
@@ -644,26 +658,27 @@ class OrchestratorService:
 
             seen.add(step.step_id)
 
-        target = next(
-            (
-                step
-                for step in plan.steps
-                if step.step_id == step_id
-            ),
-            None,
-        )
+        confirmed_steps = build_step_confirmations(confirmation)
 
-        if (
-            target is None
-            or target.tool != "monday_search"
-            or target.domain != confirmation.get("project")
-            or not target.filters
-        ):
-            raise ValueError(
-                "La confirmación no corresponde a un paso válido de Monday."
-            )
+        targets = {
+            step.step_id: step
+            for step in plan.steps
+        }
 
-        # Consultar nuevamente las capacidades actuales.
+        for step_id, selected in confirmed_steps.items():
+            target = targets.get(step_id)
+
+            if (
+                target is None
+                or target.tool != "monday_search"
+                or target.domain != selected["project"]
+                or not target.filters
+            ):
+                raise ValueError(
+                    "Una confirmación no corresponde "
+                    "al paso de Monday indicado."
+                )
+
         catalog = self.project_catalog_service.get_catalog()
 
         validation = self.plan_validator.validate(
@@ -678,16 +693,20 @@ class OrchestratorService:
                 )
             )
 
-        board_id = catalog[target.domain]["monday"]["board_id"]
+        for selected in confirmed_steps.values():
+            board_id = catalog[
+                selected["project"]
+            ]["monday"]["board_id"]
 
-        if str(board_id) != str(confirmation.get("board_id")):
-            raise ValueError(
-                "El tablero del proyecto cambió desde la confirmación."
-            )
+            if str(board_id) != selected["board_id"]:
+                raise ValueError(
+                    "El tablero del proyecto cambió "
+                    "desde la confirmación."
+                )
 
         logger.warning(
-            "[ORCH] Reanudando plan guardado. Paso confirmado=%s",
-            step_id,
+            "[ORCH] Reanudando plan guardado. Pasos confirmados=%s",
+            list(confirmed_steps),
         )
 
         result = self._execute_validated_plan(
@@ -698,18 +717,41 @@ class OrchestratorService:
             monday_contexts={},
             start_time=start_time,
             confirmed_query=confirmation,
+            confirmed_steps=confirmed_steps,
         )
 
         steps = result.get("steps", {})
+        monday_results = []
 
-        monday_result = (
-            steps.get(step_id, {}).get("result") or {}
+        for step in plan.steps:
+            if step.tool != "monday_search":
+                continue
+
+            execution = steps.get(step.step_id, {})
+            data = execution.get("result") or {}
+
+            monday_results.append({
+                "step_id": step.step_id,
+                "project": step.domain,
+                "board_id": str(
+                    catalog[step.domain]["monday"]["board_id"]
+                ),
+                "status": execution.get("status"),
+                "count": data.get("count"),
+                "items": data.get("items", []),
+                "filters": data.get("filters", []),
+            })
+
+        # Los campos planos se conservan para consultas de un paso.
+        # Con varios pasos, los resultados se consultan por separado.
+        single = (
+            monday_results[0]
+            if len(monday_results) == 1
+            else {}
         )
 
         evidence_sufficient = result["evidence_sufficient"]
 
-        # Una respuesta con herramientas fallidas
-        # no debe presentarse como completamente fundamentada.
         if result["status"] == "success" and any(
             step.get("status") == "failed"
             for step in steps.values()
@@ -726,10 +768,15 @@ class OrchestratorService:
             "conversation_id": conversation_id,
             "request_id": confirmation["request_id"],
             "project": confirmation["project"],
+            "projects": list(dict.fromkeys(
+                item["project"]
+                for item in monday_results
+            )),
             "original_question": confirmation["original_question"],
-            "count": monday_result.get("count"),
-            "items": monday_result.get("items", []),
-            "filters": monday_result.get("filters", []),
+            "count": single.get("count"),
+            "items": single.get("items", []),
+            "filters": single.get("filters", []),
+            "monday_results": monday_results,
         }
     
     def _classify_step_error(
