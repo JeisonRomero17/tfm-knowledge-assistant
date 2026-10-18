@@ -243,28 +243,37 @@
 
 .chat-form {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 12px;
   padding: 18px max(32px, calc((100% - 1050px) / 2));
   background: #ffffff;
   border-top: 1px solid #e2e8f0;
 }
 
-.chat-form input {
+.chat-form textarea {
   flex: 1;
   min-width: 0;
+  box-sizing: border-box;
   height: 50px;
-  padding: 0 16px;
+  min-height: 50px;
+  max-height: 180px;
+  padding: 13px 16px;
   border: 1px solid #cbd5e1;
   border-radius: 10px;
   background: #ffffff;
   color: #17243d;
+  font-family: inherit;
   font-size: 15px;
+  line-height: 22px;
+  resize: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.chat-form input:focus {
+.chat-form textarea:focus {
   border-color: #3b82f6;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
 }

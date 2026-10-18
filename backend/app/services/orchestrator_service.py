@@ -439,10 +439,133 @@ class OrchestratorService:
                 "aplican a la consulta actual."
             )
 
+        synthesis_steps = step_results
+        partial_errors = []
+
+        if failed_steps:
+            # La síntesis parcial solo recibe pasos exitosos.
+            synthesis_steps = {
+                key: value
+                for key, value in step_results.items()
+                if value.get("status") == "success"
+            }
+
+            context = {
+                "available_queries": [
+                    step.model_dump()
+                    for step in plan.steps
+                    if step.step_id in synthesis_steps
+                ]
+            }
+
+            if confirmed_query is not None:
+                context["confirmed_selection"] = (
+                    confirmed_query["confirmed_selection"]
+                )
+
+            # No enviar la pregunta completa: contiene consultas
+            # fallidas que no deben responderse con otras fuentes.
+            synthesis_question = (
+                "Responde únicamente las consultas disponibles "
+                "del siguiente JSON usando sus evidencias. "
+                "Para Monday incluye el número de tareas y sus "
+                "nombres. No completes otras partes de la pregunta "
+                "ni deduzcas datos operacionales a partir de tareas. "
+                "El sistema añadirá por separado los avisos sobre "
+                "consultas fallidas.\n"
+                + json.dumps(context, ensure_ascii=False)
+            )
+
+            tool_labels = {
+                "monday_search": "Monday",
+                "sql_query": "PostgreSQL",
+                "rag_search": "Confluence / RAG",
+            }
+
+            reason_labels = {
+                "timeout": (
+                    "Se agotó el tiempo de espera."
+                ),
+                "external_service_error": (
+                    "El servicio externo devolvió un error "
+                    "al consultar la fuente."
+                ),
+                "tool_execution_error": (
+                    "Ocurrió un error al ejecutar la consulta. "
+                    "No se pudo determinar una causa más específica."
+                ),
+            }
+
+            for step_result in failed_steps:
+                failure = step_result.get("error") or {}
+                tool = step_result["tool"]
+
+                partial_errors.append({
+                    "step_id": step_result["step_id"],
+                    "tool": tool,
+                    "source": tool_labels.get(tool, tool),
+                    "domain": step_result.get("domain"),
+                    "query": step_result.get("query"),
+                    "type": failure.get(
+                        "type",
+                        "tool_execution_error",
+                    ),
+                    "message": reason_labels.get(
+                        failure.get("type"),
+                        reason_labels["tool_execution_error"],
+                    ),
+                    "retryable": failure.get("retryable", False),
+                })
+
         synthesis = self.synthesis_service.synthesize(
             question=synthesis_question,
-            step_results=step_results,
+            step_results=synthesis_steps,
         )
+
+        answer = synthesis.answer
+        evidence_sufficient = synthesis.evidence_sufficient
+        response_error = None
+
+        if partial_errors:
+            notes = []
+
+            for failure in partial_errors:
+                pending_query = (
+                    failure["query"]
+                    or "La consulta solicitada a esta fuente"
+                )
+
+                project_note = (
+                    f" · Proyecto: {failure['domain']}"
+                    if failure.get("domain")
+                    else ""
+                )
+
+                notes.append(
+                    f"**{failure['source']}{project_note}**\n\n"
+                    f"- **Consulta pendiente:** {pending_query}\n"
+                    f"- **Motivo:** {failure['message']}"
+                )
+
+            answer += (
+                "\n\n---\n\n"
+                "**Información pendiente**\n\n"
+                "No fue posible obtener la siguiente información. "
+                "Los resultados anteriores corresponden a las "
+                "consultas que sí pudieron completarse.\n\n"
+                + "\n\n".join(notes)
+            )
+
+            evidence_sufficient = False
+
+            response_error = {
+                "type": "partial_tool_failure",
+                "message": (
+                    "La respuesta es parcial porque fallaron "
+                    "algunas consultas."
+                ),
+                "details": partial_errors,
+            }
 
         logger.warning(
             "[ORCH] Synthesis terminó en %.2fs",
@@ -453,19 +576,19 @@ class OrchestratorService:
             "[ORCH] Consulta completa en %.2fs",
             time.perf_counter() - start_time,
         )
-            
+
         return {
             "question": question,
             "plan": plan.model_dump(),
             "steps": step_results,
-            "answer": synthesis.answer,
+            "answer": answer,
             "sources": [
                 source.model_dump()
                 for source in synthesis.sources
             ],
-            "evidence_sufficient": synthesis.evidence_sufficient,
+            "evidence_sufficient": evidence_sufficient,
             "status": "success",
-            "error": None,
+            "error": response_error,
         }
 
     def resume_confirmed_query(

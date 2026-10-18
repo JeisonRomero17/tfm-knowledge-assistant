@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import {
   queryAssistant,
   syncConfluence,
@@ -55,7 +55,32 @@ function App() {
   const syncCloseButtonRef = useRef<HTMLButtonElement>(null);
 
   // Referencia al campo donde el usuario escribe su pregunta.
-  const questionInputRef = useRef<HTMLInputElement>(null);
+  const questionInputRef = useRef<HTMLTextAreaElement>(null);
+
+    // Ajustar la altura al escribir, borrar o cambiar el ancho.
+  useLayoutEffect(() => {
+    const textarea = questionInputRef.current;
+
+    if (!textarea) return;
+
+    const resizeTextarea = () => {
+      textarea.style.height = "auto";
+
+      // scrollHeight incluye padding; añadimos los dos bordes.
+      textarea.style.height = `${Math.min(
+        textarea.scrollHeight + 2,
+        180,
+      )}px`;
+    };
+
+    resizeTextarea();
+
+    window.addEventListener("resize", resizeTextarea);
+
+    return () => {
+      window.removeEventListener("resize", resizeTextarea);
+    };
+  }, [question]);
 
   // Controla el teclado y el foco mientras el popup está abierto.
   useEffect(() => {
@@ -474,15 +499,27 @@ function App() {
         </section>
 
         <form className="chat-form" onSubmit={handleSubmit}>
-          <input
+          <textarea
             ref={questionInputRef}
+            rows={1}
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
+            onKeyDown={(event) => {
+              if (
+                event.key === "Enter" &&
+                !event.shiftKey &&
+                !event.nativeEvent.isComposing
+              ) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }
+            }}
             placeholder={
               syncingConfluence
                 ? "Sincronización en curso..."
                 : "Escribe tu pregunta..."
             }
+            aria-label="Escribe tu pregunta"
             disabled={loading || syncingConfluence}
           />
 
