@@ -1,4 +1,5 @@
 import json
+import re
 
 from backend.app.services.planner_service import (
     PlannerService,
@@ -109,6 +110,11 @@ class OrchestratorService:
             "[ORCH] Planner terminó en %.2fs. Status=%s",
             time.perf_counter() - planner_start,
             plan.status,
+        )
+
+        logger.warning(
+            "[ORCH] Plan generado: %s",
+            plan.model_dump_json(),
         )
 
         if plan.status == "missing_capability":
@@ -299,7 +305,41 @@ class OrchestratorService:
         # 4. Ejecutar los pasos en el orden
         #    definido por el Planner.
         for step in plan.steps:
+            blocked_dependencies = [
+                dependency_id
+                for dependency_id in step.depends_on
+                if step_results.get(dependency_id, {}).get("status")
+                != "success"
+            ]
 
+            if blocked_dependencies:
+                step_results[step.step_id] = {
+                    "step_id": step.step_id,
+                    "tool": step.tool,
+                    "domain": step.domain,
+                    "query": step.query,
+                    "depends_on": step.depends_on,
+                    "status": "skipped",
+                    "result": None,
+                    "error": {
+                        "type": "dependency_failed",
+                        "message": (
+                            "No se ejecutó esta consulta porque necesita "
+                            "el resultado de una consulta previa que "
+                            "no pudo completarse."
+                        ),
+                        "retryable": False,
+                        "dependency_step_ids": blocked_dependencies,
+                    },
+                }
+
+                logger.warning(
+                    "[ORCH] Step=%s omitido. Dependencias no disponibles=%s",
+                    step.step_id,
+                    blocked_dependencies,
+                )
+                continue
+        
             dependency_context = (
                 self._build_dependency_context(
                     step=step,
@@ -373,7 +413,7 @@ class OrchestratorService:
         failed_steps = [
             step_result
             for step_result in step_results.values()
-            if step_result.get("status") == "failed"
+            if step_result.get("status") in {"failed", "skipped"}
         ]
 
         successful_steps = [
@@ -420,8 +460,8 @@ class OrchestratorService:
                     "type": overall_error_type,
                     "message": (
                         "No fue posible completar la consulta "
-                        "porque fallaron todas las herramientas "
-                        "requeridas."
+                        "porque las consultas requeridas fallaron "
+                        "o no pudieron ejecutarse por sus dependencias."
                     ),
                     "details": errors,
                 },
@@ -517,6 +557,11 @@ class OrchestratorService:
                     "Ocurrió un error al ejecutar la consulta. "
                     "No se pudo determinar una causa más específica."
                 ),
+                "dependency_failed": (
+                    "No se ejecutó esta consulta porque necesita "
+                    "el resultado de una consulta previa que "
+                    "no pudo completarse."
+                ),
             }
 
             for step_result in failed_steps:
@@ -552,10 +597,25 @@ class OrchestratorService:
         if partial_errors:
             notes = []
 
+            step_ids_pattern = (
+                r"(?<!\w)(?:"
+                + "|".join(
+                    re.escape(step.step_id)
+                    for step in plan.steps
+                )
+                + r")(?!\w)"
+            )
+
             for failure in partial_errors:
                 pending_query = (
                     failure["query"]
                     or "La consulta solicitada a esta fuente"
+                )
+
+                pending_query = re.sub(
+                    step_ids_pattern,
+                    "una consulta previa",
+                    pending_query,
                 )
 
                 project_note = (
@@ -753,7 +813,7 @@ class OrchestratorService:
         evidence_sufficient = result["evidence_sufficient"]
 
         if result["status"] == "success" and any(
-            step.get("status") == "failed"
+            step.get("status") in {"failed", "skipped"}
             for step in steps.values()
         ):
             evidence_sufficient = False
