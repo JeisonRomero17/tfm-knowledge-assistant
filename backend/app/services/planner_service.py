@@ -18,6 +18,7 @@ import time
 
 import re
 import unicodedata
+LAZY_MONDAY_METADATA = True
 
 load_dotenv()
 
@@ -873,9 +874,13 @@ class PlannerService:
 
       # Recuperar la metadata de todos los tableros disponibles
       # antes de generar el plan.
-      monday_metadata = self.get_monday_metadata_context(
-          catalog
-      )
+      if LAZY_MONDAY_METADATA:
+          monday_metadata = {}
+          print("[PLANNER] Metadata Monday diferida.")
+      else:
+          monday_metadata = self.get_monday_metadata_context(
+              catalog
+          )
 
       print(
           "[PLANNER] Metadata Monday: "
@@ -932,16 +937,31 @@ class PlannerService:
       
       plan = response.output_parsed
 
-      missing_projects = get_missing_monday_metadata_projects(
-          plan,
-          monday_metadata,
+      missing_projects = (
+          get_missing_monday_metadata_projects(
+              plan,
+              monday_metadata,
+          )
+          if plan is not None
+          else set()
       )
 
-      if missing_projects:
+      requires_complete_metadata = (
+          LAZY_MONDAY_METADATA
+          and (
+              plan is None
+              or plan.status != "ready"
+              or any(
+                  step.tool == "monday_search"
+                  for step in plan.steps
+              )
+          )
+      )
+
+      if missing_projects or requires_complete_metadata:
           print(
-              "[PLANNER] Metadata insuficiente para:",
-              sorted(missing_projects),
-              "| Replanificando con metadata completa.",
+              "[PLANNER] Replanificando con metadata "
+              "Monday completa."
           )
 
           remaining_catalog = {
@@ -953,11 +973,18 @@ class PlannerService:
               )
           }
 
+          metadata_reload_start = time.perf_counter()
+
           additional_metadata = self.get_monday_metadata_context(
               remaining_catalog
           )
 
           monday_metadata.update(additional_metadata)
+
+          print(
+              "[PLANNER] Metadata Monday para replanificación: "
+              f"{time.perf_counter() - metadata_reload_start:.2f}s"
+          )
           
           system_prompt = (
               PLANNER_SYSTEM_PROMPT
@@ -983,7 +1010,12 @@ class PlannerService:
           )
 
           plan = response.output_parsed
-    
+
+      if plan is None:
+          raise ValueError(
+              "El Planner no devolvió un plan interpretable."
+          )
+
       return plan, monday_metadata
 
     def plan(
