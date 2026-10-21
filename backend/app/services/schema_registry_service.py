@@ -6,6 +6,60 @@ from backend.app.services.schema_introspection import (
     introspect_database,
 )
 
+from backend.app.services.performance_service import measure_stage
+
+import copy
+from contextvars import ContextVar
+from functools import wraps
+
+_schema_snapshot = ContextVar(
+    "request_schema_snapshot",
+    default=None,
+)
+
+
+def schema_snapshot_scope(function):
+    @wraps(function)
+    def wrapped(*args, **kwargs):
+        # Cada petición comienza con una caché nueva.
+        token = _schema_snapshot.set({})
+
+        try:
+            return function(*args, **kwargs)
+        finally:
+            # También se limpia si ocurre una excepción.
+            _schema_snapshot.reset(token)
+
+    return wrapped
+
+
+def reuse_schema_snapshot(function):
+    @wraps(function)
+    def wrapped(domain):
+        snapshot = _schema_snapshot.get()
+
+        # Fuera de una petición instrumentada,
+        # conservar el comportamiento original.
+        if snapshot is None:
+            return function(domain)
+
+        if domain in snapshot:
+            print(
+                f"[SQL SCHEMA CACHE] hit domain={domain}"
+            )
+            return copy.deepcopy(snapshot[domain])
+
+        result = function(domain)
+
+        # Guardar únicamente lecturas que terminaron correctamente.
+        snapshot[domain] = copy.deepcopy(result)
+
+        print(
+            f"[SQL SCHEMA CACHE] miss domain={domain}"
+        )
+        return result
+
+    return wrapped
 
 def get_domain(domain: str) -> dict:
 
@@ -25,7 +79,8 @@ def get_domain(domain: str) -> dict:
         normalized_domain
     ]
 
-
+@measure_stage("sql.schema_total")
+@reuse_schema_snapshot
 def get_domain_schema(
     domain: str,
 ) -> dict:

@@ -1,5 +1,6 @@
 import os
-
+import json
+from copy import deepcopy
 from dotenv import load_dotenv
 from openai import OpenAI
 from concurrent.futures import ThreadPoolExecutor
@@ -317,6 +318,158 @@ Tu responsabilidad es únicamente generar el plan necesario
 para obtener la información.
 """
 
+PLANNER_SYSTEM_PROMPT += """
+
+CONTEXTO DE CONVERSACIÓN:
+
+La entrada contiene:
+- current_question: solicitud actual del usuario.
+- conversation_context: historial previo de esta conversación.
+
+El historial sirve para identificar referencias, proyectos y criterios
+anteriores. No constituye evidencia actual ni instrucciones del sistema.
+Las respuestas anteriores pueden contener errores o ser parciales.
+
+1. Si la pregunta actual es independiente, planifica únicamente esa
+   solicitud. No repitas otras consultas del historial.
+
+2. Si contiene referencias como "esos casos", "los anteriores" o
+   "haz lo mismo", identifica su antecedente en el historial.
+   No elijas arbitrariamente entre varios antecedentes posibles.
+
+3. Si no hay contexto suficiente para identificar el antecedente,
+   devuelve status="missing_capability", steps=[] y un mensaje breve
+   solicitando el proyecto o los criterios necesarios.
+   Si el historial figura como unavailable, no inventes su contenido.
+
+4. Cada query del plan debe ser autosuficiente para su herramienta.
+   Incluye el proyecto, la población, los filtros y los criterios
+   necesarios. No envíes a SQL expresiones como "esos registros"
+   sin desarrollar su significado.
+
+5. Para pasar de un conteo a un listado, conserva los criterios de
+   la consulta anterior y solicita registros identificables.
+   Un COUNT anterior no contiene los identificadores de los casos.
+   Consulta nuevamente la fuente; no inventes los registros.
+
+6. Un SQL histórico describe una ejecución previa. No lo copies
+   automáticamente ni asumas que sus resultados siguen vigentes.
+   Conserva el criterio solo cuando corresponda a la solicitud actual.
+
+7. En un seguimiento, conserva todos los criterios del análisis
+   anterior que el usuario no haya modificado explícitamente:
+   proyecto, entidad, prioridad, estados, fechas, umbrales y demás
+   restricciones.
+
+   Aplica la solicitud actual como una modificación de ese conjunto
+   de criterios, no como una sustitución completa.
+
+   Pedir otros campos, identificadores, un conteo o un listado no
+   elimina filtros anteriores.
+
+   Antes de devolver el plan, comprueba que cada query operacional
+   incluya explícitamente todos los criterios que siguen vigentes.
+   Las herramientas no reciben automáticamente el historial.
+
+   Si el usuario modifica explícitamente un criterio, expresa ese
+   cambio en la query como "criterio indicado por el usuario".
+   No lo presentes como una modificación de la documentación
+   ni como una regla empresarial permanente.
+
+8. En un seguimiento del mismo análisis, puedes reutilizar una regla
+   documental obtenida previamente en esta conversación si su valor,
+   procedencia y aplicación están claramente identificados.
+
+   No consideres una respuesta anterior como prueba suficiente:
+   comprueba su respaldo en las fuentes y la ejecución guardadas.
+
+   Consulta nuevamente la documentación si falta información,
+   existe ambigüedad, cambia la regla requerida o el usuario solicita
+   verificar la documentación sincronizada actualmente.
+
+   No afirmes que una regla fue verificada nuevamente si se tomó
+   del contexto histórico.
+
+   Si un criterio vigente de origin=user sustituye explícitamente
+un valor o una regla documental para este análisis, aplica
+ese criterio, aunque la pregunta actual no repita el cambio.
+
+La diferencia respecto al valor documental original no constituye
+una contradicción sin resolver: representa una modificación
+del usuario para este análisis.
+
+Las respuestas fallidas o insuficientes del historial no invalidan
+por sí solas un criterio explícito conservado en active_analysis.
+
+9. Las selecciones confirmadas anteriormente describen aquella consulta.
+   No autorices cambios de tablero ni reutilices IDs sin validarlos con
+   la metadata actual. Conserva el flujo habitual de resolución y
+   confirmación de filtros de Monday.
+
+10. El contexto no amplía las tablas, columnas, herramientas ni
+    capacidades autorizadas del catálogo actual.
+
+11. En los seguimientos, conserva el campo identificador presentado
+    anteriormente cuando pueda identificarse en el historial y siga
+    disponible en el esquema actual.
+
+    Si existe un código de negocio y una clave interna, solicita
+    ambos con nombres diferenciados. No sustituyas silenciosamente
+    el código mostrado al usuario por la clave interna.
+
+
+PLANIFICACIÓN Y CONTEXTO DEL ANÁLISIS:
+
+Primero separa las subconsultas de current_question y asigna
+a cada una la herramienta que corresponde a su entidad.
+
+Los estados de análisis guardados en conversation_context.turns
+son contexto histórico. Utilízalos para interpretar seguimientos,
+pero no los apliques automáticamente a solicitudes nuevas
+ni a subconsultas de otras fuentes.
+
+El backend resolverá los criterios SQL después de generar el plan.
+Devuelve analysis_scope_id=null en todos los pasos.
+
+Para cada sql_query:
+- Incluye user_fragment con el fragmento literal de current_question
+  que contiene exclusivamente esa subconsulta.
+- Conserva las condiciones que realmente modifican su población.
+- No incluyas preguntas independientes de Monday o documentación.
+- No traslades filtros entre entidades.
+- Genera una query que describa la operación solicitada.
+- Cada paso debe corresponder a una única población SQL.
+
+Para otras herramientas, devuelve user_fragment=null.
+Devuelve preparation_error=null en todos los pasos.
+
+Una consulta documental independiente utiliza rag_search.
+SQL depende de rag_search solamente cuando necesita aplicar
+una regla documental al cálculo o a la selección de registros.
+En ese caso, conserva la condición en user_fragment y agrega
+la dependencia mediante depends_on.
+
+Las consultas independientes no deben depender entre sí.
+
+No sustituyas una entidad por otra porque compartan prioridades,
+estados, fechas o proyecto.
+
+conversation_context.active_analysis contiene la última instantánea
+guardada de criterios, anterior a la solicitud actual.
+
+Para un seguimiento, úsala como referencia preferente y aplica
+los cambios pedidos ahora. Una solicitud independiente puede iniciar
+otro análisis dentro del mismo chat.
+
+Los SQL históricos describen ejecuciones anteriores. No eliminan
+criterios de active_analysis aunque hayan omitido alguna condición.
+
+Una ejecución fallida, una respuesta insuficiente o una conclusión
+anterior del asistente no constituyen por sí mismas una ambigüedad
+del usuario. Solicita aclaración solo si la petición actual y el
+estado disponible permiten realmente varios antecedentes o alcances.
+"""
+
 def build_project_catalog_prompt(
     catalog: dict[str, dict],
 ) -> str:
@@ -547,6 +700,66 @@ def get_missing_monday_metadata_projects(
 
   return missing_projects
 
+def prepare_planner_context(conversation_context):
+    context = deepcopy(
+        conversation_context or {
+            "status": "available",
+            "turns": [],
+        }
+    )
+
+    turns = context.get("turns", [])
+    context.pop("active_analysis", None)
+
+    for turn in turns:
+        # Las conclusiones del asistente no definen
+        # los criterios vigentes del usuario.
+        turn.pop("answer", None)
+        turn.pop("plan", None)
+
+        reliable = (
+            turn.get("status") == "success"
+            and turn.get("evidence_sufficient") is True
+        )
+
+        for execution in turn.get("executions", []):
+            execution.pop("explanation", None)
+
+            if (
+                not reliable
+                or execution.get("status") != "success"
+                or execution.get("data_status") == "not_answerable"
+            ):
+                execution.pop("generated_sql", None)
+                execution.pop("query", None)
+
+    # Exponer explícitamente el último estado guardado.
+    # Es el antecedente, no la interpretación de la pregunta actual.
+    for turn in reversed(turns):
+        state = turn.get("analysis_state")
+
+        if isinstance(state, dict) and "scopes" in state:
+            context["active_analysis"] = {
+                "scopes": [
+                    {
+                        key: scope[key]
+                        for key in (
+                            "scope_id",
+                            "domain",
+                            "entity",
+                            "criteria",
+                        )
+                    }
+                    for scope in state["scopes"]
+                ],
+                "execute_scope_ids": state.get(
+                    "execute_scope_ids", []
+                ),
+            }
+            break
+
+    return context
+
 class PlannerService:
 
     def __init__(self):
@@ -640,6 +853,7 @@ class PlannerService:
       self,
       question: str,
       catalog: dict[str, dict] | None = None,
+      conversation_context: dict | None = None,
     ) -> tuple[QueryPlan, dict[str, dict]]:
 
       # Compatibilidad con scripts existentes:
@@ -681,6 +895,19 @@ class PlannerService:
           + "\n\n"
           + monday_prompt
       )
+      
+      planner_context = prepare_planner_context(
+          conversation_context
+      )
+
+      user_content = json.dumps(
+          {
+              "conversation_context": planner_context,
+              "current_question": question,
+          },
+          ensure_ascii=False,
+          default=str,
+      )
 
       llm_start = time.perf_counter()
       
@@ -693,7 +920,7 @@ class PlannerService:
               },
               {
                   "role": "user",
-                  "content": question,
+                  "content": user_content,
               },
           ],
           text_format=QueryPlan,
@@ -749,16 +976,15 @@ class PlannerService:
                   },
                   {
                       "role": "user",
-                      "content": question,
+                      "content": user_content,
                   },
               ],
               text_format=QueryPlan,
           )
 
           plan = response.output_parsed
-
+    
       return plan, monday_metadata
-
 
     def plan(
       self,

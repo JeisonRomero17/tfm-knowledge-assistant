@@ -2,6 +2,7 @@ from backend.app.repositories.vector_repository import (
     get_connection,
     search_similar,
     search_by_metadata,
+    search_page_neighbors,
 )
 
 from backend.app.services.embedding_service import (
@@ -137,6 +138,19 @@ class RAGService:
                         limit=20,
                     )
                 )
+            
+            neighbor_seed_ids = [
+                result["chunk_id"]
+                for result in semantic_results
+                if result.get("source") == "confluence"
+                and result.get("content_type") == "page_text"
+                and result.get("page_id") is not None
+            ]
+
+            neighbor_results = search_page_neighbors(
+                connection,
+                neighbor_seed_ids,
+            )
 
         finally:
 
@@ -182,6 +196,15 @@ class RAGService:
                 merged[
                     chunk_id
                 ] = result
+
+        for result in neighbor_results:
+            chunk_id = result["chunk_id"]
+
+            if chunk_id not in merged:
+                result["retrieval_method"] = (
+                    "neighbor_context"
+                )
+                merged[chunk_id] = result
 
         logger.warning(
             "[RAG PERF] Tiempo total: %.3fs",

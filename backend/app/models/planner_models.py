@@ -52,6 +52,35 @@ class PlanStep(BaseModel):
         )
     )
 
+    analysis_scope_id: str | None = Field(
+        default=None,
+        description=(
+            "Para sql_query, scope_id del análisis vigente "
+            "que corresponde a este paso. "
+            "Para otras herramientas, utilizar null."
+        ),
+    )
+
+    user_fragment: str | None = Field(
+        default=None,
+        description=(
+            "Para sql_query, fragmento literal de current_question "
+            "que contiene exclusivamente esta subconsulta SQL. "
+            "Conserva sus filtros y condiciones documentales "
+            "cuando deban aplicarse al cálculo. "
+            "No incluyas solicitudes independientes de otras fuentes. "
+            "No reformules ni inventes texto. "
+            "Para otras herramientas, utilizar null."
+        ),
+    )
+
+    preparation_error: str | None = Field(
+        default=None,
+        description=(
+            "Reservado al backend. El Planner siempre devuelve null."
+        ),
+    )
+
     tool: ToolName
 
     domain: DomainName = Field(

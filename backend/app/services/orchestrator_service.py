@@ -62,15 +62,59 @@ from backend.app.services.monday_confirmation_scope_service import (
     build_step_confirmations,
 )
 
+from backend.app.services.conversation_context_service import (
+    load_conversation_context,
+    save_conversation_turn,
+)
+
+from backend.app.services.analysis_state_service import (
+    AnalysisStateService,
+    bind_analysis_criteria,
+    remember_documentation,
+)
+
+from backend.app.services.performance_service import measure_stage
+
+from backend.app.services.schema_registry_service import (
+    schema_snapshot_scope,
+)
+
 import logging
 import time
 
 logger = logging.getLogger(__name__)
 
+def normalize_user_fragment(value, question):
+    fragment = (value or "").strip()
+
+    # Conservar el texto si ya coincide literalmente.
+    if fragment and fragment in question:
+        return fragment
+
+    # Admitir interrogación envolvente añadida por el modelo.
+    candidate = (
+        fragment
+        .removeprefix("¿")
+        .removesuffix("?")
+        .strip()
+    )
+
+    # El contenido interior debe seguir siendo literal.
+    if candidate and candidate in question:
+        return candidate
+
+    raise ValueError(
+        "Falta un fragmento literal de la solicitud SQL."
+    )
+
 class OrchestratorService:
 
     def __init__(self):
         self.planner = PlannerService()
+        self.analysis_state_service = AnalysisStateService(
+            self.planner.client,
+            self.planner.model,
+        )
         self.rag_service = RAGService()
         self.monday_service = MondayService()
         self.sql_service = SQLService()
@@ -78,6 +122,8 @@ class OrchestratorService:
         self.plan_validator = PlanValidatorService()
         self.project_catalog_service = ProjectCatalogService()
 
+    @measure_stage("request.total")
+    @schema_snapshot_scope
     def ask(
         self,
         question: str,
@@ -101,9 +147,24 @@ class OrchestratorService:
 
         # Recuperar el plan y la metadata de Monday
         # obtenidos durante esta misma solicitud.
+        try:
+            conversation_context = load_conversation_context(
+                conversation_id
+            )
+        except Exception:
+            logger.exception(
+                "[CONTEXT] No se pudo leer el historial."
+            )
+
+            conversation_context = {
+                "status": "unavailable",
+                "turns": [],
+            }
+
         plan, monday_metadata = self.planner.plan_with_metadata(
             question,
             catalog=catalog,
+            conversation_context=conversation_context,
         )
 
         logger.warning(
@@ -128,6 +189,19 @@ class OrchestratorService:
                 "evidence_sufficient": None,
                 "error": None,
             }
+
+        analysis_state = self._prepare_sql_steps(
+            question,
+            plan,
+            conversation_context,
+            catalog,
+        )
+
+        logger.warning(
+            "[ANALYSIS STATE] %s",
+            json.dumps(analysis_state, ensure_ascii=False),
+        )
+
         # 2. Validar el plan contra las capacidades
         #    realmente disponibles para cada proyecto.
         validation_start = time.perf_counter()
@@ -255,6 +329,7 @@ class OrchestratorService:
                 proposed_selection={
                     "query_plan": {
                         "original_plan": plan.model_dump(),
+                        "analysis_state": analysis_state,
                         "confirmation_steps": confirmation_steps,
                     }
                 },
@@ -277,7 +352,7 @@ class OrchestratorService:
         
         # Continúa aquí el flujo original del orquestador.
 
-        return self._execute_validated_plan(
+        result = self._execute_validated_plan(
             question=question,
             plan=plan,
             catalog=catalog,
@@ -285,6 +360,209 @@ class OrchestratorService:
             monday_contexts=monday_contexts,
             start_time=start_time,
         )
+
+        result["analysis_state"] = analysis_state
+
+        self._remember_turn(
+            conversation_id,
+            result,
+        )
+
+        return result
+
+    @measure_stage("state.prepare_total")
+    def _prepare_sql_steps(
+        self,
+        question,
+        plan,
+        context,
+        catalog,
+    ):
+        turns = context.get("turns", [])
+        previous = (
+            turns[-1].get("analysis_state") if turns else None
+        ) or {}
+
+        prepared = []
+        used_ids = set()
+
+        for step in plan.steps:
+            # Solo el backend puede marcar estos errores.
+            step.preparation_error = None
+
+            if step.tool != "sql_query":
+                step.analysis_scope_id = None
+                continue
+
+            try:
+                fragment = normalize_user_fragment(
+                    step.user_fragment,
+                    question,
+                )
+
+                step.user_fragment = fragment
+
+                if step.domain not in catalog:
+                    raise ValueError(
+                        "El proyecto SQL no está disponible."
+                    )
+
+                prior_scopes = [
+                    scope
+                    for scope in previous.get("scopes", [])
+                    if scope["domain"] == step.domain
+                ]
+
+                local_previous = {
+                    **previous,
+                    "scopes": prior_scopes,
+                    "execute_scope_ids": [
+                        scope["scope_id"]
+                        for scope in prior_scopes
+                        if scope["scope_id"] in previous.get(
+                            "execute_scope_ids", []
+                        )
+                    ],
+                }
+
+                # Conservar criterios y evidencia anteriores,
+                # sin reenviar preguntas compuestas históricas.
+                local_context = {
+                    "turns": [
+                        {"analysis_state": local_previous}
+                    ] if prior_scopes else [],
+                }
+
+                candidate = self.analysis_state_service.resolve(
+                    fragment,
+                    local_context,
+                    {step.domain: catalog[step.domain]},
+                )
+
+                selected = candidate.get(
+                    "execute_scope_ids", []
+                )
+
+                if len(selected) != 1:
+                    raise ValueError(
+                        "Este paso necesita exactamente una "
+                        "población SQL; separa las poblaciones "
+                        "en pasos independientes."
+                    )
+
+                scope_id = selected[0]
+
+                if scope_id in used_ids:
+                    raise ValueError(
+                        "Dos pasos SQL seleccionaron "
+                        "el mismo ámbito."
+                    )
+
+                # Validar una copia antes de modificar el plan.
+                local_step = step.model_copy(deep=True)
+                local_step.analysis_scope_id = scope_id
+
+                # La base del paso SQL es la petición literal,
+                # no una reformulación que pueda añadir filtros.
+                local_step.query = fragment
+
+                local_plan = plan.model_copy(deep=True)
+                local_plan.steps = [
+                    (
+                        local_step
+                        if item.step_id == step.step_id
+                        else item.model_copy(deep=True)
+                    )
+                    for item in plan.steps
+                    if (
+                        item.tool != "sql_query"
+                        or item.step_id == step.step_id
+                    )
+                ]
+
+                bind_analysis_criteria(
+                    local_plan,
+                    candidate,
+                )
+
+                step.analysis_scope_id = scope_id
+                step.query = local_step.query
+
+                used_ids.add(scope_id)
+                prepared.append(candidate)
+
+            except ValueError as exc:
+                step.analysis_scope_id = None
+                step.preparation_error = str(exc)
+
+                logger.warning(
+                    "[ANALYSIS STATE] Step=%s no preparado: %s",
+                    step.step_id,
+                    exc,
+                )
+
+        if not prepared:
+            return {
+                **previous,
+                "execute_scope_ids": [],
+            }
+
+        follow_up = any(
+            state.get("request_mode") == "follow_up"
+            for state in prepared
+        )
+
+        scopes = {
+            scope["scope_id"]: scope
+            for scope in (
+                previous.get("scopes", [])
+                if follow_up else []
+            )
+        }
+
+        for state in prepared:
+            for scope in state["scopes"]:
+                if scope["scope_id"] in state["execute_scope_ids"]:
+                    scopes[scope["scope_id"]] = scope
+
+        return {
+            "request_mode": (
+                "follow_up" if follow_up else "new"
+            ),
+            "scopes": list(scopes.values()),
+            "execute_scope_ids": [
+                scope_id
+                for state in prepared
+                for scope_id in state["execute_scope_ids"]
+            ],
+        }
+
+    @measure_stage("conversation.save_total")
+    def _remember_turn(
+        self,
+        conversation_id: str | None,
+        result: dict,
+        confirmed_selection: dict | None = None,
+    ) -> None:
+        try:
+            remember_documentation(result)
+            save_conversation_turn(
+                conversation_id,
+                result,
+                confirmed_selection,
+            )
+        except Exception:
+            logger.exception(
+                "[CONTEXT] No se pudo guardar el turno."
+            )
+
+            result["answer"] = (
+                result.get("answer") or ""
+            ) + (
+                "\n\nNo fue posible guardar el contexto "
+                "de esta consulta. Para un seguimiento, "
+                "incluye de nuevo el proyecto y los criterios."
+            )
 
     def _execute_validated_plan(
         self,
@@ -562,6 +840,10 @@ class OrchestratorService:
                     "el resultado de una consulta previa que "
                     "no pudo completarse."
                 ),
+                "analysis_preparation_failed": (
+                    "No pude determinar con seguridad "
+                    "la población y los criterios de esta consulta."
+                ),
             }
 
             for step_result in failed_steps:
@@ -674,6 +956,7 @@ class OrchestratorService:
             "error": response_error,
         }
 
+    @schema_snapshot_scope
     def resume_confirmed_query(
         self,
         confirmation: dict,
@@ -778,6 +1061,16 @@ class OrchestratorService:
             start_time=start_time,
             confirmed_query=confirmation,
             confirmed_steps=confirmed_steps,
+        )
+
+        result["analysis_state"] = query_plan.get(
+            "analysis_state"
+        )
+
+        self._remember_turn(
+            conversation_id,
+            result,
+            confirmation.get("confirmed_selection"),
         )
 
         steps = result.get("steps", {})
@@ -920,6 +1213,17 @@ class OrchestratorService:
         Ejecuta un paso y conserva los fallos como
         información de ejecución para la síntesis.
         """
+        if step.preparation_error:
+            return {
+                "status": "failed",
+                "result": None,
+                "error": {
+                    "type": "analysis_preparation_failed",
+                    "message": step.preparation_error,
+                    "retryable": False,
+                },
+            }
+
         try:
             if confirmation is not None:
                 result = execute_confirmed_monday_query(
@@ -1103,13 +1407,38 @@ class OrchestratorService:
         self,
         step,
         dependency_context: str | None,
-    ):
-
-        return self.sql_service.ask(
+    ):  
+        logger.warning(
+            "[SQL ENTRADA] step=%s domain=%s question=%s",
+            step.step_id,
+            step.domain,
+            step.query,
+        )
+                
+        result = self.sql_service.ask(
             question=step.query,
             domain=step.domain,
             dependency_context=dependency_context,
         )
+
+        logger.warning(
+            "[SQL DIAGNOSTICO] %s",
+            json.dumps(
+                {
+                    "step_id": step.step_id,
+                    "domain": step.domain,
+                    "generated_sql": result.get("generated_sql"),
+                    "sql_repaired": result.get("sql_repaired"),
+                    "explanation": result.get("explanation"),
+                    "columns": result.get("columns"),
+                    "rows": result.get("rows"),
+                },
+                ensure_ascii=False,
+                default=str,
+            ),
+        )
+
+        return result
 
     def _build_dependency_context(
         self,

@@ -1,11 +1,24 @@
+from backend.app.services.sql_validator import validate_sql, SQLValidationError
+from backend.app.services.schema_registry_service import get_domain_schema
+from backend.app.services.structured_sql_service import (
+    compile_structured_query,
+    cached_count_query,
+)
 from backend.app.services.text_to_sql_service import (
     TextToSQLService,
+    build_sql_request_payload,
 )
 
 from backend.app.services.sql_executor import (
     execute_read_only_sql,
 )
 
+from backend.app.services.sql_semantic_validator_service import (
+    validate_sql_semantics,
+    validate_sql_operation,
+)
+from backend.app.services.performance_service import measure_stage
+import json
 
 class SQLService:
 
@@ -14,6 +27,96 @@ class SQLService:
         self.text_to_sql = (
             TextToSQLService()
         )
+
+    @measure_stage("sql.checked_attempt")
+    def _execute_checked(
+        self, generation, question, domain, dependency_context,
+    ):
+        if generation is None or not generation.answerable:
+            raise ValueError("No hay una consulta SQL respondible para ejecutar.")
+
+        structured = generation.structured_query
+
+        if structured is None:
+            payload = build_sql_request_payload(
+                question,
+                domain,
+                dependency_context,
+                schema_context=None,
+            )
+            structured = cached_count_query(
+                generation.sql,
+                payload.get("analysis_scope"),
+            )
+
+            if structured is not None:
+                generation.structured_query = structured
+                print(
+                    "[SQL CONTRACT REUSE] "
+                    "Conteo desde criterios guardados."
+                )
+
+        compiled = None
+        if structured is not None:
+            payload = build_sql_request_payload(
+                question, domain, dependency_context, schema_context=None,
+            )
+            scope = payload["analysis_scope"]
+            schema = get_domain_schema(domain)
+            print(
+                "[SQL STRUCTURED INPUT]",
+                json.dumps(
+                    {
+                        "domain": domain,
+                        "query": structured.model_dump(mode="json"),
+                    },
+                    ensure_ascii=False,
+                ),
+            )
+            compiled = compile_structured_query(
+                structured, scope, schema, dependency_context,
+            )
+            generation.sql = compiled["sql"]
+            generation.tables_used = compiled["tables"]
+            generation.explanation = (
+                f"Operación {structured.operation} sobre {scope['entity']}. "
+                "Criterios aplicados: " + "; ".join(
+                    criterion["statement"]
+                    for key, criterion in scope["criteria"].items()
+                    if key != "output"
+                )
+            )
+            print("[SQL STRUCTURED]", generation.sql)
+            validate_sql(sql=generation.sql, domain=domain)
+            validate_sql_operation(
+                generator=self.text_to_sql,
+                current_question=payload["current_question"],
+                scope=scope, schema=schema, sql=generation.sql,
+                checks=compiled["checks"], domain=domain,
+            )
+        else:
+            if not generation.sql.strip():
+                raise ValueError("No hay SQL para ejecutar.")
+            validation_errors = []
+            try:
+                validate_sql(sql=generation.sql, domain=domain)
+            except SQLValidationError as exc:
+                validation_errors.append(f"Validación estructural: {exc}")
+            try:
+                validate_sql_semantics(
+                    generator=self.text_to_sql,
+                    question=question, domain=domain, sql=generation.sql,
+                    dependency_context=dependency_context,
+                )
+            except ValueError as exc:
+                validation_errors.append(f"Validación semántica: {exc}")
+            if validation_errors:
+                raise ValueError("\n".join(validation_errors))
+
+        execution = execute_read_only_sql(sql=generation.sql, domain=domain)
+        if compiled is not None:
+            execution["selection_contract"] = compiled["selection_contract"]
+        return execution
 
     def ask(
         self,
@@ -34,6 +137,11 @@ class SQLService:
             )
         )
 
+        if generation is None:
+            raise ValueError(
+                "No se generó una consulta SQL."
+            )
+    
         # Verificamos si el esquema del dominio permite
         # responder semánticamente a la pregunta.
         if not generation.answerable:
@@ -66,11 +174,11 @@ class SQLService:
 
         try:
 
-            execution = (
-                execute_read_only_sql(
-                    sql=generation.sql,
-                    domain=domain,
-                )
+            execution = self._execute_checked(
+                generation=generation,
+                question=question,
+                domain=domain,
+                dependency_context=dependency_context,
             )
 
         except Exception as exc:
@@ -78,29 +186,32 @@ class SQLService:
             # Guardamos el error producido por PostgreSQL
             # o por la validación de la primera consulta.
             repair_error = str(exc)
-
+            print("[SQL REPAIR REQUEST]", repair_error)
             # =================================================
             # 3. Un único intento de reparación
             # =================================================
 
-            repaired_generation = (
-                self.text_to_sql.repair(
-                    question=question,
-                    domain=domain,
-                    failed_sql=generation.sql,
-                    database_error=repair_error,
-                    dependency_context=dependency_context,
-                )
+            repaired_generation = self.text_to_sql.repair(
+                question=question,
+                domain=domain,
+                failed_sql=generation.sql,
+                failed_structured_query=(
+                    generation.structured_query.model_dump(mode="json")
+                    if generation.structured_query is not None
+                    else None
+                ),
+                database_error=repair_error,
+                dependency_context=dependency_context,
             )
 
             # La consulta reparada vuelve a pasar por
             # execute_read_only_sql, por lo que será validada
             # nuevamente antes de llegar a PostgreSQL.
-            execution = (
-                execute_read_only_sql(
-                    sql=repaired_generation.sql,
-                    domain=domain,
-                )
+            execution = self._execute_checked(
+                generation=repaired_generation,
+                question=question,
+                domain=domain,
+                dependency_context=dependency_context,
             )
 
             generation = (
@@ -121,6 +232,8 @@ class SQLService:
             "generated_sql": (
                 generation.sql
             ),
+
+            "selection_contract": execution.get("selection_contract"),
 
             "original_sql": (
                 original_sql

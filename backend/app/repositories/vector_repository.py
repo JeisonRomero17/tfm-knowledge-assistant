@@ -512,3 +512,82 @@ def replace_page_chunks(
             chunk=chunk,
             embedding=embedding,
         )
+
+def search_page_neighbors(
+    connection,
+    seed_chunk_ids: list[str],
+):
+    """
+    Recupera los fragmentos anterior y siguiente de las
+    coincidencias aceptadas, dentro de la misma página,
+    dominio, espacio y versión.
+    """
+    if not seed_chunk_ids:
+        return []
+
+    sql = """
+        WITH neighbor_ids AS (
+            SELECT DISTINCT n.chunk_id
+            FROM knowledge_chunks a
+            JOIN knowledge_chunks n
+              ON n.source = a.source
+             AND n.domain IS NOT DISTINCT FROM a.domain
+             AND n.space_id IS NOT DISTINCT FROM a.space_id
+             AND n.page_id = a.page_id
+             AND n.version IS NOT DISTINCT FROM a.version
+             AND n.content_type = 'page_text'
+             AND ABS(n.chunk_index - a.chunk_index) = 1
+            WHERE a.chunk_id = ANY(%(seed_chunk_ids)s)
+              AND a.source = 'confluence'
+              AND a.content_type = 'page_text'
+              AND a.page_id IS NOT NULL
+              AND NOT (
+                  n.chunk_id = ANY(%(seed_chunk_ids)s)
+              )
+        )
+        SELECT
+            n.chunk_id,
+            n.source,
+            n.domain,
+            n.space_id,
+            n.space_key,
+            n.page_id,
+            n.page_title,
+            n.parent_id,
+            n.parent_title,
+            n.path,
+            n.section,
+            n.heading_level,
+            n.chunk_index,
+            n.version,
+            n.updated_at,
+            n.web_url,
+            n.content_type,
+            n.content_metadata,
+            n.text,
+            NULL::double precision AS similarity
+        FROM knowledge_chunks n
+        JOIN neighbor_ids ids
+          ON ids.chunk_id = n.chunk_id
+        ORDER BY n.page_id, n.chunk_index, n.chunk_id
+        LIMIT 10;
+    """
+
+    result = connection.execute(
+        sql,
+        {
+            "seed_chunk_ids": list(
+                dict.fromkeys(seed_chunk_ids)
+            ),
+        },
+    )
+
+    columns = [
+        description.name
+        for description in result.description
+    ]
+
+    return [
+        dict(zip(columns, row))
+        for row in result.fetchall()
+    ]

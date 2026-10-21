@@ -297,13 +297,28 @@ SCHEMA_REGISTRY = {
                     ),
                     "title": "Título de la solicitud.",
                     "priority": "Prioridad del caso.",
-                    "status": "Estado actual del caso.",
-                    "created_at": "Fecha y hora de creación.",
+                    "status": (
+                        "Estado actual del caso: OPEN o IN_PROGRESS "
+                        "indican que permanece abierto; CLOSED indica "
+                        "que está cerrado."
+                    ),
+                    "created_at": (
+                        "Fecha y hora de creación del caso. "
+                        "Inicio del tiempo transcurrido para evaluar "
+                        "el SLA según la documentación del proyecto."
+                    ),
                     "updated_at": (
-                        "Fecha y hora de última actualización."
+                        "Fecha y hora de última actualización del caso. "
+                        "Registra modificaciones; no representa el cierre "
+                        "ni el momento actual y no debe utilizarse como "
+                        "fin del intervalo para calcular el SLA."
                     ),
                     "closed_at": (
-                        "Fecha y hora de cierre, si corresponde."
+                        "Fecha y hora de cierre del caso. Para casos "
+                        "CLOSED permite calcular el tiempo desde su "
+                        "creación hasta el cierre. Para casos abiertos, "
+                        "el SLA se evalúa hasta la fecha y hora actual, "
+                        "según la documentación del proyecto."
                     ),
                 },
                 "categorical_values": {

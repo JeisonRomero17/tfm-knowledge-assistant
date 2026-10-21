@@ -5,12 +5,12 @@ from backend.app.repositories.vector_repository import (
 from backend.app.services.sql_validator import (
     validate_sql,
 )
-
+from backend.app.services.performance_service import measure_stage
 
 DEFAULT_MAX_ROWS = 100
 STATEMENT_TIMEOUT_MS = 5000
 
-
+@measure_stage("sql.database_total")
 def execute_read_only_sql(
     sql: str,
     domain: str,
