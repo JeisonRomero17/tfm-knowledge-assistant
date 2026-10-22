@@ -3,6 +3,7 @@ from backend.app.services.schema_registry_service import get_domain_schema
 from backend.app.services.structured_sql_service import (
     compile_structured_query,
     cached_count_query,
+    is_simple_count_query,
 )
 from backend.app.services.text_to_sql_service import (
     TextToSQLService,
@@ -19,6 +20,9 @@ from backend.app.services.sql_semantic_validator_service import (
 )
 from backend.app.services.performance_service import measure_stage
 import json
+
+class StructuredCountRequired(ValueError):
+    pass
 
 class SQLService:
 
@@ -48,6 +52,21 @@ class SQLService:
                 generation.sql,
                 payload.get("analysis_scope"),
             )
+
+            if structured is None and is_simple_count_query(
+                generation.sql,
+                payload.get("analysis_scope"),
+            ):
+                raise StructuredCountRequired(
+                    "Este conteo simple requiere structured_query. "
+                    "Devuelve operation=count, columns=[], order_by=[] y "
+                    "los bindings de todos los criterios vigentes. "
+                    "Una duración en WHERE se representa con kind=duration, "
+                    "incluyendo las ramas de estados abiertos y cerrados "
+                    "respaldadas por la documentación. No añadas un filtro "
+                    "de estado que el usuario no haya solicitado. "
+                    "No basta con modificar failed_sql."
+                )
 
             if structured is not None:
                 generation.structured_query = structured
@@ -203,6 +222,18 @@ class SQLService:
                 database_error=repair_error,
                 dependency_context=dependency_context,
             )
+
+            if (
+                isinstance(exc, StructuredCountRequired)
+                and (
+                    repaired_generation is None
+                    or repaired_generation.structured_query is None
+                )
+            ):
+                raise StructuredCountRequired(
+                    "La reparación no devolvió structured_query; "
+                    "el conteo no se ejecutará."
+                )
 
             # La consulta reparada vuelve a pasar por
             # execute_read_only_sql, por lo que será validada

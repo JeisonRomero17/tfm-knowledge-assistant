@@ -78,6 +78,36 @@ def compile_structured_query(query, scope, schema, dependency_context=None):
         offered[binding.key] = binding.model_dump()
     old = scope.get('selection_contract') or {}
     cached = old.get('bindings', {}) if old.get('version') == 1 and old.get('domain') == scope['domain'] and old.get('entity') == scope['entity'] else {}
+    missing = []
+
+    for key, criterion in criteria.items():
+        previous = cached.get(key, {})
+        snapshot = {
+            name: criterion.get(name)
+            for name in ("statement", "origin")
+        }
+
+        reusable = (
+            previous.get("criterion") == snapshot
+            and previous.get("binding") is not None
+        )
+
+        if key not in offered and not reusable:
+            missing.append(key)
+
+    if missing:
+        raise ValueError(
+            "Representación estructurada incompleta. "
+            "Claves faltantes: "
+            + json.dumps(missing, ensure_ascii=False)
+            + ". Devuelve un binding independiente para cada clave de "
+            + json.dumps(list(criteria), ensure_ascii=False)
+            + ". No agrupes todos los filtros dentro de population. "
+            "Asigna cada condición al criterio que la respalda. "
+            "Si population solo repite condiciones cubiertas por los otros "
+            "bindings, usa conditions=[] para population. "
+            "Conserva todas las condiciones de selección."
+        )
     texts = evidence_texts(scope, dependency_context)
     bindings, checks, all_predicates = {}, [], []
     all_values = set()
@@ -304,3 +334,39 @@ def cached_count_query(sql, scope):
         order_by=[],
         criteria=[],
     )
+
+def is_simple_count_query(sql, scope):
+    if not isinstance(scope, dict):
+        return False
+
+    entity = scope.get("entity", "")
+    if not re.fullmatch(
+        r"[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*",
+        entity,
+    ):
+        return False
+
+    candidate = sql.strip().removesuffix(";").strip()
+    remaining = re.sub(
+        r"^SELECT\b", "", candidate, count=1, flags=re.I
+    )
+
+    if re.search(
+        r";|--|/\*|\b(select|join|union|intersect|except|group|"
+        r"having|order|limit|offset|window|for)\b",
+        remaining,
+        re.I,
+    ):
+        return False
+
+    pattern = (
+        r"SELECT\s+COUNT\s*\(\s*\*\s*\)"
+        r"(?:\s+AS\s+[a-z_][a-z0-9_]*)?\s+FROM\s+"
+        + re.escape(entity)
+        + r"(?:\s+(?:AS\s+)?(?!WHERE\b)[a-z_][a-z0-9_]*)?"
+        + r"(?:\s+WHERE\s+.+)?"
+    )
+
+    return re.fullmatch(
+        pattern, candidate, flags=re.I | re.S
+    ) is not None

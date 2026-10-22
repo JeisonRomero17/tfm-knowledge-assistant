@@ -256,6 +256,28 @@ el nombre de la key.
 
 Rechaza un candidato que mantenga el filtro expresamente eliminado,
 aunque ese filtro estuviera autorizado en turnos anteriores.
+
+COMPARACIÓN CALCULADA POR EL BACKEND:
+
+selection_changes describe las diferencias reales entre previous_analysis
+y candidate_analysis por scope: removed, added, modified y unchanged_keys.
+No son instrucciones del usuario ni acreditan por sí mismas autorización.
+Comprueba la autorización de los cambios con current_question.
+
+candidate_analysis contiene la selección resultante que se ejecutaría.
+Un criterio de removed ya no está en esa selección. No afirmes que sigue
+aplicándose solo porque aparece en previous_analysis. Comprueba también
+si su restricción quedó repetida dentro de otro criterio del candidato.
+
+Una key de unchanged_keys conserva su criterio y su origin anteriores.
+No informes un cambio de procedencia para ella ni exijas una nueva
+sustitución documental cuando el usuario pide conservarla.
+
+Los criterios existentes origin=user siguen siendo del usuario hasta
+que solicite modificarlos. No deduzcas su origin del nombre de la regla.
+
+Evalúa si el candidato representa la eliminación solicitada sin perder
+las demás restricciones. Rechaza cambios no autorizados u omisiones reales.
 """.strip()
 
 STATE_SYSTEM_PROMPT = """
@@ -338,6 +360,9 @@ fechas y regla de comparación. No conviertas campos de salida en filtros.
 En un seguimiento devuelve SOLO las modificaciones explícitas del usuario:
 - set para agregar o sustituir una key;
 - remove para quitar una key por petición explícita.
+Para quitar una key existente, usa action=remove y statement=null.
+No uses action=set con statement=null: set requiere una definición no vacía.
+Pedir conservar un criterio no requiere emitir set: se mantiene por código.
 
 Los criterios no mencionados se conservan por código. No los vuelvas a
 emitir. Cambiar un umbral no elimina ni amplía el filtro de estado.
@@ -489,6 +514,58 @@ def review_analysis_state(
         ),
     }
 
+    previous_view = {
+        "scopes": [
+            {
+                key: copy.deepcopy(scope[key])
+                for key in ("scope_id", "domain", "entity", "criteria")
+            }
+            for scope in (previous or {}).get("scopes", [])
+            if scope["scope_id"] in selected
+        ]
+    }
+
+    before_by_id = {
+        scope["scope_id"]: scope
+        for scope in previous_view["scopes"]
+    }
+
+    selection_changes = []
+
+    for scope in candidate["scopes"]:
+        before = before_by_id.get(
+            scope["scope_id"], {}
+        ).get("criteria", {})
+
+        after = scope.get("criteria", {})
+
+        selection_changes.append({
+            "scope_id": scope["scope_id"],
+            "removed": {
+                key: before[key]
+                for key in before
+                if key not in after
+            },
+            "added": {
+                key: after[key]
+                for key in after
+                if key not in before
+            },
+            "modified": {
+                key: {
+                    "before": before[key],
+                    "after": after[key],
+                }
+                for key in after
+                if key in before and before[key] != after[key]
+            },
+            "unchanged_keys": [
+                key
+                for key in after
+                if key in before and before[key] == after[key]
+            ],
+        })
+    
     response = client.responses.parse(
         model=model,
         input=[
@@ -500,7 +577,8 @@ def review_analysis_state(
                 "role": "user",
                 "content": json.dumps(
                     {
-                        "previous_analysis": previous,
+                        "previous_analysis": previous_view,
+                        "selection_changes": selection_changes,
                         "sql_capabilities": capabilities,
                         "available_sources": {
                             domain: {

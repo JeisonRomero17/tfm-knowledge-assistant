@@ -444,11 +444,35 @@ Para cada sql_query:
 Para otras herramientas, devuelve user_fragment=null.
 Devuelve preparation_error=null en todos los pasos.
 
-Una consulta documental independiente utiliza rag_search.
-SQL depende de rag_search solamente cuando necesita aplicar
-una regla documental al cálculo o a la selección de registros.
-En ese caso, conserva la condición en user_fragment y agrega
-la dependencia mediante depends_on.
+DISTINGUIR EXPLICACIÓN DOCUMENTAL DE CÁLCULO SOBRE DATOS:
+
+Identifica qué resultado pide el usuario.
+
+Si pide explicar una fórmula, procedimiento, definición o regla,
+utiliza rag_search. Explicar cómo se calcula una magnitud no exige
+calcularla sobre los registros de PostgreSQL.
+
+Mencionar estados, prioridades o fechas dentro de una pregunta
+explicativa no solicita por sí mismo consultar registros.
+
+Si el foco reciente es documental, documentary_query identifica
+el tema de la última búsqueda exitosa. Úsalo para resolver
+referencias como "ese tiempo", conservando el proyecto y el tema.
+
+Ejemplo:
+- Antecedente: consulta documental sobre un tiempo objetivo.
+- Pregunta: "¿Cómo se calcula ese tiempo para abiertos y cerrados?"
+- Resultado solicitado: explicar las reglas para ambos estados.
+- Herramienta: rag_search, sin sql_query.
+
+Utiliza SQL cuando se soliciten resultados sobre datos operacionales:
+conteos, listados, agregados o valores calculados para registros.
+Si esa operación necesita una regla documental, agrega rag_search
+como dependencia del paso SQL mediante depends_on.
+
+No añadas una aplicación práctica sobre registros como tarea
+adicional cuando el usuario solo solicita una explicación.
+La existencia de saved_sql_analysis no autoriza añadir esa tarea.
 
 Las consultas independientes no deben depender entre sí.
 
@@ -817,6 +841,11 @@ def build_recent_successful_focus(turns):
                     "rag_search": "documentation",
                 }[execution["tool"]],
                 "filters": deepcopy(execution.get("filters")),
+                "documentary_query": (
+                    execution.get("query")
+                    if execution.get("tool") == "rag_search"
+                    else None
+                ),
                 "requested_selection": (
                     {
                         key: deepcopy(planned_step.get(key))
