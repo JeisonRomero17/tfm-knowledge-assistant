@@ -1,4 +1,6 @@
 import copy
+from backend.app.services.conversation_clarification_service import ScopeClarificationRequired
+
 import json
 from typing import Literal
 from backend.app.core.schema_registry import SCHEMA_REGISTRY
@@ -667,7 +669,7 @@ def merge_analysis_change(
     catalog,
 ):
     if change.mode == "clarify":
-        raise ValueError(
+        raise ScopeClarificationRequired(
             change.message
             or "Indica el análisis que deseas continuar."
         )

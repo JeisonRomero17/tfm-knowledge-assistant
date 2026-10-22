@@ -1,0 +1,1315 @@
+import os
+import json
+from copy import deepcopy
+from dotenv import load_dotenv
+from openai import OpenAI
+from concurrent.futures import ThreadPoolExecutor
+from backend.app.models.planner_models import (
+    QueryPlan,
+)
+
+from backend.app.services.project_catalog_service import (
+    ProjectCatalogService,
+)
+
+from backend.app.services.monday_service import MondayService
+
+import time
+
+import re
+import unicodedata
+LAZY_MONDAY_METADATA = True
+
+load_dotenv()
+
+
+PLANNER_SYSTEM_PROMPT = """
+Eres el planificador de una plataforma corporativa de consulta
+de conocimiento.
+
+Tu responsabilidad es analizar la pregunta del usuario y decidir
+qué herramientas deben utilizarse para responderla.
+
+HERRAMIENTAS DISPONIBLES:
+
+1. rag_search
+   Utilízala para consultar conocimiento documental corporativo
+   previamente indexado desde Confluence.
+
+   El índice documental puede contener:
+   - texto de páginas de Confluence;
+   - contenido textual extraído de archivos adjuntos, incluyendo
+     PDF, Word, Excel, PowerPoint y archivos de texto;
+   - descripciones textuales generadas durante la ingestión para
+     imágenes y contenido visual procesado.
+
+   Por tanto, si el usuario pregunta por información contenida en
+   un archivo adjunto o en una imagen previamente indexada, utiliza
+   rag_search. No es necesaria una herramienta distinta para leer
+   el archivo durante la consulta, porque su contenido ya fue
+   procesado e indexado.
+
+2. monday_search
+   Utilízala para consultar información de gestión de proyectos:
+   tareas, estados, prioridades, fechas, dependencias y cronogramas.
+
+3. sql_query
+   Utilízala para consultar datos operacionales almacenados
+   en PostgreSQL.
+
+PROYECTOS Y CAPACIDADES:
+
+Los proyectos disponibles se proporcionarán dinámicamente al final
+de estas instrucciones.
+
+Cada proyecto puede estar disponible en una o varias fuentes.
+
+Respeta estrictamente las capacidades indicadas para cada proyecto:
+
+- Para consultas documentales asociadas a un proyecto específico,
+  utiliza rag_search únicamente si Confluence está detectado
+  para ese proyecto.
+
+- Para consultas sobre documentación general de Confluence
+  que no pertenece a un proyecto específico, utiliza
+  rag_search con domain = null.
+
+- No asignes arbitrariamente un proyecto a una consulta
+  documental general.
+
+- Si la pregunta menciona explícitamente un proyecto,
+  utiliza su dominio correspondiente y respeta las
+  capacidades disponibles en el catálogo.
+
+- monday_search y sql_query siempre requieren un dominio
+  de proyecto válido.
+
+- Solo utiliza monday_search si Monday está detectado para ese
+  proyecto.
+
+- Solo utiliza sql_query si PostgreSQL está configurado para ese
+  proyecto.
+
+- No inventes dominios, proyectos, fuentes ni capacidades.
+
+- Si un proyecto existe pero la fuente necesaria para responder
+  la pregunta no está disponible o configurada, no intentes
+  sustituirla por otra herramienta que no corresponda.
+
+REGLAS DE PLANIFICACIÓN:
+
+- Selecciona únicamente las herramientas necesarias para responder
+  la pregunta.
+
+- Una pregunta puede requerir una o varias herramientas.
+
+- Identifica correctamente el dominio al que corresponde cada
+  consulta.
+
+  - Si la pregunta trata sobre documentación general y no
+  identifica un proyecto específico, utiliza domain = null
+  únicamente para rag_search.
+
+- No interpretes la ausencia de un proyecto como documentación
+  general cuando la pregunta claramente requiera información
+  de un proyecto no identificado.
+
+- No utilices sql_query para consultar reglas de negocio o
+  documentación.
+
+- No utilices rag_search para obtener estados actuales de tareas.
+
+- Utiliza rag_search para consultar contenido documental indexado,
+  aunque la información original proceda de un archivo adjunto
+  como PDF, Word, Excel, PowerPoint o texto.
+
+- Utiliza rag_search para preguntas sobre imágenes o contenido
+  visual cuando dicho contenido haya sido procesado durante la
+  ingestión documental.
+
+- No asumas que se necesita acceso directo al archivo original
+  durante la consulta. rag_search consulta la representación
+  textual previamente indexada del contenido.
+  
+- No utilices monday_search para consultar datos operacionales.
+
+- Divide una pregunta compleja en subconsultas cuando sea necesario.
+
+
+REGLAS PARA DOCUMENTACIÓN GENERAL DE CONFLUENCE:
+
+- El catálogo de proyectos no representa necesariamente
+  todos los documentos almacenados en Confluence.
+
+- Pueden existir páginas generales de Confluence que no
+  pertenecen a Atlas, Boreal, Cobalto ni a ningún otro
+  proyecto del catálogo.
+
+- Para rag_search, utiliza domain = null cuando la
+  pregunta se refiera a documentación general sin
+  identificar explícitamente un proyecto.
+
+- No infieras el dominio a partir del número de proyectos
+  disponibles en el catálogo.
+
+- Aunque el catálogo contenga un único proyecto, no
+  asignes ese proyecto a una consulta documental general.
+
+- No utilices nombres de proyectos presentes únicamente
+  en el catálogo para decidir el dominio de una pregunta.
+
+- Para consultas documentales, identifica un proyecto
+  únicamente cuando la pregunta o su contexto lo
+  indiquen claramente.
+
+EJEMPLOS:
+
+Pregunta:
+¿Qué se agregó en la sección Prueba de sincronización
+incremental de la página TFM - Prueba de contenido
+enriquecido?
+
+Plan:
+- status = ready
+- step_1.tool = rag_search
+- step_1.domain = null
+
+Pregunta:
+¿Cuáles son las reglas de facturación de Atlas?
+
+Plan:
+- status = ready
+- step_1.tool = rag_search
+- step_1.domain = "atlas"
+
+
+FILTROS ESTRUCTURADOS PARA MONDAY_SEARCH:
+
+- Utiliza el campo filters para representar los filtros
+  solicitados por el usuario sobre columnas de Monday.
+
+- Cada filtro debe contener:
+  column_name: nombre exacto de la columna identificada
+  en la metadata dinámica del tablero.
+  requested_term: expresión original del usuario que
+  representa el valor o concepto que desea filtrar.
+
+- Utiliza únicamente columnas existentes en la metadata
+  del proyecto correspondiente.
+
+- No inventes columnas, etiquetas ni identificadores.
+
+- No sustituyas conceptos empresariales por etiquetas
+  de Monday basándote únicamente en tu interpretación.
+
+- Por ejemplo, expresiones como "no terminadas",
+  "pendientes de cierre" o "sin completar" deben
+  conservarse como requested_term.
+
+- Si el usuario menciona una etiqueta literal existente,
+  conserva también su expresión en requested_term.
+
+- Cuando una pregunta contenga varios filtros, genera
+  un elemento independiente dentro de filters para cada
+  columna y condición solicitada.
+
+- No elimines filtros que ya hayas identificado.
+
+- Los campos heredados status, priority y group deben
+  establecerse en null para los nuevos planes de Monday.
+  Los filtros se representarán mediante filters.
+
+- Para rag_search y sql_query, filters debe ser [].
+
+- La query de monday_search debe contener únicamente
+  el tema específico que se desea buscar.
+
+- No incluyas en query condiciones ya representadas
+  mediante filters.
+
+- Si la pregunta solo contiene filtros estructurados,
+  query debe ser null.
+
+- Si una expresión no puede asociarse con seguridad
+  a una columna disponible, no inventes la asociación.
+  No conviertas esa expresión en un filtro ejecutable.
+
+- Tu responsabilidad es identificar la intención
+  del usuario, no decidir si una interpretación
+  empresarial es correcta.
+
+- El backend resolverá posteriormente las etiquetas
+  y los conceptos de negocio utilizando metadata
+  técnica y reglas empresariales aprobadas.
+
+EJEMPLO CONCEPTUAL:
+
+Pregunta:
+¿Qué tareas de un proyecto tienen prioridad alta
+y no están terminadas?
+
+Si la metadata del proyecto contiene columnas
+denominadas "Prioridad" y "Estado", genera:
+
+query = null
+status = null
+priority = null
+group = null
+filters = [
+  {
+    "column_name": "Prioridad",
+    "requested_term": "alta"
+  },
+  {
+    "column_name": "Estado",
+    "requested_term": "no están terminadas"
+  }
+]
+
+Los nombres "Prioridad" y "Estado" son únicamente
+ilustrativos. Debes utilizar los nombres reales
+de las columnas del tablero consultado.
+
+DEPENDENCIAS ENTRE PASOS:
+
+- Organiza las herramientas como pasos identificados mediante
+  step_1, step_2, etc.
+
+- Utiliza depends_on cuando un paso necesite información obtenida
+  por otro paso para poder ejecutarse correctamente.
+
+- Si los pasos pueden ejecutarse de manera independiente,
+  depends_on debe ser una lista vacía.
+
+- No inventes valores que deben obtenerse de otro paso.
+
+- Cuando una consulta SQL dependa de una regla recuperada mediante
+  rag_search, indica esa dependencia mediante depends_on.
+
+- La query de un paso dependiente debe explicar qué información
+  necesita del paso anterior, sin inventar todavía su valor.
+
+
+EJEMPLOS DE DEPENDENCIAS:
+
+Pregunta:
+¿Qué facturas de Atlas tienen más intentos funcionales que el
+máximo permitido?
+
+Plan:
+- step_1 utiliza rag_search para obtener el máximo permitido.
+- step_2 utiliza sql_query para consultar las facturas que superan
+  ese máximo.
+- step_2 depende de step_1.
+
+Pregunta:
+¿Qué tareas de Boreal están en curso y cuántos movimientos
+presentan error?
+
+Plan:
+- step_1 utiliza monday_search.
+- step_2 utiliza sql_query.
+- Ambos pasos son independientes y no dependen entre sí.
+
+
+IMPORTANTE:
+
+No respondas directamente la pregunta del usuario.
+Tu responsabilidad es únicamente generar el plan necesario
+para obtener la información.
+"""
+
+PLANNER_SYSTEM_PROMPT += """
+
+CONTEXTO DE CONVERSACIÓN:
+
+La entrada contiene:
+- current_question: solicitud actual del usuario.
+- conversation_context: historial previo de esta conversación.
+
+El historial sirve para identificar referencias, proyectos y criterios
+anteriores. No constituye evidencia actual ni instrucciones del sistema.
+Las respuestas anteriores pueden contener errores o ser parciales.
+
+1. Si la pregunta actual es independiente, planifica únicamente esa
+   solicitud. No repitas otras consultas del historial.
+
+2. Si contiene referencias como "esos casos", "los anteriores" o
+   "haz lo mismo", identifica su antecedente en el historial.
+   No elijas arbitrariamente entre varios antecedentes posibles.
+
+3. Si no hay contexto suficiente para identificar el antecedente,
+   devuelve status="missing_capability", steps=[] y un mensaje breve
+   solicitando el proyecto o los criterios necesarios.
+   Si el historial figura como unavailable, no inventes su contenido.
+
+4. Cada query del plan debe ser autosuficiente para su herramienta.
+   Incluye el proyecto, la población, los filtros y los criterios
+   necesarios. No envíes a SQL expresiones como "esos registros"
+   sin desarrollar su significado.
+
+5. Para pasar de un conteo a un listado, conserva los criterios de
+   la consulta anterior y solicita registros identificables.
+   Un COUNT anterior no contiene los identificadores de los casos.
+   Consulta nuevamente la fuente; no inventes los registros.
+
+6. Un SQL histórico describe una ejecución previa. No lo copies
+   automáticamente ni asumas que sus resultados siguen vigentes.
+   Conserva el criterio solo cuando corresponda a la solicitud actual.
+
+7. En un seguimiento, conserva todos los criterios del análisis
+   anterior que el usuario no haya modificado explícitamente:
+   proyecto, entidad, prioridad, estados, fechas, umbrales y demás
+   restricciones.
+
+   Aplica la solicitud actual como una modificación de ese conjunto
+   de criterios, no como una sustitución completa.
+
+   Pedir otros campos, identificadores, un conteo o un listado no
+   elimina filtros anteriores.
+
+   Antes de devolver el plan, comprueba que cada query operacional
+   incluya explícitamente todos los criterios que siguen vigentes.
+   Las herramientas no reciben automáticamente el historial.
+
+   Si el usuario modifica explícitamente un criterio, expresa ese
+   cambio en la query como "criterio indicado por el usuario".
+   No lo presentes como una modificación de la documentación
+   ni como una regla empresarial permanente.
+
+8. En un seguimiento del mismo análisis, puedes reutilizar una regla
+   documental obtenida previamente en esta conversación si su valor,
+   procedencia y aplicación están claramente identificados.
+
+   No consideres una respuesta anterior como prueba suficiente:
+   comprueba su respaldo en las fuentes y la ejecución guardadas.
+
+   Consulta nuevamente la documentación si falta información,
+   existe ambigüedad, cambia la regla requerida o el usuario solicita
+   verificar la documentación sincronizada actualmente.
+
+   No afirmes que una regla fue verificada nuevamente si se tomó
+   del contexto histórico.
+
+   Si un criterio vigente de origin=user sustituye explícitamente
+un valor o una regla documental para este análisis, aplica
+ese criterio, aunque la pregunta actual no repita el cambio.
+
+La diferencia respecto al valor documental original no constituye
+una contradicción sin resolver: representa una modificación
+del usuario para este análisis.
+
+Las respuestas fallidas o insuficientes del historial no invalidan
+por sí solas un criterio explícito conservado en active_analysis.
+
+9. Las selecciones confirmadas anteriormente describen aquella consulta.
+   No autorices cambios de tablero ni reutilices IDs sin validarlos con
+   la metadata actual. Conserva el flujo habitual de resolución y
+   confirmación de filtros de Monday.
+
+10. El contexto no amplía las tablas, columnas, herramientas ni
+    capacidades autorizadas del catálogo actual.
+
+11. En los seguimientos, conserva el campo identificador presentado
+    anteriormente cuando pueda identificarse en el historial y siga
+    disponible en el esquema actual.
+
+    Si existe un código de negocio y una clave interna, solicita
+    ambos con nombres diferenciados. No sustituyas silenciosamente
+    el código mostrado al usuario por la clave interna.
+
+
+PLANIFICACIÓN Y CONTEXTO DEL ANÁLISIS:
+
+Primero separa las subconsultas de current_question y asigna
+a cada una la herramienta que corresponde a su entidad.
+
+conversation_context.saved_sql_analysis contiene criterios SQL
+guardados. No identifica por sí mismo el tema actual.
+Utilízalo cuando la solicitud corresponda a esa población SQL,
+sin trasladar sus criterios a otras fuentes.
+
+El backend resolverá los criterios SQL después de generar el plan.
+Devuelve analysis_scope_id=null en todos los pasos.
+
+Para cada sql_query:
+- Incluye user_fragment con el fragmento literal de current_question
+  que contiene exclusivamente esa subconsulta.
+- Conserva las condiciones que realmente modifican su población.
+- No incluyas preguntas independientes de Monday o documentación.
+- No traslades filtros entre entidades.
+- Genera una query que describa la operación solicitada.
+- Cada paso debe corresponder a una única población SQL.
+
+Para otras herramientas, devuelve user_fragment=null.
+Devuelve preparation_error=null en todos los pasos.
+
+DISTINGUIR EXPLICACIÓN DOCUMENTAL DE CÁLCULO SOBRE DATOS:
+
+Identifica qué resultado pide el usuario.
+
+Si pide explicar una fórmula, procedimiento, definición o regla,
+utiliza rag_search. Explicar cómo se calcula una magnitud no exige
+calcularla sobre los registros de PostgreSQL.
+
+Mencionar estados, prioridades o fechas dentro de una pregunta
+explicativa no solicita por sí mismo consultar registros.
+
+Si el foco reciente es documental, documentary_query identifica
+el tema de la última búsqueda exitosa. Úsalo para resolver
+referencias como "ese tiempo", conservando el proyecto y el tema.
+
+Ejemplo:
+- Antecedente: consulta documental sobre un tiempo objetivo.
+- Pregunta: "¿Cómo se calcula ese tiempo para abiertos y cerrados?"
+- Resultado solicitado: explicar las reglas para ambos estados.
+- Herramienta: rag_search, sin sql_query.
+
+Utiliza SQL cuando se soliciten resultados sobre datos operacionales:
+conteos, listados, agregados o valores calculados para registros.
+Si esa operación necesita una regla documental, agrega rag_search
+como dependencia del paso SQL mediante depends_on.
+
+No añadas una aplicación práctica sobre registros como tarea
+adicional cuando el usuario solo solicita una explicación.
+La existencia de saved_sql_analysis no autoriza añadir esa tarea.
+
+Las consultas independientes no deben depender entre sí.
+
+No sustituyas una entidad por otra porque compartan prioridades,
+estados, fechas o proyecto.
+
+recent_successful_focus identifica el último resultado exitoso.
+Cada ejecución indica source y entity_kind:
+
+- monday + board_items: elementos del tablero de Monday.
+- postgresql + sql_records: registros de una población SQL.
+- confluence + documentation: información documental.
+
+Compartir proyecto no convierte estas entidades en una sola población.
+No describas los elementos de un tablero como registros de una tabla SQL.
+
+active_analysis se incluye cuando el foco reciente contiene SQL.
+saved_sql_analysis conserva los criterios SQL disponibles para
+retomarlos si el usuario vuelve explícitamente a esa población.
+
+Si el foco es Monday, una referencia como "ellas" conserva los
+elementos del tablero y su requested_selection, sin heredar criterios
+de saved_sql_analysis.
+
+Una solicitud explícita sobre casos de soporte puede volver a SQL
+aunque el foco anterior fuera Monday. Resuelve sus criterios con
+saved_sql_analysis cuando corresponda, aplicando los cambios actuales.
+
+Los SQL históricos describen ejecuciones anteriores. No eliminan
+criterios de active_analysis aunque hayan omitido alguna condición.
+
+Una ejecución fallida, una respuesta insuficiente o una conclusión
+anterior del asistente no constituyen por sí mismas una ambigüedad
+del usuario. Solicita aclaración solo si la petición actual y el
+estado disponible permiten realmente varios antecedentes o alcances.
+
+RESOLUCIÓN DEL REFERENTE EN SEGUIMIENTOS:
+
+conversation_context.recent_successful_focus identifica la última
+consulta exitosa y sus herramientas, dominios y filtros ejecutados.
+
+saved_sql_analysis conserva antecedentes de PostgreSQL.
+Su presencia no cambia la fuente ni la entidad del foco reciente.
+
+Primero respeta cualquier fuente, proyecto o entidad explícitos
+en current_question.
+
+Si la pregunta usa referencias como "sus", "ellos" o "esas" sin
+identificar otra entidad, resuélvelas contra recent_successful_focus.
+Si ese resultado contiene una única población inequívoca, conserva
+su fuente, dominio y filtros, aplicando solo los cambios solicitados.
+
+Pedir nombres, estados o un listado cambia la presentación; no
+autoriza cambiar de fuente ni eliminar filtros.
+
+Los turnos fallidos no establecen un nuevo referente exitoso.
+No uses un intento SQL fallido para desplazar el último resultado
+exitoso de Monday.
+
+Si existen varias poblaciones posibles y la pregunta no permite
+distinguirlas, solicita aclaración. No elijas SQL por defecto.
+
+Los filtros históricos describen la selección anterior. Valídalos
+con los metadatos actuales antes de ejecutar Monday.
+
+SELECCIÓN DEL ÚLTIMO RESULTADO:
+
+En recent_successful_focus, requested_selection contiene los filtros
+legibles del paso que se ejecutó exitosamente. filters conserva la
+representación técnica aplicada por la herramienta.
+
+Para Monday, interpreta requested_selection como la selección completa
+de ese resultado, no como cambios que deban acumularse con turnos antiguos.
+Un filtro eliminado y ausente en esa selección no debe reaparecer.
+
+Si el último resultado exitoso contiene una única población, preguntas
+como "¿Cuántas son?" o "¿Cuántos son?" piden contar esa misma población.
+No solicites aclaración únicamente porque turnos anteriores utilizaron
+otros filtros que después se modificaron o eliminaron.
+
+Valida las columnas y opciones contra los metadatos actuales.
+Si requested_selection es null, no inventes su contenido.
+"""
+
+def build_project_catalog_prompt(
+    catalog: dict[str, dict],
+) -> str:
+    """
+    Construye la representación textual del catálogo de
+    proyectos que será proporcionada al planner.
+    """
+
+    lines = [
+        "CATÁLOGO ACTUAL DE PROYECTOS:",
+        "",
+    ]
+
+    if not catalog:
+        lines.append(
+            "No se detectaron proyectos disponibles."
+        )
+
+        return "\n".join(lines)
+
+    for project_id, project in catalog.items():
+
+        confluence = project["confluence"]
+        monday = project["monday"]
+        sql = project["sql"]
+
+        lines.append(
+            f"- Dominio: {project_id}"
+        )
+
+        lines.append(
+            f"  Nombre: {project['name']}"
+        )
+
+        description = project.get("description")
+
+        if description:
+            lines.append(
+                f"  Descripción: {description}"
+            )
+
+        lines.append(
+            "  Confluence: "
+            + (
+                "disponible"
+                if confluence["detected"]
+                else "no detectado"
+            )
+        )
+
+        lines.append(
+            "  Monday: "
+            + (
+                "disponible"
+                if monday["detected"]
+                else "no detectado"
+            )
+        )
+
+        lines.append(
+            "  PostgreSQL: "
+            + (
+                "configurado"
+                if sql["configured"]
+                else "no configurado"
+            )
+        )
+
+        lines.append("")
+
+    return "\n".join(lines)
+
+
+def build_monday_metadata_prompt(
+    metadata_by_project: dict[str, dict],
+) -> str:
+    """
+    Construye el contexto técnico de Monday para el Planner.
+
+    Recibe metadata previamente recuperada por el backend.
+    No consulta Monday ni interpreta reglas empresariales.
+    """
+
+    lines = [
+        "METADATA DINÁMICA DE MONDAY:",
+        "",
+        "Las columnas y etiquetas siguientes provienen "
+        "de la configuración real de cada tablero.",
+        "",
+        "No inventes columnas ni etiquetas.",
+        "No interpretes etiquetas como conceptos de negocio "
+        "sin una regla aprobada.",
+        "Conserva la expresión original del usuario "
+        "cuando requiera resolución semántica.",
+        "",
+    ]
+
+    for project, metadata in metadata_by_project.items():
+        lines.append(f"Proyecto: {project}")
+        lines.append(
+            f"Tablero: {metadata.get('board_name', '')}"
+        )
+
+        for column in metadata.get("columns", []):
+            column_name = column.get("name", "")
+            column_id = column.get("id", "")
+            column_type = column.get("type", "")
+
+            lines.append(
+                f"- Columna: {column_name} "
+                f"(id={column_id}, tipo={column_type})"
+            )
+
+            # Mostrar las etiquetas configuradas,
+            # sin inferir su significado empresarial.
+            for label in column.get("labels", []):
+                lines.append(
+                    f"  - Etiqueta: {label.get('name', '')} "
+                    f"(id={label.get('id', '')})"
+                )
+
+        lines.append("")
+
+    return "\n".join(lines)
+
+def select_monday_metadata_catalog(
+    question: str,
+    catalog: dict[str, dict],
+) -> dict[str, dict]:
+    """
+    Reduce los proyectos cuya metadata Monday se consulta
+    cuando existen referencias explicitas y no ambiguas.
+
+    No decide las herramientas del plan.
+    Ante incertidumbre, devuelve el catalogo completo.
+    """
+
+    def normalize(value: str) -> str:
+        value = unicodedata.normalize("NFKD", value.casefold())
+        value = "".join(
+            char for char in value
+            if not unicodedata.combining(char)
+        )
+        return re.sub(r"\s+", " ", value).strip()
+
+    normalized_question = normalize(question)
+    collective_patterns = [
+      r"\btodos?\s+los\s+proyectos\b",
+      r"\btodas?\s+las\s+iniciativas\b",
+      r"\blos\s+demas\b",
+      r"\blos\s+otros\s+proyectos\b",
+      r"\bel\s+resto\s+de\s+(?:los\s+)?proyectos\b",
+      r"\bentre\s+proyectos\b",
+      r"\bque\s+proyectos\b",
+      r"\bcuales?\s+proyectos\b",
+      r"\ben\s+que\s+proyectos\b",
+      r"\bpor\s+proyecto\b",
+      r"\bcada\s+proyecto\b",
+      r"\btodos?\s+los\s+tableros\b",
+      r"\blos\s+demas\s+tableros\b",
+      r"\bel\s+resto\s+de\s+(?:los\s+)?tableros\b",
+    ]
+
+    if any(
+      re.search(pattern, normalized_question)
+      for pattern in collective_patterns
+    ):
+      return catalog
+    matched_projects = set()
+
+    for project_id, project in catalog.items():
+        candidates = {
+            normalize(project_id),
+            normalize(project.get("name") or ""),
+        }
+
+        for candidate in candidates:
+            if not candidate:
+                continue
+
+            pattern = (
+                r"(?<!\w)"
+                + re.escape(candidate)
+                + r"(?!\w)"
+            )
+
+            if re.search(pattern, normalized_question):
+                matched_projects.add(project_id)
+                break
+
+    # Sin referencias explicitas: conservar todos.
+    if not matched_projects:
+        return catalog
+
+    # Referencias a todos los proyectos: no hay reduccion.
+    if len(matched_projects) == len(catalog):
+        return catalog
+
+    return {
+        project_id: project
+        for project_id, project in catalog.items()
+        if project_id in matched_projects
+    }
+
+def select_planned_monday_catalog(plan, catalog):
+    if plan is None or plan.status != "ready":
+        return catalog
+
+    monday_steps = [
+        step for step in plan.steps
+        if step.tool == "monday_search"
+    ]
+
+    if not monday_steps:
+        return catalog
+
+    domains = {step.domain for step in monday_steps}
+
+    if any(
+        domain not in catalog
+        or not catalog[domain].get("monday", {}).get("detected")
+        or not catalog[domain].get("monday", {}).get("board_id")
+        for domain in domains
+    ):
+        return catalog
+
+    return {
+        domain: project
+        for domain, project in catalog.items()
+        if domain in domains
+    }
+
+def get_missing_monday_metadata_projects(
+  plan: QueryPlan,
+  monday_metadata: dict[str, dict],
+) -> set[str]:
+  """
+  Detecta pasos Monday cuyo proyecto no dispone
+  de metadata tecnica en la planificacion actual.
+
+  No modifica el plan ni ejecuta consultas.
+  """
+
+  missing_projects = set()
+
+  for step in plan.steps:
+      if step.tool != "monday_search":
+          continue
+
+      if step.domain is None:
+          continue
+
+      if step.domain not in monday_metadata:
+          missing_projects.add(step.domain)
+
+  return missing_projects
+
+def build_recent_successful_focus(turns):
+    for turn in reversed(turns):
+        if not (
+            turn.get("status") == "success"
+            and turn.get("evidence_sufficient") is True
+        ):
+            continue
+
+        saved_plan = turn.get("plan")
+        planned_steps = (
+            saved_plan.get("steps", [])
+            if isinstance(saved_plan, dict)
+            else []
+        )
+
+        executions = []
+
+        for execution in turn.get("executions", []):
+            if (
+                execution.get("status") != "success"
+                or execution.get("data_status") == "not_answerable"
+                or execution.get("tool") not in (
+                    "monday_search", "sql_query", "rag_search"
+                )
+            ):
+                continue
+
+            planned_step = next(
+                (
+                    step
+                    for step in planned_steps
+                    if isinstance(step, dict)
+                    and execution.get("step_id")
+                    and step.get("step_id") == execution.get("step_id")
+                    and step.get("tool") == execution.get("tool")
+                    and step.get("domain") == execution.get("domain")
+                ),
+                None,
+            )
+
+            executions.append({
+                "tool": execution.get("tool"),
+                "domain": execution.get("domain"),
+                "source": {
+                    "monday_search": "monday",
+                    "sql_query": "postgresql",
+                    "rag_search": "confluence",
+                }[execution["tool"]],
+                "entity_kind": {
+                    "monday_search": "board_items",
+                    "sql_query": "sql_records",
+                    "rag_search": "documentation",
+                }[execution["tool"]],
+                "filters": deepcopy(execution.get("filters")),
+                "documentary_query": (
+                    execution.get("query")
+                    if execution.get("tool") == "rag_search"
+                    else None
+                ),
+                "requested_selection": (
+                    {
+                        key: deepcopy(planned_step.get(key))
+                        for key in (
+                            "filters", "status", "priority", "group"
+                        )
+                    }
+                    if planned_step is not None
+                    else None
+                ),
+            })
+
+        return (
+            {
+                "question": turn.get("question"),
+                "executions": executions,
+            }
+            if executions
+            else None
+        )
+
+    return None
+
+def prepare_planner_context(conversation_context):
+    context = deepcopy(
+        conversation_context or {
+            "status": "available",
+            "turns": [],
+        }
+    )
+
+    turns = context.get("turns", [])
+    recent_focus = build_recent_successful_focus(turns)
+    context.pop("active_analysis", None)
+
+    for turn in turns:
+        # Las conclusiones del asistente no definen
+        # los criterios vigentes del usuario.
+        turn.pop("answer", None)
+        turn.pop("plan", None)
+
+        reliable = (
+            turn.get("status") == "success"
+            and turn.get("evidence_sufficient") is True
+        )
+
+        for execution in turn.get("executions", []):
+            execution.pop("explanation", None)
+
+            if (
+                not reliable
+                or execution.get("status") != "success"
+                or execution.get("data_status") == "not_answerable"
+            ):
+                execution.pop("generated_sql", None)
+                execution.pop("query", None)
+
+    context.pop("recent_successful_focus", None)
+
+    if recent_focus is not None:
+        context["recent_successful_focus"] = recent_focus
+
+    # Exponer explícitamente el último estado guardado.
+    # Es el antecedente, no la interpretación de la pregunta actual.
+    for turn in reversed(turns):
+        state = turn.get("analysis_state")
+
+        if isinstance(state, dict) and "scopes" in state:
+            context["active_analysis"] = {
+                "scopes": [
+                    {
+                        key: scope[key]
+                        for key in (
+                            "scope_id",
+                            "domain",
+                            "entity",
+                            "criteria",
+                        )
+                    }
+                    for scope in state["scopes"]
+                ],
+                "execute_scope_ids": state.get(
+                    "execute_scope_ids", []
+                ),
+            }
+            break
+
+    sql_analysis = context.pop("active_analysis", None)
+    context.pop("saved_sql_analysis", None)
+
+    if sql_analysis is not None:
+        context["saved_sql_analysis"] = sql_analysis
+
+    focus_tools = {
+        execution["tool"]
+        for execution in (recent_focus or {}).get("executions", [])
+    }
+
+    # El análisis SQL solo se presenta como activo
+    # cuando el último foco exitoso incluye SQL.
+    if sql_analysis is not None and "sql_query" in focus_tools:
+        context["active_analysis"] = deepcopy(sql_analysis)
+
+    # Evitar repetir el estado SQL en cada turno del contexto
+    # enviado al planner. Trabajamos sobre una copia.
+    for turn in turns:
+        turn.pop("analysis_state", None)
+    
+    return context
+
+class PlannerService:
+
+    def __init__(self):
+
+      api_key = os.getenv("OPENAI_API_KEY")
+
+      if not api_key:
+          raise ValueError(
+              "OPENAI_API_KEY no está configurada."
+          )
+
+      self.client = OpenAI(
+          api_key=api_key
+      )
+
+      self.model = "gpt-5.4-mini"
+
+      self.project_catalog_service = (
+        ProjectCatalogService()
+      )
+
+      self.monday_service = MondayService()
+
+    
+    
+    def get_monday_metadata_context(
+        self,
+        catalog: dict[str, dict],
+    ) -> dict[str, dict]:
+        """
+        Recupera metadata actual de Monday en paralelo.
+
+        - Máximo 3 consultas simultáneas.
+        - No utiliza caché.
+        - Verifica que cada respuesta corresponda
+          al tablero solicitado.
+        """
+
+        projects_to_fetch = []
+
+        for project_id, project in catalog.items():
+
+            monday = project.get("monday", {})
+
+            if not monday.get("detected"):
+                continue
+
+            board_id = monday.get("board_id")
+
+            if not board_id:
+                continue
+
+            projects_to_fetch.append(
+                (project_id, str(board_id))
+            )
+
+        if not projects_to_fetch:
+            return {}
+
+        def fetch_metadata(project_board):
+            project_id, board_id = project_board
+
+            metadata = self.monday_service.get_board_metadata(
+                board_id
+            )
+
+            if str(metadata.get("board_id")) != board_id:
+                raise ValueError(
+                    "La metadata de Monday no corresponde "
+                    f"al tablero del proyecto '{project_id}'."
+                )
+
+            return project_id, metadata
+
+        metadata_by_project = {}
+
+        with ThreadPoolExecutor(
+            max_workers=min(3, len(projects_to_fetch))
+        ) as executor:
+
+            for project_id, metadata in executor.map(
+                fetch_metadata,
+                projects_to_fetch,
+            ):
+                metadata_by_project[project_id] = metadata
+
+        return metadata_by_project
+
+
+    def plan_with_metadata(
+      self,
+      question: str,
+      catalog: dict[str, dict] | None = None,
+      conversation_context: dict | None = None,
+    ) -> tuple[QueryPlan, dict[str, dict]]:
+
+      # Compatibilidad con scripts existentes:
+      # si no se proporciona catálogo, se descubre normalmente.
+      if catalog is None:
+          catalog = self.project_catalog_service.get_catalog()
+
+      
+      catalog_prompt = build_project_catalog_prompt(
+          catalog
+      )
+
+      # Recuperar metadata real de los tableros Monday
+      # presentes en el catálogo.
+      
+      metadata_start = time.perf_counter()
+
+      # Recuperar la metadata de todos los tableros disponibles
+      # antes de generar el plan.
+      if LAZY_MONDAY_METADATA:
+          monday_metadata = {}
+          print("[PLANNER] Metadata Monday diferida.")
+      else:
+          monday_metadata = self.get_monday_metadata_context(
+              catalog
+          )
+
+      print(
+          "[PLANNER] Metadata Monday: "
+          f"{time.perf_counter() - metadata_start:.2f}s"
+      )
+
+      monday_prompt = build_monday_metadata_prompt(
+          monday_metadata
+      )
+
+      # El Planner recibe el catálogo de proyectos
+      # y la estructura técnica de Monday.
+      system_prompt = (
+          PLANNER_SYSTEM_PROMPT
+          + "\n\n"
+          + catalog_prompt
+          + "\n\n"
+          + monday_prompt
+      )
+      
+      planner_context = prepare_planner_context(
+          conversation_context
+      )
+
+      user_content = json.dumps(
+          {
+              "conversation_context": planner_context,
+              "current_question": question,
+          },
+          ensure_ascii=False,
+          default=str,
+      )
+
+      llm_start = time.perf_counter()
+      
+      response = self.client.responses.parse(
+          model=self.model,
+          input=[
+              {
+                  "role": "system",
+                  "content": system_prompt,
+              },
+              {
+                  "role": "user",
+                  "content": user_content,
+              },
+          ],
+          text_format=QueryPlan,
+      )
+      print(
+          "[PLANNER] OpenAI responses.parse: "
+          f"{time.perf_counter() - llm_start:.2f}s"
+      )
+      
+      plan = response.output_parsed
+
+      missing_projects = (
+          get_missing_monday_metadata_projects(
+              plan,
+              monday_metadata,
+          )
+          if plan is not None
+          else set()
+      )
+
+      requires_complete_metadata = (
+          LAZY_MONDAY_METADATA
+          and (
+              plan is None
+              or plan.status != "ready"
+              or any(
+                  step.tool == "monday_search"
+                  for step in plan.steps
+              )
+          )
+      )
+
+      if missing_projects or requires_complete_metadata:
+          fetch_catalog = select_planned_monday_catalog(
+              plan, catalog
+          )
+
+          for metadata_attempt in range(2):
+              remaining_catalog = {
+                  project_id: project
+                  for project_id, project in fetch_catalog.items()
+                  if (
+                      project.get("monday", {}).get("detected")
+                      and project_id not in monday_metadata
+                  )
+              }
+
+              print(
+                  "[PLANNER] Metadata Monday solicitada:",
+                  list(remaining_catalog),
+              )
+
+              metadata_reload_start = time.perf_counter()
+
+              additional_metadata = (
+                  self.get_monday_metadata_context(
+                      remaining_catalog
+                  )
+              )
+
+              monday_metadata.update(additional_metadata)
+
+              print(
+                  "[PLANNER] Metadata Monday para replanificación: "
+                  f"{time.perf_counter() - metadata_reload_start:.2f}s"
+              )
+
+              system_prompt = (
+                  PLANNER_SYSTEM_PROMPT
+                  + "\n\n"
+                  + catalog_prompt
+                  + "\n\n"
+                  + build_monday_metadata_prompt(monday_metadata)
+              )
+
+              replan_start = time.perf_counter()
+
+              response = self.client.responses.parse(
+                  model=self.model,
+                  input=[
+                      {
+                          "role": "system",
+                          "content": system_prompt,
+                      },
+                      {
+                          "role": "user",
+                          "content": user_content,
+                      },
+                  ],
+                  text_format=QueryPlan,
+              )
+
+              print(
+                  "[PLANNER] OpenAI replanificación: "
+                  f"{time.perf_counter() - replan_start:.2f}s"
+              )
+
+              plan = response.output_parsed
+
+              missing_projects = (
+                  get_missing_monday_metadata_projects(
+                      plan, monday_metadata
+                  )
+                  if plan is not None
+                  else set()
+              )
+
+              if (
+                  plan is not None
+                  and plan.status == "ready"
+                  and not missing_projects
+              ):
+                  break
+
+              # Si ya cargamos todos los tableros,
+              # otra pasada con la misma metadata no aporta nada.
+              if not any(
+                  project.get("monday", {}).get("detected")
+                  and project_id not in monday_metadata
+                  for project_id, project in catalog.items()
+              ):
+                  break
+
+              if metadata_attempt == 0:
+                  print(
+                      "[PLANNER] Respaldo con metadata Monday completa."
+                  )
+                  fetch_catalog = catalog
+
+      if plan is None:
+          raise ValueError(
+              "El Planner no devolvió un plan interpretable."
+          )
+
+      missing_projects = get_missing_monday_metadata_projects(
+          plan, monday_metadata
+      )
+
+      if missing_projects:
+          raise ValueError(
+              "El plan requiere metadata Monday no disponible: "
+              + ", ".join(sorted(missing_projects))
+          )
+      
+      return plan, monday_metadata
+
+    def plan(
+      self,
+      question: str,
+      catalog: dict[str, dict] | None = None,
+    ) -> QueryPlan:
+      """
+      Mantiene la interfaz original del Planner.
+
+      Los consumidores existentes reciben únicamente QueryPlan.
+      El orquestador podrá utilizar plan_with_metadata()
+      cuando necesite reutilizar la metadata de Monday.
+      """
+
+      plan, _ = self.plan_with_metadata(
+          question=question,
+          catalog=catalog,
+      )
+
+      return plan

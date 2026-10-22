@@ -1,5 +1,5 @@
 
-import type { QueryRequest, QueryResponse } from "../types/api";
+import type { ClarificationReply, QueryRequest, QueryResponse } from "../types/api";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
@@ -8,9 +8,11 @@ const API_BASE_URL =
 export async function queryAssistant(
   question: string,
   conversationId?: string,
+  clarificationReply?: ClarificationReply,
 ): Promise<QueryResponse> {
   const payload: QueryRequest = {
     question: question.trim(),
+    ...(clarificationReply ?? {}),
 
     // Reutilizamos el identificador cuando existe.
     // Si no existe, el backend generará uno nuevo.
@@ -32,9 +34,12 @@ export async function queryAssistant(
   });
 
   if (!response.ok) {
-    throw new Error(
-      `No se pudo consultar el asistente (HTTP ${response.status}).`,
-    );
+    const error = await response.json().catch(() => null);
+    throw Object.assign(new Error(
+      typeof error?.detail === "string"
+        ? error.detail
+        : `No se pudo consultar el asistente (HTTP ${response.status}).`,
+    ), { status: response.status });
   }
 
   return (await response.json()) as QueryResponse;

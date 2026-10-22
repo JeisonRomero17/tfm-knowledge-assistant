@@ -12,6 +12,7 @@ QueryStatus = Literal[
     "missing_capability",
     "failed",
     "confirmation_required",
+    "clarification_required",
 ]
 
 
@@ -28,10 +29,26 @@ class QueryRequest(BaseModel):
         ),
     )
 
+    clarification_id: str | None = Field(default=None, min_length=1)
+    clarification_option_id: str | None = Field(default=None, min_length=1)
+
     conversation_id: str | None = Field(
         default=None,
         min_length=1,
     )
+
+
+class ClarificationOption(BaseModel):
+    id: str
+    label: str
+
+
+class ClarificationPayload(BaseModel):
+    id: str
+    message: str
+    stage: Literal["choose", "specify_filters"]
+    options: list[ClarificationOption] = Field(default_factory=list)
+    accepts_free_text: bool = True
 
 
 class QueryResponse(BaseModel):
@@ -61,6 +78,8 @@ class QueryResponse(BaseModel):
     error: dict[str, Any] | None = None
 
     conversation_id: str | None = None
+
+    clarification: ClarificationPayload | None = None
 
     request_id: str | None = None
     project: str | None = None

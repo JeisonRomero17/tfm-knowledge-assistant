@@ -500,15 +500,23 @@ class MondayService:
         #
         # deben devolverse todos los elementos que cumplen los filtros.
 
-        if has_meaningful_query(query):
-
-            ranked_items = ranked_items[
-                :top_k
-            ]
+        matching_count = len(ranked_items)
+        text_search = has_meaningful_query(query)
+        if text_search:
+            ranked_items = ranked_items[:top_k]
 
         return {
             "source": "monday",
             "query": query,
+            "project": project,
+            "board_id": board_id,
+            "truncated": len(ranked_items) < matching_count,
+            "text_search": query if text_search else None,
+            "applied_criteria": [
+                {"column": label, "operator": "eq", "values": [value]}
+                for label, value in (("Estado", status), ("Prioridad", priority), ("Grupo", group))
+                if value
+            ],
             "filters": {
                 "project": project,
                 "status": status,
@@ -608,6 +616,34 @@ class MondayService:
             if len(status_columns) == 1
             else None
         )
+
+        applied_criteria = []
+        columns_by_id = {str(c["id"]): c for c in board.get("columns", [])}
+        for selected in filters:
+            column = columns_by_id.get(str(selected["column_id"]), {})
+            settings = column.get("settings_str") or {}
+            if isinstance(settings, str):
+                try:
+                    settings = json.loads(settings)
+                except (ValueError, TypeError):
+                    settings = {}
+            settings = settings if isinstance(settings, dict) else {}
+            labels = settings.get("labels", {})
+            if isinstance(labels, list):
+                labels = {
+                    str(x["id"]): x["name"] for x in labels
+                    if isinstance(x, dict) and "id" in x
+                    and isinstance(x.get("name"), str)
+                }
+            elif isinstance(labels, dict):
+                labels = {str(k): v for k, v in labels.items() if isinstance(v, str)}
+            else:
+                labels = {}
+            applied_criteria.append({
+                "column": column.get("title", selected["column_id"]),
+                "operator": "in",
+                "values": [labels.get(str(i), f"ID {i}") for i in selected["label_ids"]],
+            })
 
         matching_items = []
 
@@ -713,6 +749,7 @@ class MondayService:
             "project": project,
             "board_id": str(board_id),
             "filters": filters,
+            "applied_criteria": applied_criteria,
             "count": len(matching_items),
             "items": matching_items,
         }

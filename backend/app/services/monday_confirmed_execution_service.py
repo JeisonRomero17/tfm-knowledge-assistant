@@ -116,4 +116,5 @@ def execute_confirmed_monday_query(
         "count": result["count"],
         "items": result["items"],
         "filters": filters,
+        "applied_criteria": result.get("applied_criteria", []),
     }

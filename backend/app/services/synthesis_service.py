@@ -1,3 +1,5 @@
+from backend.app.services.execution_scope_service import append_scope
+
 import json
 import os
 from typing import Any
@@ -50,6 +52,14 @@ Las posibles fuentes de evidencia son:
    Contiene datos operacionales obtenidos mediante consultas SQL.
 
 REGLAS:
+
+- Antes de afirmar una cantidad, comprueba que la entidad de la evidencia
+  corresponde a la entidad solicitada. Compartir proyecto no es suficiente.
+- contexto_consultado.entidad identifica qué representa la evidencia Monday.
+  No renombres tareas/elementos de tablero como registros de otra entidad.
+- Si solo hay evidencia de una entidad distinta de la solicitada, no uses su
+  cantidad como respuesta. Explica que falta evidencia de la entidad pedida,
+  evidence_sufficient=false y no cites esa cantidad como si respondiera.
 
 - Utiliza únicamente información presente en la evidencia recibida.
 
@@ -227,6 +237,26 @@ La respuesta estructurada debe contener:
 # Servicio de síntesis
 # ============================================================
 
+SYNTHESIS_SYSTEM_PROMPT += """
+
+FORMATO DE LA RESPUESTA:
+Escribe primero la respuesta directa, con el número destacado si es un conteo.
+Para un conteo simple, basta una frase; no enumeres nombres salvo que se soliciten.
+Para listados usa viñetas. Para varias subpreguntas usa párrafos o viñetas separados.
+
+El backend añadirá un bloque único de criterios para Monday y SQL estructurado.
+No generes otro bloque de criterios ni repitas su descripción completa en el cuerpo.
+Para SQL libre, explica brevemente los filtros desde el SQL realmente ejecutado.
+Para una consulta documental, responde la regla o dato solicitado con su contexto.
+
+Las fuentes ya se muestran en un panel separado de la interfaz. No agregues al texto
+'Fuente/proyecto', 'Población consultada', 'según la evidencia recuperada' ni trazas.
+No muestres claves JSON, nombres de contratos, evidence_id, label_id, column_id,
+board_id, operadores internos ni SQL, salvo que el usuario pida esos detalles.
+No afirmes un total completo cuando el resultado esté limitado o truncado.
+No inventes criterios a partir de atributos compartidos por los elementos devueltos.
+"""
+
 class SynthesisService:
 
     def __init__(self):
@@ -326,7 +356,7 @@ class SynthesisService:
         )
 
         return SynthesisResult(
-            answer=generation.answer,
+            answer=append_scope(generation.answer, step_results),
             sources=sources,
             evidence_sufficient=(
                 generation.evidence_sufficient
@@ -592,8 +622,48 @@ class SynthesisService:
                     evidence_id
                 ] = evidence
 
+        for evidence in evidence_items:
+            step = step_results.get(evidence.get("step_id"), {})
+            data = step.get("result")
+            data = data if isinstance(data, dict) else {}
+            evidence["execution_scope"] = {
+                "domain": step.get("domain"),
+                "tool": step.get("tool"),
+                "executed_query": data.get("generated_sql") if step.get("tool") == "sql_query" else step.get("query"),
+                "filters": data.get("filters"),
+                "applied_criteria": data.get("applied_criteria"),
+                "selection_contract": data.get("selection_contract"),
+            }
+
+        public_evidence = []
+        for item in evidence_items:
+            public_item = dict(item)
+            if item.get("tool") == "monday_search":
+                public_item.pop("board_id", None)
+                scope = item.get("execution_scope", {})
+                public_item["contexto_consultado"] = {
+                    "proyecto": scope.get("domain"),
+                    "entidad": "elementos/tareas de un tablero Monday",
+                    "criterios": [
+                        {criterion.get("column", "Campo"): criterion.get("values", [])}
+                        for criterion in (scope.get("applied_criteria") or [])
+                    ],
+                }
+                public_item.pop("execution_scope", None)
+                raw = item.get("data")
+                if isinstance(raw, dict):
+                    if item.get("empty_result"):
+                        public_item["data"] = {"items": [], "count": raw.get("count", 0)}
+                    else:
+                        public_item["data"] = {
+                            key: raw[key] for key in (
+                                "task", "name", "status", "priority", "group", "description", "url"
+                            ) if key in raw
+                        }
+            public_evidence.append(public_item)
+
         serialized = json.dumps(
-            evidence_items,
+            public_evidence,
             ensure_ascii=False,
             indent=2,
             default=str,
@@ -627,6 +697,7 @@ EVIDENCIA RECUPERADA POR EL SISTEMA:
 
 Genera una respuesta final a la pregunta original utilizando
 exclusivamente la evidencia anterior.
+
 """.strip()
 
     def _extract_used_sources(

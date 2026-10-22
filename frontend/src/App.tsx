@@ -8,13 +8,16 @@ import {
   type ConfluenceSyncResponse,
   executeMondayPendingQuery,
 } from "./services/api";
-import type { QueryResponse, SynthesisSource, } from "./types/api";
+import type { ClarificationReply, QueryResponse, SynthesisSource, } from "./types/api";
 import SourceList from "./components/SourceList";
 import ReactMarkdown from 'react-markdown'
 import "./App.css";
 import MondayConfirmation from "./components/MondayConfirmation";
 
+import ConversationClarification, { type ClarificationState } from "./components/ConversationClarification";
+
 interface ChatMessage {
+  clarificationState?: ClarificationState;
   id: number;
   role: "user" | "assistant";
   content: string;
@@ -26,6 +29,8 @@ interface ChatMessage {
 
 function App() {
   const [question, setQuestion] = useState("");
+  const requestInFlightRef = useRef(false);
+  const nextMessageIdRef = useRef(1);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   // Identificador de la conversación actual.
   // Se conserva entre preguntas y confirmaciones.
@@ -161,7 +166,7 @@ function App() {
   async function handleConfluenceSync() {
     // Evita ejecutar la sincronización mientras existe
     // otra operación en curso.
-    if (syncingConfluence || loading) return;
+    if (syncingConfluence || loading || requestInFlightRef.current) return;
 
     setSyncingConfluence(true);
     setSyncResult(null);
@@ -194,6 +199,8 @@ function App() {
     requestId: string,
     confirmedConversationId: string,
   ) {
+    if (requestInFlightRef.current || loading || syncingConfluence) return;
+    requestInFlightRef.current = true;
     setLoading(true);
 
     try {
@@ -211,7 +218,7 @@ function App() {
       setMessages((previous) => [
         ...previous,
         {
-          id: Date.now(),
+          id: nextMessageIdRef.current++,
           role: "assistant",
           content: answer,
           response: result,
@@ -221,7 +228,7 @@ function App() {
       setMessages((previous) => [
         ...previous,
         {
-          id: Date.now(),
+          id: nextMessageIdRef.current++,
           role: "assistant",
           content:
             error instanceof Error
@@ -230,21 +237,33 @@ function App() {
         },
       ]);
     } finally {
+      requestInFlightRef.current = false;
       setLoading(false);
     }
   }
 
+  const activeClarificationMessage = [...messages].reverse().find(
+    (message) => message.response?.status === "clarification_required"
+      && message.response.clarification && message.clarificationState === "pending",
+  );
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    await sendQuestion(question);
+  }
 
-    const text = question.trim();
-
-    if (!text || loading || syncingConfluence) return;
+  async function sendQuestion(value: string, reply?: ClarificationReply) {
+    const text = value.trim();
+    if (!text || loading || syncingConfluence || requestInFlightRef.current) return;
+    const pending = activeClarificationMessage?.response?.clarification;
+    if (reply && pending?.id !== reply.clarification_id) return;
+    const clarificationReply = reply ?? (pending ? { clarification_id: pending.id } : undefined);
+    requestInFlightRef.current = true;
 
     setMessages((previous) => [
       ...previous,
       {
-        id: Date.now(),
+        id: nextMessageIdRef.current++,
         role: "user",
         content: text,
       },
@@ -257,6 +276,7 @@ function App() {
       const response = await queryAssistant(
         text,
         conversationId ?? undefined,
+        clarificationReply,
       );
 
       // Guardamos el identificador devuelto por FastAPI.
@@ -288,20 +308,27 @@ function App() {
       }
 
       setMessages((previous) => [
-        ...previous,
+        ...previous.map((message) => message.clarificationState === "pending"
+          ? { ...message, clarificationState: response.status === "clarification_required" ? "replaced" as const : "resolved" as const }
+          : message),
         {
-          id: Date.now() + 1,
+          id: nextMessageIdRef.current++,
           role: "assistant",
           content: response.answer ?? "No se obtuvo una respuesta.",
           response,
           confirmation,
+          clarificationState: response.status === "clarification_required" ? "pending" : undefined,
         },
       ]);
     } catch (error) {
+      if (error instanceof Error && "status" in error && error.status === 409) {
+        setMessages((previous) => previous.map((message) => message.clarificationState === "pending"
+          ? { ...message, clarificationState: "replaced" as const } : message));
+      }
       setMessages((previous) => [
         ...previous,
         {
-          id: Date.now() + 1,
+          id: nextMessageIdRef.current++,
           role: "assistant",
           content:
             error instanceof Error
@@ -310,6 +337,7 @@ function App() {
         },
       ]);
     } finally {
+      requestInFlightRef.current = false;
       setLoading(false);
     }
   }
@@ -349,6 +377,7 @@ function App() {
         <button
           className="new-chat"
           onClick={() => {
+            if (requestInFlightRef.current) return;
             setMessages([]);
             setConversationId(null);
             setScrollSpacerHeight(0);
@@ -429,10 +458,31 @@ function App() {
 
                 {message.role === "assistant" ? (
                     <div className="answer-markdown">
-                        <ReactMarkdown>{message.content}</ReactMarkdown>
+                        <ReactMarkdown>{message.response?.clarification?.message ?? message.content}</ReactMarkdown>
                     </div>
                     ) : (
                     <p>{message.content}</p>
+                )}
+
+                {message.response?.status === "clarification_required" && message.response.clarification && (
+                  <ConversationClarification
+                    clarification={message.response.clarification}
+                    state={message.clarificationState ?? "replaced"}
+                    disabled={loading || syncingConfluence}
+                    onChoose={(optionId, label) => {
+                      void sendQuestion(label, {
+                        clarification_id: message.response!.clarification!.id,
+                        clarification_option_id: optionId,
+                      });
+                    }}
+                    onCustom={(text) => {
+                      void sendQuestion(text, { clarification_id: message.response!.clarification!.id });
+                    }}
+                  />
+                )}
+
+                {message.response?.status === "clarification_required" && !message.response.clarification && (
+                  <p className="clarification-hint">Escribe tu aclaración en el campo del chat para continuar.</p>
                 )}
 
                 {message.confirmation && conversationId && (
@@ -459,7 +509,8 @@ function App() {
                 {message.response && (
                   <>
                     {message.response.status !== "success" &&
-                    message.response.status !== "confirmation_required" && (
+                    message.response.status !== "confirmation_required" &&
+                    message.response.status !== "clarification_required" && (
                       <p className="status">
                         Estado: {message.response.status}
                       </p>
@@ -517,7 +568,7 @@ function App() {
             placeholder={
               syncingConfluence
                 ? "Sincronización en curso..."
-                : "Escribe tu pregunta..."
+                : activeClarificationMessage ? "Escribe tu aclaración o una nueva pregunta..." : "Escribe tu pregunta..."
             }
             aria-label="Escribe tu pregunta"
             disabled={loading || syncingConfluence}

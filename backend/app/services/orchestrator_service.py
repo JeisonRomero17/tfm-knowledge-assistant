@@ -107,6 +107,13 @@ def normalize_user_fragment(value, question):
         "Falta un fragmento literal de la solicitud SQL."
     )
 
+from backend.app.services.conversation_clarification_service import (
+    clarification_result, latest_pending, last_analysis, ScopeClarificationRequired,
+    resolve_clarification_reply,
+)
+from backend.app.services.planner_service import prepare_planner_context
+
+
 class OrchestratorService:
 
     def __init__(self):
@@ -128,7 +135,10 @@ class OrchestratorService:
         self,
         question: str,
         conversation_id: str | None = None,
+        clarification_id: str | None = None,
+        clarification_option_id: str | None = None,
     ) -> dict:
+        original_user_question = question
         start_time = time.perf_counter()
         logger.warning("[ORCH] Iniciando Planner...")
         
@@ -161,6 +171,13 @@ class OrchestratorService:
                 "turns": [],
             }
 
+        question, immediate_result = resolve_clarification_reply(
+            question, conversation_context, clarification_id, clarification_option_id,
+        )
+        if immediate_result is not None:
+            self._remember_turn(conversation_id, immediate_result)
+            return immediate_result
+
         plan, monday_metadata = self.planner.plan_with_metadata(
             question,
             catalog=catalog,
@@ -178,8 +195,34 @@ class OrchestratorService:
             plan.model_dump_json(),
         )
 
+        if plan.status == "clarification_required":
+            result = clarification_result(
+                original_user_question, plan, conversation_context,
+                prepare_planner_context(conversation_context),
+            )
+            self._remember_turn(conversation_id, result)
+            return result
+
+        original_question = original_user_question
+        if plan.status == "ready" and latest_pending(conversation_context):
+            if not plan.resolved_question or not plan.resolved_question.strip():
+                pending = latest_pending(conversation_context)
+                retry_plan = plan.model_copy(update={
+                    "status": "clarification_required", "steps": [],
+                    "message": "Necesito precisar tu elección antes de consultar.",
+                    "clarification_options": pending["options"],
+                })
+                result = clarification_result(
+                    question, retry_plan, conversation_context,
+                    prepare_planner_context(conversation_context),
+                )
+                self._remember_turn(conversation_id, result)
+                return result
+        if plan.status == "ready" and plan.resolved_question:
+            question = plan.resolved_question.strip()
+
         if plan.status == "missing_capability":
-            return {
+            result = {
                 "question": question,
                 "status": "missing_capability",
                 "plan": plan.model_dump(),
@@ -190,12 +233,27 @@ class OrchestratorService:
                 "error": None,
             }
 
-        analysis_state = self._prepare_sql_steps(
-            question,
-            plan,
-            conversation_context,
-            catalog,
-        )
+            result["analysis_state"] = last_analysis(conversation_context)
+            result["pending_clarification"] = None
+            self._remember_turn(conversation_id, result)
+            return result
+
+        try:
+            analysis_state = self._prepare_sql_steps(
+                question, plan, conversation_context, catalog,
+            )
+        except ScopeClarificationRequired as exc:
+            clarification_plan = plan.model_copy(update={
+                "status": "clarification_required", "steps": [],
+                "message": str(exc), "clarification_options": [],
+                "resolved_question": question,
+            })
+            result = clarification_result(
+                original_question, clarification_plan, conversation_context,
+                prepare_planner_context(conversation_context),
+            )
+            self._remember_turn(conversation_id, result)
+            return result
 
         logger.warning(
             "[ANALYSIS STATE] %s",
@@ -219,7 +277,7 @@ class OrchestratorService:
 
         if not validation["valid"]:
 
-            return {
+            result = {
                 "question": question,
                 "plan": plan.model_dump(),
                 "steps": {},
@@ -233,7 +291,13 @@ class OrchestratorService:
                 "error": None,
             }
 
-        
+            result["question"] = original_question
+            result["resolved_question"] = question
+            result["analysis_state"] = last_analysis(conversation_context)
+            result["pending_clarification"] = None
+            self._remember_turn(conversation_id, result)
+            return result
+
         # ====================================================
         # Detectar filtros Monday que requieren confirmación.
         # Esta revisión ocurre ANTES de ejecutar herramientas.
@@ -330,13 +394,14 @@ class OrchestratorService:
                     "query_plan": {
                         "original_plan": plan.model_dump(),
                         "analysis_state": analysis_state,
+                        "user_question": original_question,
                         "confirmation_steps": confirmation_steps,
                     }
                 },
             )
 
-            return {
-                "question": question,
+            result = {
+                "question": original_question,
                 "status": "confirmation_required",
                 "answer": (
                     "Necesito que confirmes qué valores "
@@ -350,6 +415,14 @@ class OrchestratorService:
                 "project": first["project"],
             }
         
+            result["resolved_question"] = question
+            result["analysis_state"] = analysis_state
+            result["plan"] = plan.model_dump()
+            result["steps"] = {}
+            result["pending_clarification"] = None
+            self._remember_turn(conversation_id, result)
+            return result
+
         # Continúa aquí el flujo original del orquestador.
 
         result = self._execute_validated_plan(
@@ -362,6 +435,9 @@ class OrchestratorService:
         )
 
         result["analysis_state"] = analysis_state
+        result["resolved_question"] = question
+        result["question"] = original_question
+        result["pending_clarification"] = None
 
         self._remember_turn(
             conversation_id,
@@ -491,6 +567,8 @@ class OrchestratorService:
                 used_ids.add(scope_id)
                 prepared.append(candidate)
 
+            except ScopeClarificationRequired:
+                raise
             except ValueError as exc:
                 step.analysis_scope_id = None
                 step.preparation_error = str(exc)
@@ -1066,6 +1144,9 @@ class OrchestratorService:
         result["analysis_state"] = query_plan.get(
             "analysis_state"
         )
+        result["resolved_question"] = confirmation["original_question"]
+        result["question"] = query_plan.get("user_question") or confirmation["original_question"]
+        result["pending_clarification"] = None
 
         self._remember_turn(
             conversation_id,

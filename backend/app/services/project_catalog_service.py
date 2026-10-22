@@ -313,6 +313,10 @@ class ProjectCatalogService:
                 "tables": list(
                     config["tables"].keys()
                 ),
+                "entities": [
+                    {"table": table, "description": definition.get("description", "")}
+                    for table, definition in config["tables"].items()
+                ],
             }
 
         return projects
@@ -478,6 +482,7 @@ class ProjectCatalogService:
                         sql
                         is not None
                     ),
+                    "entities": sql.get("entities", []) if sql else [],
                     "tables": (
                         sql.get(
                             "tables",

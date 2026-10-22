@@ -3,10 +3,26 @@ export type QueryStatus =
   | "success"
   | "missing_capability"
   | "failed"
-  | "confirmation_required";
+  | "confirmation_required"
+  | "clarification_required";
+
+export interface ClarificationReply {
+  clarification_id: string;
+  clarification_option_id?: string;
+}
+
+export interface ClarificationPayload {
+  id: string;
+  message: string;
+  stage: "choose" | "specify_filters";
+  options: { id: string; label: string }[];
+  accepts_free_text: boolean;
+}
 
 export interface QueryRequest {
   question: string;
+  clarification_id?: string;
+  clarification_option_id?: string;
 
   // Identifica la conversación actual.
   // Es opcional para permitir que el backend genere un UUID.
@@ -21,6 +37,7 @@ export interface SynthesisSource {
 }
 
 export interface QueryResponse {
+  clarification?: ClarificationPayload | null;
   question: string;
   status: QueryStatus;
   answer: string | null;

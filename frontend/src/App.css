@@ -1086,3 +1086,55 @@
   color: #64748b !important;
   font-size: 12px !important;
 }
+
+
+/* Aclaraciones del alcance de una consulta: estado informativo, separado de errores. */
+.clarification-card { margin-top: 18px; border-top: 1px solid #dbe5f2; padding-top: 16px; }
+.message-content .clarification-hint { color: #425a78; font-size: .9rem; margin: 0 0 14px; }
+.message-content .clarification-state { color: #37684e; font-size: .88rem; margin: 0 0 12px; }
+.clarification-options { border: 0; padding: 0; margin: 0; display: grid; gap: 9px; min-width: 0; }
+.clarification-options legend { font-size: .9rem; font-weight: 600; padding: 0 0 12px; }
+.clarification-option { display: flex; align-items: flex-start; gap: 11px; padding: 13px 15px; border: 1px solid #d4e0f0; border-radius: 10px; cursor: pointer; background: #fff; line-height: 1.5; }
+.clarification-option.selected { border-color: #2465cf; background: #edf4ff; }
+.clarification-option input { margin: 5px 0 0; accent-color: #245ac4; flex-shrink: 0; }
+.clarification-option span { overflow-wrap: anywhere; }
+.clarification-option:focus-within { outline: 2px solid #347be3; outline-offset: 2px; }
+.clarification-options:disabled .clarification-option { cursor: default; opacity: .72; }
+.clarification-continue { margin-top: 12px; padding: 10px 17px; border: 1px solid #245ac4; border-radius: 8px; background: #245ac4; color: #fff; font: inherit; font-size: .9rem; cursor: pointer; }
+.clarification-continue:disabled { cursor: default; opacity: .5; }
+.clarification-continue:hover:not(:disabled) { background: #194baf; }
+.clarification-continue:focus-visible { outline: 3px solid #9fc2ff; outline-offset: 2px; }
+.clarification-custom { margin-top: 20px; }
+.clarification-custom label { display: grid; gap: 8px; font-size: .9rem; font-weight: 600; }
+.clarification-custom textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 72px; padding: 12px; border: 1px solid #c7d5e8; border-radius: 9px; font: inherit; font-weight: 400; color: #173456; background: #fff; }
+.clarification-custom textarea:focus { outline: 2px solid #347be3; outline-offset: 1px; }
+.clarification-custom textarea:disabled { background: #f4f6fa; }
+@media (max-width: 600px) {
+  .clarification-option { padding: 12px; }
+  .clarification-continue { width: 100%; }
+}
+
+/* Separación y estilo del botón Quitar selección */
+.clarification-continue + .clarification-continue {
+  margin-left: 12px;
+  background: #fff;
+  color: #245ac4;
+  border-color: #c7d5e8;
+}
+
+.clarification-continue + .clarification-continue:hover:not(:disabled) {
+  background: #edf4ff;
+}
+
+/* En móviles, cada botón ocupa una fila */
+@media (max-width: 600px) {
+  .clarification-continue + .clarification-continue {
+    margin-left: 0;
+    margin-top: 10px;
+  }
+}
+
+.clarification-card form > .clarification-hint {
+  margin-top: 12px;
+  margin-bottom: 14px;
+}

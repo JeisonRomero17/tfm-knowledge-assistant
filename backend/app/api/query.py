@@ -3,6 +3,8 @@ import time
 from uuid import uuid4
 from fastapi import APIRouter, HTTPException, Request
 
+from backend.app.services.conversation_clarification_service import InvalidClarificationReply
+
 from backend.app.models.api_models import (
     QueryRequest,
     QueryResponse,
@@ -45,6 +47,8 @@ def query(
         result = orchestrator.ask(
             payload.question.strip(),
             conversation_id=conversation_id,
+            clarification_id=payload.clarification_id,
+            clarification_option_id=payload.clarification_option_id,
         )
 
         # Incorporar el identificador a la respuesta.
@@ -64,6 +68,8 @@ def query(
 
         return response
 
+    except InvalidClarificationReply as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
     except Exception:
         logger.exception(
             "[API] Error procesando consulta."

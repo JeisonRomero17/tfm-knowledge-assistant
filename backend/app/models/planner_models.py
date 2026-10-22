@@ -12,6 +12,7 @@ ToolName = Literal[
 PlanStatus = Literal[
     "ready",
     "missing_capability",
+    "clarification_required",
 ]
 
 DomainName = str | None
@@ -98,11 +99,12 @@ class PlanStep(BaseModel):
     query: str | None = Field(
         default=None,
         description=(
-            "Tema o concepto específico que debe buscar la "
-            "herramienta. Para monday_search puede ser null "
-            "cuando la consulta pueda resolverse únicamente "
-            "mediante filtros estructurados como status, "
-            "priority o group."
+            "Para sql_query y rag_search, consulta autosuficiente. "
+            "Para monday_search, exclusivamente el texto que debe "
+            "buscarse dentro de las tareas; nunca instrucciones de "
+            "conteo, listado ni descripciones del proyecto. "
+            "Si no hay un criterio textual solicitado, debe ser null, "
+            "incluso cuando filters esté vacío."
         ),
     )
 
@@ -159,7 +161,9 @@ class QueryPlan(BaseModel):
             "Estado general del plan. "
             "Usar 'ready' cuando el plan puede ejecutarse. "
             "Usar 'missing_capability' cuando una fuente "
-            "necesaria no está disponible para el proyecto."
+            "necesaria no está disponible para el proyecto. "
+            "Usar 'clarification_required' cuando falta precisar el alcance "
+            "o resolver una referencia; en ese estado steps debe estar vacío."
         )
     )
 
@@ -171,4 +175,25 @@ class QueryPlan(BaseModel):
         )
     )
 
+    resolved_question: str | None = Field(default=None, description="Pregunta autosuficiente con el alcance autorizado. Obligatoria al resolver una aclaración pendiente; no inventar filtros ni valores.")
+    clarification_options: list[str] = Field(default_factory=list, description="Dos o tres alternativas completas de alcance cuando son conocidas. Vacía para aclaraciones de texto libre o en otros estados.")
     steps: list[PlanStep]
+
+class PendingClarificationPlan(QueryPlan):
+    """Planning contract while a user clarification is still pending."""
+
+    resolved_question: str = Field(
+        ...,
+        min_length=1,
+        pattern=r"\S",
+        description=(
+            "Campo obligatorio y no nulo al responder una aclaración pendiente. "
+            "Si status=ready, devuelve la pregunta autosuficiente combinando "
+            "el antecedente confirmado con los filtros que el usuario acaba "
+            "de definir. No basta con un sí, un número o una referencia sin "
+            "desarrollar. Si status=clarification_required porque todavía "
+            "falta información, conserva el asunto original de la aclaración "
+            "sin inventar una elección ni filtros; devuelve steps=[]. "
+            "La metadata de Monday no elimina ni vuelve opcional este campo."
+        ),
+    )

@@ -67,11 +67,14 @@ def save_conversation_turn(
             "explanation": data.get("explanation"),
             "count": data.get("count"),
             "filters": data.get("filters"),
+            "applied_criteria": data.get("applied_criteria"),
             "row_count": data.get("row_count"),
             "truncated": data.get("truncated"),
         })
 
     payload = {
+        "pending_clarification": result.get("pending_clarification"),
+        "resolved_question": result.get("resolved_question"),
         "analysis_state": result.get("analysis_state"),
         "question": result.get("question"),
         "answer": result.get("answer"),

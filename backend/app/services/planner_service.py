@@ -1,3 +1,5 @@
+from backend.app.services.conversation_scope_review_service import review_scope
+
 import os
 import json
 from copy import deepcopy
@@ -6,6 +8,7 @@ from openai import OpenAI
 from concurrent.futures import ThreadPoolExecutor
 from backend.app.models.planner_models import (
     QueryPlan,
+    PendingClarificationPlan,
 )
 
 from backend.app.services.project_catalog_service import (
@@ -95,6 +98,18 @@ Respeta estrictamente las capacidades indicadas para cada proyecto:
 - Si un proyecto existe pero la fuente necesaria para responder
   la pregunta no está disponible o configurada, no intentes
   sustituirla por otra herramienta que no corresponda.
+
+SELECCIÓN DE FUENTE POR ENTIDAD:
+- Resuelve primero la entidad solicitada usando las descripciones del catálogo.
+  Selecciona después la herramienta correspondiente a esa entidad.
+- Las entidades PostgreSQL del catálogo son registros operacionales SQL.
+  No es necesario que el usuario mencione PostgreSQL ni SQL para consultarlas.
+- Monday consulta elementos/tareas de tableros. El proyecto compartido, los
+  títulos parecidos o el foco anterior no hacen equivalentes tareas y registros SQL.
+- Una solicitud autónoma (scope_review.intent=new_request) elige su fuente
+  por su entidad actual; no conserva la herramienta ni filtros del foco previo.
+- Si hay varias representaciones plausibles y el catálogo no permite resolver
+  la entidad, solicita aclaración; no sustituya una fuente por conveniencia.
 
 REGLAS DE PLANIFICACIÓN:
 
@@ -339,14 +354,26 @@ Las respuestas anteriores pueden contener errores o ser parciales.
    No elijas arbitrariamente entre varios antecedentes posibles.
 
 3. Si no hay contexto suficiente para identificar el antecedente,
-   devuelve status="missing_capability", steps=[] y un mensaje breve
-   solicitando el proyecto o los criterios necesarios.
+   devuelve status="clarification_required", steps=[] y un mensaje breve
+   solicitando el proyecto o los criterios necesarios. Usa opciones solo
+   cuando existan alternativas conocidas.
    Si el historial figura como unavailable, no inventes su contenido.
 
-4. Cada query del plan debe ser autosuficiente para su herramienta.
-   Incluye el proyecto, la población, los filtros y los criterios
-   necesarios. No envíes a SQL expresiones como "esos registros"
-   sin desarrollar su significado.
+4. Para sql_query y rag_search, la query debe ser autosuficiente
+   para su herramienta.
+
+   Para monday_search, el proyecto se indica en domain y los
+   filtros de columnas se indican en filters. query se utiliza
+   exclusivamente como filtro de búsqueda textual.
+
+   No escribas en query instrucciones como contar, listar,
+   mostrar nombres, obtener el total ni descripciones generales
+   como "tareas del proyecto Cobalto".
+
+   Si no existe un criterio textual solicitado por el usuario
+   o conservado explícitamente del análisis anterior, query=null.
+   Esto también aplica cuando filters=[]: consultar todas las
+   tareas del proyecto requiere query=null y filters=[].
 
 5. Para pasar de un conteo a un listado, conserva los criterios de
    la consulta anterior y solicita registros identificables.
@@ -357,8 +384,8 @@ Las respuestas anteriores pueden contener errores o ser parciales.
    automáticamente ni asumas que sus resultados siguen vigentes.
    Conserva el criterio solo cuando corresponda a la solicitud actual.
 
-7. En un seguimiento, conserva todos los criterios del análisis
-   anterior que el usuario no haya modificado explícitamente:
+7. En un seguimiento cuyo alcance sea inequívoco o haya sido aclarado,
+   conserva todos los criterios que el usuario no haya modificado explícitamente:
    proyecto, entidad, prioridad, estados, fechas, umbrales y demás
    restricciones.
 
@@ -544,8 +571,10 @@ En recent_successful_focus, requested_selection contiene los filtros
 legibles del paso que se ejecutó exitosamente. filters conserva la
 representación técnica aplicada por la herramienta.
 
-Para Monday, interpreta requested_selection como la selección completa
-de ese resultado, no como cambios que deban acumularse con turnos antiguos.
+Para Monday, applied_criteria contiene las etiquetas de los filtros realmente
+aplicados; tiene prioridad frente a requested_selection, especialmente si hubo
+confirmación de opciones. requested_selection conserva la intención original.
+No acumules esa selección con filtros de turnos antiguos.
 Un filtro eliminado y ausente en esa selección no debe reaparecer.
 
 Si el último resultado exitoso contiene una única población, preguntas
@@ -625,6 +654,16 @@ def build_project_catalog_prompt(
             )
         )
 
+        if monday["detected"]:
+            lines.append("    Entidad Monday: elementos/tareas del tablero; no representan automáticamente registros SQL.")
+        if sql["configured"]:
+            entities = sql.get("entities") or [
+                {"table": table, "description": ""} for table in sql.get("tables", [])
+            ]
+            for entity in entities:
+                lines.append(
+                    f"    Entidad PostgreSQL: {entity['table']} — {entity.get('description', '')}"
+                )
         lines.append("")
 
     return "\n".join(lines)
@@ -873,6 +912,7 @@ def build_recent_successful_focus(turns):
                     if execution.get("tool") == "rag_search"
                     else None
                 ),
+                "applied_criteria": deepcopy(execution.get("applied_criteria")),
                 "requested_selection": (
                     {
                         key: deepcopy(planned_step.get(key))
@@ -887,7 +927,7 @@ def build_recent_successful_focus(turns):
 
         return (
             {
-                "question": turn.get("question"),
+                "question": turn.get("resolved_question") or turn.get("question"),
                 "executions": executions,
             }
             if executions
@@ -895,6 +935,17 @@ def build_recent_successful_focus(turns):
         )
 
     return None
+
+from backend.app.services.conversation_clarification_service import latest_pending, CONVERSATION_POLICY
+
+PLANNER_SYSTEM_PROMPT += "\n\n" + CONVERSATION_POLICY + """
+Si se incluye scope_review, respeta la revisión previa de alcance. new_request
+usa únicamente los criterios de la pregunta actual; same_selection conserva la
+selección; change_selection con referencia o instrucción explícita aplica solo
+los cambios solicitados. Nunca inventes una cita ni un pronombre del usuario.
+Una pregunta resuelta desde pending_clarification conserva la elección explícita.
+"""
+
 
 def prepare_planner_context(conversation_context):
     context = deepcopy(
@@ -905,12 +956,17 @@ def prepare_planner_context(conversation_context):
     )
 
     turns = context.get("turns", [])
+    pending = latest_pending(context)
+    context["pending_clarification"] = pending
     recent_focus = build_recent_successful_focus(turns)
+    if pending and pending.get("reference_focus"):
+        recent_focus = deepcopy(pending["reference_focus"])
     context.pop("active_analysis", None)
 
     for turn in turns:
         # Las conclusiones del asistente no definen
         # los criterios vigentes del usuario.
+        turn.pop("pending_clarification", None)
         turn.pop("answer", None)
         turn.pop("plan", None)
 
@@ -1085,6 +1141,26 @@ class PlannerService:
           catalog = self.project_catalog_service.get_catalog()
 
       
+      planner_context = prepare_planner_context(conversation_context)
+      plan_format = (
+          PendingClarificationPlan
+          if planner_context.get("pending_clarification")
+          else QueryPlan
+      )
+      scope_review, clarification_plan = review_scope(
+          self.client, self.model, question, planner_context, catalog,
+      )
+      if clarification_plan is not None:
+          return clarification_plan, {}
+
+      # Una solicitud autónoma no debe quedar anclada a la fuente del turno previo.
+      # Solo cambia la copia enviada al Planner; no modifica el estado persistido.
+      if scope_review and scope_review.get("intent") == "new_request":
+          planner_context = {
+              "history_available": planner_context.get("history_available", True),
+              "turns": [],
+          }
+
       catalog_prompt = build_project_catalog_prompt(
           catalog
       )
@@ -1123,13 +1199,10 @@ class PlannerService:
           + monday_prompt
       )
       
-      planner_context = prepare_planner_context(
-          conversation_context
-      )
-
       user_content = json.dumps(
           {
               "conversation_context": planner_context,
+              "scope_review": scope_review,
               "current_question": question,
           },
           ensure_ascii=False,
@@ -1150,7 +1223,7 @@ class PlannerService:
                   "content": user_content,
               },
           ],
-          text_format=QueryPlan,
+          text_format=plan_format,
       )
       print(
           "[PLANNER] OpenAI responses.parse: "
@@ -1158,6 +1231,9 @@ class PlannerService:
       )
       
       plan = response.output_parsed
+
+      if plan is not None and plan.status == "clarification_required":
+          return plan, monday_metadata
 
       missing_projects = (
           get_missing_monday_metadata_projects(
@@ -1237,7 +1313,7 @@ class PlannerService:
                           "content": user_content,
                       },
                   ],
-                  text_format=QueryPlan,
+                  text_format=plan_format,
               )
 
               print(
@@ -1246,6 +1322,8 @@ class PlannerService:
               )
 
               plan = response.output_parsed
+              if plan is not None and plan.status == "clarification_required":
+                  return plan, monday_metadata
 
               missing_projects = (
                   get_missing_monday_metadata_projects(
