@@ -19,7 +19,7 @@ import time
 logger = logging.getLogger(__name__)
 
 DEFAULT_TOP_K = 5
-DEFAULT_MIN_SIMILARITY = 0.55
+DEFAULT_MIN_SIMILARITY = 0.50
 
 
 class RAGService:
@@ -97,6 +97,22 @@ class RAGService:
                 time.perf_counter() - search_start,
             )
 
+            logger.warning(
+                "[RAG DIAG] domain=%s top_k=%s min_similarity=%s candidatos=%s",
+                domain,
+                top_k,
+                min_similarity,
+                [
+                    {
+                        "chunk_id": item.get("chunk_id"),
+                        "domain": item.get("domain"),
+                        "page_title": item.get("page_title"),
+                        "similarity": item.get("similarity"),
+                    }
+                    for item in semantic_results
+                ],
+            )
+            
             semantic_results = [
                 result
                 for result in semantic_results
@@ -205,6 +221,15 @@ class RAGService:
                     "neighbor_context"
                 )
                 merged[chunk_id] = result
+
+        logger.warning(
+            "[RAG DIAG] aceptados=%d metadata=%d vecinos=%d finales=%d ids=%s",
+            len(semantic_results),
+            len(metadata_results),
+            len(neighbor_results),
+            len(merged),
+            list(merged),
+        )
 
         logger.warning(
             "[RAG PERF] Tiempo total: %.3fs",

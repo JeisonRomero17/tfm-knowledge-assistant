@@ -261,6 +261,28 @@ class SynthesisService:
             )
         )
 
+        print(
+            "[SYNTHESIS DIAG]",
+            json.dumps(
+                {
+                    "evidence": [
+                        {
+                            "evidence_id": evidence_id,
+                            "tool": item.get("tool"),
+                            "empty_result": item.get("empty_result", False),
+                            "chunk_id": (
+                                item["data"].get("chunk_id")
+                                if isinstance(item.get("data"), dict)
+                                else None
+                            ),
+                        }
+                        for evidence_id, item in evidence_index.items()
+                    ]
+                },
+                ensure_ascii=False,
+            ),
+        )
+
         user_prompt = self._build_user_prompt(
             question=question,
             evidence=evidence,
@@ -274,6 +296,17 @@ class SynthesisService:
         )
 
         generation = response.output_parsed
+
+        print(
+            "[SYNTHESIS DIAG]",
+            json.dumps(
+                {
+                    "evidence_sufficient": generation.evidence_sufficient,
+                    "used_evidence_ids": generation.used_evidence_ids,
+                },
+                ensure_ascii=False,
+            ),
+        )
 
         invalid_evidence_ids = [
             evidence_id
