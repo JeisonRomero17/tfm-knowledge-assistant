@@ -424,10 +424,10 @@ PLANIFICACIÓN Y CONTEXTO DEL ANÁLISIS:
 Primero separa las subconsultas de current_question y asigna
 a cada una la herramienta que corresponde a su entidad.
 
-Los estados de análisis guardados en conversation_context.turns
-son contexto histórico. Utilízalos para interpretar seguimientos,
-pero no los apliques automáticamente a solicitudes nuevas
-ni a subconsultas de otras fuentes.
+conversation_context.saved_sql_analysis contiene criterios SQL
+guardados. No identifica por sí mismo el tema actual.
+Utilízalo cuando la solicitud corresponda a esa población SQL,
+sin trasladar sus criterios a otras fuentes.
 
 El backend resolverá los criterios SQL después de generar el plan.
 Devuelve analysis_scope_id=null en todos los pasos.
@@ -455,12 +455,27 @@ Las consultas independientes no deben depender entre sí.
 No sustituyas una entidad por otra porque compartan prioridades,
 estados, fechas o proyecto.
 
-conversation_context.active_analysis contiene la última instantánea
-guardada de criterios, anterior a la solicitud actual.
+recent_successful_focus identifica el último resultado exitoso.
+Cada ejecución indica source y entity_kind:
 
-Para un seguimiento, úsala como referencia preferente y aplica
-los cambios pedidos ahora. Una solicitud independiente puede iniciar
-otro análisis dentro del mismo chat.
+- monday + board_items: elementos del tablero de Monday.
+- postgresql + sql_records: registros de una población SQL.
+- confluence + documentation: información documental.
+
+Compartir proyecto no convierte estas entidades en una sola población.
+No describas los elementos de un tablero como registros de una tabla SQL.
+
+active_analysis se incluye cuando el foco reciente contiene SQL.
+saved_sql_analysis conserva los criterios SQL disponibles para
+retomarlos si el usuario vuelve explícitamente a esa población.
+
+Si el foco es Monday, una referencia como "ellas" conserva los
+elementos del tablero y su requested_selection, sin heredar criterios
+de saved_sql_analysis.
+
+Una solicitud explícita sobre casos de soporte puede volver a SQL
+aunque el foco anterior fuera Monday. Resuelve sus criterios con
+saved_sql_analysis cuando corresponda, aplicando los cambios actuales.
 
 Los SQL históricos describen ejecuciones anteriores. No eliminan
 criterios de active_analysis aunque hayan omitido alguna condición.
@@ -469,6 +484,53 @@ Una ejecución fallida, una respuesta insuficiente o una conclusión
 anterior del asistente no constituyen por sí mismas una ambigüedad
 del usuario. Solicita aclaración solo si la petición actual y el
 estado disponible permiten realmente varios antecedentes o alcances.
+
+RESOLUCIÓN DEL REFERENTE EN SEGUIMIENTOS:
+
+conversation_context.recent_successful_focus identifica la última
+consulta exitosa y sus herramientas, dominios y filtros ejecutados.
+
+saved_sql_analysis conserva antecedentes de PostgreSQL.
+Su presencia no cambia la fuente ni la entidad del foco reciente.
+
+Primero respeta cualquier fuente, proyecto o entidad explícitos
+en current_question.
+
+Si la pregunta usa referencias como "sus", "ellos" o "esas" sin
+identificar otra entidad, resuélvelas contra recent_successful_focus.
+Si ese resultado contiene una única población inequívoca, conserva
+su fuente, dominio y filtros, aplicando solo los cambios solicitados.
+
+Pedir nombres, estados o un listado cambia la presentación; no
+autoriza cambiar de fuente ni eliminar filtros.
+
+Los turnos fallidos no establecen un nuevo referente exitoso.
+No uses un intento SQL fallido para desplazar el último resultado
+exitoso de Monday.
+
+Si existen varias poblaciones posibles y la pregunta no permite
+distinguirlas, solicita aclaración. No elijas SQL por defecto.
+
+Los filtros históricos describen la selección anterior. Valídalos
+con los metadatos actuales antes de ejecutar Monday.
+
+SELECCIÓN DEL ÚLTIMO RESULTADO:
+
+En recent_successful_focus, requested_selection contiene los filtros
+legibles del paso que se ejecutó exitosamente. filters conserva la
+representación técnica aplicada por la herramienta.
+
+Para Monday, interpreta requested_selection como la selección completa
+de ese resultado, no como cambios que deban acumularse con turnos antiguos.
+Un filtro eliminado y ausente en esa selección no debe reaparecer.
+
+Si el último resultado exitoso contiene una única población, preguntas
+como "¿Cuántas son?" o "¿Cuántos son?" piden contar esa misma población.
+No solicites aclaración únicamente porque turnos anteriores utilizaron
+otros filtros que después se modificaron o eliminaron.
+
+Valida las columnas y opciones contra los metadatos actuales.
+Si requested_selection es null, no inventes su contenido.
 """
 
 def build_project_catalog_prompt(
@@ -701,6 +763,83 @@ def get_missing_monday_metadata_projects(
 
   return missing_projects
 
+def build_recent_successful_focus(turns):
+    for turn in reversed(turns):
+        if not (
+            turn.get("status") == "success"
+            and turn.get("evidence_sufficient") is True
+        ):
+            continue
+
+        saved_plan = turn.get("plan")
+        planned_steps = (
+            saved_plan.get("steps", [])
+            if isinstance(saved_plan, dict)
+            else []
+        )
+
+        executions = []
+
+        for execution in turn.get("executions", []):
+            if (
+                execution.get("status") != "success"
+                or execution.get("data_status") == "not_answerable"
+                or execution.get("tool") not in (
+                    "monday_search", "sql_query", "rag_search"
+                )
+            ):
+                continue
+
+            planned_step = next(
+                (
+                    step
+                    for step in planned_steps
+                    if isinstance(step, dict)
+                    and execution.get("step_id")
+                    and step.get("step_id") == execution.get("step_id")
+                    and step.get("tool") == execution.get("tool")
+                    and step.get("domain") == execution.get("domain")
+                ),
+                None,
+            )
+
+            executions.append({
+                "tool": execution.get("tool"),
+                "domain": execution.get("domain"),
+                "source": {
+                    "monday_search": "monday",
+                    "sql_query": "postgresql",
+                    "rag_search": "confluence",
+                }[execution["tool"]],
+                "entity_kind": {
+                    "monday_search": "board_items",
+                    "sql_query": "sql_records",
+                    "rag_search": "documentation",
+                }[execution["tool"]],
+                "filters": deepcopy(execution.get("filters")),
+                "requested_selection": (
+                    {
+                        key: deepcopy(planned_step.get(key))
+                        for key in (
+                            "filters", "status", "priority", "group"
+                        )
+                    }
+                    if planned_step is not None
+                    else None
+                ),
+            })
+
+        return (
+            {
+                "question": turn.get("question"),
+                "executions": executions,
+            }
+            if executions
+            else None
+        )
+
+    return None
+
 def prepare_planner_context(conversation_context):
     context = deepcopy(
         conversation_context or {
@@ -710,6 +849,7 @@ def prepare_planner_context(conversation_context):
     )
 
     turns = context.get("turns", [])
+    recent_focus = build_recent_successful_focus(turns)
     context.pop("active_analysis", None)
 
     for turn in turns:
@@ -733,6 +873,11 @@ def prepare_planner_context(conversation_context):
             ):
                 execution.pop("generated_sql", None)
                 execution.pop("query", None)
+
+    context.pop("recent_successful_focus", None)
+
+    if recent_focus is not None:
+        context["recent_successful_focus"] = recent_focus
 
     # Exponer explícitamente el último estado guardado.
     # Es el antecedente, no la interpretación de la pregunta actual.
@@ -759,6 +904,27 @@ def prepare_planner_context(conversation_context):
             }
             break
 
+    sql_analysis = context.pop("active_analysis", None)
+    context.pop("saved_sql_analysis", None)
+
+    if sql_analysis is not None:
+        context["saved_sql_analysis"] = sql_analysis
+
+    focus_tools = {
+        execution["tool"]
+        for execution in (recent_focus or {}).get("executions", [])
+    }
+
+    # El análisis SQL solo se presenta como activo
+    # cuando el último foco exitoso incluye SQL.
+    if sql_analysis is not None and "sql_query" in focus_tools:
+        context["active_analysis"] = deepcopy(sql_analysis)
+
+    # Evitar repetir el estado SQL en cada turno del contexto
+    # enviado al planner. Trabajamos sobre una copia.
+    for turn in turns:
+        turn.pop("analysis_state", None)
+    
     return context
 
 class PlannerService:
