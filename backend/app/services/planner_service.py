@@ -761,6 +761,33 @@ def select_monday_metadata_catalog(
         if project_id in matched_projects
     }
 
+def select_planned_monday_catalog(plan, catalog):
+    if plan is None or plan.status != "ready":
+        return catalog
+
+    monday_steps = [
+        step for step in plan.steps
+        if step.tool == "monday_search"
+    ]
+
+    if not monday_steps:
+        return catalog
+
+    domains = {step.domain for step in monday_steps}
+
+    if any(
+        domain not in catalog
+        or not catalog[domain].get("monday", {}).get("detected")
+        or not catalog[domain].get("monday", {}).get("board_id")
+        for domain in domains
+    ):
+        return catalog
+
+    return {
+        domain: project
+        for domain, project in catalog.items()
+        if domain in domains
+    }
 
 def get_missing_monday_metadata_projects(
   plan: QueryPlan,
@@ -1154,63 +1181,117 @@ class PlannerService:
       )
 
       if missing_projects or requires_complete_metadata:
-          print(
-              "[PLANNER] Replanificando con metadata "
-              "Monday completa."
+          fetch_catalog = select_planned_monday_catalog(
+              plan, catalog
           )
 
-          remaining_catalog = {
-              project_id: project
-              for project_id, project in catalog.items()
+          for metadata_attempt in range(2):
+              remaining_catalog = {
+                  project_id: project
+                  for project_id, project in fetch_catalog.items()
+                  if (
+                      project.get("monday", {}).get("detected")
+                      and project_id not in monday_metadata
+                  )
+              }
+
+              print(
+                  "[PLANNER] Metadata Monday solicitada:",
+                  list(remaining_catalog),
+              )
+
+              metadata_reload_start = time.perf_counter()
+
+              additional_metadata = (
+                  self.get_monday_metadata_context(
+                      remaining_catalog
+                  )
+              )
+
+              monday_metadata.update(additional_metadata)
+
+              print(
+                  "[PLANNER] Metadata Monday para replanificación: "
+                  f"{time.perf_counter() - metadata_reload_start:.2f}s"
+              )
+
+              system_prompt = (
+                  PLANNER_SYSTEM_PROMPT
+                  + "\n\n"
+                  + catalog_prompt
+                  + "\n\n"
+                  + build_monday_metadata_prompt(monday_metadata)
+              )
+
+              replan_start = time.perf_counter()
+
+              response = self.client.responses.parse(
+                  model=self.model,
+                  input=[
+                      {
+                          "role": "system",
+                          "content": system_prompt,
+                      },
+                      {
+                          "role": "user",
+                          "content": user_content,
+                      },
+                  ],
+                  text_format=QueryPlan,
+              )
+
+              print(
+                  "[PLANNER] OpenAI replanificación: "
+                  f"{time.perf_counter() - replan_start:.2f}s"
+              )
+
+              plan = response.output_parsed
+
+              missing_projects = (
+                  get_missing_monday_metadata_projects(
+                      plan, monday_metadata
+                  )
+                  if plan is not None
+                  else set()
+              )
+
               if (
+                  plan is not None
+                  and plan.status == "ready"
+                  and not missing_projects
+              ):
+                  break
+
+              # Si ya cargamos todos los tableros,
+              # otra pasada con la misma metadata no aporta nada.
+              if not any(
                   project.get("monday", {}).get("detected")
                   and project_id not in monday_metadata
-              )
-          }
+                  for project_id, project in catalog.items()
+              ):
+                  break
 
-          metadata_reload_start = time.perf_counter()
-
-          additional_metadata = self.get_monday_metadata_context(
-              remaining_catalog
-          )
-
-          monday_metadata.update(additional_metadata)
-
-          print(
-              "[PLANNER] Metadata Monday para replanificación: "
-              f"{time.perf_counter() - metadata_reload_start:.2f}s"
-          )
-          
-          system_prompt = (
-              PLANNER_SYSTEM_PROMPT
-              + "\n\n"
-              + catalog_prompt
-              + "\n\n"
-              + build_monday_metadata_prompt(monday_metadata)
-          )
-
-          response = self.client.responses.parse(
-              model=self.model,
-              input=[
-                  {
-                      "role": "system",
-                      "content": system_prompt,
-                  },
-                  {
-                      "role": "user",
-                      "content": user_content,
-                  },
-              ],
-              text_format=QueryPlan,
-          )
-
-          plan = response.output_parsed
+              if metadata_attempt == 0:
+                  print(
+                      "[PLANNER] Respaldo con metadata Monday completa."
+                  )
+                  fetch_catalog = catalog
 
       if plan is None:
           raise ValueError(
               "El Planner no devolvió un plan interpretable."
           )
 
+      missing_projects = get_missing_monday_metadata_projects(
+          plan, monday_metadata
+      )
+
+      if missing_projects:
+          raise ValueError(
+              "El plan requiere metadata Monday no disponible: "
+              + ", ".join(sorted(missing_projects))
+          )
+      
       return plan, monday_metadata
 
     def plan(

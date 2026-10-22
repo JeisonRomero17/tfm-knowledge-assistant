@@ -34,8 +34,46 @@ class SQLStructuredQuery(BaseModel):
 
 
 class SQLGenerationResult(BaseModel):
-    answerable: bool
-    sql: str
-    tables_used: list[str]
-    explanation: str
-    structured_query: SQLStructuredQuery | None = Field(default=None)
+    answerable: bool = Field(
+        description=(
+            "Indica si el esquema y la evidencia permiten responder "
+            "fielmente la solicitud y todos sus criterios vigentes."
+        )
+    )
+
+    structured_query: SQLStructuredQuery | None = Field(
+        ...,
+        description=(
+            "Representación preferida para conteos y listados de una sola "
+            "entidad con analysis_scope, cuando la operación completa esté "
+            "soportada por SQLStructuredQuery. Incluye un binding por cada "
+            "criterio vigente excepto output. Los filtros de duración "
+            "documentada están soportados. En esta vía devuelve sql vacío "
+            "y tables_used=[]. Usa null si answerable=false o si la operación "
+            "requiere SQL libre: joins, agrupaciones, subconsultas, límites "
+            "o expresiones de salida no soportadas por la estructura."
+        ),
+    )
+
+    sql: str = Field(
+        description=(
+            "Cadena vacía cuando structured_query contiene una estructura "
+            "o answerable=false. En la vía estructurada el backend compila "
+            "el SQL. Genera SELECT o WITH de solo lectura únicamente "
+            "cuando structured_query=null y answerable=true."
+        )
+    )
+
+    tables_used: list[str] = Field(
+        description=(
+            "Lista vacía en la vía estructurada o si answerable=false. "
+            "En SQL libre, tablas autorizadas utilizadas por la consulta."
+        )
+    )
+
+    explanation: str = Field(
+        description=(
+            "Explica brevemente la operación y su alcance, o la información "
+            "que falta si answerable=false."
+        )
+    )
