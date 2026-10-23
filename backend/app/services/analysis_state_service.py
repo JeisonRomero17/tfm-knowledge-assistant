@@ -1009,7 +1009,7 @@ en removed, aunque sea descriptivo o parezca redundante con la tabla consultada.
 def validate_selection_preservation(previous, candidate, policy, question):
     """Una operación sobre la misma selección no autoriza cambios de criterios."""
     if not policy:
-        return
+        return False
     scope_id = policy.get("scope_id")
     target = next((s for s in (previous or {}).get("scopes", [])
                    if s["scope_id"] == scope_id), None)
@@ -1039,6 +1039,7 @@ def validate_selection_preservation(previous, candidate, policy, question):
             "para cada ámbito; no reinicies el análisis. El límite y la ordenación "
             "pertenecen a la operación SQL, no a los criterios de población."
         )
+    return True
 
 
 class AnalysisStateService:
@@ -1195,21 +1196,30 @@ class AnalysisStateService:
                     catalog,
                 )
 
-                validate_selection_preservation(
+                preserved_selection = validate_selection_preservation(
                     previous, candidate, selection_policy, question,
                 )
 
-                review_analysis_state(
-                    self.client,
-                    self.model,
-                    question,
-                    analysis_for_interpreter,
-                    candidate,
-                    sql_capabilities,
-                    catalog,
-                    context.get("documentary_context"),
-                    selection_policy,
-                )
+                if preserved_selection:
+                    # La igualdad exacta ya acredita el estado. No pedir a un
+                    # revisor semántico que reinterprete columnas/límite como
+                    # filtros. La operación SQL se valida después de compilarla.
+                    print("[ANALYSIS STATE] Revisión:", json.dumps({
+                        "valid": True, "errors": [],
+                        "method": "exact_selection_preservation",
+                    }))
+                else:
+                    review_analysis_state(
+                        self.client,
+                        self.model,
+                        question,
+                        analysis_for_interpreter,
+                        candidate,
+                        sql_capabilities,
+                        catalog,
+                        context.get("documentary_context"),
+                        selection_policy,
+                    )
 
                 return candidate
 

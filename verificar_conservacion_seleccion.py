@@ -81,7 +81,7 @@ class SelectionPreservationTests(unittest.TestCase):
         service,ctx,calls=resolve_with([change('set','priority'),change()])
         result=service.resolve(QUESTION,ctx,CATALOG)
         self.assertEqual(result['scopes'][0]['criteria']['priority']['statement'],'Prioridad HIGH.')
-        self.assertEqual(len(calls),3)
+        self.assertEqual(len(calls),2)
 
     def test_stale_or_wrong_bound_policy_cannot_authorize_changes(self):
         for key,value in (('question','Pregunta distinta'),('domain','otro'),('entity','support.other'),('scope_id','otro')):
@@ -97,13 +97,13 @@ class SelectionPreservationTests(unittest.TestCase):
         self.assertEqual(state['scopes'][0]['criteria'],previous()['scopes'][0]['criteria'])
         self.assertEqual(ctx,before)
         self.assertEqual(sum(c['text_format'] is AnalysisChange for c in calls),2)
-        self.assertEqual(sum(c['text_format'] is AnalysisStateReview for c in calls),1)
+        self.assertEqual(sum(c['text_format'] is AnalysisStateReview for c in calls),0)
 
     def test_valid_same_selection_needs_no_repair(self):
         service,ctx,calls=resolve_with([change()])
         state=service.resolve(QUESTION,ctx,CATALOG)
         self.assertEqual(state['scopes'][0]['criteria'],previous()['scopes'][0]['criteria'])
-        self.assertEqual(len(calls),2)
+        self.assertEqual(len(calls),1)
 
     def test_failed_repair_does_not_return_broader_selection(self):
         service,ctx,calls=resolve_with([change('remove'),change('remove')])
@@ -115,13 +115,13 @@ class SelectionPreservationTests(unittest.TestCase):
         service,ctx,calls=resolve_with([change('remove','priority'),change()])
         result=service.resolve(QUESTION,ctx,CATALOG)
         self.assertIn('priority',result['scopes'][0]['criteria'])
-        self.assertEqual(len(calls),3)
+        self.assertEqual(len(calls),2)
 
     def test_unrequested_criterion_addition_is_blocked(self):
         service,ctx,calls=resolve_with([change('set','another_filter'),change()])
         result=service.resolve(QUESTION,ctx,CATALOG)
         self.assertNotIn('another_filter',result['scopes'][0]['criteria'])
-        self.assertEqual(len(calls),3)
+        self.assertEqual(len(calls),2)
 
     def test_new_mode_can_be_corrected_to_follow_up_under_preservation_policy(self):
         service,ctx,calls=resolve_with([change(mode='new'),change()])
@@ -152,10 +152,11 @@ class SelectionPreservationTests(unittest.TestCase):
         self.assertIn('"priority" = \'HIGH\'',sql)
         self.assertNotIn('LIMIT',sql);self.assertNotIn('ORDER BY',sql)
 
-    def test_policy_reaches_interpreter_and_reviewer(self):
+    def test_policy_reaches_interpreter_and_exact_review_replaces_semantic_review(self):
         service,ctx,calls=resolve_with([change()]);service.resolve(QUESTION,ctx,CATALOG)
         self.assertIn('selection_policy',calls[0]['input'][1]['content'])
-        self.assertIn('selection_policy',calls[1]['input'][1]['content'])
+        self.assertEqual(len(calls),1)
+        self.assertEqual(calls[0]['text_format'],AnalysisChange)
 
     def test_planner_propagates_validated_same_selection_to_request_context(self):
         ctx=context();before=copy.deepcopy(ctx['turns'])
