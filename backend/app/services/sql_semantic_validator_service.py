@@ -63,6 +63,14 @@ Revisa la operación y los campos solicitados en current_question:
 conteo, listado, agregación, agrupación, ordenación, límites e identificadores.
 Comprueba también tablas y columnas contra el esquema autorizado.
 
+Distingue los campos de salida pedidos de las columnas técnicas para el JOIN.
+Pedir casos con su identificador y el nombre del agente requiere el identificador
+del caso y el nombre del agente, no exige también el identificador del agente.
+Las claves de relación pueden aparecer únicamente en ON. No exijas columnas
+adicionales ni filtros de asignación o de actividad que no se hayan solicitado.
+Para enriquecer la salida sin restringir la población, un LEFT JOIN conserva
+los casos sin relación; un nombre nulo no autoriza inventar ni eliminar el caso.
+
 Las condiciones de población ya fueron revisadas separadamente.
 authorized_criteria representa la selección FINAL, después de aplicar
 las instrucciones de agregar, sustituir o quitar criterios.

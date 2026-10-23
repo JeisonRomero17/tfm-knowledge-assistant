@@ -524,7 +524,7 @@ CRITERIOS DE SELECCIÓN ATÓMICOS:
 criteria contiene condiciones de pertenencia, nunca instrucciones de salida.
 Contar/listar, columnas solicitadas y ordenación son operaciones, no filtros.
 No crees count_request, list_request, requested_operation, presentation,
-output_columns, result_format, order_by, requested_fields ni limit dentro de criteria.
+output_columns, result_format, order_by, requested_fields, output_request ni limit dentro de criteria.
 Un conteo total solo necesita population; no inventes case_id IS NOT NULL
 ni otra condición para representar el acto de contar.
 population identifica la entidad base y el proyecto, sin mezclar prioridad,
@@ -540,7 +540,7 @@ CRITERIOS DE SELECCIÓN ATÓMICOS:
 criteria contiene condiciones de pertenencia, nunca instrucciones de salida.
 Contar/listar, columnas solicitadas y ordenación son operaciones, no filtros.
 No crees count_request, list_request, requested_operation, presentation,
-output_columns, result_format, order_by, requested_fields ni limit dentro de criteria.
+output_columns, result_format, order_by, requested_fields, output_request ni limit dentro de criteria.
 Un conteo total solo necesita population; no inventes case_id IS NOT NULL
 ni otra condición para representar el acto de contar.
 population identifica la entidad base y el proyecto, sin mezclar prioridad,
@@ -818,6 +818,30 @@ def merge_analysis_change(
         raise ValueError(
             "Indica el proyecto y los criterios "
             "para iniciar este análisis."
+        )
+
+    # Revisar la propuesta completa antes de aplicar operaciones. El único
+    # intento de corrección necesita conocer todas las claves de salida,
+    # no solo la primera que aparece en el recorrido.
+    presentation_keys = sorted({
+        operation.key
+        for scope_change in change.scopes
+        for operation in scope_change.changes
+        if operation.action == "set"
+        and operation.key.strip().casefold() in PRESENTATION_KEYS
+    })
+    if presentation_keys:
+        raise ValueError(
+            "Operaciones de salida dentro de criteria: "
+            + ", ".join(presentation_keys)
+            + ". Corrige TODAS estas claves en la misma respuesta: "
+            "omite sus operaciones set; no las renombres como otros criterios "
+            "ni inventes condiciones WHERE o IS NOT NULL. "
+            "Los campos solicitados, el orden y el límite siguen en la pregunta "
+            "actual para generar la operación SQL (columns, order_by, limit). "
+            "Conserva la población, los filtros reales, las reglas aplicables "
+            "y los execute_scope_ids. Si solo cambia la presentación, "
+            "no cambies los criterios vigentes."
         )
 
     scopes = copy.deepcopy(

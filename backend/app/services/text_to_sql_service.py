@@ -71,6 +71,17 @@ No filtres solo estados cerrados cuando la población incluya también abiertos.
 En esa vía devuelve sql=""; el backend construye el SQL.
 Para otras operaciones conserva structured_query=null y genera SQL como antes.
 
+Antes de elegir la representación, localiza TODOS los campos pedidos en sus
+tablas físicas. Que la población base sea una sola entidad no significa que
+todos los datos de salida estén en esa tabla. Si algún campo está en una tabla
+relacionada, usa structured_query=null y SQL con JOIN mediante las foreign keys
+autorizadas. No incluyas columnas de la tabla relacionada en columns de la
+entidad base. No retires un campo solicitado para forzar la vía estructurada.
+Para enriquecer un listado con datos relacionados sin filtrar la población,
+conserva los registros base sin relación cuando sean posibles (LEFT JOIN);
+no añadas restricciones de asignación, actividad o valores no nulos no pedidas.
+Si falta una columna o relación indispensable en el esquema, answerable=false.
+
 structured_query.operation es count o list. En count, columns y order_by
 son listas vacías y limit=null. En list, usa exclusivamente nombres de columnas del esquema.
 Para un listado con cantidad máxima solicitada, usa limit con ese entero positivo
@@ -479,9 +490,15 @@ class TextToSQLService:
             "validation_error": database_error,
             "repair_instruction": (
                 "Corrige el defecto concreto de validation_error. "
-                "Si failed_structured_query no es null, esa es la "
-                "estructura rechazada: corrige sus condiciones y "
-                "devuelve structured_query corregida. failed_sql puede "
+                "Si failed_structured_query no es null, revisa primero si "
+                "puede representar TODOS los campos y operaciones solicitados. "
+                "Si requiere JOIN, subconsultas, expresiones u otra operación "
+                "no soportada por la vía estructurada, devuelve "
+                "structured_query=null y SQL completo usando únicamente "
+                "tablas, columnas y relaciones autorizadas. No elimines campos "
+                "solicitados ni filtros para adaptar la pregunta a la estructura. "
+                "Si la operación sí cabe en esa vía, devuelve structured_query "
+                "corregida con todos sus bindings. failed_sql puede "
                 "estar vacío porque la compilación todavía no terminó. "
                 "Conserva las claves y los criterios vigentes de "
                 "analysis_scope, incluidos sus valores y unidades. "

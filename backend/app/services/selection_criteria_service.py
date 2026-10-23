@@ -6,6 +6,7 @@ import re
 PRESENTATION_KEYS = frozenset({
     "count_request", "list_request", "requested_operation", "presentation",
     "output_columns", "result_format", "order_by", "requested_fields", "limit",
+    "output_request",
 })
 
 

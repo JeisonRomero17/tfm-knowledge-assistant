@@ -88,7 +88,15 @@ def compile_structured_query(query, scope, schema, dependency_context=None):
     categories = table.get('categorical_values', {})
     def column(name):
         if name not in columns:
-            raise ValueError(f'Columna no autorizada: {name}.')
+            raise ValueError(
+                f'Columna no autorizada: {name}. No pertenece a la entidad base '
+                f"{table['qualified_name']}. La vía estructurada solo admite esa tabla. "
+                'Si el dato solicitado pertenece a otra tabla autorizada y existe '
+                'una relación autorizada, devuelve structured_query=null y SQL '
+                'con el JOIN correspondiente. No elimines el campo solicitado '
+                'para superar la validación. Si no existe el dato o la relación, '
+                'declara answerable=false; no inventes columnas ni relaciones.'
+            )
         return identifier(name)
     def enum_values(name, values):
         allowed = categories.get(name)
