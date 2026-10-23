@@ -68,6 +68,7 @@ def save_conversation_turn(
             "count": data.get("count"),
             "filters": data.get("filters"),
             "applied_criteria": data.get("applied_criteria"),
+            "selection_contract": data.get("selection_contract"),
             "row_count": data.get("row_count"),
             "truncated": data.get("truncated"),
         })

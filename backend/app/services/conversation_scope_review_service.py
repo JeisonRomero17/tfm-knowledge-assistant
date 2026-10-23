@@ -26,6 +26,20 @@ Distingue proyecto/fuente/entidad de filtros. Saber a qué proyecto se refiere u
 pregunta NO autoriza a conservar todos sus filtros. Debes describir el vínculo
 con los filtros en evidence_quote, citando literalmente la pregunta actual.
 
+REFERENCIAS A CONJUNTOS DEVUELTOS:
+recent_successful_focus.result_populations enumera poblaciones de registros
+realmente consultadas. Cada entrada contiene criterios conjuntos (all_of).
+No trates cada criterio como una población alternativa. Una consulta RAG
+que aporta la regla para un cálculo SQL tampoco es otra población de casos.
+Si hay una única población y el usuario dice "de ellos", "de esas" o equivalente,
+conserva el conjunto completo de criterios y añade/modifica solo lo solicitado.
+Ejemplo: último resultado = casos HIGH que incumplen SLA documentado.
+"¿Cuántos de ellos están cerrados?" => change_selection/explicit_reference;
+conserva HIGH e incumplimiento, añade CLOSED; message=null, options=[].
+No ofrezcas HIGH sin incumplimiento ni incumplimiento sin HIGH.
+Si se devolvieron varias poblaciones diferentes y el referente no se distingue,
+solicita aclaración entre esas poblaciones completas.
+
 ORDEN DE DECISIÓN:
 1. Separa fuente (servicio), proyecto, entidad y condiciones escritas.
    available_projects enumera los proyectos reales; available_sources enumera
@@ -260,4 +274,11 @@ def review_scope(client, model, question, context, catalog=None):
             resolved_question=None,
             steps=[],
         )
-    return decision.model_dump(), None
+    facts = decision.model_dump()
+    populations = (context.get('recent_successful_focus') or {}).get('result_populations', [])
+    if decision.basis == 'explicit_reference' and len(populations) == 1:
+        # Comunicar el conjunto completo, sin dividir sus criterios.
+        facts['referenced_selection'] = populations[0]
+        facts['message'] = None
+        facts['options'] = []
+    return facts, None

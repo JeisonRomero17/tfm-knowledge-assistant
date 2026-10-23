@@ -102,6 +102,9 @@ la unidad de medición y una cita documental literal de la fórmula completa.
 Representa la fórmula para todos los estados del catálogo, aunque la selección
 actual filtre por uno. values contiene el umbral vigente como cadena decimal.
 value_quote contiene una cita documental literal del valor si origin=documentation;
+cópiala directamente del texto recuperado, conservando sus palabras, números y
+signos. No resumas una tabla como "HIGH — SLA objetivo: 8 horas" si ese texto
+no aparece literalmente. No añadas comillas envolventes dentro del valor.
 para valores origin=user puede estar vacío: el criterio vigente aporta el valor.
 No vuelvas al umbral documental si el usuario lo sustituyó.
 Si no puedes representar fielmente una fórmula con esta estructura,

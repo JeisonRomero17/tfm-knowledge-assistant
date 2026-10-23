@@ -175,7 +175,7 @@ class QueryPlan(BaseModel):
         )
     )
 
-    resolved_question: str | None = Field(default=None, description="Pregunta autosuficiente con el alcance autorizado. Obligatoria al resolver una aclaración pendiente; no inventar filtros ni valores.")
+    resolved_question: str | None = Field(default=None, description="Pregunta autosuficiente con el alcance autorizado, exclusivamente al resolver una aclaración pendiente. Sin aclaración pendiente debe ser null, incluso para referencias como de ellos. No inventar ni omitir filtros o valores.")
     clarification_options: list[str] = Field(default_factory=list, description="Dos o tres alternativas completas de alcance cuando son conocidas. Vacía para aclaraciones de texto libre o en otros estados.")
     steps: list[PlanStep]
 

@@ -9,6 +9,8 @@ import logging
 import sys
 import time
 import unittest
+from pydantic import BaseModel, Field
+from typing import Literal
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -33,11 +35,13 @@ def load_code(filename, names, extra=None):
     for node in source.body:
         if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names:
             nodes.append(node)
+        elif isinstance(node, ast.AugAssign) and isinstance(node.target, ast.Name) and node.target.id in names:
+            nodes.append(node)
         elif isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id in names for t in node.targets):
             nodes.append(node)
     future = ast.ImportFrom(module='__future__', names=[ast.alias(name='annotations')], level=0)
     module = ast.fix_missing_locations(ast.Module(body=[future] + nodes, type_ignores=[]))
-    env = dict(json=json, time=time, deepcopy=copy.deepcopy, QueryPlan=QueryPlan, PendingClarificationPlan=PendingClarificationPlan,
+    env = dict(BaseModel=BaseModel, Field=Field, Literal=Literal, CONVERSATION_POLICY=CONVERSATION_POLICY, json=json, time=time, deepcopy=copy.deepcopy, QueryPlan=QueryPlan, PendingClarificationPlan=PendingClarificationPlan,
                ThreadPoolExecutor=ThreadPoolExecutor, latest_pending=latest_pending,
                clarification_result=clarification_result, last_analysis=last_analysis, ScopeClarificationRequired=ScopeClarificationRequired, resolve_clarification_reply=resolve_clarification_reply,
                review_scope=review_scope, logger=logging.getLogger('test'), measure_stage=lambda name: lambda f: f,
@@ -52,8 +56,10 @@ P = load_code('planner_service.py', {
     'build_recent_successful_focus', 'prepare_planner_context',
     'select_planned_monday_catalog', 'get_missing_monday_metadata_projects',
     'PlannerService', 'LAZY_MONDAY_METADATA', 'PLANNER_SYSTEM_PROMPT',
-}, {'build_project_catalog_prompt': lambda c:'catalog', 'build_monday_metadata_prompt': lambda m:'metadata'})
-P['PLANNER_SYSTEM_PROMPT'] += CONVERSATION_POLICY
+    'MondayMetadataReview', 'deferred_monday_metadata_catalog',
+}, {'build_project_catalog_prompt': lambda c:'catalog', 'build_monday_metadata_prompt': load_code('planner_service.py', {'build_monday_metadata_prompt'})['build_monday_metadata_prompt']})
+if 'MondayMetadataReview' in P:
+    P['MondayMetadataReview'].model_rebuild(_types_namespace=P)
 prepare = P['prepare_planner_context']
 O = load_code('orchestrator_service.py', {'OrchestratorService'}, {'prepare_planner_context':prepare})
 M = load_code('monday_service.py', {'MondayService'}, {
@@ -110,6 +116,49 @@ def orch(ctx, proposed):
 
 
 class Tests(unittest.TestCase):
+    def test_documentary_history_quote_is_repaired_using_current_authorization(self):
+        from backend.app.services.analysis_state_service import AnalysisStateService, AnalysisChange, AnalysisStateReview
+        question='Aplica esa regla a los casos de soporte de Cobalto con prioridad HIGH. ¿Cuántos incumplen el SLA documentado?'
+        previous_question='¿Cuándo se considera incumplido el SLA?'
+        changes=[
+            dict(action='set',key='population',statement='Casos de soporte de Cobalto',origin='user',evidence_quote='casos de soporte de Cobalto'),
+            dict(action='set',key='priority',statement='Prioridad HIGH',origin='user',evidence_quote='con prioridad HIGH'),
+            dict(action='set',key='sla_rule',statement='Incumplen el SLA documentado',origin='documentation',evidence_quote=previous_question)]
+        invalid=AnalysisChange(mode='new',message=None,execute_scope_ids=['scope'],scopes=[dict(scope_id='scope',domain='cobalto',entity='support.cases',changes=changes)])
+        valid=invalid.model_copy(deep=True)
+        valid.scopes[0].changes[2].evidence_quote='¿Cuántos incumplen el SLA documentado?'
+        calls=[]
+        responses=iter([invalid,valid,AnalysisStateReview(valid=True,errors=[])])
+        def parse(**kwargs):
+            calls.append(copy.deepcopy(kwargs))
+            return SimpleNamespace(output_parsed=next(responses))
+        client=SimpleNamespace(responses=SimpleNamespace(parse=parse))
+        result=AnalysisStateService(client,'mock').resolve(question,{'turns':[{'question':previous_question}],
+            'documentary_context':{'recent_reference':{'question':previous_question},'is_retrieved_evidence':False}},
+            {'cobalto':{'sql':{'configured':True}}})
+        criteria=result['scopes'][0]['criteria']
+        self.assertEqual(set(criteria),{'population','priority','sla_rule'})
+        self.assertEqual(criteria['sla_rule']['origin'],'documentation')
+        self.assertEqual(criteria['sla_rule']['evidence_quote'],'¿Cuántos incumplen el SLA documentado?')
+        self.assertEqual(len(calls),3)
+        repair=calls[1]['input'][-1]['content']
+        self.assertIn(question,repair)
+        self.assertIn('no cambies a clarify',repair)
+
+    def test_history_quote_remains_invalid_even_for_documentary_criterion(self):
+        from backend.app.services.analysis_state_service import normalize_evidence_quote
+        with self.assertRaisesRegex(ValueError,'cita literal'):
+            normalize_evidence_quote('¿Cuándo se considera incumplido el SLA?','Aplica esa regla a los casos de Cobalto.')
+
+    def test_clarification_hides_analysis_internal_names(self):
+        from backend.app.services.analysis_state_service import AnalysisChange, merge_analysis_change
+        change=AnalysisChange(mode='clarify',message='No hay active_analysis para scope_id.',scopes=[],execute_scope_ids=[])
+        with self.assertRaises(ScopeClarificationRequired) as caught:
+            merge_analysis_change({},change,'¿Cuántos de ellos?',{})
+        self.assertNotIn('active_analysis',str(caught.exception))
+        self.assertNotIn('scope_id',str(caught.exception))
+        self.assertIn('filtros',str(caught.exception))
+
     def test_pending_schema_rejects_null_missing_or_blank_resolved_question(self):
         from pydantic import ValidationError
         base=plan().model_dump()
@@ -122,6 +171,312 @@ class Tests(unittest.TestCase):
         schema=PendingClarificationPlan.model_json_schema()
         self.assertIn('resolved_question',schema['required'])
         self.assertEqual(schema['properties']['resolved_question']['type'],'string')
+
+    def test_documentary_quotes_accept_wrappers_and_escaped_whitespace_only(self):
+        from backend.app.services.structured_sql_service import has_documentary_quote
+        text='Prioridad: HIGH\nSLA objetivo: 8 horas'
+        for quote in [text, '“'+text+'”', json.dumps(text,ensure_ascii=False),
+                      'Prioridad: HIGH'+r'\n'+'SLA objetivo: 8 horas']:
+            self.assertTrue(has_documentary_quote(quote,[text]))
+        for quote in ['HIGH — SLA objetivo: 8 horas','Prioridad: HIGH SLA objetivo: 12 horas',
+                      'Prioridad: LOW SLA objetivo: 8 horas','',r'Prioridad: HIGH\u0020SLA objetivo: 8 horas']:
+            self.assertFalse(has_documentary_quote(quote,[text]))
+
+    def test_compiler_still_requires_literal_documentary_value(self):
+        from backend.app.services.structured_sql_service import compile_structured_query
+        from backend.app.models.sql_models import SQLStructuredQuery
+        formula='Tiempo en horas desde creación a cierre para CLOSED y desde creación al momento actual para OPEN e IN_PROGRESS.'
+        table='Prioridad: HIGH\nSLA objetivo: 8 horas'
+        scope={'domain':'cobalto','entity':'support.cases','documentation_evidence':[{'text':formula},{'text':table}],
+               'criteria':{'population':{'statement':'Casos','origin':'user'},
+                           'priority':{'statement':'Prioridad HIGH','origin':'user'},
+                           'sla_rule':{'statement':'Incumplen SLA documentado','origin':'documentation'}}}
+        schema={'domain':'cobalto','tables':[{'qualified_name':'support.cases','columns':[
+            {'name':'priority','type':'text'},{'name':'status','type':'text'},
+            {'name':'created_at','type':'timestamp'},{'name':'closed_at','type':'timestamp'}],
+            'categorical_values':{'priority':['HIGH'],'status':['CLOSED','OPEN','IN_PROGRESS']}}]}
+        query=SQLStructuredQuery(operation='count',columns=[],order_by=[],criteria=[
+            {'key':'population','conditions':[]},
+            {'key':'priority','conditions':[{'kind':'column','column':'priority','duration':None,'operator':'eq','values':['HIGH'],'value_quote':''}]},
+            {'key':'sla_rule','conditions':[{'kind':'duration','column':None,'duration':{
+                'start_column':'created_at','end_column':'closed_at','status_column':'status',
+                'finished_values':['CLOSED'],'running_values':['OPEN','IN_PROGRESS'],'unit':'hours','evidence_quote':formula},
+                'operator':'gt','values':['8'],'value_quote':json.dumps(table)}]},
+        ])
+        result=compile_structured_query(query,scope,schema)
+        self.assertIn('> 8',result['sql'])
+        query.criteria[-1].conditions[0].value_quote='HIGH — SLA objetivo: 8 horas'
+        with self.assertRaisesRegex(ValueError,'cita documental literal'):
+            compile_structured_query(query,scope,schema)
+        query.criteria[-1].conditions[0].value_quote=json.dumps(table)
+        query.criteria[-1].conditions[0].values=['12']
+        with self.assertRaisesRegex(ValueError,'cita documental literal'):
+            compile_structured_query(query,scope,schema)
+
+    def test_partial_failure_exposes_question_not_internal_scope(self):
+        import re
+        from unittest.mock import patch
+        question='Cuenta casos HIGH que incumplen SLA.'
+        internal=question+'\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nNO MOSTRAR\n'+json.dumps({'scope_id':'private_scope'})
+        proposed=plan(steps=[{'step_id':'doc','tool':'rag_search','domain':'cobalto','query':'Regla SLA'},
+            {'step_id':'sql','tool':'sql_query','domain':'cobalto','query':internal,'user_fragment':question,'depends_on':['doc']}])
+        obj=O['OrchestratorService'].__new__(O['OrchestratorService'])
+        obj._build_dependency_context=Mock(return_value='documento')
+        obj._execute_step_safely=Mock(side_effect=[{'status':'success','result':[{'text':'Regla'}],'error':None},
+            {'status':'failed','result':None,'error':{'type':'tool_execution_error','message':'Error','retryable':False}}])
+        obj.synthesis_service=SimpleNamespace(synthesize=Mock(return_value=SynthesisResult(answer='Regla disponible.',sources=[],evidence_sufficient=True)))
+        helper=load_code('orchestrator_service.py',{'public_failed_query'})['public_failed_query']
+        with patch.dict(O,{'re':re,'public_failed_query':helper}):
+            result=obj._execute_validated_plan(question,proposed,{}, {'valid':True},{},time.perf_counter())
+        self.assertFalse(result['evidence_sufficient'])
+        self.assertEqual(result['error']['details'][0]['query'],question)
+        self.assertNotIn('NO MOSTRAR',result['answer'])
+        self.assertNotIn('private_scope',result['answer'])
+        self.assertIn('Información pendiente',result['answer'])
+
+    def test_partial_description_without_fragment_strips_backend_context(self):
+        helper=load_code('orchestrator_service.py',{'public_failed_query'})['public_failed_query']
+        proposed=plan(steps=[{'step_id':'sql','tool':'sql_query','domain':'cobalto'}])
+        self.assertEqual(helper({'step_id':'sql','query':'Contar casos\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nsecreto'},proposed,'Pregunta original'),'Contar casos')
+
+    def test_presentation_criterion_is_rejected_then_repaired_without_sql(self):
+        from backend.app.services.analysis_state_service import AnalysisStateService, AnalysisChange, AnalysisStateReview
+        question='Cuenta los casos de soporte de Cobalto con prioridad HIGH.'
+        changes=[{'action':'set','key':'population','statement':'Casos de soporte de Cobalto',
+                  'origin':'user','evidence_quote':question},
+                 {'action':'set','key':'priority','statement':'Prioridad HIGH','origin':'user','evidence_quote':question}]
+        invalid=AnalysisChange(mode='new',message=None,execute_scope_ids=['scope'],scopes=[{
+            'scope_id':'scope','domain':'cobalto','entity':'support.cases','changes':changes+[
+                {'action':'set','key':'count_request','statement':'Contar casos','origin':'user','evidence_quote':question}]}])
+        valid=AnalysisChange(mode='new',message=None,execute_scope_ids=['scope'],scopes=[{
+            'scope_id':'scope','domain':'cobalto','entity':'support.cases','changes':changes}])
+        client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(side_effect=[
+            SimpleNamespace(output_parsed=invalid), SimpleNamespace(output_parsed=valid),
+            SimpleNamespace(output_parsed=AnalysisStateReview(valid=True,errors=[]))])))
+        result=AnalysisStateService(client,'mock').resolve(question,{'turns':[]},{'cobalto':{'sql':{'configured':True}}})
+        self.assertEqual(set(result['scopes'][0]['criteria']),{'population','priority'})
+        self.assertEqual(client.responses.parse.call_count,3)
+
+    def test_adding_status_keeps_priority_and_sla_in_independent_keys(self):
+        from backend.app.services.analysis_state_service import AnalysisChange, merge_analysis_change
+        previous={'scopes':[{'scope_id':'scope','domain':'cobalto','entity':'support.cases','criteria':{
+            'population':{'statement':'Casos de soporte','origin':'user'},
+            'priority':{'statement':'Prioridad HIGH','origin':'user'},
+            'sla_rule':{'statement':'Incumplen SLA documentado','origin':'documentation'}}}], 'execute_scope_ids':['scope']}
+        question='¿Y cuántos de ellos están cerrados?'
+        change=AnalysisChange(mode='follow_up',message=None,execute_scope_ids=['scope'],scopes=[{
+            'scope_id':'scope','domain':'cobalto','entity':'support.cases','changes':[
+                {'action':'set','key':'status','statement':'Estado CLOSED','origin':'user','evidence_quote':question}]}])
+        result=merge_analysis_change(previous,change,question,{'cobalto':{'sql':{'configured':True}}})
+        criteria=result['scopes'][0]['criteria']
+        self.assertEqual(set(criteria),{'population','priority','sla_rule','status'})
+        self.assertEqual(criteria['priority'],previous['scopes'][0]['criteria']['priority'])
+        self.assertEqual(criteria['sla_rule'],previous['scopes'][0]['criteria']['sla_rule'])
+        removed=change.model_copy(deep=True);removed.scopes[0].changes[0].action='remove'
+        removed.scopes[0].changes[0].evidence_quote='Quita solo el estado.'
+        after=merge_analysis_change(result,removed,'Quita solo el estado.',{'cobalto':{'sql':{'configured':True}}})
+        self.assertEqual(set(after['scopes'][0]['criteria']),{'population','priority','sla_rule'})
+
+    def test_public_sql_scope_uses_atomic_conditions_even_for_legacy_count_key(self):
+        duration={'start_column':'created_at','end_column':'closed_at','status_column':'status','unit':'hours',
+                  'finished_values':['CLOSED'],'running_values':['OPEN','IN_PROGRESS']}
+        bindings={
+            'population':{'criterion':{'statement':'Casos HIGH','origin':'user'},'binding':{'conditions':[
+                {'kind':'column','column':'priority','operator':'eq','values':['HIGH']}]}},
+            'count_request':{'criterion':{'statement':'Contar cuántos HIGH incumplen SLA y cerrados','origin':'user'},'binding':{'conditions':[
+                {'kind':'column','column':'status','operator':'eq','values':['CLOSED']}]}},
+            'sla_rule':{'criterion':{'statement':'Regla repetida larga','origin':'documentation'},'binding':{'conditions':[
+                {'kind':'duration','operator':'gt','values':['8'],'duration':duration}]}},
+        }
+        text=append_scope('2 casos.',{'s':{'status':'success','tool':'sql_query','domain':'cobalto',
+            'result':{'selection_contract':{'bindings':bindings}}}})
+        self.assertIn('Prioridad: HIGH',text);self.assertIn('Estado: CLOSED',text)
+        self.assertIn('duración mayor que 8 horas (objetivo documental)',text)
+        self.assertIn('CLOSED: desde creación hasta cierre',text)
+        self.assertNotIn('OPEN/IN_PROGRESS',text)
+        self.assertNotIn('Contar cuántos',text);self.assertNotIn('Regla repetida larga',text)
+        self.assertIn('\n  - Estado: CLOSED',text)
+
+    def test_unsolicited_resolved_question_cannot_replace_literal_followup(self):
+        current='¿Y cuántos de ellos están cerrados?'
+        rewritten='¿Cuántos casos HIGH están cerrados?'
+        proposed=plan(resolved_question=rewritten,steps=[{'step_id':'sql','tool':'sql_query',
+            'domain':'cobalto','user_fragment':current,'query':rewritten}])
+        obj=orch(self.sql_documentary_result_context(),proposed)
+        result=obj.ask(current,'conversation-A')
+        self.assertEqual(obj._prepare_sql_steps.call_args.args[0],current)
+        self.assertEqual(obj._execute_validated_plan.call_args.kwargs['question'],current)
+        self.assertIsNone(proposed.resolved_question)
+        self.assertEqual(result['resolved_question'],current)
+
+    def test_normal_followup_binding_keeps_sla_priority_and_adds_closed(self):
+        from backend.app.services.analysis_state_service import build_documentary_context, bind_analysis_criteria
+        current='¿Y cuántos de ellos están cerrados?'
+        ctx=self.sql_documentary_result_context()
+        candidate=copy.deepcopy(ctx['turns'][0]['analysis_state'])
+        candidate['request_mode']='follow_up'
+        scope=candidate['scopes'][0]
+        scope['documentation_evidence']=[{'text':'Evidencia histórica del SLA'}]
+        scope['criteria']['status']={'statement':'Estado CLOSED','origin':'user'}
+        obj=O['OrchestratorService'].__new__(O['OrchestratorService'])
+        obj.analysis_state_service=SimpleNamespace(resolve=Mock(return_value=candidate))
+        proposed=plan(steps=[{'step_id':'sql','tool':'sql_query','domain':'cobalto',
+            'user_fragment':current,'query':'Contar casos HIGH cerrados'}])
+        normalize=load_code('orchestrator_service.py',{'normalize_user_fragment'})['normalize_user_fragment']
+        from unittest.mock import patch
+        with patch.dict(O,{'build_documentary_context':build_documentary_context,
+                           'bind_analysis_criteria':bind_analysis_criteria,'normalize_user_fragment':normalize}):
+            obj._prepare_sql_steps(current,proposed,ctx,{'cobalto':{'sql':{'configured':True}}})
+        self.assertIsNone(proposed.steps[0].preparation_error)
+        self.assertIn('HIGH',proposed.steps[0].query)
+        self.assertIn('Incumplen SLA',proposed.steps[0].query)
+        self.assertIn('CLOSED',proposed.steps[0].query)
+        self.assertEqual(obj.analysis_state_service.resolve.call_args.args[0],current)
+
+    def test_literal_fragment_validation_still_rejects_invented_rewrite(self):
+        normalize=load_code('orchestrator_service.py',{'normalize_user_fragment'})['normalize_user_fragment']
+        with self.assertRaisesRegex(ValueError,'fragmento literal'):
+            normalize('Contar casos HIGH cerrados','¿Y cuántos de ellos están cerrados?')
+
+    def sql_documentary_result_context(self):
+        criteria={'population':{'statement':'Casos de soporte de Cobalto con prioridad HIGH','origin':'user'},
+                  'sla_breach_rule':{'statement':'Incumplen SLA documentado','origin':'documentation'}}
+        contract={'domain':'cobalto','entity':'support.cases','bindings':{
+            key:{'criterion':copy.deepcopy(value),'binding':{'key':key,'conditions':[]}}
+            for key,value in criteria.items()}}
+        return {'turns':[{'question':'Cuenta casos HIGH que incumplen SLA', 'status':'success','evidence_sufficient':True,
+            'analysis_state':{'scopes':[{'scope_id':'cases','domain':'cobalto','entity':'support.cases','criteria':criteria,
+                'selection_contract':contract}], 'execute_scope_ids':['cases']},
+            'plan':{'steps':[{'step_id':'doc','tool':'rag_search','domain':'cobalto'},
+                {'step_id':'sql','tool':'sql_query','domain':'cobalto','analysis_scope_id':'cases','depends_on':['doc']}]},
+            'executions':[{'step_id':'doc','tool':'rag_search','domain':'cobalto','status':'success','query':'Regla SLA'},
+                {'step_id':'sql','tool':'sql_query','domain':'cobalto','status':'success','count':10}]}]}
+
+    def test_documentary_sql_result_is_one_population_with_conjunctive_criteria(self):
+        ctx=self.sql_documentary_result_context();before=copy.deepcopy(ctx)
+        focus=P['build_recent_successful_focus'](ctx['turns'])
+        self.assertEqual(len(focus['executions']),2)
+        self.assertEqual(len(focus['result_populations']),1)
+        population=focus['result_populations'][0]
+        self.assertEqual(population['criteria_combination'],'all_of')
+        self.assertEqual(set(population['criteria']),{'population','sla_breach_rule'})
+        self.assertIn('HIGH',population['criteria']['population']['statement'])
+        self.assertEqual(population['entity'],'support.cases')
+        self.assertEqual(ctx,before)
+
+    def test_explicit_reference_sends_whole_population_without_alternative_subsets(self):
+        ctx=prepare(self.sql_documentary_result_context())
+        question='¿Y cuántos de ellos están cerrados?'
+        decision=ScopeReview(intent='change_selection',basis='explicit_reference',evidence_quote='de ellos',
+            message='¿HIGH o incumplidos?',options=['HIGH cerrados','Incumplidos cerrados'])
+        client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(return_value=SimpleNamespace(output_parsed=decision))))
+        facts,blocked=review_scope(client,'mock',question,ctx,{'cobalto':{'name':'Cobalto'}})
+        self.assertIsNone(blocked)
+        self.assertEqual(set(facts['referenced_selection']['criteria']),{'population','sla_breach_rule'})
+        self.assertIsNone(facts['message'])
+        self.assertEqual(facts['options'],[])
+
+    def test_separate_monday_and_sql_results_remain_two_populations(self):
+        ctx=self.sql_documentary_result_context();turn=ctx['turns'][0]
+        turn['executions'].append({'step_id':'monday','tool':'monday_search','domain':'cobalto','status':'success',
+                                  'applied_criteria':[{'column':'Prioridad','values':['Alta']}]})
+        focus=P['build_recent_successful_focus'](ctx['turns'])
+        self.assertEqual(len(focus['result_populations']),2)
+        question='¿Cuántos de ellos están cerrados?'
+        decision=ScopeReview(intent='unclear',basis='explicit_reference',evidence_quote='de ellos',
+            message='¿Tareas o casos?',options=['Tareas','Casos'])
+        client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(return_value=SimpleNamespace(output_parsed=decision))))
+        _,blocked=review_scope(client,'mock',question,prepare(ctx),{'cobalto':{'name':'Cobalto'}})
+        self.assertEqual(blocked.status,'clarification_required')
+
+    def test_focus_prefers_executed_contract_over_scope_summary(self):
+        ctx=self.sql_documentary_result_context();turn=ctx['turns'][0]
+        actual={'population':{'statement':'Prioridad HIGH ejecutada','origin':'user'},
+                'sla_breach_rule':{'statement':'Incumplen SLA ejecutado','origin':'documentation'}}
+        turn['executions'][1]['selection_contract']={'entity':'support.cases','bindings':{
+            key:{'criterion':value} for key,value in actual.items()}}
+        turn['analysis_state']['scopes'][0]['criteria']={'population':{'statement':'Resumen incorrecto'}}
+        focus=P['build_recent_successful_focus'](ctx['turns'])
+        self.assertEqual(focus['result_populations'][0]['criteria'],actual)
+
+    def test_documentary_context_only_contains_actual_same_domain_dependencies(self):
+        from backend.app.services.analysis_state_service import build_documentary_context
+        proposed=plan(steps=[
+            {'step_id':'doc','tool':'rag_search','domain':'cobalto','query':'Regla SLA HIGH'},
+            {'step_id':'foreign','tool':'rag_search','domain':'atlas','query':'Facturas'},
+            {'step_id':'unrelated','tool':'rag_search','domain':'cobalto','query':'Otra regla'},
+            {'step_id':'bridge','tool':'sql_query','domain':'cobalto','depends_on':['doc','foreign']},
+            {'step_id':'sql','tool':'sql_query','domain':'cobalto','depends_on':['bridge']},
+        ])
+        focus={'question':'¿Cuándo incumple el SLA?', 'executions':[
+            {'tool':'rag_search','domain':'cobalto','documentary_query':'Comparación estricta del SLA'},
+            {'tool':'rag_search','domain':'atlas','documentary_query':'Facturas'},
+            {'tool':'monday_search','domain':'cobalto','documentary_query':'No es documental'},
+        ]}
+        doc=build_documentary_context(proposed.steps[-1],proposed,focus)
+        self.assertEqual([d['step_id'] for d in doc['pending_dependencies']],['doc'])
+        self.assertEqual(doc['recent_reference']['documentary_queries'],['Comparación estricta del SLA'])
+        self.assertFalse(doc['is_retrieved_evidence'])
+        self.assertNotIn('documentation_evidence',doc)
+
+    def test_state_interpreter_and_reviewer_receive_pending_documentary_context(self):
+        from backend.app.services.analysis_state_service import AnalysisStateService, AnalysisChange, AnalysisStateReview
+        question='Aplica esa regla a los casos de soporte de Cobalto con prioridad HIGH. ¿Cuántos incumplen el SLA documentado?'
+        change=AnalysisChange(mode='new',message=None,execute_scope_ids=['scope'],scopes=[{
+            'scope_id':'scope','domain':'cobalto','entity':'support.cases','changes':[
+                {'action':'set','key':key,'statement':statement,'origin':origin,'evidence_quote':question}
+                for key,statement,origin in [
+                    ('population','Casos de soporte de Cobalto','user'),
+                    ('priority','Prioridad HIGH','user'),
+                    ('sla_violation_rule','Incumplen el SLA documentado','documentation'),
+                ]]}])
+        client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(side_effect=[
+            SimpleNamespace(output_parsed=change),SimpleNamespace(output_parsed=AnalysisStateReview(valid=True,errors=[])),
+        ])))
+        doc={'recent_reference':{'question':'¿Igualar el SLA es incumplir?','documentary_queries':['Regla de incumplimiento del SLA']},
+             'pending_dependencies':[{'step_id':'doc','domain':'cobalto','query':'Regla SLA HIGH'}], 'is_retrieved_evidence':False}
+        ctx={'turns':[],'documentary_context':doc};before=copy.deepcopy(ctx)
+        state=AnalysisStateService(client,'mock').resolve(question,ctx,{'cobalto':{'sql':{'configured':True}}})
+        calls=client.responses.parse.call_args_list
+        self.assertEqual(json.loads(calls[0].kwargs['input'][1]['content'])['documentary_context'],doc)
+        self.assertEqual(json.loads(calls[1].kwargs['input'][1]['content'])['documentary_context'],doc)
+        scope=state['scopes'][0]
+        self.assertEqual(scope['criteria']['sla_violation_rule']['origin'],'documentation')
+        self.assertNotIn('documentation_evidence',scope)
+        self.assertNotIn('8',scope['criteria']['sla_violation_rule']['statement'])
+        self.assertEqual(ctx,before)
+
+    def test_orchestrator_passes_documentary_context_before_tools(self):
+        from backend.app.services.analysis_state_service import build_documentary_context, bind_analysis_criteria
+        question='Aplica esa regla a los casos de soporte de Cobalto con prioridad HIGH.'
+        proposed=plan(steps=[{'step_id':'doc','tool':'rag_search','domain':'cobalto','query':'SLA HIGH'},
+            {'step_id':'sql','tool':'sql_query','domain':'cobalto','user_fragment':question,'depends_on':['doc']}])
+        candidate={'request_mode':'new','scopes':[{'scope_id':'scope','domain':'cobalto','entity':'support.cases','criteria':{
+            'population':{'statement':'Casos de soporte','origin':'user'},
+            'sla_violation_rule':{'statement':'Incumplen SLA documentado','origin':'documentation'}}}], 'execute_scope_ids':['scope']}
+        ctx={'turns':[{'question':'¿Cuándo incumple el SLA?', 'status':'success','evidence_sufficient':True,
+             'executions':[{'step_id':'previous_doc','tool':'rag_search','domain':'cobalto','status':'success','query':'Regla SLA'}]}]}
+        obj=O['OrchestratorService'].__new__(O['OrchestratorService'])
+        obj.analysis_state_service=SimpleNamespace(resolve=Mock(return_value=candidate))
+        extra=load_code('orchestrator_service.py',{'normalize_user_fragment'})
+        from unittest.mock import patch
+        with patch.dict(O,{'build_documentary_context':build_documentary_context,'bind_analysis_criteria':bind_analysis_criteria,
+                           'normalize_user_fragment':extra['normalize_user_fragment']}):
+            result=obj._prepare_sql_steps(question,proposed,ctx,{'cobalto':{'sql':{'configured':True}}})
+        doc=obj.analysis_state_service.resolve.call_args.args[1]['documentary_context']
+        self.assertEqual(doc['pending_dependencies'][0]['step_id'],'doc')
+        self.assertEqual(doc['recent_reference']['documentary_queries'],['Regla SLA'])
+        self.assertIsNone(proposed.steps[1].preparation_error)
+        self.assertEqual(result['execute_scope_ids'],['scope'])
+
+    def test_pending_documentary_query_does_not_replace_retrieved_evidence(self):
+        from backend.app.services.analysis_state_service import bind_analysis_criteria
+        state={'scopes':[{'scope_id':'scope','domain':'cobalto','entity':'support.cases','criteria':{
+            'sla_violation_rule':{'statement':'Incumplen SLA','origin':'documentation'}}}], 'execute_scope_ids':['scope'],
+            'documentary_context':{'pending_dependencies':[{'step_id':'doc','query':'SLA HIGH'}]}}
+        proposed=plan(steps=[{'step_id':'sql','tool':'sql_query','domain':'cobalto','analysis_scope_id':'scope'}])
+        with self.assertRaisesRegex(ValueError,'requiere evidencia documental'):
+            bind_analysis_criteria(proposed,state)
 
     def test_current_question_complete_change_is_autonomous_not_implicit(self):
         question='Volviendo a Monday, ¿cuántas tareas de Cobalto están en curso?'
@@ -467,7 +822,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(empty['applied_criteria'],result['applied_criteria'])
 
     def test_sql_scope_uses_executed_contract(self):
-        binding={'criterion':{'statement':'Prioridad HIGH','origin':'user'},'binding':{'conditions':[]}}
+        binding={'criterion':{'statement':'Prioridad HIGH','origin':'user'},'binding':{'conditions':[{'kind':'column','column':'priority','operator':'eq','values':['HIGH']}]}}
         step={'status':'success','tool':'sql_query','domain':'cobalto','query':'prioridad LOW propuesta',
               'result':{'selection_contract':{'bindings':{'priority':binding}}}}
         text=append_scope('Hay 10.',{'s':step})

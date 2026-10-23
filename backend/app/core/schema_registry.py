@@ -298,9 +298,13 @@ SCHEMA_REGISTRY = {
                     "title": "Título de la solicitud.",
                     "priority": "Prioridad del caso.",
                     "status": (
-                        "Estado actual del caso: OPEN o IN_PROGRESS "
-                        "indican que permanece abierto; CLOSED indica "
-                        "que está cerrado."
+                        "Estado actual del caso. "
+                        "OPEN: registrado y pendiente de iniciar atención. "
+                        "IN_PROGRESS: atención iniciada; corresponde a 'en curso' "
+                        "o 'en atención'. "
+                        "CLOSED: caso cerrado. "
+                        "'Casos abiertos' incluye OPEN e IN_PROGRESS. "
+                        "'Casos en curso' incluye únicamente IN_PROGRESS."
                     ),
                     "created_at": (
                         "Fecha y hora de creación del caso. "

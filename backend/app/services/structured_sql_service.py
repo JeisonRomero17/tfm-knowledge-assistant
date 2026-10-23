@@ -20,6 +20,21 @@ def numbers(text):
         r'(?<!\w)[+-]?\d+(?:[.,]\d+)?(?!\w)', text or '')}
 
 def has_documentary_quote(quote, texts):
+    # Tolerar presentación de citas, nunca paráfrasis ni cambios de contenido.
+    quote = (quote or "").strip()
+    if len(quote) >= 2 and quote.startswith('"') and quote.endswith('"'):
+        try:
+            decoded = json.loads(quote)
+            if isinstance(decoded, str):
+                quote = decoded.strip()
+        except (ValueError, TypeError):
+            pass
+    pairs = {'"': '"', "'": "'", "“": "”", "‘": "’", "«": "»"}
+    while len(quote) >= 2 and quote[0] in pairs and quote[-1] == pairs[quote[0]]:
+        quote = quote[1:-1].strip()
+    # Solo escapes de espacio: no decodificar Unicode ni otros caracteres.
+    for escaped, whitespace in (("\\n", "\n"), ("\\r", "\r"), ("\\t", "\t")):
+        quote = quote.replace(escaped, whitespace)
     normalized_quote = " ".join(quote.split())
     return bool(normalized_quote) and any(
         normalized_quote in " ".join(text.split())

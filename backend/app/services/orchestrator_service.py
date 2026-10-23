@@ -71,6 +71,7 @@ from backend.app.services.analysis_state_service import (
     AnalysisStateService,
     bind_analysis_criteria,
     remember_documentation,
+    build_documentary_context,
 )
 
 from backend.app.services.performance_service import measure_stage
@@ -83,6 +84,17 @@ import logging
 import time
 
 logger = logging.getLogger(__name__)
+
+def public_failed_query(step_result, plan, question):
+    """Descripción pública sin el contexto interno que se adjunta al paso SQL."""
+    planned = next((item for item in plan.steps
+                    if item.step_id == step_result.get("step_id")), None)
+    fragment = getattr(planned, "user_fragment", None)
+    if fragment and fragment in question:
+        return fragment
+    raw = step_result.get("query") or question or "La consulta solicitada a esta fuente"
+    return raw.split("\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:", 1)[0].strip()
+
 
 def normalize_user_fragment(value, question):
     fragment = (value or "").strip()
@@ -219,7 +231,16 @@ class OrchestratorService:
                 self._remember_turn(conversation_id, result)
                 return result
         if plan.status == "ready" and plan.resolved_question:
-            question = plan.resolved_question.strip()
+            if latest_pending(conversation_context):
+                question = plan.resolved_question.strip()
+            else:
+                # Sin aclaración pendiente, la petición literal es la autoridad.
+                # Una paráfrasis del modelo puede omitir criterios heredados y
+                # nunca debe sustituir el texto usado para validar fragmentos.
+                logger.warning(
+                    "[CONTEXT] resolved_question ignorada: no hay aclaración pendiente."
+                )
+                plan.resolved_question = None
 
         if plan.status == "missing_capability":
             result = {
@@ -507,6 +528,10 @@ class OrchestratorService:
                     "turns": [
                         {"analysis_state": local_previous}
                     ] if prior_scopes else [],
+                    "documentary_context": build_documentary_context(
+                        step, plan,
+                        prepare_planner_context(context).get("recent_successful_focus"),
+                    ),
                 }
 
                 candidate = self.analysis_state_service.resolve(
@@ -933,7 +958,7 @@ class OrchestratorService:
                     "tool": tool,
                     "source": tool_labels.get(tool, tool),
                     "domain": step_result.get("domain"),
-                    "query": step_result.get("query"),
+                    "query": public_failed_query(step_result, plan, question),
                     "type": failure.get(
                         "type",
                         "tool_execution_error",

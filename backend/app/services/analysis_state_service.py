@@ -291,6 +291,20 @@ mode=follow_up: continúa el análisis vigente, incluido un cambio de
 criterio. Usa active_analysis como base, no vuelvas al alcance de
 un turno anterior del historial.
 mode=clarify: antecedente o modificación ambiguos. Solicita aclaración.
+mode=follow_up requiere que active_analysis contenga al menos
+un scope vigente. Si active_analysis está vacío o no tiene scopes,
+no existe un análisis SQL que continuar.
+
+El historial documental y documentary_context permiten identificar
+una regla, pero no constituyen un análisis SQL previo.
+
+Si el usuario pide aplicar esa regla a una población identificada
+en la solicitud actual y no existe un análisis SQL vigente, usa
+mode=new. Define la población y los filtros explícitos; registra
+la regla solicitada como origin=documentation sin inventar su valor.
+
+Si faltan datos para identificar la población o la regla y el
+contexto no los resuelve, solicita aclaración.
 
 Determina primero si la solicitud actual necesita un antecedente.
 
@@ -373,6 +387,24 @@ Pedir un listado o nuevos identificadores no cambia los filtros.
 
 Cada criterio inicial requiere evidence_quote: una cita literal
 de la solicitud actual que respalde específicamente ese criterio.
+
+Separa la autorización actual de la regla documental referenciada:
+evidence_quote SIEMPRE procede de current_question, también para
+origin=documentation. El historial y documentary_context identifican
+la regla, pero nunca son una fuente válida para evidence_quote.
+Ejemplo: current_question="Aplica esa regla a los casos de soporte de
+Cobalto con prioridad HIGH. ¿Cuántos incumplen el SLA documentado?"
+define population="Casos de soporte de Cobalto", priority="Prioridad HIGH"
+y sla_rule="Casos que incumplen el SLA documentado".
+Sus citas actuales pueden ser "casos de soporte de Cobalto",
+"con prioridad HIGH" y "¿Cuántos incumplen el SLA documentado?".
+No copies como cita la pregunta documental anterior. No agregues HIGH
+ni incumplimiento a population: deben ser criterios independientes.
+La ausencia de una cita válida en tu propuesta es un error de extracción,
+no una ambigüedad del usuario si la petición actual ya expresa el criterio.
+
+Los mensajes de aclaración son para el usuario: no menciones
+active_analysis, scope_id, evidence_quote ni nombres internos.
 
 Incluye suficiente contexto para identificar la entidad y la
 subconsulta a la que pertenece la condición. No uses palabras
@@ -484,6 +516,101 @@ Para estados nuevos, guarda prioridad, estado y otras restricciones
 modificables en keys separadas de population.
 """
 
+STATE_SYSTEM_PROMPT += """
+CRITERIOS DE SELECCIÓN ATÓMICOS:
+criteria contiene condiciones de pertenencia, nunca instrucciones de salida.
+Contar/listar, columnas solicitadas y ordenación son operaciones, no filtros.
+No crees count_request, list_request, requested_operation, presentation,
+output_columns, result_format u order_by dentro de criteria.
+Un conteo total solo necesita population; no inventes case_id IS NOT NULL
+ni otra condición para representar el acto de contar.
+population identifica la entidad base y el proyecto, sin mezclar prioridad,
+estado o regla SLA. Cada condición modificable se guarda por separado:
+por ejemplo priority=prioridad HIGH, status=estado CLOSED y sla_rule=incumplir
+el objetivo documental. Usa nombres de campos del esquema cuando corresponda.
+Si 'de ellos' conserva HIGH e incumplimiento y añade cerrados, conserva ambos
+criterios anteriores y añade status. No guardes cerrados en una operación.
+Al quitar un filtro, elimina solo su criterio y conserva los demás.
+"""
+STATE_REVIEW_PROMPT += """
+CRITERIOS DE SELECCIÓN ATÓMICOS:
+criteria contiene condiciones de pertenencia, nunca instrucciones de salida.
+Contar/listar, columnas solicitadas y ordenación son operaciones, no filtros.
+No crees count_request, list_request, requested_operation, presentation,
+output_columns, result_format u order_by dentro de criteria.
+Un conteo total solo necesita population; no inventes case_id IS NOT NULL
+ni otra condición para representar el acto de contar.
+population identifica la entidad base y el proyecto, sin mezclar prioridad,
+estado o regla SLA. Cada condición modificable se guarda por separado:
+por ejemplo priority=prioridad HIGH, status=estado CLOSED y sla_rule=incumplir
+el objetivo documental. Usa nombres de campos del esquema cuando corresponda.
+Si 'de ellos' conserva HIGH e incumplimiento y añade cerrados, conserva ambos
+criterios anteriores y añade status. No guardes cerrados en una operación.
+Al quitar un filtro, elimina solo su criterio y conserva los demás.
+"""
+
+STATE_SYSTEM_PROMPT += """
+CONTEXTO DOCUMENTAL Y DEPENDENCIAS PENDIENTES:
+documentary_context.recent_reference identifica el tema documental reciente,
+no acredita valores. pending_dependencies enumera solo búsquedas documentales
+alcanzables por depends_on del paso SQL actual, del mismo dominio o generales.
+Sus queries expresan información por buscar, NO evidencia obtenida.
+
+Si la población y el criterio documental están identificados por la solicitud,
+el referente reciente y las dependencias previstas, no pidas aclaración solo
+porque el umbral o fórmula aún no se recuperaron. Representa ese criterio con
+origin=documentation y una statement semántica sin inventar números ni SQL.
+Por ejemplo, población de casos de soporte + prioridad HIGH + incumplimiento
+del SLA documentado pueden prepararse antes de conocer el SLA objetivo.
+La disponibilidad de valores, fórmula y fechas se valida posteriormente con
+la evidencia de las dependencias ejecutadas y el esquema autorizado.
+
+Una referencia documental no hereda filtros de poblaciones SQL ni de Monday.
+Si hay varias reglas plausibles sin referente claro, conserva la aclaración.
+Una dependencia planificada nunca demuestra que la documentación exista ni
+que alcance para ejecutar SQL; no sustituyas ausencia de evidencia por un valor.
+
+Retomar un tema documental no implica continuar una población SQL previa.
+Si no hay análisis SQL anterior y la solicitud identifica población y dominio,
+prepara mode=new aunque diga "esa regla". El tema puede resolverse mediante
+recent_reference y pending_dependencies; no inventes un ámbito SQL histórico.
+Si el usuario pide eliminar un criterio que ya no existe en los
+criterios vigentes, no emitas remove para esa clave ni lo recrees.
+Conserva la selección actual y ejecuta la operación solicitada.
+En mode=follow_up puedes devolver changes=[] manteniendo el scope_id
+en execute_scope_ids.
+
+Los bindings históricos de selection_contract no demuestran que un
+criterio siga vigente: las claves actuales de criteria determinan
+qué criterios permanecen activos.
+"""
+STATE_REVIEW_PROMPT += """
+CONTEXTO DOCUMENTAL Y DEPENDENCIAS PENDIENTES:
+documentary_context.recent_reference identifica el tema documental reciente,
+no acredita valores. pending_dependencies enumera solo búsquedas documentales
+alcanzables por depends_on del paso SQL actual, del mismo dominio o generales.
+Sus queries expresan información por buscar, NO evidencia obtenida.
+
+Si la población y el criterio documental están identificados por la solicitud,
+el referente reciente y las dependencias previstas, no pidas aclaración solo
+porque el umbral o fórmula aún no se recuperaron. Representa ese criterio con
+origin=documentation y una statement semántica sin inventar números ni SQL.
+Por ejemplo, población de casos de soporte + prioridad HIGH + incumplimiento
+del SLA documentado pueden prepararse antes de conocer el SLA objetivo.
+La disponibilidad de valores, fórmula y fechas se valida posteriormente con
+la evidencia de las dependencias ejecutadas y el esquema autorizado.
+
+Una referencia documental no hereda filtros de poblaciones SQL ni de Monday.
+Si hay varias reglas plausibles sin referente claro, conserva la aclaración.
+Una dependencia planificada nunca demuestra que la documentación exista ni
+que alcance para ejecutar SQL; no sustituyas ausencia de evidencia por un valor.
+
+Retomar un tema documental no implica continuar una población SQL previa.
+Si no hay análisis SQL anterior y la solicitud identifica población y dominio,
+prepara mode=new aunque diga "esa regla". El tema puede resolverse mediante
+recent_reference y pending_dependencies; no inventes un ámbito SQL histórico.
+"""
+
 @measure_stage("state.review")
 def review_analysis_state(
     client,
@@ -493,6 +620,7 @@ def review_analysis_state(
     state,
     capabilities,
     catalog,
+    documentary_context=None,
 ):
     selected = set(state.get("execute_scope_ids", []))
 
@@ -599,6 +727,7 @@ def review_analysis_state(
                             }
                             for domain, project in catalog.items()
                         },
+                        "documentary_context": documentary_context,
                         "candidate_analysis": candidate,
                         "current_question": question,
                     },
@@ -669,9 +798,15 @@ def merge_analysis_change(
     catalog,
 ):
     if change.mode == "clarify":
+        message = change.message or "Indica el análisis que deseas continuar."
+        if re.search(r"\b(active_analysis|scope_id|evidence_quote|documentary_context)\b", message):
+            message = (
+                "No pude identificar con seguridad el conjunto de casos "
+                "al que te refieres. Indica el proyecto y los filtros "
+                "que quieres aplicar."
+            )
         raise ScopeClarificationRequired(
-            change.message
-            or "Indica el análisis que deseas continuar."
+            message
         )
 
     if change.mode == "follow_up" and not previous:
@@ -766,12 +901,29 @@ def merge_analysis_change(
             if operation.action == "remove":
                 if operation.key not in scope["criteria"]:
                     raise ValueError(
-                        "Se intentó eliminar un criterio inexistente."
+                        f"El criterio '{operation.key}' ya no está "
+                        "en los criterios vigentes. Si la solicitud "
+                        "pide quitarlo, omite esa operación remove: "
+                        "el resultado solicitado ya está aplicado. "
+                        "Conserva los demás criterios y execute_scope_ids. "
+                        "Devuelve changes=[] si no hay otros cambios. "
+                        "No vuelvas a añadir el criterio ni cambies "
+                        "de análisis."
                     )
 
                 del scope["criteria"][operation.key]
 
             else:
+                if operation.key.casefold() in {
+                    "count_request", "list_request", "requested_operation",
+                    "presentation", "output_columns", "result_format", "order_by",
+                }:
+                    raise ValueError(
+                        f"{operation.key} es una operación de salida, no un criterio de selección. "
+                        "No la guardes en criteria. Representa las condiciones solicitadas "
+                        "en claves independientes como priority/status; no inventes filtros "
+                        "para justificar un conteo. Conserva la población y reglas aplicables."
+                    )
                 if (
                     not operation.statement
                     or not operation.statement.strip()
@@ -786,6 +938,35 @@ def merge_analysis_change(
                     "evidence_quote": quote,
                 }
 
+    # Conservar únicamente bindings de criterios que siguen
+    # vigentes y cuya definición no cambió.
+    for scope in by_id.values():
+        contract = scope.get("selection_contract")
+
+        if not isinstance(contract, dict):
+            continue
+
+        bindings = contract.get("bindings")
+
+        if not isinstance(bindings, dict):
+            scope.pop("selection_contract", None)
+            continue
+
+        current_criteria = scope.get("criteria", {})
+
+        contract["bindings"] = {
+            key: saved
+            for key, saved in bindings.items()
+            if (
+                key in current_criteria
+                and isinstance(saved, dict)
+                and saved.get("criterion") == {
+                    "statement": current_criteria[key].get("statement"),
+                    "origin": current_criteria[key].get("origin"),
+                }
+            )
+        }
+    
     selected = change.execute_scope_ids
 
     if (
@@ -817,6 +998,10 @@ class AnalysisStateService:
             turns[-1].get("analysis_state")
             if turns
             else None
+        )
+
+        has_active_analysis = bool(
+            previous and previous.get("scopes")
         )
 
         analysis_for_interpreter = None
@@ -873,6 +1058,7 @@ class AnalysisStateService:
                 "content": json.dumps(
                     {
                         "active_analysis": analysis_for_interpreter,
+                        "documentary_context": context.get("documentary_context"),
                         "sql_capabilities": sql_capabilities,
                         "monday_domains": [
                             domain
@@ -925,10 +1111,17 @@ class AnalysisStateService:
                 initial_mode = change.mode
 
             elif change.mode != initial_mode:
-                raise ValueError(
-                    "La corrección cambió el tipo de solicitud "
-                    "sin resolver los criterios."
+                allowed_mode_correction = (
+                    initial_mode == "follow_up"
+                    and change.mode == "new"
+                    and not has_active_analysis
                 )
+
+                if not allowed_mode_correction:
+                    raise ValueError(
+                        "La corrección cambió el tipo de solicitud "
+                        "sin resolver los criterios."
+                    )
 
             print(
                 "[ANALYSIS STATE] Decisión:",
@@ -951,6 +1144,7 @@ class AnalysisStateService:
                     candidate,
                     sql_capabilities,
                     catalog,
+                    context.get("documentary_context"),
                 )
 
                 return candidate
@@ -968,6 +1162,20 @@ class AnalysisStateService:
                     str(exc),
                 )
 
+                mode_repair_instruction = (
+                    "No existe un análisis SQL vigente. "
+                    "Si propusiste mode=follow_up, corrígelo a "
+                    "mode=new definiendo la población y los "
+                    "criterios respaldados por la pregunta actual. "
+                    "Una referencia a documentación previa no "
+                    "equivale a continuar un análisis SQL. "
+                    "No inventes reglas ni umbrales documentales."
+                    if not has_active_analysis
+                    else
+                    "Mantén el mismo mode. "
+                    "No reinicies el análisis vigente."
+                )
+
                 messages.extend([
                     {
                         "role": "assistant",
@@ -978,9 +1186,17 @@ class AnalysisStateService:
                         "content": (
                             "El backend rechazó el cambio:\n"
                             + str(exc)
-                            + "\nCorrige únicamente las operaciones "
-                            "propuestas. Mantén el mismo mode. "
-                            "No reinicies el análisis. "
+                            + "\nLa pregunta ACTUAL autorizada es: "
+                            + json.dumps(question, ensure_ascii=False)
+                            + "\nCada evidence_quote debe ser una subcadena "
+                            "literal de esa pregunta, incluso con "
+                            "origin=documentation. El historial identifica "
+                            "la regla, pero no autoriza citas en este campo. "
+                            "Corrige la extracción de la cita; no cambies "
+                            "a clarify por este error ni inventes umbrales. "
+                            + "\n"
+                            + mode_repair_instruction
+                            + "\nCorrige las operaciones propuestas. "
                             "Si la pregunta solo pide listar o "
                             "mostrar resultados, no modifiques "
                             "los criterios: conserva los scope_id "
@@ -1018,6 +1234,30 @@ def documentary_dependencies(step, steps):
         pending.extend(dependency.depends_on)
 
     return documents
+
+
+def build_documentary_context(step, plan, recent_focus):
+    """Tema de referencia y búsquedas previstas; nunca evidencia ni valores resueltos."""
+    steps = {item.step_id: item for item in plan.steps}
+    dependencies = documentary_dependencies(step, steps)
+    recent = [
+        execution for execution in (recent_focus or {}).get("executions", [])
+        if execution.get("tool") == "rag_search"
+        and execution.get("domain") in {step.domain, None}
+        and execution.get("documentary_query")
+    ]
+    return {
+        "recent_reference": {
+            "question": (recent_focus or {}).get("question"),
+            "documentary_queries": [item["documentary_query"] for item in recent],
+        } if recent else None,
+        "pending_dependencies": [
+            {"step_id": identifier, "domain": steps[identifier].domain,
+             "query": steps[identifier].query}
+            for identifier in dependencies
+        ],
+        "is_retrieved_evidence": False,
+    }
 
 
 def bind_analysis_criteria(plan, state):

@@ -255,6 +255,16 @@ No muestres claves JSON, nombres de contratos, evidence_id, label_id, column_id,
 board_id, operadores internos ni SQL, salvo que el usuario pida esos detalles.
 No afirmes un total completo cuando el resultado esté limitado o truncado.
 No inventes criterios a partir de atributos compartidos por los elementos devueltos.
+
+IDIOMA Y REVISIÓN DE REDACCIÓN:
+- Redacta la respuesta en español.
+- Conserva nombres propios, códigos y citas cuando corresponda.
+- No mezcles idiomas ni alfabetos dentro de palabras de la narración.
+- Antes de devolver answer, revisa que no haya palabras corruptas,
+  fragmentos en otros idiomas ni errores de escritura.
+- Cuando falte un dato documental, responde de forma breve:
+  indica qué dato no está definido en la evidencia recuperada,
+  sin repetir innecesariamente la misma limitación.
 """
 
 class SynthesisService:

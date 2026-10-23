@@ -64,6 +64,23 @@ conteo, listado, agregación, agrupación, ordenación, límites e identificador
 Comprueba también tablas y columnas contra el esquema autorizado.
 
 Las condiciones de población ya fueron revisadas separadamente.
+authorized_criteria representa la selección FINAL, después de aplicar
+las instrucciones de agregar, sustituir o quitar criterios.
+
+Las instrucciones de modificación no son condiciones que deban
+aparecer literalmente en el SQL. Si el usuario pide quitar un filtro
+y ese criterio ya no está en authorized_criteria, su ausencia en el
+SQL es correcta. No exijas encontrar el filtro para poder retirarlo.
+
+Ejemplo:
+current_question="Quita el filtro de prioridad. ¿Cuántos casos hay?"
+authorized_criteria contiene únicamente la población support.cases.
+SELECT COUNT(*) FROM support.cases;
+es correcto: la eliminación ya fue aplicada por el backend.
+
+Si el SQL conserva una restricción eliminada y sin respaldo en los
+criterios finales, recházala. Los criterios restantes siguen siendo
+obligatorios.
 Referencias como ellos o esos se refieren a la población del contrato.
 No reconstruyas antecedentes, no exijas otra población y no decidas
 eliminar filtros por no repetirse en current_question.

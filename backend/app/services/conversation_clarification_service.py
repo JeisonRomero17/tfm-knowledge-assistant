@@ -69,6 +69,8 @@ def public_clarification(pending):
 
 
 def resolve_clarification_reply(question, context, clarification_id=None, option_id=None):
+    # Metadatos locales a esta solicitud: nunca heredar una elección anterior.
+    context.pop("clarification_selection", None)
     pending = latest_pending(context)
     if option_id is not None and not clarification_id:
         raise InvalidClarificationReply("La opción necesita el identificador de su aclaración.")
@@ -87,6 +89,14 @@ def resolve_clarification_reply(question, context, clarification_id=None, option
             "ninguna", "ninguna de las anteriores", "ninguna de esas",
         ):
             selected = "none"
+    if selected is None and pending.get("stage", "choose") == "choose":
+        matches = [
+            str(i)
+            for i, label in enumerate(pending.get("options", []), 1)
+            if question.strip().casefold() == label.strip().casefold()
+        ]
+        if len(matches) == 1:
+            selected = matches[0]
     if selected is None:
         return question, None
     if pending.get("stage", "choose") != "choose":
@@ -109,7 +119,15 @@ def resolve_clarification_reply(question, context, clarification_id=None, option
     # Require exact canonical option IDs: no negative numbers, zero or arbitrary tokens.
     if selected not in {str(i) for i in range(1, len(options) + 1)}:
         raise InvalidClarificationReply("La opción indicada no existe en la aclaración pendiente.")
-    return options[int(selected) - 1], None
+    selected_label = options[int(selected) - 1]
+    context["clarification_selection"] = {
+        "clarification_id": pending["id"],
+        "option_id": selected,
+        "selected_label": selected_label,
+        "original_question": pending["original_question"],
+        "clarification_message": pending["message"],
+    }
+    return selected_label, None
 
 
 CONVERSATION_POLICY = """

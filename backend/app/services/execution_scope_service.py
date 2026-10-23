@@ -36,40 +36,61 @@ def scope_descriptions(step_results):
             contract = data.get("selection_contract")
             if not isinstance(contract, dict):
                 continue  # Free SQL scope is explained by synthesis from executed SQL.
-            for value in contract.get("bindings", {}).values():
-                criterion = value.get("criterion", {})
-                statement = criterion.get("statement")
-                if statement:
-                    origin = criterion.get("origin")
-                    suffix = " (según documentación)" if origin == "documentation" else ""
-                    parts.append(_text(statement).rstrip(".") + suffix)
-                for condition in value.get("binding", {}).get("conditions", []):
-                    if condition.get("kind") != "duration":
-                        continue
+            bindings = contract.get("bindings", {})
+            conditions = [
+                (condition, value.get("criterion", {}))
+                for value in bindings.values()
+                for condition in value.get("binding", {}).get("conditions", [])
+            ]
+            labels = {"priority": "Prioridad", "status": "Estado"}
+            operators = {"eq": "igual a", "ne": "distinto de", "gt": "mayor que",
+                "ge": "mayor o igual que", "lt": "menor que", "le": "menor o igual que",
+                "in": "uno de", "not_in": "ninguno de", "is_null": "sin valor",
+                "not_null": "con valor", "between": "entre"}
+            for condition, criterion in conditions:
+                kind = condition.get("kind")
+                operator = condition.get("operator")
+                values = ", ".join(map(_text, condition.get("values", [])))
+                if kind == "column":
+                    column = _text(condition.get("column", "Campo"))
+                    label = labels.get(column, column)
+                    if operator == "eq":
+                        parts.append(f"{label}: {values}")
+                    else:
+                        parts.append(f"{label}: {operators.get(operator, operator)} {values}".rstrip())
+                elif kind == "duration":
                     duration = condition.get("duration") or {}
                     unit = {"hours": "horas", "minutes": "minutos", "days": "días"}.get(duration.get("unit"), "unidades")
-                    operator = {"gt": "mayor que", "ge": "mayor o igual que", "lt": "menor que", "le": "menor o igual que", "eq": "igual a", "ne": "distinto de"}.get(condition.get("operator"), condition.get("operator"))
-                    values = ", ".join(map(_text, condition.get("values", [])))
                     origin = "objetivo elegido por el usuario" if criterion.get("origin") == "user" else "objetivo documental"
-                    parts.append(f"duración {operator} {values} {unit} ({origin})")
+                    parts.append(f"duración {operators.get(operator, operator)} {values} {unit} ({origin})")
+                    names = {"created_at": "creación", "closed_at": "cierre"}
                     start = _text(duration.get("start_column", "inicio"))
                     end = _text(duration.get("end_column", "fin"))
-                    names = {"created_at": "creación", "closed_at": "cierre"}
                     start, end = names.get(start, start), names.get(end, end)
-                    finished = "/".join(duration.get("finished_values", []))
-                    running = "/".join(duration.get("running_values", []))
+                    allowed = None
+                    for other, _ in conditions:
+                        if (other.get("kind") == "column"
+                            and other.get("column") == duration.get("status_column")
+                            and other.get("operator") in {"eq", "in"}):
+                            values_set = set(map(str, other.get("values", [])))
+                            allowed = values_set if allowed is None else allowed & values_set
+                    finished = [v for v in duration.get("finished_values", []) if allowed is None or str(v) in allowed]
+                    running = [v for v in duration.get("running_values", []) if allowed is None or str(v) in allowed]
                     if finished:
-                        parts.append(f"{finished}: desde {start} hasta {end}")
+                        parts.append(f"{'/'.join(finished)}: desde {start} hasta {end}")
                     if running:
-                        parts.append(f"{running}: desde {start} hasta el momento de la consulta")
-            if not any(
-                value.get("binding", {}).get("conditions")
-                for value in contract.get("bindings", {}).values()
-            ):
+                        parts.append(f"{'/'.join(running)}: desde {start} hasta el momento de la consulta")
+                else:
+                    # No ocultar condiciones desconocidas con una descripción inventada.
+                    statement = criterion.get("statement")
+                    if statement:
+                        parts.append(_text(statement))
+            if not conditions:
                 parts.append("sin filtros adicionales")
             if parts:
                 display_domain = domain[:1].upper() + domain[1:]
-                descriptions.append(f"**Registros de {display_domain}:** " + "; ".join(dict.fromkeys(parts)))
+                details = "\n".join("  - " + item for item in dict.fromkeys(parts))
+                descriptions.append(f"**Registros de {display_domain}:**\n" + details)
     return descriptions
 
 
