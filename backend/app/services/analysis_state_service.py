@@ -621,6 +621,7 @@ def review_analysis_state(
     capabilities,
     catalog,
     documentary_context=None,
+    selection_policy=None,
 ):
     selected = set(state.get("execute_scope_ids", []))
 
@@ -730,6 +731,7 @@ def review_analysis_state(
                         "documentary_context": documentary_context,
                         "candidate_analysis": candidate,
                         "current_question": question,
+                        "selection_policy": selection_policy,
                     },
                     ensure_ascii=False,
                 ),
@@ -985,6 +987,60 @@ def merge_analysis_change(
     }
 
 
+STATE_SYSTEM_PROMPT += """
+
+Si selection_policy.intent=same_selection, el backend ya vinculó esta solicitud
+a una selección SQL concreta del turno actual. Conserva todos sus criterios,
+incluida population, aunque solo describa la entidad o parezca redundante.
+Devuelve mode=follow_up y changes=[]; mantén sus execute_scope_ids. Cambiar
+entre listado y conteo, campos, orden o límite no autoriza eliminar criterios.
+Esta política no se aplica a solicitudes de cambio de filtros sin esa política.
+"""
+
+STATE_REVIEW_PROMPT += """
+
+Cuando selection_policy.intent=same_selection, rechaza cualquier cambio en
+proyecto, entidad, población, criterios o selección de ámbitos. Solo cambia
+la operación de salida. No consideres que un criterio fue conservado si aparece
+en removed, aunque sea descriptivo o parezca redundante con la tabla consultada.
+"""
+
+
+def validate_selection_preservation(previous, candidate, policy, question):
+    """Una operación sobre la misma selección no autoriza cambios de criterios."""
+    if not policy:
+        return
+    scope_id = policy.get("scope_id")
+    target = next((s for s in (previous or {}).get("scopes", [])
+                   if s["scope_id"] == scope_id), None)
+    valid_binding = (
+        policy.get("intent") == "same_selection"
+        and policy.get("question") == question and target
+        and target["domain"] == policy.get("domain")
+        and target["entity"] == policy.get("entity")
+        and (previous or {}).get("execute_scope_ids") == [scope_id]
+    )
+    if not valid_binding:
+        raise ValueError("La política de conservación no corresponde al análisis actual.")
+    def selections(state):
+        return {
+            s["scope_id"]: {key: s[key] for key in ("domain", "entity", "criteria")}
+            for s in state.get("scopes", [])
+        }
+    if (
+        candidate.get("request_mode") != "follow_up"
+        or candidate.get("execute_scope_ids") != [scope_id]
+        or selections(candidate) != selections(previous)
+    ):
+        raise ValueError(
+            "La solicitud conserva la misma selección y solo cambia su presentación. "
+            "No elimines, añadas ni modifiques criterios, incluida population. "
+            "Devuelve mode=follow_up, los mismos execute_scope_ids y changes=[] "
+            "para cada ámbito; no reinicies el análisis. El límite y la ordenación "
+            "pertenecen a la operación SQL, no a los criterios de población."
+        )
+
+
 class AnalysisStateService:
     def __init__(self, client, model):
         self.client = client
@@ -992,6 +1048,7 @@ class AnalysisStateService:
 
     @measure_stage("state.resolve_total")
     def resolve(self, question, context, catalog):
+        selection_policy = context.get("selection_policy")
         turns = context.get("turns", [])
 
         previous = (
@@ -1059,6 +1116,7 @@ class AnalysisStateService:
                     {
                         "active_analysis": analysis_for_interpreter,
                         "documentary_context": context.get("documentary_context"),
+                        "selection_policy": selection_policy,
                         "sql_capabilities": sql_capabilities,
                         "monday_domains": [
                             domain
@@ -1112,9 +1170,10 @@ class AnalysisStateService:
 
             elif change.mode != initial_mode:
                 allowed_mode_correction = (
-                    initial_mode == "follow_up"
-                    and change.mode == "new"
-                    and not has_active_analysis
+                    (initial_mode == "follow_up"
+                     and change.mode == "new" and not has_active_analysis)
+                    or (bool(selection_policy) and has_active_analysis
+                        and initial_mode == "new" and change.mode == "follow_up")
                 )
 
                 if not allowed_mode_correction:
@@ -1136,6 +1195,10 @@ class AnalysisStateService:
                     catalog,
                 )
 
+                validate_selection_preservation(
+                    previous, candidate, selection_policy, question,
+                )
+
                 review_analysis_state(
                     self.client,
                     self.model,
@@ -1145,6 +1208,7 @@ class AnalysisStateService:
                     sql_capabilities,
                     catalog,
                     context.get("documentary_context"),
+                    selection_policy,
                 )
 
                 return candidate

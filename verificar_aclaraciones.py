@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 from backend.app.models.planner_models import QueryPlan, PendingClarificationPlan
 from backend.app.models.api_models import QueryResponse
-from backend.app.models.synthesis_models import SynthesisResult, SynthesisGeneration
+from backend.app.models.synthesis_models import SynthesisResult, SynthesisGeneration, SynthesisSource
 from backend.app.services.conversation_clarification_service import (
     clarification_result, latest_pending, last_analysis, CONVERSATION_POLICY, ScopeClarificationRequired, resolve_clarification_reply, InvalidClarificationReply,
 )
@@ -46,7 +46,7 @@ def load_code(filename, names, extra=None):
                clarification_result=clarification_result, last_analysis=last_analysis, ScopeClarificationRequired=ScopeClarificationRequired, resolve_clarification_reply=resolve_clarification_reply,
                review_scope=review_scope, logger=logging.getLogger('test'), measure_stage=lambda name: lambda f: f,
                schema_snapshot_scope=lambda f:f, append_scope=append_scope,
-               SynthesisResult=SynthesisResult, SynthesisGeneration=SynthesisGeneration)
+               SynthesisResult=SynthesisResult, SynthesisGeneration=SynthesisGeneration, SynthesisSource=SynthesisSource)
     env.update(extra or {})
     exec(compile(module, str(path), 'exec'), env)
     return env
@@ -61,7 +61,8 @@ P = load_code('planner_service.py', {
 if 'MondayMetadataReview' in P:
     P['MondayMetadataReview'].model_rebuild(_types_namespace=P)
 prepare = P['prepare_planner_context']
-O = load_code('orchestrator_service.py', {'OrchestratorService'}, {'prepare_planner_context':prepare})
+E = load_code('synthesis_service.py', {'SynthesisEvidenceError'})['SynthesisEvidenceError']
+O = load_code('orchestrator_service.py', {'OrchestratorService'}, {'prepare_planner_context':prepare, 'SynthesisEvidenceError':E})
 M = load_code('monday_service.py', {'MondayService'}, {
     'normalize_text':lambda s:(s or '').lower(),
     'extract_monday_project_domain': lambda description:description,
@@ -70,6 +71,7 @@ M = load_code('monday_service.py', {'MondayService'}, {
 })
 S = load_code('synthesis_service.py', {'SynthesisService'}, {
     'SYNTHESIS_MODEL':'mock', 'SYNTHESIS_SYSTEM_PROMPT':'mock',
+    'SynthesisEvidenceError':E,
 })
 C = load_code('conversation_context_service.py', {'save_conversation_turn', 'load_conversation_context'}, {'Jsonb':lambda value:value})
 

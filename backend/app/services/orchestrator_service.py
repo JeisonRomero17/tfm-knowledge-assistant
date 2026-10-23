@@ -19,6 +19,7 @@ from backend.app.services.sql_service import (
 
 from backend.app.services.synthesis_service import (
     SynthesisService,
+    SynthesisEvidenceError,
 )
 
 from backend.app.services.plan_validator_service import (
@@ -114,6 +115,16 @@ def normalize_user_fragment(value, question):
     # El contenido interior debe seguir siendo literal.
     if candidate and candidate in question:
         return candidate
+
+    # El Planner puede capitalizar una subpregunta al separarla. Se admite
+    # solo esa diferencia y se restaura el tramo exacto de la pregunta original:
+    # no se introducen palabras, filtros, cambios de acentos ni paráfrasis.
+    if candidate:
+        import re
+        matches = list(re.finditer(re.escape(candidate), question, re.IGNORECASE))
+        original_spans = {match.group(0) for match in matches}
+        if len(original_spans) == 1:
+            return matches[0].group(0)
 
     raise ValueError(
         "Falta un fragmento literal de la solicitud SQL."
@@ -233,6 +244,22 @@ class OrchestratorService:
         if plan.status == "ready" and plan.resolved_question:
             if latest_pending(conversation_context):
                 question = plan.resolved_question.strip()
+                # Tras una aclaración, la pregunta resuelta ya es la base de
+                # ejecución. Si todo el plan es una sola consulta SQL, esa
+                # pregunta completa delimita su fragmento sin adivinar una
+                # partición. No aplicar a planes compuestos ni reemplazar un
+                # fragmento no vacío: deben seguir pasando su validación literal.
+                if len(plan.steps) == 1:
+                    sql_step = plan.steps[0]
+                    if (
+                        sql_step.tool == "sql_query"
+                        and not (sql_step.user_fragment or "").strip()
+                    ):
+                        sql_step.user_fragment = question
+                        logger.warning(
+                            "[CONTEXT] Fragmento SQL ausente: usando la pregunta "
+                            "resuelta de la aclaración para el único paso."
+                        )
             else:
                 # Sin aclaración pendiente, la petición literal es la autoridad.
                 # Una paráfrasis del modelo puede omitir criterios heredados y
@@ -533,6 +560,20 @@ class OrchestratorService:
                         prepare_planner_context(context).get("recent_successful_focus"),
                     ),
                 }
+
+                # Solo una selección SQL inequívoca del turno actual puede
+                # imponer conservación; no extenderla a planes compuestos.
+                policy = context.get("sql_selection_policy") or {}
+                if (
+                    len(plan.steps) == 1 and len(prior_scopes) == 1
+                    and policy.get("intent") == "same_selection"
+                    and policy.get("question") == question
+                    and policy.get("scope_id") == prior_scopes[0]["scope_id"]
+                    and policy.get("domain") == step.domain
+                    and policy.get("entity") == prior_scopes[0]["entity"]
+                    and previous.get("execute_scope_ids") == [policy["scope_id"]]
+                ):
+                    local_context["selection_policy"] = {**policy, "question": fragment}
 
                 candidate = self.analysis_state_service.resolve(
                     fragment,
@@ -970,10 +1011,31 @@ class OrchestratorService:
                     "retryable": failure.get("retryable", False),
                 })
 
-        synthesis = self.synthesis_service.synthesize(
-            question=synthesis_question,
-            step_results=synthesis_steps,
-        )
+        try:
+            synthesis = self.synthesis_service.synthesize(
+                question=synthesis_question,
+                step_results=synthesis_steps,
+            )
+        except SynthesisEvidenceError:
+            logger.warning("[ORCH] Síntesis rechazada tras corregir referencias.")
+            return {
+                "question": question,
+                "plan": plan.model_dump(),
+                "validation": validation,
+                "steps": step_results,
+                "answer": None,
+                "sources": [],
+                "evidence_sufficient": None,
+                "status": "failed",
+                "error": {
+                    "type": "synthesis_validation_error",
+                    "message": (
+                        "No fue posible validar las referencias de la respuesta. "
+                        "Intenta nuevamente."
+                    ),
+                    "details": [],
+                },
+            }
 
         answer = synthesis.answer
         evidence_sufficient = synthesis.evidence_sufficient

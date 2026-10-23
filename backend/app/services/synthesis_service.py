@@ -141,6 +141,9 @@ TRAZABILIDAD DE EVIDENCIA:
   únicamente aquellas necesarias para respaldar la respuesta.
 
 - Nunca inventes evidence_id.
+- Copia literalmente los evidence_id disponibles. step_id identifica una
+  consulta y no es una referencia citable. Los result_summary tampoco
+  tienen evidence_id: respalda sus cantidades con las evidencias de contenido.
 
 SUFICIENCIA DE LA EVIDENCIA:
 
@@ -267,6 +270,10 @@ IDIOMA Y REVISIÓN DE REDACCIÓN:
   sin repetir innecesariamente la misma limitación.
 """
 
+class SynthesisEvidenceError(ValueError):
+    """La síntesis no produjo referencias válidas tras una corrección acotada."""
+
+
 class SynthesisService:
 
     def __init__(self):
@@ -354,11 +361,58 @@ class SynthesisService:
             if evidence_id not in evidence_index
         ]
 
-        if invalid_evidence_ids:
-            raise ValueError(
-                "El modelo devolvió identificadores de evidencia "
-                f"no válidos: {invalid_evidence_ids}"
+        missing_references = bool(
+            evidence_index and generation.evidence_sufficient
+            and not generation.used_evidence_ids
+        )
+        if invalid_evidence_ids or missing_references:
+            print("[SYNTHESIS] Referencias inválidas; un intento de corrección.")
+            correction = json.dumps(
+                {
+                    "invalid_evidence_ids": invalid_evidence_ids,
+                    "allowed_evidence_ids": list(evidence_index),
+                    "missing_references": missing_references,
+                },
+                ensure_ascii=False,
             )
+            try:
+                response = self.client.responses.parse(
+                    model=SYNTHESIS_MODEL,
+                    instructions=SYNTHESIS_SYSTEM_PROMPT,
+                    input=(
+                        user_prompt
+                        + "\n\nCORRECCIÓN DE REFERENCIAS:\n"
+                        + correction
+                        + "\nLa respuesta anterior usó referencias no disponibles. "
+                        "Genera nuevamente la respuesta completa desde la evidencia "
+                        "original. Usa exclusivamente evidence_id de la lista permitida "
+                        "que respalden tus afirmaciones. No uses step_id ni inventes "
+                        "equivalencias. No declares evidencia suficiente si no la hay."
+                    ),
+                    text_format=SynthesisGeneration,
+                )
+                generation = response.output_parsed
+                if not isinstance(generation, SynthesisGeneration):
+                    raise SynthesisEvidenceError("Salida de síntesis no válida.")
+            except Exception as exc:
+                print("[SYNTHESIS] Corrección no disponible:", type(exc).__name__)
+                raise SynthesisEvidenceError(
+                    "No se pudieron validar las referencias de la respuesta."
+                ) from exc
+
+            print("[SYNTHESIS DIAG]", json.dumps({
+                "attempt": 2,
+                "evidence_sufficient": generation.evidence_sufficient,
+                "used_evidence_ids": generation.used_evidence_ids,
+            }, ensure_ascii=False))
+            if (
+                any(eid not in evidence_index for eid in generation.used_evidence_ids)
+                or (evidence_index and generation.evidence_sufficient
+                    and not generation.used_evidence_ids)
+            ):
+                raise SynthesisEvidenceError(
+                    "No se pudieron validar las referencias de la respuesta."
+                )
 
         sources = self._extract_used_sources(
             used_evidence_ids=generation.used_evidence_ids,

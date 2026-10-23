@@ -62,7 +62,7 @@ con el esquema y la evidencia disponibles, sin inventar antecedentes.
 
 SALIDA ESTRUCTURADA PARA CONSULTAS SIMPLES:
 Si existe analysis_scope y se pide un conteo o listado de una sola entidad,
-sin JOIN, GROUP BY, subconsultas, límites solicitados ni expresiones calculadas
+sin JOIN, GROUP BY, subconsultas, OFFSET ni expresiones calculadas
 en la proyección SELECT, usa structured_query.
 Un cálculo de duración usado como filtro WHERE está soportado mediante
 kind=duration y no impide usar la vía estructurada para COUNT(*).
@@ -71,7 +71,12 @@ En esa vía devuelve sql=""; el backend construye el SQL.
 Para otras operaciones conserva structured_query=null y genera SQL como antes.
 
 structured_query.operation es count o list. En count, columns y order_by
-son listas vacías. En list, usa exclusivamente nombres de columnas del esquema.
+son listas vacías y limit=null. En list, usa exclusivamente nombres de columnas del esquema.
+Para un listado con cantidad máxima solicitada, usa limit con ese entero positivo
+(por ejemplo, 'muéstrame 5 de esos casos' requiere limit=5). Si no se pide límite
+en la operación actual, usa limit=null. No heredes límites de listados anteriores
+ni los conviertas en criterios del análisis o filtros WHERE. Un listado limitado
+no reduce la población de un conteo posterior. No omitas el límite solicitado.
 order_by representa orden ascendente; si se requiere otra ordenación usa la vía SQL.
 
 criteria debe incluir un binding independiente para cada key de

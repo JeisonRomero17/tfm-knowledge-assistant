@@ -31,6 +31,14 @@ class SQLStructuredQuery(BaseModel):
     columns: list[str]
     order_by: list[str]
     criteria: list[SQLCriterionBinding]
+    limit: int | None = Field(
+        default=None, gt=0, strict=True,
+        description=(
+            "Cantidad máxima de registros solicitada explícitamente para el "
+            "listado actual. null si no se pide un límite o si operation=count. "
+            "Es presentación, no un criterio de selección heredable."
+        ),
+    )
 
 
 class SQLGenerationResult(BaseModel):
@@ -50,8 +58,9 @@ class SQLGenerationResult(BaseModel):
             "criterio vigente excepto output. Los filtros de duración "
             "documentada están soportados. En esta vía devuelve sql vacío "
             "y tables_used=[]. Usa null si answerable=false o si la operación "
-            "requiere SQL libre: joins, agrupaciones, subconsultas, límites "
-            "o expresiones de salida no soportadas por la estructura."
+            "requiere SQL libre: joins, agrupaciones, subconsultas, paginación "
+            "con OFFSET o expresiones de salida no soportadas por la estructura. "
+            "Los listados simples con LIMIT están soportados mediante limit."
         ),
     )
 

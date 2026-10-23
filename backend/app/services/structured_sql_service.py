@@ -63,6 +63,13 @@ def evidence_texts(scope, dependency_context):
 
 @measure_stage("sql.compile")
 def compile_structured_query(query, scope, schema, dependency_context=None):
+    # Validar también si se recibe una instancia construida sin validación.
+    # El límite modifica únicamente la presentación de esta operación.
+    limit = query.limit
+    if limit is not None and (type(limit) is not int or limit <= 0):
+        raise ValueError('El límite del listado debe ser un entero positivo.')
+    if query.operation == 'count' and limit is not None:
+        raise ValueError('El conteo estructurado no admite límite de listado.')
     if not scope or scope.get('domain') != schema.get('domain'):
         raise ValueError('La vía estructurada requiere un ámbito del dominio actual.')
     table = next((t for t in schema['tables']
@@ -273,6 +280,8 @@ def compile_structured_query(query, scope, schema, dependency_context=None):
         sql += '\nWHERE ' + '\n  AND '.join(f'({p})' for p in all_predicates)
     if query.operation == 'list' and query.order_by:
         sql += '\nORDER BY ' + ', '.join(column(name) for name in query.order_by)
+    if query.operation == 'list' and limit is not None:
+        sql += f'\nLIMIT {limit}'
     sql += ';'
     return {'sql': sql, 'tables': [table['qualified_name']], 'checks': checks,
             'selection_contract': {'version': 1, 'domain': scope['domain'], 'entity': scope['entity'], 'bindings': copy.deepcopy(bindings)}}
