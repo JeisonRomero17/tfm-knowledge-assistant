@@ -3,6 +3,7 @@ import json
 import re
 from decimal import Decimal, InvalidOperation
 from backend.app.services.performance_service import measure_stage
+from backend.app.services.selection_criteria_service import assert_selection_criteria
 
 OPERATORS = {'eq': '=', 'ne': '<>', 'gt': '>', 'ge': '>=', 'lt': '<', 'le': '<='}
 
@@ -63,6 +64,8 @@ def evidence_texts(scope, dependency_context):
 
 @measure_stage("sql.compile")
 def compile_structured_query(query, scope, schema, dependency_context=None):
+    if scope:
+        assert_selection_criteria(scope.get('criteria', {}))
     # Validar también si se recibe una instancia construida sin validación.
     # El límite modifica únicamente la presentación de esta operación.
     limit = query.limit

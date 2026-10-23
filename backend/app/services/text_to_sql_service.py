@@ -11,6 +11,7 @@ from backend.app.services.sql_context_builder import (
     build_sql_context,
 )
 from backend.app.services.performance_service import measure_stage
+from backend.app.services.selection_criteria_service import assert_selection_criteria
 import re
 from decimal import Decimal
 
@@ -96,6 +97,11 @@ En una reparación por claves faltantes, devuelve la lista completa corregida,
 no la misma lista incompleta ni solo las claves nuevas.
 La población base puede tener conditions=[] únicamente en la key population;
 si incluye filtros, represéntalos. No traslades filtros entre fuentes.
+Pedir mostrar un campo solo lo añade a columns: no implica IS NOT NULL.
+Una condición de nulos necesita una petición de filtrado o un criterio vigente
+que la respalde; no la inventes para satisfacer un error de compilación.
+requested_fields y limit no son bindings de selección. Los campos y cantidades
+de salida se toman de current_question, no se heredan como filtros.
 
 Para una condición de columna: kind=column, column=nombre autorizado,
 duration=null; operator pertenece al esquema de salida y values contiene
@@ -306,6 +312,8 @@ def build_sql_request_payload(
             raise ValueError(
                 "El contrato SQL pertenece a otro dominio."
             )
+
+        assert_selection_criteria(scope["criteria"])
 
     return {
         "domain": domain,

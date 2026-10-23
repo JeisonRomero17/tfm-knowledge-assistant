@@ -8,6 +8,9 @@ from pydantic import BaseModel, Field
 import re
 from decimal import Decimal
 from backend.app.services.performance_service import measure_stage
+from backend.app.services.selection_criteria_service import (
+    PRESENTATION_KEYS, normalize_legacy_selection,
+)
 
 def numeric_values(text):
     return {
@@ -521,7 +524,7 @@ CRITERIOS DE SELECCIÓN ATÓMICOS:
 criteria contiene condiciones de pertenencia, nunca instrucciones de salida.
 Contar/listar, columnas solicitadas y ordenación son operaciones, no filtros.
 No crees count_request, list_request, requested_operation, presentation,
-output_columns, result_format u order_by dentro de criteria.
+output_columns, result_format, order_by, requested_fields ni limit dentro de criteria.
 Un conteo total solo necesita population; no inventes case_id IS NOT NULL
 ni otra condición para representar el acto de contar.
 population identifica la entidad base y el proyecto, sin mezclar prioridad,
@@ -537,7 +540,7 @@ CRITERIOS DE SELECCIÓN ATÓMICOS:
 criteria contiene condiciones de pertenencia, nunca instrucciones de salida.
 Contar/listar, columnas solicitadas y ordenación son operaciones, no filtros.
 No crees count_request, list_request, requested_operation, presentation,
-output_columns, result_format u order_by dentro de criteria.
+output_columns, result_format, order_by, requested_fields ni limit dentro de criteria.
 Un conteo total solo necesita population; no inventes case_id IS NOT NULL
 ni otra condición para representar el acto de contar.
 population identifica la entidad base y el proyecto, sin mezclar prioridad,
@@ -916,10 +919,7 @@ def merge_analysis_change(
                 del scope["criteria"][operation.key]
 
             else:
-                if operation.key.casefold() in {
-                    "count_request", "list_request", "requested_operation",
-                    "presentation", "output_columns", "result_format", "order_by",
-                }:
+                if operation.key.strip().casefold() in PRESENTATION_KEYS:
                     raise ValueError(
                         f"{operation.key} es una operación de salida, no un criterio de selección. "
                         "No la guardes en criteria. Representa las condiciones solicitadas "
@@ -1057,6 +1057,11 @@ class AnalysisStateService:
             if turns
             else None
         )
+
+        try:
+            previous = normalize_legacy_selection(previous)
+        except ValueError as exc:
+            raise ScopeClarificationRequired(str(exc)) from exc
 
         has_active_analysis = bool(
             previous and previous.get("scopes")
