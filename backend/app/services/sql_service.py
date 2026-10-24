@@ -92,9 +92,14 @@ class SQLService:
                     ensure_ascii=False,
                 ),
             )
-            compiled = compile_structured_query(
-                structured, scope, schema, dependency_context,
-            )
+            try:
+                compiled = compile_structured_query(
+                    structured, scope, schema, dependency_context,
+                )
+            except ValueError as exc:
+                from backend.app.services.structured_sql_service import SQLCompilationError
+                print("[SQL COMPILE FAILURE]", type(exc).__name__, str(exc))
+                raise SQLCompilationError(str(exc)) from exc
             generation.sql = compiled["sql"]
             generation.tables_used = compiled["tables"]
             generation.explanation = (
@@ -201,6 +206,10 @@ class SQLService:
             )
 
         except Exception as exc:
+            # Un fallo del proveedor no se corrige regenerando SQL o evidencia.
+            from openai import APIError
+            if isinstance(exc, APIError):
+                raise
 
             # Guardamos el error producido por PostgreSQL
             # o por la validación de la primera consulta.

@@ -395,6 +395,10 @@ class SynthesisService:
                 if not isinstance(generation, SynthesisGeneration):
                     raise SynthesisEvidenceError("Salida de síntesis no válida.")
             except Exception as exc:
+                # Un fallo del proveedor no se corrige regenerando SQL o evidencia.
+                from openai import APIError
+                if isinstance(exc, APIError):
+                    raise
                 print("[SYNTHESIS] Corrección no disponible:", type(exc).__name__)
                 raise SynthesisEvidenceError(
                     "No se pudieron validar las referencias de la respuesta."
@@ -1178,6 +1182,20 @@ exclusivamente la evidencia anterior.
                 source.title,
                 source.reference,
             )
+
+            if source.source == "confluence":
+                # Una página puede aportar varios fragmentos usados. La URL
+                # identifica el documento; chunk_id identifica su evidencia.
+                chunk_id = source.metadata.get("chunk_id")
+                fragment_key = (
+                    ("chunk_id", chunk_id)
+                    if isinstance(chunk_id, str) and chunk_id
+                    else ("metadata", json.dumps(
+                        source.metadata, sort_keys=True, ensure_ascii=False,
+                        default=str,
+                    ))
+                )
+                key = (*key, fragment_key)
 
             if key in seen:
                 continue

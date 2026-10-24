@@ -18,7 +18,7 @@ CATALOG={'cobalto':{'sql':{'configured':True}}}
 
 
 def previous():
-    return {'request_mode':'follow_up','execute_scope_ids':['scope'],'scopes':[{
+    return {'population_composition_audit':{'version':1,'scope_ids':['scope']},'request_mode':'follow_up','execute_scope_ids':['scope'],'scopes':[{
         'scope_id':'scope','domain':'cobalto','entity':'support.cases','criteria':{
             'population':{'statement':'Casos con estado OPEN o IN_PROGRESS.','origin':'user','evidence_quote':'casos abiertos'},
             'priority':{'statement':'Prioridad HIGH.','origin':'user','evidence_quote':'prioridad HIGH'}}}]}

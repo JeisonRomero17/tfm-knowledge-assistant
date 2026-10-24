@@ -89,6 +89,26 @@ class AnalysisChange(BaseModel):
 class AnalysisStateReview(BaseModel):
     valid: bool
     errors: list[str]
+    population_composition: Literal["base_only", "requires_normalization", "uncertain"] = Field(
+        default="base_only", description=(
+            "Audita TODAS las population de ámbitos ejecutados, aunque changes=[]. "
+            "base_only si identifican la población base sin copiar filtros modificables; "
+            "requires_normalization si alguna contiene filtros que deben separarse; "
+            "uncertain si no puedes acreditar la composición sin perder restricciones."
+        ),
+    )
+    normalization_preserves_selection: bool = Field(
+        default=True, description=(
+            "true si no hay normalización o si TODAS las restricciones se conservan "
+            "en otras keys, salvo eliminaciones autorizadas por la pregunta actual. "
+            "false si simplificar population pierde alguna condición o no está acreditado."
+        ),
+    )
+    population_issues: list[str] = Field(default_factory=list, description=(
+        "Para cada problema: scope_id, fragmento literal de population, filtros "
+        "duplicados y sus keys, o condiciones sin equivalente que deben conservarse. "
+        "No autoriza borrar condiciones. [] solo si no hay problemas."
+    ))
 
 STATE_REVIEW_PROMPT = """
 Revisa exclusivamente los criterios de selección de las poblaciones SQL.
@@ -625,6 +645,7 @@ def review_analysis_state(
     catalog,
     documentary_context=None,
     selection_policy=None,
+    review_retry_context=None,
 ):
     selected = set(state.get("execute_scope_ids", []))
 
@@ -700,12 +721,47 @@ def review_analysis_state(
             ],
         })
     
-    response = client.responses.parse(
+    review_request = dict(
         model=model,
         input=[
             {
                 "role": "system",
                 "content": STATE_REVIEW_PROMPT,
+            },
+            {
+                "role": "developer",
+                "content": (
+                    "Límite de esta revisión: decide únicamente si la selección "
+                    "de registros es correcta, no si ya representa la salida. "
+                    "La pregunta contiene selección Y operación. Solo exige en "
+                    "criteria los requisitos que cambian QUÉ registros pertenecen. "
+                    "Campos, JOIN para enriquecer, GROUP BY, conteo por categoría, "
+                    "orden, límite y etiquetas de NULL se validan posteriormente "
+                    "sobre el SQL; no deben guardarse como filtros. "
+                    "Ejemplo: todos los casos por agente incluyendo sin agente "
+                    "como Sin asignar: criteria={population: casos del proyecto} "
+                    "es suficiente para la selección y debe aprobarse si no hay "
+                    "otro defecto. Eso no aprueba aún el JOIN ni la agrupación. "
+                    "En cambio, solo casos HIGH por agente exige priority=HIGH; "
+                    "solo casos con agente exige restringir asignación. "
+                    "No omitas filtros reales por describir también una salida. "
+                    "Revisa la INTERSECCIÓN de todas las keys, no population sola. "
+                    "population identifica la entidad base; priority, status y "
+                    "sla_rule acreditan sus propias restricciones. Si existen "
+                    "priority=HIGH y sla_rule=incumplimiento, population='Casos "
+                    "de soporte de Cobalto' NO omite HIGH ni incumplimiento. "
+                    "No pidas añadirlos a population ni cambiar su origin. "
+                    "Si otro criterio es incorrecto, señala solo ese defecto: "
+                    "retirar cobertura redundante status_scope no requiere "
+                    "reescribir population para incluir filtros. "
+                    "Si review_retry_context indica candidato sin cambios, "
+                    "reconsidera el rechazo anterior: no lo trates como evidencia "
+                    "ni orden de repetirlo. Si exigía presentación como filtro, "
+                    "corrige la revisión; si falta un filtro real, conserva el "
+                    "rechazo con el fragmento literal que lo exige. "
+                    "valid=true exige que no haya defectos de selección; no "
+                    "significa que la operación SQL ya haya sido verificada."
+                ),
             },
             {
                 "role": "user",
@@ -733,8 +789,13 @@ def review_analysis_state(
                         },
                         "documentary_context": documentary_context,
                         "candidate_analysis": candidate,
+                        "candidate_population_targets": {
+                            item["scope_id"]: item.get("criteria", {}).get("population", {}).get("statement", "")
+                            for item in candidate.get("scopes", [])
+                        },
                         "current_question": question,
                         "selection_policy": selection_policy,
+                        "review_retry_context": review_retry_context,
                     },
                     ensure_ascii=False,
                 ),
@@ -743,26 +804,106 @@ def review_analysis_state(
         text_format=AnalysisStateReview,
     )
 
-    review = response.output_parsed
 
-    if review is None:
-        raise ValueError(
-            "No fue posible revisar el alcance SQL del análisis."
-        )
+    targets = {
+        scope["scope_id"]: scope.get("criteria", {}).get("population", {}).get("statement", "")
+        for scope in candidate.get("scopes", [])
+        if scope.get("scope_id") in selected
+    }
+    old_targets = {
+        scope["scope_id"]: scope.get("criteria", {}).get("population", {}).get("statement", "")
+        for scope in (previous_view or {}).get("scopes", [])
+    }
+    for review_attempt in range(2):
+        response = client.responses.parse(**review_request)
+        review = response.output_parsed
+        if review is None:
+            raise ValueError("No fue posible revisar el alcance SQL del análisis.")
 
-    print(
-        "[ANALYSIS STATE] Revisión:",
-        review.model_dump_json(),
-    )
-
-    if not review.valid or review.errors:
-        raise ValueError(
-            "Revisión del alcance SQL: "
-            + (
-                "; ".join(review.errors)
-                or "Alcance no validado."
+        print("[ANALYSIS STATE] Revisión:", review.model_dump_json())
+        binding_errors = []
+        if review.population_composition == "requires_normalization":
+            if not review.population_issues:
+                binding_errors.append("Falta un diagnóstico ligado a population del candidato.")
+            for issue in review.population_issues:
+                matches = [
+                    scope_id for scope_id, statement in targets.items()
+                    if statement and statement in issue and re.search(
+                        r"\bscope_id\s*[:=]\s*['\"]?" + re.escape(scope_id)
+                        + r"['\"]?(?=\s*[;,]|$)", issue,
+                    )
+                ]
+                if len(matches) != 1:
+                    binding_errors.append(
+                        "El diagnóstico no cita scope_id y population literal del candidato actual."
+                    )
+                    continue
+                for scope_id in matches:
+                    old = old_targets.get(scope_id)
+                    if (old and old != targets[scope_id]
+                            and old not in targets[scope_id] and old in issue):
+                        binding_errors.append(
+                            "El diagnóstico cita population histórica como si fuera la candidata."
+                        )
+        if not binding_errors:
+            break
+        print("[ANALYSIS STATE] Auditoría desactualizada; corrección de revisión:",
+              json.dumps(binding_errors, ensure_ascii=False))
+        if review_attempt == 1:
+            error = ValueError(
+                "La auditoría de population no quedó vinculada al candidato actual; "
+                "no se autoriza la selección."
             )
+            error.review_binding_failed = True
+            raise error
+        review_request["input"] = [
+            *review_request["input"],
+            {"role": "assistant", "content": review.model_dump_json()},
+            {"role": "developer", "content": (
+                "CORRECCIÓN ACOTADA DE LA REVISIÓN, NO DEL ESTADO. "
+                "El diagnóstico no está vinculado al candidato actual. Revisa "
+                "nuevamente el MISMO candidate_analysis y devuelve la auditoría "
+                "completa. No repitas el rechazo anterior como evidencia ni "
+                "diagnostiques previous_analysis como si fuera el candidato. "
+                "En population_issues de requires_normalization incluye scope_id "
+                "y la statement COMPLETA y LITERAL de population del candidato "
+                "actual. No cites la population anterior ni su redacción como "
+                "defecto del candidato. Si el candidato ya es base_only, "
+                "corrige la clasificación; si tiene un defecto real, conserva "
+                "el rechazo con evidencia del candidato. No apruebes por defecto."
+            )},
+            {"role": "user", "content": json.dumps({
+                "candidate_analysis": candidate,
+                "candidate_population_targets": targets,
+                "binding_errors": binding_errors,
+            }, ensure_ascii=False)},
+        ]
+
+    errors = list(review.errors)
+    if review.population_composition != "base_only":
+        errors.append(
+            "La composición de population requiere revisión: "
+            + review.population_composition + ". "
+            + "; ".join(review.population_issues)
+            + " Normaliza la población y conserva cada restricción en su key "
+            "con su origin y evidencia; no elimines filtros sin autorización."
         )
+    elif review.population_issues:
+        errors.append(
+            "Auditoría de population contradictoria: declara base_only pero "
+            "informa restricciones pendientes. Corrige la auditoría."
+        )
+    if not review.normalization_preserves_selection:
+        errors.append("No se acreditó la conservación de las restricciones al normalizar population.")
+    if not review.valid or errors:
+        error = ValueError(
+            "Revisión del alcance SQL: "
+            + ("; ".join(errors) or "Alcance no validado.")
+        )
+        error.requires_population_normalization = (
+            review.population_composition == "requires_normalization"
+        )
+        raise error
 
 def normalize_evidence_quote(value, question):
     quote = value.strip()
@@ -1179,6 +1320,9 @@ class AnalysisStateService:
         })
 
         initial_mode = None
+        rejected_review_candidate = None
+        rejected_review_error = None
+        normalization_required = False
 
         for attempt in range(2):
             response = self.client.responses.parse(
@@ -1217,6 +1361,8 @@ class AnalysisStateService:
                 change.model_dump_json(),
             )
                 
+            candidate = None
+            review_started = False
             try:
                 candidate = merge_analysis_change(
                     previous,
@@ -1225,11 +1371,44 @@ class AnalysisStateService:
                     catalog,
                 )
 
-                preserved_selection = validate_selection_preservation(
-                    previous, candidate, selection_policy, question,
-                )
+                normalization_only = False
+                try:
+                    preserved_selection = validate_selection_preservation(
+                        previous, candidate, selection_policy, question,
+                    )
+                except ValueError:
+                    # Solo tras un diagnóstico tipado de duplicación: permitir
+                    # proponer cambios de population para revisión semántica.
+                    # El resto de criterios debe conservarse EXACTAMENTE.
+                    if not normalization_required or not previous:
+                        raise
+                    comparison = copy.deepcopy(candidate)
+                    old_scopes = {item["scope_id"]: item
+                                  for item in previous.get("scopes", [])}
+                    for item in comparison.get("scopes", []):
+                        old_scope = old_scopes.get(item["scope_id"], {})
+                        old_population = old_scope.get("criteria", {}).get("population")
+                        if old_population is not None and "population" in item.get("criteria", {}):
+                            item["criteria"]["population"] = copy.deepcopy(old_population)
+                    preserved_selection = validate_selection_preservation(
+                        previous, comparison, selection_policy, question,
+                    )
+                    if not preserved_selection:
+                        raise
+                    normalization_only = True
 
-                if preserved_selection:
+                # La igualdad de criterios no acredita su composición histórica.
+                # Solo reutilizar la auditoría si todos los ámbitos seleccionados
+                # ya pasaron esta versión de revisión con esos mismos criterios.
+                audited = (previous or {}).get("population_composition_audit", {})
+                audit_reusable = (
+                    isinstance(audited, dict)
+                    and audited.get("version") == 1
+                    and set(candidate.get("execute_scope_ids", [])).issubset(
+                        set(audited.get("scope_ids", []))
+                    )
+                )
+                if preserved_selection and audit_reusable and not normalization_only:
                     # La igualdad exacta ya acredita el estado. No pedir a un
                     # revisor semántico que reinterprete columnas/límite como
                     # filtros. La operación SQL se valida después de compilarla.
@@ -1238,6 +1417,13 @@ class AnalysisStateService:
                         "method": "exact_selection_preservation",
                     }))
                 else:
+                    review_started = True
+                    retry_context = (
+                        {"candidate_unchanged": True,
+                         "previous_rejection": rejected_review_error}
+                        if rejected_review_candidate is not None
+                        and candidate == rejected_review_candidate else None
+                    )
                     review_analysis_state(
                         self.client,
                         self.model,
@@ -1248,11 +1434,26 @@ class AnalysisStateService:
                         catalog,
                         context.get("documentary_context"),
                         selection_policy,
+                        review_retry_context=retry_context,
                     )
 
+                candidate["population_composition_audit"] = {
+                    "version": 1,
+                    "scope_ids": list(candidate.get("execute_scope_ids", [])),
+                }
                 return candidate
 
             except ValueError as exc:
+                if getattr(exc, "review_binding_failed", False):
+                    # Un revisor que insiste en otro estado no debe mandar
+                    # nuevas órdenes al intérprete ni consumir cambios de filtros.
+                    raise
+                if review_started and candidate is not None:
+                    rejected_review_candidate = copy.deepcopy(candidate)
+                    rejected_review_error = str(exc)
+                    normalization_required = bool(
+                        getattr(exc, "requires_population_normalization", False)
+                    )
                 if (
                     change.mode == "clarify"
                     or attempt == 1
@@ -1300,6 +1501,12 @@ class AnalysisStateService:
                             + "\n"
                             + mode_repair_instruction
                             + "\nCorrige las operaciones propuestas. "
+                            "Evalúa el rechazo contra el conjunto de criterios: "
+                            "si exigió copiar a population una condición ya "
+                            "presente en otra key, no sigas esa redistribución. "
+                            "Conserva population base y los filtros separados; "
+                            "corrige los demás defectos reales y permite que "
+                            "el revisor vuelva a comprobar el conjunto. "
                             "Si la pregunta solo pide listar o "
                             "mostrar resultados, no modifiques "
                             "los criterios: conserva los scope_id "
@@ -1588,3 +1795,116 @@ def remember_documentation(result):
             )
 
     result["analysis_state"] = state
+
+
+_OUTPUT_VS_MEMBERSHIP_RULE = """
+Una agrupación describe cómo resumir registros, no cuáles registros pertenecen.
+Esta regla se aplica al SIGNIFICADO, con independencia del nombre de la key.
+No guardes 'agrupados por agente, incluyendo sin agente como Sin asignar' como
+agent_assignment ni con otro nombre: no excluye casos, solo define salida.
+Agrupar, contar por categoría y etiquetar NULL no son criterios de pertenencia.
+Por contraste, 'solo casos con agente asignado' sí restringe la población y
+puede ser un criterio legítimo. 'Incluir asignados y sin asignar' no exige ese filtro.
+"""
+_SLA_COVERAGE_RULE = """
+Distingue una restricción por estado de la cobertura del cálculo documentado.
+'Incluye tanto abiertos como cerrados' al evaluar SLA no restringe la población
+si abarca todos los estados aplicables: conserva las ramas abiertas y cerradas
+en la regla SLA, sin crear un criterio independiente status_scope ni otra key
+que solo repita esa cobertura. No agregues WHERE ni IS NOT NULL para justificarla.
+No omitas priority ni sla_rule: sí seleccionan qué casos cumplen.
+Si una key histórica solo describe esa inclusión completa y la solicitud actual
+la confirma, retírala con remove y conserva la regla SLA. No retires un filtro
+real heredado ni una restricción explícita como 'solo cerrados', 'solo abiertos'
+o 'excluye CLOSED': debe mantener su propio criterio.
+Un criterio de inclusión que realmente limite la población requiere condiciones
+reales respaldadas. No asumas que estados desconocidos están cubiertos por la
+documentación ni inventes una regla temporal para ellos.
+"""
+STATE_SYSTEM_PROMPT += _SLA_COVERAGE_RULE
+STATE_REVIEW_PROMPT += _SLA_COVERAGE_RULE
+
+STATE_SYSTEM_PROMPT += _OUTPUT_VS_MEMBERSHIP_RULE
+STATE_REVIEW_PROMPT += _OUTPUT_VS_MEMBERSHIP_RULE + """
+Rechaza criterios que solo describan agrupaciones o etiquetas, aunque tengan cita
+literal y una key que parezca un filtro. Indica cuáles deben omitirse completos,
+conservando population y los filtros reales; no los sustituyas por NOT NULL.
+"""
+
+
+_CRITERIA_COMPOSITION_RULE = """
+COMPOSICIÓN NORMALIZADA Y ESTADO HISTÓRICO:
+population identifica la entidad/población base. Cada filtro modificable se
+guarda por separado, por ejemplo priority, status y sla_rule. Evalúa su
+INTERSECCIÓN: no exijas que population repita restricciones de las otras keys.
+Ejemplo válido: population='Casos de soporte de Cobalto', priority='HIGH',
+sla_rule='Incumplen el SLA documentado'. No falta ninguna de esas restricciones.
+Si también existe status_scope que solo dice incluir abiertos y cerrados,
+corrige esa cobertura redundante sin trasladar HIGH ni el SLA a population.
+No conviertas una regla documental en una restricción origin=user por copiarla.
+
+Si population histórica mezcla entidad y filtros, propón normalizarla mediante
+set con una descripción base respaldada por current_question y conserva cada
+restricción en su key independiente con su origin y evidencia originales.
+Solo puede simplificarse si TODAS las restricciones retiradas de esa descripción
+siguen representadas en otras keys o si la solicitud actual autoriza quitarlas.
+Si alguna condición no tiene equivalente, consérvala como criterio separado con
+su procedencia verificable; no la descartes ni inventes una condición equivalente.
+No sustituyas un estado ambiguo por toda la tabla. Si no puedes acreditar
+equivalencia y conservación de la selección, rechaza la simplificación.
+Una petición de quitar priority o sla_rule debe quitar la restricción completa,
+incluida cualquier duplicación histórica acreditada en population, conservando
+la entidad y los otros filtros. No mantengas filtros ocultos en texto residual.
+La normalización no autoriza cambiar entidad, dominio, umbral ni otras reglas.
+"""
+STATE_SYSTEM_PROMPT += _CRITERIA_COMPOSITION_RULE
+STATE_REVIEW_PROMPT += _CRITERIA_COMPOSITION_RULE
+
+
+_POPULATION_AUDIT_RULE = """
+AUDITORÍA OBLIGATORIA DE COMPOSICIÓN:
+Además de valid/errors, devuelve population_composition, population_issues
+y normalization_preserves_selection. Este último es true solo si no hay
+normalización o si se acredita que conserva todas las restricciones, salvo
+eliminaciones autorizadas en current_question.
+Audita el texto de TODAS las population seleccionadas, incluidas las heredadas,
+aunque changes=[] y la pregunta repita el análisis. Mantener un estado previo
+no demuestra que esté normalizado. valid=true NO sustituye esta auditoría.
+population='Casos de soporte de Cobalto con prioridad HIGH que han incumplido
+su SLA' NO es base_only: requires_normalization. Cita ese fragmento e identifica
+priority y sla_rule como sus equivalentes. Si solo cambia cobertura redundante,
+no añadas estas restricciones a population.
+Si no puedes acreditar equivalencia o conservar una condición histórica sin
+equivalente, population_composition=uncertain: no apruebes su desaparición.
+Al corregir, debes proponer set de population base y conservar/extractar todas
+las condiciones independientes con su procedencia. No repitas changes=[] ante
+un diagnóstico de requires_normalization mientras siga la misma mezcla.
+Para varios ámbitos, base_only exige que TODOS estén normalizados.
+"""
+STATE_REVIEW_PROMPT += _POPULATION_AUDIT_RULE
+STATE_SYSTEM_PROMPT += """
+El revisor auditará explícitamente la composición histórica de population.
+Un diagnóstico requires_normalization exige proponer una corrección de esa
+mezcla, incluso si el primer intento conservaba changes=[].
+Conserva TODAS las restricciones no eliminadas por current_question en sus
+keys independientes, manteniendo origin y evidencia. No devuelvas los campos
+del revisor: tu salida sigue siendo AnalysisChange con las operaciones propuestas.
+"""
+
+
+
+STATE_REVIEW_PROMPT += """
+VINCULACIÓN LITERAL DEL DIAGNÓSTICO DE COMPOSICIÓN:
+candidate_population_targets enumera el texto autoritativo de cada population
+que estás auditando. En cada diagnóstico usa scope_id=<id>; population=<statement
+literal completa>; motivo=<defecto actual>, con un solo ámbito por diagnóstico.
+previous_analysis y selection_changes explican el cambio;
+no son el objeto de population_composition ni de population_issues.
+Para requires_normalization, cada population_issues debe incluir scope_id y
+la statement COMPLETA y LITERAL de la population del candidato. No cites la
+population antigua como si siguiera vigente. Si se corrigió a una descripción
+base, evalúa esa nueva descripción y las restricciones independientes.
+La comparación con el pasado sirve para normalization_preserves_selection,
+no para trasladar al presente un defecto histórico ya corregido.
+No cambies los filtros ni el candidato durante la corrección de revisión.
+"""

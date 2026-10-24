@@ -5,6 +5,10 @@ from decimal import Decimal, InvalidOperation
 from backend.app.services.performance_service import measure_stage
 from backend.app.services.selection_criteria_service import assert_selection_criteria
 
+class SQLCompilationError(ValueError):
+    """Fallo de compilación; mensaje detallado solo para reparación y diagnóstico."""
+
+
 OPERATORS = {'eq': '=', 'ne': '<>', 'gt': '>', 'ge': '>=', 'lt': '<', 'le': '<='}
 
 

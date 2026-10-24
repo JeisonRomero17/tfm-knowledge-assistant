@@ -33,15 +33,14 @@ def query(
         payload.question,
     )
 
+    conversation_id = payload.conversation_id or str(uuid4())
+
     try:
         orchestrator = request.app.state.orchestrator
 
         logger.warning(
             "[API] Iniciando Orchestrator..."
         )
-
-        # Reutilizar la conversación o generar un identificador nuevo.
-        conversation_id = payload.conversation_id or str(uuid4())
 
         # Enviar la pregunta y la conversación al orquestador.
         result = orchestrator.ask(
@@ -70,7 +69,17 @@ def query(
 
     except InvalidClarificationReply as exc:
         raise HTTPException(status_code=409, detail=str(exc))
-    except Exception:
+    except Exception as exc:
+        from backend.app.services.openai_error_service import classify_openai_error
+        provider_error = classify_openai_error(exc)
+        if provider_error is not None:
+            logger.warning("[API] Fallo OpenAI: code=%s status=%s",
+                           provider_error["code"], provider_error["status_code"])
+            return QueryResponse.model_validate({
+                "question": payload.question.strip(), "status": "failed",
+                "answer": None, "sources": [], "evidence_sufficient": None,
+                "error": provider_error, "conversation_id": conversation_id,
+            })
         logger.exception(
             "[API] Error procesando consulta."
         )

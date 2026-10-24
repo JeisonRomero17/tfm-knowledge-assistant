@@ -441,7 +441,9 @@ class Tests(unittest.TestCase):
         state=AnalysisStateService(client,'mock').resolve(question,ctx,{'cobalto':{'sql':{'configured':True}}})
         calls=client.responses.parse.call_args_list
         self.assertEqual(json.loads(calls[0].kwargs['input'][1]['content'])['documentary_context'],doc)
-        self.assertEqual(json.loads(calls[1].kwargs['input'][1]['content'])['documentary_context'],doc)
+        review_payload = next(message['content'] for message in calls[1].kwargs['input']
+                              if message['role'] == 'user')
+        self.assertEqual(json.loads(review_payload)['documentary_context'],doc)
         scope=state['scopes'][0]
         self.assertEqual(scope['criteria']['sla_violation_rule']['origin'],'documentation')
         self.assertNotIn('documentation_evidence',scope)

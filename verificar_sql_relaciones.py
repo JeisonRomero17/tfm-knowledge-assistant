@@ -37,7 +37,7 @@ class RelatedSQLTests(unittest.TestCase):
     def test_generation_and_repair_messages_allow_correct_representation(self):
         g=gm.TextToSQLService.__new__(gm.TextToSQLService);g.model='mock'
         g.client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(return_value=SimpleNamespace(output_parsed=good()))))
-        with patch.object(gm,'build_sql_context',return_value='fixture'):
+        with patch.object(gm,'plan_requested_output',return_value=None), patch.object(gm,'build_sql_context',return_value='fixture'), patch.object(gm,'get_domain_schema',return_value=RS):
             g.generate(QUESTION,'cobalto')
             initial=json.dumps(g.client.responses.parse.call_args.kwargs['input'],ensure_ascii=False)
             for text in ['tablas físicas','structured_query=null','LEFT JOIN','No retires un campo']:self.assertIn(text,initial)

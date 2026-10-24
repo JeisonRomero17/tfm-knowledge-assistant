@@ -218,6 +218,26 @@ class OrchestratorService:
             plan.model_dump_json(),
         )
 
+        if plan.status == "ready":
+            try:
+                plan = self._normalize_plan_identity(plan)
+            except ValueError as exc:
+                result = {
+                    "question": original_user_question,
+                    "resolved_question": question,
+                    "status": "failed", "answer": None,
+                    "sources": [], "evidence_sufficient": None,
+                    "plan": plan.model_dump(), "steps": {},
+                    "error": {
+                        "type": "plan_validation_error",
+                        "message": str(exc), "retryable": False,
+                    },
+                    "analysis_state": last_analysis(conversation_context),
+                    "pending_clarification": None,
+                }
+                self._remember_turn(conversation_id, result)
+                return result
+
         if plan.status == "clarification_required":
             result = clarification_result(
                 original_user_question, plan, conversation_context,
@@ -493,6 +513,44 @@ class OrchestratorService:
         )
 
         return result
+
+    @staticmethod
+    def _normalize_plan_identity(plan):
+        """Normalizar solo repeticiones exactas; no adivinar dependencias/IDs."""
+        normalized = plan.model_copy(deep=True)
+        unique = {}
+        steps = []
+        for step in normalized.steps:
+            if not step.step_id.strip():
+                raise ValueError("El plan contiene un identificador de paso vacío.")
+            snapshot = step.model_dump(mode="json")
+            if step.step_id in unique:
+                if snapshot != unique[step.step_id]:
+                    raise ValueError(
+                        "El plan contiene pasos distintos con el mismo identificador. "
+                        "No se preparó ni ejecutó ninguna consulta."
+                    )
+                continue
+            unique[step.step_id] = snapshot
+            steps.append(step)
+        seen = set()
+        for step in steps:
+            if any(dependency not in seen for dependency in step.depends_on):
+                raise ValueError(
+                    "El plan contiene dependencias ausentes, circulares o fuera de orden. "
+                    "No se preparó ni ejecutó ninguna consulta."
+                )
+            seen.add(step.step_id)
+        normalized.steps = steps
+        if len(steps) == len(plan.steps):
+            # Mantener el flujo existente de preparación para planes sin copias.
+            return plan
+        if len(steps) != len(plan.steps):
+            logger.warning(
+                "[PLAN] Copias exactas eliminadas antes de preparar: %s",
+                len(plan.steps) - len(steps),
+            )
+        return normalized
 
     @measure_stage("state.prepare_total")
     def _prepare_sql_steps(
@@ -968,6 +1026,10 @@ class OrchestratorService:
             }
 
             reason_labels = {
+                "sql_compilation_error": (
+                    "No se pudo compilar una consulta que conserve todos los "
+                    "criterios y su respaldo documental."
+                ),
                 "timeout": (
                     "Se agotó el tiempo de espera."
                 ),
@@ -1308,6 +1370,21 @@ class OrchestratorService:
         Convierte excepciones internas en errores controlados
         que posteriormente podrán exponerse mediante la API.
         """
+
+        from backend.app.services.structured_sql_service import SQLCompilationError
+        if isinstance(error, SQLCompilationError):
+            return {
+                "type": "sql_compilation_error",
+                "message": "No se pudo compilar una consulta que conserve todos los criterios y su respaldo documental.",
+                "retryable": False,
+                "service": "postgresql",
+                "status_code": None,
+            }
+
+        from backend.app.services.openai_error_service import classify_openai_error
+        provider_error = classify_openai_error(error)
+        if provider_error is not None:
+            return provider_error
 
         # ====================================================
         # 1. Errores externos de Monday
