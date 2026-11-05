@@ -1,11 +1,14 @@
-# Arranque para probar desde el frontend: versión vigente referencia_r5
+# Arranque para probar desde el frontend: versión vigente referencia_r6
 
 Actualizado: 2026-11-05. Rama `integracion/revision-18`.
-- **Esta versión está validada por `POST /api/query`:** E6 en `../validacion_http/salida/`, y C5a y C5b en
-  `../validacion_http/salida_h2h3/`.
-- **Siguiente paso:** una comprobación breve de la interfaz con esta versión.
-- **Historial:** la ejecución 1 de la prueba manual se hizo con `referencia_r4` y la versión anterior de estas
-  instrucciones (commit `6aff630`); falló y se conserva en `ejecucion_1_fallida/`.
+- **`referencia_r6`** = `referencia_r5` más la corrección única de fragmentos SQL del planificador
+  (`../fragmentos_planificador/`).
+  - Con r5 se aprobaron por `POST /api/query` E6 (`../validacion_http/salida/`) y C5a/C5b (`salida_h2h3/`).
+  - La validación HTTP del seguimiento con r6 está preparada, pero no ejecutada (`../validacion_http/PREPARACION_SEGUIMIENTO_R6.md`).
+- **Siguiente paso:** una comprobación breve de la interfaz con esta versión, coordinada contigo.
+- **Historial:**
+  - ejecución 1 de la prueba manual: `referencia_r4` (commit `6aff630`), fallida, en `ejecucion_1_fallida/`;
+  - ejecución 2: `referencia_r5` (commit `ef3c529`); seguimiento fallido, en `ejecucion_2/`.
 
 ## 1. Comprobación antes de arrancar (gratuita)
 
@@ -13,14 +16,14 @@ Actualizado: 2026-11-05. Rama `integracion/revision-18`.
 
 | Comprobación | Exige |
 |---|---|
-| `backend/app/**/*.py` y `backend/main.py` | Idénticos a `../referencia_r5/indice.json`: 78 ficheros, huella `d3a74cee…` |
-| Variables de modelo del proceso | Las 8 de `referencia_r5` (tabla 2) |
+| `backend/app/**/*.py` y `backend/main.py` | Idénticos a `../referencia_r6/indice.json`: 78 ficheros, huella `924d305c…` |
+| Variables de modelo del proceso | Las 8 de `referencia_r6` (tabla 2) |
 | `llm_config.request_options` en cada etapa | `gpt-6.1-sol`, con esfuerzo `medium` |
 | Opcional, `--salud URL` | `GET /api/health`: `{"status": "ok"}` |
 
 - Si algo no coincide, termina con «NO ARRANCAR».
-- Comprobado el 2026-11-05: sin las variables se niega; con ellas responde «OK: código de referencia_r5 y modelos
-  validados por POST /api/query».
+- Comprobado el 2026-11-05: sin las variables se niega; con ellas responde «OK: código de referencia_r6 y modelos
+  validados».
 
 ## 2. Configuración
 
@@ -53,10 +56,10 @@ $env:SQL_GENERATION_MODEL="gpt-6.1-sol"; $env:SQL_GENERATION_EFFORT="medium"
 $env:SYNTHESIS_MODEL="gpt-6.1-sol"; $env:SYNTHESIS_EFFORT="medium"
 $env:PYTHONUTF8="1"; $env:PYTHONUNBUFFERED="1"
 ..\.venv\Scripts\python.exe -X utf8 docs\revisiones\ETIQUETAS_SALIDA\revision_18\integracion\prueba_frontend\verificar_arranque.py
-cmd /c "..\.venv\Scripts\python.exe -X utf8 -m uvicorn backend.main:app --host 127.0.0.1 --port 8001 > docs\revisiones\ETIQUETAS_SALIDA\revision_18\integracion\prueba_frontend\servidor_r5.log 2>&1"
+cmd /c "..\.venv\Scripts\python.exe -X utf8 -m uvicorn backend.main:app --host 127.0.0.1 --port 8001 > docs\revisiones\ETIQUETAS_SALIDA\revision_18\integracion\prueba_frontend\servidor_r6.log 2>&1"
 ```
 
-- Arranca uvicorn solo si la comprobación termina en «OK: código de referencia_r5…».
+- Arranca uvicorn solo si la comprobación termina en «OK: código de referencia_r6…».
 - Sin `--reload`.
 - **Log:** `cmd /c` escribe los bytes tal cual, en UTF-8 y sin decodificar.
   - En la ejecución 1, la tubería de PowerShell 5.1 (`| Tee-Object`) los decodificó con la página de códigos de la
@@ -64,7 +67,7 @@ cmd /c "..\.venv\Scripts\python.exe -X utf8 -m uvicorn backend.main:app --host 1
   - Además, envuelve cada línea de stderr en un registro de error.
   - Comprobado el 2026-11-05 con una salida de prueba.
   - Para verlo en vivo, abre otra consola:
-    `Get-Content -Wait -Encoding utf8 docs\revisiones\ETIQUETAS_SALIDA\revision_18\integracion\prueba_frontend\servidor_r5.log`.
+    `Get-Content -Wait -Encoding utf8 docs\revisiones\ETIQUETAS_SALIDA\revision_18\integracion\prueba_frontend\servidor_r6.log`.
   - Espera a `[STARTUP] Backend listo`.
 - **Opcional,** con las mismas variables: `verificar_arranque.py --salud http://127.0.0.1:8001`.
 
@@ -126,4 +129,4 @@ Las preguntas son las validadas por HTTP; cópialas literalmente.
 ## 7. Después
 
 - Detén los dos servidores con Ctrl+C.
-- Si me lo pides, analizo `servidor_r5.log` y las filas nuevas de `conversation_turns`, solo leyendo y sin llamadas.
+- Si me lo pides, analizo `servidor_r6.log` y las filas nuevas de `conversation_turns`, solo leyendo y sin llamadas.

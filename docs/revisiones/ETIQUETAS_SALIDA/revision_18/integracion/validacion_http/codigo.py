@@ -1,4 +1,7 @@
-"""Código y modelos de la validación por HTTP: backend idéntico a referencia_r5 y variables de modelo validadas.
+"""Código y modelos de la validación por HTTP: backend idéntico a la referencia vigente y variables de modelo validadas.
+
+Referencia vigente: referencia_r6 (fragmentos SQL del planificador). Las ejecuciones de salida/ y salida_h2h3/ se hicieron
+con referencia_r5 (este fichero en el commit ef3c529).
 
 Mismo criterio de huella que comprobar_e3.code_version: backend/app/**/*.py (sin copias « OLD») con los finales de
 línea normalizados, más backend/main.py (el punto de entrada del servidor).
@@ -9,7 +12,7 @@ import os
 from pathlib import Path
 
 INTEGRACION = Path(__file__).resolve().parents[1]
-REFERENCE = INTEGRACION / 'referencia_r5' / 'indice.json'
+REFERENCE = INTEGRACION / 'referencia_r6' / 'indice.json'
 CRLF, LF = chr(13) + chr(10), chr(10)
 
 
@@ -29,15 +32,15 @@ def backend_digest():
 
 
 def problems(models):
-    """Lista de problemas (vacía si el código es el de referencia_r5 y los modelos del proceso son los validados)."""
+    """Lista de problemas (vacía si el código es el de la referencia vigente y los modelos del proceso son los validados)."""
     reference = json.loads(REFERENCE.read_text(encoding='utf-8'))
     found = []
     current = backend_code()
     changed = sorted(p for p in set(current) | set(reference['code']) if current.get(p) != reference['code'].get(p))
     if changed:
-        found.append(f'backend distinto de referencia_r5: {changed[:5]}')
+        found.append(f'backend distinto de {REFERENCE.parent.name}: {changed[:5]}')
     if reference['models_env'] != models:
-        found.append('los modelos del servidor no son los de referencia_r5')
+        found.append(f'los modelos del servidor no son los de {REFERENCE.parent.name}')
     process = {name: os.environ.get(name) for name in models}
     if process != models:
         found.append(f'variables de modelo del proceso distintas: {process}')

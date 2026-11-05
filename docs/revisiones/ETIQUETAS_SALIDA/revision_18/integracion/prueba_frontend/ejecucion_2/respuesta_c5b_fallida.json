@@ -1,0 +1,22 @@
+{
+ "question": "¿Y cuántas son en total?",
+ "status": "failed",
+ "answer": null,
+ "sources": [],
+ "evidence_sufficient": null,
+ "error": {
+  "type": "tool_execution_error",
+  "message": "No fue posible completar la consulta porque las consultas requeridas fallaron o no pudieron ejecutarse por sus dependencias.",
+  "details": [
+   {
+    "type": "analysis_preparation_failed",
+    "message": "Falta un fragmento literal de la solicitud SQL.",
+    "retryable": false
+   }
+  ]
+ },
+ "conversation_id": "4bdfd330-2174-4f7d-a953-f7f569a58d39",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

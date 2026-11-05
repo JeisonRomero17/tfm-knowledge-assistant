@@ -665,6 +665,14 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    Instrucciones de arranque actualizadas a r5 (`.../prueba_frontend/INSTRUCCIONES.md`, `verificar_arranque.py`
    ya no exige r4; log del servidor con `cmd /c` en UTF-8). Siguiente paso: comprobación breve de la interfaz.
 
+   **Prueba manual 2 con r5 (2026-11-05)** (`.../prueba_frontend/ejecucion_2/`): E6 y el listado correctos (el
+   diagnóstico de ámbito no ejecutado se ejercitó en real y funcionó; E6 tardó 178 s por la revisión documental
+   no concluyente); el seguimiento falló por `user_fragment=null` del planificador. **Corrección implementada →
+   referencia_r6** (`.../fragmentos_planificador/`): una única corrección del planificador si un fragmento SQL falta
+   o no es literal; solo aplica fragmentos literales; planes válidos sin llamadas; aclaraciones sin cambios.
+   Regresión 1296/1259/37/0; mutantes 5/5. Validación HTTP del seguimiento con r6 preparada, sin lanzar (el 8001 lo
+   ocupa el servidor del usuario con r5: coordinar). Logs `*.log` (ignorados por `.gitignore`) añadidos con `-f`.
+
 ## Reglas de trabajo vigentes
 
 - **Secretos:** no leer, inspeccionar ni modificar `.env`, ni mostrar

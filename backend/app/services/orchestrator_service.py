@@ -682,6 +682,11 @@ class OrchestratorService:
                     except ValueError:
                         continue
                 if fragment is None:
+                    if not (step.user_fragment or "").strip():
+                        raise ValueError(
+                            "El planificador no devolvió el fragmento literal de la "
+                            "solicitud SQL de este paso."
+                        )
                     raise ValueError("Falta un fragmento literal de la solicitud SQL.")
                 logger.warning("[CONTEXT] Fragmento SQL validado: step=%s source=%s", step.step_id, source_name)
 

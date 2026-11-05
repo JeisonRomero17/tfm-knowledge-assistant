@@ -424,5 +424,32 @@ class ContinuacionH2H3Tests(unittest.TestCase):
             self.assertNotEqual(done.returncode, 0)
             self.assertIn('Sin autorización', done.stderr)
 
+seg = load('seguimiento_r6', HERE / 'seguimiento_r6.py')
+
+
+class SeguimientoR6Tests(unittest.TestCase):
+    """seguimiento_r6.py: H2 y H3, límites 3,00 USD / 30 intentos, código exigido = referencia_r6."""
+
+    def test_turns_limits_and_reference(self):
+        self.assertEqual([t['id'] for t in seg.vh.TURNS], ['H2_c5a', 'H3_c5b'])
+        self.assertEqual(seg.vh.LIMITS, {'budget_usd': 3.00, 'max_attempts': 30})
+        self.assertEqual(seg.vh.codigo.REFERENCE.parent.name, 'referencia_r6')
+        same = load('validar_http_r6', HERE / 'validar_http.py')
+        self.assertEqual(seg.vh.TURNS, [t for t in same.TURNS if t['id'] in ('H2_c5a', 'H3_c5b')])
+
+    def test_current_backend_is_r6_and_r6_differs_from_r5_only_in_the_planner_and_orchestrator(self):
+        with patch.dict(os.environ, MODELS):
+            self.assertEqual(seg.vh.codigo.problems(MODELS), [])
+        r6 = json.loads(seg.vh.codigo.REFERENCE.read_text(encoding='utf-8'))
+        self.assertEqual(r6['backend_changed_since_r5'], ['backend/app/services/orchestrator_service.py',
+                                                          'backend/app/services/planner_service.py'])
+
+    def test_refuses_without_authorization(self):
+        for args in (['ejecutar', 'x'], []):
+            done = subprocess.run([sys.executable, '-X', 'utf8', '-I', str(HERE / 'seguimiento_r6.py'), *args],
+                                  capture_output=True, text=True, cwd='.')
+            self.assertNotEqual(done.returncode, 0)
+            self.assertIn('Sin autorización', done.stderr)
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

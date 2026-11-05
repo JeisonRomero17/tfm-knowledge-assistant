@@ -1,0 +1,137 @@
+{
+ "scope_review": {
+  "intent": "same_selection",
+  "basis": "explicit_reference",
+  "evidence_quote": "¿Y cuántas son en total?"
+ },
+ "plan_fallido": {
+  "resolved_question": "Contar en total las facturas de Atlas que no estén rechazadas.",
+  "pasos": [
+   {
+    "tool": "sql_query",
+    "domain": "atlas",
+    "user_fragment": null,
+    "query": "Contar el total de facturas de Atlas que no estén rechazadas."
+   }
+  ]
+ },
+ "plan_h3_aprobado": {
+  "resolved_question": "¿Y cuántas facturas de Atlas que no estén rechazadas hay en total?",
+  "pasos": [
+   {
+    "tool": "sql_query",
+    "domain": "atlas",
+    "user_fragment": "¿Y cuántas son en total?",
+    "query": "Contar las facturas electrónicas procesadas por Atlas que no estén rechazadas."
+   }
+  ]
+ },
+ "esquema_user_fragment": {
+  "requerido": false,
+  "tipo": [
+   {
+    "type": "string"
+   },
+   {
+    "type": "null"
+   }
+  ],
+  "por_defecto": null
+ },
+ "esquema_acepta_sql_query_sin_fragmento": true,
+ "preparacion_plan_fallido": {
+  "llamadas_al_interprete": [],
+  "preparation_error": "Falta un fragmento literal de la solicitud SQL.",
+  "fragmento_validado": null,
+  "resultado": "Falta un fragmento literal de la solicitud SQL.",
+  "log": [
+   "[ANALYSIS STATE] Step=step_1 no preparado: Falta un fragmento literal de la solicitud SQL.",
+   "[PERF] {\"trace\": \"a73f7c4864f1\", \"stage\": \"state.prepare_total\", \"ms\": 0.22, \"outcome\": \"returned\"}"
+  ]
+ },
+ "preparacion_plan_h3": {
+  "llamadas_al_interprete": [
+   "AnalysisChange"
+  ],
+  "preparation_error": null,
+  "fragmento_validado": "¿Y cuántas son en total?",
+  "resultado": "el fragmento pasó la validación: se llegaría al intérprete",
+  "log": [
+   "[CONTEXT] Fragmento SQL validado: step=step_1 source=resolved_question",
+   "[PERF] {\"trace\": \"b6f78f9799d6\", \"stage\": \"state.resolve_total\", \"ms\": 0.14, \"outcome\": \"raised\"}",
+   "[PERF] {\"trace\": \"b6f78f9799d6\", \"stage\": \"state.prepare_total\", \"ms\": 0.6, \"outcome\": \"raised\"}"
+  ]
+ },
+ "turno_fallido_persistido": {
+  "status": "failed",
+  "context_reliable": null,
+  "analysis_state": {
+   "scopes": [
+    {
+     "domain": "atlas",
+     "entity": "public.invoices",
+     "criteria": {
+      "status": {
+       "origin": "user",
+       "statement": "No estén rechazadas.",
+       "evidence_quote": "que no estén rechazadas"
+      },
+      "population": {
+       "origin": "user",
+       "statement": "Facturas de Atlas.",
+       "evidence_quote": "facturas de Atlas"
+      }
+     },
+     "scope_id": "atlas.invoices",
+     "selection_contract": {
+      "domain": "atlas",
+      "entity": "public.invoices",
+      "version": 1,
+      "bindings": {
+       "status": {
+        "binding": {
+         "key": "status",
+         "conditions": [
+          {
+           "kind": "column",
+           "column": "status",
+           "values": [
+            "REJECTED"
+           ],
+           "duration": null,
+           "operator": "ne",
+           "derivation": null,
+           "value_quote": "No estén rechazadas.",
+           "value_source": "literal"
+          }
+         ]
+        },
+        "criterion": {
+         "origin": "user",
+         "statement": "No estén rechazadas."
+        }
+       },
+       "population": {
+        "binding": {
+         "key": "population",
+         "conditions": []
+        },
+        "criterion": {
+         "origin": "user",
+         "statement": "Facturas de Atlas."
+        }
+       }
+      }
+     }
+    }
+   ],
+   "request_mode": "new",
+   "execute_scope_ids": []
+  }
+ },
+ "historial_previo": {
+  "question": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+  "status": "success",
+  "context_reliable": true
+ }
+}

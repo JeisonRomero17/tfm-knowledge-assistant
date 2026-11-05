@@ -16,6 +16,17 @@ huella `d3a74cee…`.
     (`integracion/poblacion_unica/`).
 - **Regresión sin red:** 1286 pruebas, 1249 OK, 37 archivadas y 0 fallos.
 
+**Actualización (2026-11-05, después de ef3c529): versión vigente `referencia_r6`.**
+- **Qué es:** r5 más la corrección única de fragmentos SQL del planificador (`integracion/fragmentos_planificador/`).
+  Huella `924d305c…`; solo cambian `planner_service.py` y `orchestrator_service.py`.
+- **Origen:** la prueba manual 2 con r5 (`integracion/prueba_frontend/ejecucion_2/`).
+  - E6 y el listado fueron correctos; el diagnóstico de ámbito no ejecutado se ejercitó en real y funcionó.
+  - El seguimiento falló porque el planificador omitió `user_fragment`.
+- **Regresión:** 1296 pruebas, 1259 OK, 37 archivadas y 0 fallos; mutantes 5/5.
+- **Validación HTTP del seguimiento con r6:** preparada, pero no ejecutada
+  (`integracion/validacion_http/PREPARACION_SEGUIMIENTO_R6.md`).
+- **Las aprobaciones por HTTP de abajo son de r5.** El cambio solo actúa cuando un fragmento SQL falta o no es literal.
+
 ### Validaciones en real sobre el código integrado
 
 | Caso | Código | Ejecución | Resultado |
