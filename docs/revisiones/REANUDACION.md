@@ -678,6 +678,13 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    intentos, 0,148 USD de uso registrado, reserva 0. Corrección de fragmentos NO activada (fragmentos válidos).
    Acumulado ≈ 11,59 USD. Evidencia en commit (incluido servidor.log, con -f).
 
+   **Prueba manual 3 con r6: APROBADA (2026-11-05)** (`.../prueba_frontend/ejecucion_3/RESULTADO.md`): listado ->
+   aclaración `479294f4…` (la revisión de ámbito eligió change_selection) -> opción 2 -> 18. La aclaración pendiente
+   se consumió correctamente (resolve_clarification_reply -> clarification_selection -> PendingClarificationPlan ->
+   source=original_question -> turno 397 con pending_clarification=null). CIERRE §0 reescrito con la versión r6 y
+   los pendientes clasificados: A requisitos (E6 con r6, E3b/C1-C4 con el código vigente, CLAUDE.md/README,
+   variables de modelo, fusión), B limitaciones, C mejoras opcionales.
+
 ## Reglas de trabajo vigentes
 
 - **Secretos:** no leer, inspeccionar ni modificar `.env`, ni mostrar

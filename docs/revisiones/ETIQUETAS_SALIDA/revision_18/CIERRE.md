@@ -1,75 +1,99 @@
 # Cierre de la revisión 18
 
-## 0. Estado final (2026-11-05): integrada, versión vigente referencia_r5
+## 0. Estado final (2026-11-05): integrada, versión vigente referencia_r6
 
 **Rama:** `integracion/revision-18`, desde el respaldo `514b02a`.
-- `6aff630`: integración, caché validada y prueba del frontend preparada;
-- el commit siguiente: diagnóstico de ámbito no ejecutado, `referencia_r5` y validación HTTP.
+
+| Commit | Contenido |
+|---|---|
+| `6aff630` | Integración y caché validada |
+| `ef3c529` | `referencia_r5`: diagnóstico de ámbito no ejecutado y validación HTTP |
+| `4619d8f` | `referencia_r6`: corrección de fragmentos SQL |
+| `c86ead4` | Seguimiento por HTTP con r6 |
+| el siguiente | Prueba manual 3 y este cierre |
+
+- `main` no ha avanzado desde el respaldo: la fusión sería un avance rápido.
 - **Sin fusión con `main`:** la decides tú.
 
-**Código vigente:** `integracion/referencia_r5/indice.json`: 78 ficheros (`backend/app/**` y `backend/main.py`),
-huella `d3a74cee…`.
-- **Diferencias:**
-  - respecto a `referencia_r4`, solo `analysis_state_service.py`: el diagnóstico tipado de ámbito no ejecutado con
-    salidas (`integracion/diagnostico_ambito_salida/`);
-  - respecto al código final del inventario (`congelado_r3`), también el contrato de una población base
-    (`integracion/poblacion_unica/`).
-- **Regresión sin red:** 1286 pruebas, 1249 OK, 37 archivadas y 0 fallos.
+**Código vigente:** `integracion/referencia_r6/indice.json`: 78 ficheros (`backend/app/**` y `backend/main.py`),
+huella `924d305c…`.
 
-**Actualización (2026-11-05, después de ef3c529): versión vigente `referencia_r6`.**
-- **Qué es:** r5 más la corrección única de fragmentos SQL del planificador (`integracion/fragmentos_planificador/`).
-  Huella `924d305c…`; solo cambian `planner_service.py` y `orchestrator_service.py`.
-- **Origen:** la prueba manual 2 con r5 (`integracion/prueba_frontend/ejecucion_2/`).
-  - E6 y el listado fueron correctos; el diagnóstico de ámbito no ejecutado se ejercitó en real y funcionó.
-  - El seguimiento falló porque el planificador omitió `user_fragment`.
-- **Regresión:** 1296 pruebas, 1259 OK, 37 archivadas y 0 fallos; mutantes 5/5.
-- **Validación HTTP del seguimiento con r6:** **aprobada** (`integracion/validacion_http/RESULTADO_SEGUIMIENTO_R6.md`).
-  Listado y seguimiento (18) pasan; 15 intentos y 0,148 USD. La corrección de fragmentos no se activó: el planificador
-  devolvió fragmentos válidos, y el mecanismo solo está probado offline.
-- **Las aprobaciones por HTTP de abajo son de r5.** El cambio solo actúa cuando un fragmento SQL falta o no es literal.
+| Referencia | Cambio | Registro |
+|---|---|---|
+| `congelado_r3` | Código final del inventario | — |
+| `referencia_r4` | Contrato de una población base | `integracion/poblacion_unica/` |
+| `referencia_r5` | Diagnóstico tipado de ámbito no ejecutado con salidas | `integracion/diagnostico_ambito_salida/` |
+| `referencia_r6` | Una corrección del planificador si un fragmento SQL falta o no es literal | `integracion/fragmentos_planificador/` |
+
+**Regresión sin red:** 1296 pruebas, 1259 OK, 37 archivadas y 0 fallos (hoja `verificar_fragmentos_planificador.py`).
 
 ### Validaciones en real sobre el código integrado
 
 | Caso | Código | Ejecución | Resultado |
 |---|---|---|---|
-| **E6 por `POST /api/query`** | **r5** | `integracion/validacion_http/salida/` (H1) | **aprobado**: contraste v6 completo, respuesta HTTP publicada, reglas desde la caché |
-| **C5a por `POST /api/query`** | **r5** | `integracion/validacion_http/salida_h2h3/` (H2) | **aprobado** 12/12. Su 1.er intento, en `salida/`, falló solo por `ConnectError` hacia OpenAI |
-| **C5b por `POST /api/query`** | **r5** | `integracion/validacion_http/salida_h2h3/` (H3) | **aprobado** 11/11: 18, con el historial persistido de H2 |
-| E6, V1 → V2 (caché parcial) | r4 | `integracion/v1v2_b/` | aprobado: V1 20/20 extrae solo las páginas que faltaban; V2 21/21 reutiliza todo, sin `RuleExtraction` |
-| E3b, C1-C4, C5a y C5b (batería integrada) | integrado antes de r4 (= `congelado_r3`) | `integracion/ejecucion/` | 7/8 aprobados; V1 falló (dos ámbitos), lo que llevó a r4 |
-| E6 desde el frontend (manual) | r4 | `integracion/prueba_frontend/ejecucion_1_fallida/` | **fallido** (ámbito no ejecutado con salidas), lo que llevó a r5. Se conserva |
+| **Listado de Atlas → total (C5a → C5b) por `POST /api/query`** | **r6** | `integracion/validacion_http/salida_seguimiento_r6/` | **aprobado**: 5 facturas no REJECTED; 18. La corrección de fragmentos no se activó |
+| **Prueba manual 3 desde el frontend: listado → aclaración → opción 2 → 18** | **r6** | `integracion/prueba_frontend/ejecucion_3/` | **aprobada**; la aclaración pendiente `479294f4…` se consumió correctamente (ver su `RESULTADO.md`) |
+| **E6 por `POST /api/query`** | r5 | `integracion/validacion_http/salida/` (H1) | **aprobado**: contraste v6 completo, respuesta HTTP publicada, reglas desde la caché |
+| **C5a y C5b por `POST /api/query`** | r5 | `integracion/validacion_http/salida_h2h3/` | **aprobados**: 12/12 y 11/11. El 1.er intento de C5a, en `salida/`, falló solo por `ConnectError` |
+| Prueba manual 2 desde el frontend | r5 | `integracion/prueba_frontend/ejecucion_2/` | E6 y listado correctos, con **el diagnóstico de ámbito no ejecutado ejercitado en real** (la corrección lo resolvió); seguimiento fallido por `user_fragment = null`, lo que llevó a r6 |
+| E6, V1 → V2 (caché parcial) | r4 | `integracion/v1v2_b/` | aprobado: extracción solo de las páginas que faltaban; reutilización completa sin `RuleExtraction` |
+| E3b, C1-C4, C5a y C5b (batería integrada) | integrado antes de r4 (= `congelado_r3`) | `integracion/ejecucion/` | 7/8; V1 falló (dos ámbitos), lo que llevó a r4 |
+| Prueba manual 1 desde el frontend | r4 | `integracion/prueba_frontend/ejecucion_1_fallida/` | fallida (ámbito no ejecutado con salidas), lo que llevó a r5 |
 
-- **Ejecuciones separadas:** E6 y C5a/C5b se aprobaron por HTTP con r5 en dos ejecuciones distintas (`salida/` y
-  `salida_h2h3/`), una vez cada caso, con la misma configuración del servidor y el registrador con límite efectivo.
-- **E3b y C1-C4** no se han repetido con r4 ni con r5.
-- **Persistencia en real:** tablas creadas, 36 estructuras, caché de reglas con 4 páginas (295216, 524322, 524330 y
-  98518, con huellas fijadas) e historial de conversación.
+**Persistencia en real:**
+- tablas creadas y 36 estructuras;
+- caché de reglas con 4 páginas (295216, 524322, 524330 y 98518, con huellas fijadas), reutilizada en todas las
+  ejecuciones posteriores;
+- historial de conversación y aclaraciones persistidas.
 
-### Limitaciones que se conservan
+**Gasto real acumulado:** ≈ **11,59 USD**, más las pruebas manuales del frontend, que se hicieron sin registro.
 
-- **Estabilidad:** cada caso se validó una vez; la variabilidad no está medida.
+### Pendientes para cerrar la revisión 18 (estado comprobado el 2026-11-05)
+
+**A. Requisitos sin completar:**
+
+| # | Pendiente | Estado comprobado |
+|---|---|---|
+| A1 | **E6 con r6** por `POST /api/query` | Aprobado con r5. r6 cambia el planificador (incluido el paso SQL de E6) y el mensaje de fallo de la preparación; no se ha repetido con r6 |
+| A2 | **E3b y C1-C4 con el código vigente** | Aprobados solo con `congelado_r3`. r4, r5 y r6 cambian el intérprete del estado y el planificador, que intervienen en todos ellos |
+| A3 | **Documentación del proyecto** | `CLAUDE.md` sigue diciendo «Revision 18 (plan only …) not implemented» y no describe reglas automáticas, caché, `llm_config` ni las correcciones r4-r6. El `README.md` no incluye `create_documentary_rules_tables` ni `backfill_page_structure` en la instalación (§7.2), ni las variables de modelo |
+| A4 | **Configuración de modelos** | Las 8 variables validadas solo se fijan en la consola del servidor. Decidir si pasan a `.env` (lo haces tú; no lo leo) |
+| A5 | **Fusión con `main`** | Pendiente de tu decisión, después de A1-A4 |
+
+**B. Limitaciones conocidas** (documentadas; no impiden cerrar si se aceptan):
+- **Estabilidad:** cada caso se validó una vez; la variabilidad no está medida. Variación observada en la revisión de
+  ámbito: la misma pregunta de seguimiento dio `same_selection` (H3) y `change_selection` con aclaración (prueba 3).
 - **Revisión documental «no concluyente»:**
-  - en V2 y en H1, la primera comprobación por regla bloqueó sin acusar ningún defecto del SQL (`review_errors: 7`,
-    `sql_errors: 0`);
-  - consumió la única reparación (≈ 0,13 USD), y la segunda comprobación lo aceptó;
-  - si la reparación también se rechaza, el paso falla de forma controlada;
-  - documentada y sin corregir; alternativas en `PLAN.md` y en `revision_17/README.md` §19.
-- **Diagnóstico de ámbito no ejecutado:** sin ejercitar en real; en H1 el intérprete acertó al primer intento.
-- **E3b y C1-C4:** validados con código anterior a r4; los cambios de r4 y r5 están en el intérprete del estado.
-- **Límites que siguen del inventario:**
+  - en V2, en H1 y en la prueba manual 2, la primera comprobación por regla bloqueó sin acusar ningún defecto del SQL;
+  - consumió la única reparación: ≈ 0,13 USD y ≈ 50-110 s más (E6 tardó 178 s en la prueba 2);
+  - si la reparación también se rechaza, el paso falla de forma controlada.
+- **Corrección de fragmentos (r6):** solo probada offline; no se ha activado en real (la omisión es ≈ 1 de 40 pasos).
+- **Sincronización de una página modificada:** probada en la base aislada (`prueba_persistencia_aislada.py`, 21/21),
+  no de extremo a extremo con un cambio real en Confluence.
+- **Del inventario:**
   - producción no fija `max_output_tokens`;
-  - ramas no activadas en real;
+  - ramas no activadas en real (`[SQL REPAIR FIELD REMOVAL ALLOWED]` sí se activó en C5a);
   - el campo `aggregate`;
   - `population_composition_audit` no persiste.
-- **Contabilidad del registrador HTTP:** imputa a peor caso los intentos sin uso. En la ejecución con el corte de red
-  reservó 1,77 USD por intentos que no se facturan.
+- **Contabilidad del registrador HTTP:** imputa a peor caso los intentos sin uso (1,77 USD reservados por el corte de
+  red).
 
-**Gasto real acumulado:** ≈ **11,44 USD**, más la prueba manual del frontend, que se hizo sin registro.
+**C. Mejoras opcionales:**
+- Revisor documental más estable (alternativas en `PLAN.md` y en `revision_17/README.md` §19).
+- Etiqueta del log `source=resolved_question` cuando se valida la pregunta literal (confunde al diagnosticar).
+- Hacer configurable el modelo del intérprete del estado y del planificador (hoy fijo en mini).
+- Medir la variabilidad (varias ejecuciones por caso).
+- Retirar o actualizar la copia aislada `prototype_r18`, que se quedó en r4.
 
-**Pendiente:**
-- comprobación breve de la interfaz con r5 (`integracion/prueba_frontend/INSTRUCCIONES.md`, actualizado a r5);
-- decidir si las variables de modelo pasan a `.env`;
-- decidir la fusión con `main`.
+**Resueltos** (comprobados):
+- **Requisito central:** las reglas se extraen automáticamente de Confluence (estructura, contexto y procedencia), se
+  guardan y se reutilizan sin listas manuales (V1 → V2 y las ejecuciones posteriores).
+- **Persistencia:** tablas, estructuras, caché de reglas e historial, en la base activa.
+- **Ámbito no ejecutado con salidas:** diagnóstico ejercitado en real y eficaz (prueba manual 2).
+- **Seguimiento con `user_fragment` ausente:** corregido (r6) y seguimiento aprobado por HTTP y desde el frontend.
+- **Aclaraciones desde el frontend:** la opción elegida consume la aclaración pendiente (prueba manual 3).
+- **Instrucciones de arranque:** exigen r6 (`verificar_arranque.py` y `INSTRUCCIONES.md`).
+- **Logs de las evidencias:** en el repositorio (`*.log` añadidos con `-f` tras revisar secretos).
 
 ---
 
