@@ -23,8 +23,9 @@ huella `d3a74cee…`.
   - E6 y el listado fueron correctos; el diagnóstico de ámbito no ejecutado se ejercitó en real y funcionó.
   - El seguimiento falló porque el planificador omitió `user_fragment`.
 - **Regresión:** 1296 pruebas, 1259 OK, 37 archivadas y 0 fallos; mutantes 5/5.
-- **Validación HTTP del seguimiento con r6:** preparada, pero no ejecutada
-  (`integracion/validacion_http/PREPARACION_SEGUIMIENTO_R6.md`).
+- **Validación HTTP del seguimiento con r6:** **aprobada** (`integracion/validacion_http/RESULTADO_SEGUIMIENTO_R6.md`).
+  Listado y seguimiento (18) pasan; 15 intentos y 0,148 USD. La corrección de fragmentos no se activó: el planificador
+  devolvió fragmentos válidos, y el mecanismo solo está probado offline.
 - **Las aprobaciones por HTTP de abajo son de r5.** El cambio solo actúa cuando un fragmento SQL falta o no es literal.
 
 ### Validaciones en real sobre el código integrado

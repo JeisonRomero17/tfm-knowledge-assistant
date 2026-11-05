@@ -673,6 +673,11 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    Regresión 1296/1259/37/0; mutantes 5/5. Validación HTTP del seguimiento con r6 preparada, sin lanzar (el 8001 lo
    ocupa el servidor del usuario con r5: coordinar). Logs `*.log` (ignorados por `.gitignore`) añadidos con `-f`.
 
+   **Seguimiento por HTTP con r6 aprobado (2026-11-05)** (`.../validacion_http/RESULTADO_SEGUIMIENTO_R6.md`): se
+   detuvo solo el backend r5 del usuario (PIDs 2776/31932); listado y «¿Y cuántas son en total?» (18) pasan; 15
+   intentos, 0,148 USD de uso registrado, reserva 0. Corrección de fragmentos NO activada (fragmentos válidos).
+   Acumulado ≈ 11,59 USD. Evidencia en commit (incluido servidor.log, con -f).
+
 ## Reglas de trabajo vigentes
 
 - **Secretos:** no leer, inspeccionar ni modificar `.env`, ni mostrar
