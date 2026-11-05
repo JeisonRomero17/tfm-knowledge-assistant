@@ -1,24 +1,26 @@
-# Prueba breve desde el frontend (preparada; la ejecutas tú)
+# Arranque para probar desde el frontend: versión vigente referencia_r5
 
-Fecha: 2026-11-05. Rama `integracion/revision-18`. V1 y V2 de `../v1v2_b/` quedan **aprobados** y no se repiten.
-La preparación no hizo llamadas de pago. Las llamadas de esta prueba las haces tú desde el navegador.
+Actualizado: 2026-11-05. Rama `integracion/revision-18`.
+- **Esta versión está validada por `POST /api/query`:** E6 en `../validacion_http/salida/`, y C5a y C5b en
+  `../validacion_http/salida_h2h3/`.
+- **Siguiente paso:** una comprobación breve de la interfaz con esta versión.
+- **Historial:** la ejecución 1 de la prueba manual se hizo con `referencia_r4` y la versión anterior de estas
+  instrucciones (commit `6aff630`); falló y se conserva en `ejecucion_1_fallida/`.
 
-## 1. Arranque comprobado (gratuito)
+## 1. Comprobación antes de arrancar (gratuita)
 
-`verificar_arranque.py` y un arranque real de uvicorn en el puerto 8001 (`arranque_verificacion_8001.log`):
+`verificar_arranque.py` usa la misma comprobación que el servidor de la validación HTTP (`../validacion_http/codigo.py`):
 
-| Comprobación | Resultado |
+| Comprobación | Exige |
 |---|---|
-| `backend/app` idéntico a `referencia_r4` (77 ficheros, mismo criterio de huella que el arnés) | sí |
-| `backend/main.py` (fuera de `referencia_r4`) sin cambios desde `834b49a` | sí |
-| Las 8 variables de modelo del proceso iguales a `models_env` de la validación | sí |
-| `llm_config.request_options` resuelve cada etapa como en la validación | sí |
-| Arranque: BGE-M3 cargado y calentado (1024 dimensiones); backend listo | sí, en 8 s |
-| `GET /api/health` | `{"status": "ok"}` |
-| Preflight CORS desde `http://localhost:5173` a `POST /api/query` | 200, origen permitido |
-| Sin las variables, la comprobación se niega a arrancar | sí |
+| `backend/app/**/*.py` y `backend/main.py` | Idénticos a `../referencia_r5/indice.json`: 78 ficheros, huella `d3a74cee…` |
+| Variables de modelo del proceso | Las 8 de `referencia_r5` (tabla 2) |
+| `llm_config.request_options` en cada etapa | `gpt-6.1-sol`, con esfuerzo `medium` |
+| Opcional, `--salud URL` | `GET /api/health`: `{"status": "ok"}` |
 
-El servidor de la comprobación se detuvo. No se tocaron tu uvicorn del puerto 8000 ni tu Vite del 5173.
+- Si algo no coincide, termina con «NO ARRANCAR».
+- Comprobado el 2026-11-05: sin las variables se niega; con ellas responde «OK: código de referencia_r5 y modelos
+  validados por POST /api/query».
 
 ## 2. Configuración
 
@@ -30,17 +32,17 @@ El servidor de la comprobación se detuvo. No se tocaron tu uvicorn del puerto 8
 | `SYNTHESIS_MODEL` / `_EFFORT` | `gpt-6.1-sol` / `medium` | consola del backend |
 | `PYTHONUTF8`, `PYTHONUNBUFFERED` | `1`, `1` | consola del backend (log legible y en vivo) |
 | `VITE_API_BASE_URL` | `http://127.0.0.1:8001` | consola del frontend |
-| `OPENAI_API_KEY`, `POSTGRES_*`, Confluence, Monday | **sin cambios**: los lee el backend de `.env` | `.env` (no se muestra) |
+| `OPENAI_API_KEY`, `POSTGRES_*`, Confluence, Monday | sin cambios: el backend los lee de `.env` | `.env` (no se muestra) |
 
-- Las variables de modelo deben estar en la consola del backend.
-- El backend llama a `load_dotenv()` sin `override`, así que estas variables tienen precedencia sobre `.env`.
-- Sin ellas, las cuatro etapas caerían a `gpt-5.4-mini` (el planificador y los revisores usan mini en ambos casos):
-  **no** sería la configuración validada.
+- Sin las variables de modelo, las cuatro etapas caerían a `gpt-5.4-mini`.
+- El planificador, el intérprete del estado, el plan de salida y los revisores usan `gpt-5.4-mini` en ambos casos.
 
-## 3. Comandos exactos (PowerShell)
+## 3. Comandos (PowerShell)
 
-**Antes:** detén tu Vite actual del puerto 5173 (Ctrl+C en su consola). Tiene que reiniciarse con
-`VITE_API_BASE_URL`, y el CORS solo admite el puerto 5173. Tu uvicorn del 8000 puede seguir como está.
+**Antes:**
+- comprueba que nada escucha en el 8001: `netstat -ano | Select-String ":8001 "`;
+- si hay un servidor de una prueba anterior, ciérralo; tiene código anterior;
+- el Vite del 5173 debe arrancarse con `VITE_API_BASE_URL`, porque el CORS solo admite el puerto 5173.
 
 **Consola 1, backend en el 8001**, desde `prototype\`:
 
@@ -51,13 +53,20 @@ $env:SQL_GENERATION_MODEL="gpt-6.1-sol"; $env:SQL_GENERATION_EFFORT="medium"
 $env:SYNTHESIS_MODEL="gpt-6.1-sol"; $env:SYNTHESIS_EFFORT="medium"
 $env:PYTHONUTF8="1"; $env:PYTHONUNBUFFERED="1"
 ..\.venv\Scripts\python.exe -X utf8 docs\revisiones\ETIQUETAS_SALIDA\revision_18\integracion\prueba_frontend\verificar_arranque.py
-cmd /c "..\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8001 2>&1" | Tee-Object -FilePath docs\revisiones\ETIQUETAS_SALIDA\revision_18\integracion\prueba_frontend\servidor_8001.log
+cmd /c "..\.venv\Scripts\python.exe -X utf8 -m uvicorn backend.main:app --host 127.0.0.1 --port 8001 > docs\revisiones\ETIQUETAS_SALIDA\revision_18\integracion\prueba_frontend\servidor_r5.log 2>&1"
 ```
 
-- Arranca uvicorn solo si la comprobación termina en `OK: código de referencia_r4 y modelos de la validación`.
-- Sin `--reload`, para que el código no cambie durante la prueba.
-- Espera a `[STARTUP] Backend listo`.
-- Opcional, en otra consola con las mismas variables: `verificar_arranque.py --salud http://127.0.0.1:8001`.
+- Arranca uvicorn solo si la comprobación termina en «OK: código de referencia_r5…».
+- Sin `--reload`.
+- **Log:** `cmd /c` escribe los bytes tal cual, en UTF-8 y sin decodificar.
+  - En la ejecución 1, la tubería de PowerShell 5.1 (`| Tee-Object`) los decodificó con la página de códigos de la
+    consola: acentos dañados y fichero en UTF-16.
+  - Además, envuelve cada línea de stderr en un registro de error.
+  - Comprobado el 2026-11-05 con una salida de prueba.
+  - Para verlo en vivo, abre otra consola:
+    `Get-Content -Wait -Encoding utf8 docs\revisiones\ETIQUETAS_SALIDA\revision_18\integracion\prueba_frontend\servidor_r5.log`.
+  - Espera a `[STARTUP] Backend listo`.
+- **Opcional,** con las mismas variables: `verificar_arranque.py --salud http://127.0.0.1:8001`.
 
 **Consola 2, frontend**, desde `prototype\frontend\`:
 
@@ -66,65 +75,55 @@ $env:VITE_API_BASE_URL="http://127.0.0.1:8001"
 npm run dev -- --port 5173 --strictPort
 ```
 
-Abre `http://localhost:5173`. Con `--strictPort`, Vite falla en vez de cambiar de puerto si el 5173 sigue ocupado.
+Abre `http://localhost:5173`. Con `--strictPort`, Vite falla en vez de cambiar de puerto.
 
-## 4. La prueba
+## 4. Comprobación breve de la interfaz
 
-Copia las preguntas literalmente: son las validadas.
+Las preguntas son las validadas por HTTP; cópialas literalmente.
 
-**1. E6 en una conversación nueva** (botón «+ Nueva conversación»):
+| # | Dónde | Pregunta | Esperado (validado por HTTP) |
+|---|---|---|---|
+| 1 | Conversación nueva («+ Nueva conversación») | Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar». | Luis Mendoza 4, Diego Salazar 3, José Castro 3; sin asignar 0; SLA de 8 horas |
+| 2 | Otra conversación nueva | Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado. | 5 facturas PROCESSED o PENDING, ninguna REJECTED, con «Criterios aplicados» |
+| 3 | La misma conversación de la 2 | ¿Y cuántas son en total? | **18** |
 
-> Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».
+**Qué mirar en la interfaz:**
+- la respuesta se muestra completa, en markdown, con sus fuentes;
+- la conversación conserva el contexto entre 2 y 3;
+- «+ Nueva conversación» separa la 1 de la 2;
+- un fallo controlado («Información pendiente») se ve como tal y no como un error genérico.
 
-**2. Seguimiento**, en **otra** conversación nueva:
+**Matices:**
+- los casos abiertos se miden hasta «ahora», así que un recuento de E6 puede crecer con el tiempo sin ser un error;
+- las reglas documentales salen de la caché (4 páginas guardadas).
 
-> Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.
+## 5. Diferencias con la validación HTTP
 
-Y, **en esa misma conversación**:
+- **Sin el registrador:** no hay tope de gasto. El SDK mantiene sus reintentos por defecto (2), igual que en la
+  validación, que no los cambió.
+- **Modelos, código y prompts:** los validados.
+- **Coste estimado, a cargo de tu cuenta** (según la validación HTTP):
+  - 1 ≈ 0,30-0,45 USD (≈ 0,43 con la reparación);
+  - 2 ≈ 0,06 USD y 3 ≈ 0,06 USD;
+  - **total ≈ 0,45-0,60 USD**.
+- **Escrituras en la base activa** (flujo normal):
+  - 3 filas en `conversation_turns`;
+  - reglas solo si aparece una página que no está en caché.
 
-> ¿Y cuántas son en total?
+## 6. Limitaciones conocidas: no se corrigen
 
-## 5. Qué esperar (referencias de la validación)
+- **Estabilidad:** cada caso se validó una vez; la variabilidad no está medida.
+- **Revisión documental «no concluyente»:**
+  - en V2 y en H1, la primera comprobación por regla terminó así sin acusar ningún defecto del SQL;
+  - consumió la única reparación, y la segunda comprobación lo aceptó;
+  - si la reparación también se rechaza, el paso SQL falla de forma controlada y no se publica el recuento.
+- **Ámbito no ejecutado con salidas** (el fallo de la ejecución 1):
+  - ahora la única corrección recibe un diagnóstico tipado;
+  - todavía no se ha ejercitado en real: en H1 el intérprete acertó al primer intento;
+  - si la corrección repite la estructura, el paso falla igual, de forma controlada.
+- **Producción no fija `max_output_tokens`.**
 
-| Turno | Referencia | Nota |
-|---|---|---|
-| E6 | Luis Mendoza 4, Diego Salazar 3, José Castro 3; sin asignar 0; SLA de 8 horas | Los casos abiertos se miden hasta «ahora», así que un recuento puede crecer con el tiempo sin ser un error. Para verificarlo, la referencia v6 de solo lectura (`revision_12/referencia_v6/`) se puede ejecutar después |
-| Listado | 5 facturas, ninguna REJECTED (PROCESSED o PENDING), con número y estado | Cualquier 5 de las 18 de la referencia congelada |
-| Total | **18**, sin quedarse en las 5 mostradas | Carga el turno anterior del historial persistido |
+## 7. Después
 
-**Reglas documentales:**
-- se esperan desde la caché: hay 4 páginas guardadas (295216, 524322, 524330, 98518);
-- si la recuperación trae otra página, el flujo normal la extraerá y guardará una fila nueva; no es un fallo.
-
-## 6. Diferencias con la validación (léelas antes)
-
-- **Sin la guarda del arnés:**
-  - no hay tope de gasto, ni de llamadas, ni de 32.000 tokens de salida para Sol;
-  - el SDK conserva sus reintentos por defecto (`max_retries=2`), así que un 429 o un 5xx podría repetir una llamada.
-  - Modelos, esfuerzos, código y prompts son los validados.
-- **Coste estimado, a cargo de tu cuenta:**
-  - E6 ≈ 0,30-0,45 USD (≈ 0,13 más si usa la reparación, como V2);
-  - listado ≈ 0,07 USD y total ≈ 0,06 USD;
-  - **en total ≈ 0,45-0,65 USD**.
-- **Escrituras en la base activa** (flujo normal): 3 filas en `conversation_turns`, y reglas solo si aparece una
-  página nueva.
-
-## 7. Limitación conocida: no se corrige
-
-- **Qué pasó en V2:** la primera comprobación por regla terminó como «Revisión no concluyente»: `review_errors: 7`,
-  `sql_errors: 0`.
-  - El revisor marcó `undetermined` las unidades sobre la exclusión de fechas ausentes o inconsistentes.
-  - No acusó ningún defecto del SQL.
-- **Consecuencia:** se consumió la única reparación (4 llamadas más, ≈ 0,13 USD), y el candidato reescrito se aceptó.
-- **Si en la prueba la reparación también se rechaza,** el paso SQL falla de forma controlada y no se publica un
-  recuento.
-- **Por decisión expresa, no se añaden cambios** para esta variabilidad del revisor documental. Ver
-  `../v1v2_b/RESULTADO.md`.
-
-## 8. Después
-
-- Detén los dos servidores con Ctrl+C. Para volver a tu Vite habitual, arráncalo en una consola sin
-  `VITE_API_BASE_URL`.
-- `servidor_8001.log` contiene el log del backend: planificación, SQL, comprobaciones y `[PERF]`. No muestra la
-  clave.
-- Si me lo pides, lo analizo junto con las filas nuevas de `conversation_turns`, solo leyendo y sin llamadas.
+- Detén los dos servidores con Ctrl+C.
+- Si me lo pides, analizo `servidor_r5.log` y las filas nuevas de `conversation_turns`, solo leyendo y sin llamadas.

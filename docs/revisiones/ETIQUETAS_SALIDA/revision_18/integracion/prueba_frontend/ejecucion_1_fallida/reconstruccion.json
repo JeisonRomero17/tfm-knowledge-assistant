@@ -1,0 +1,114 @@
+{
+ "llamadas_al_interprete": 2,
+ "mismo_log_que_el_servidor": true,
+ "lineas_comparadas": 4,
+ "fallo_del_paso": "Se declaró una salida para una población que no se ejecuta.",
+ "estado_resultante": {
+  "execute_scope_ids": []
+ },
+ "por_intento": [
+  {
+   "scopes": [
+    [
+     "step_1",
+     "support.cases",
+     [
+      [
+       "population",
+       "membership"
+      ],
+      [
+       "priority",
+       "membership"
+      ],
+      [
+       "sla_rule",
+       "membership"
+      ]
+     ]
+    ],
+    [
+     "step_2",
+     "support.agents",
+     [
+      [
+       "agent_name",
+       "output"
+      ]
+     ]
+    ]
+   ],
+   "execute_scope_ids": [
+    "step_1"
+   ],
+   "regla_poblacion_unica_activada": false,
+   "scopes_no_ejecutados_con_output": [
+    "step_2"
+   ]
+  },
+  {
+   "scopes": [
+    [
+     "step_1",
+     "support.cases",
+     [
+      [
+       "population",
+       "membership"
+      ],
+      [
+       "priority",
+       "membership"
+      ],
+      [
+       "sla_rule",
+       "membership"
+      ]
+     ]
+    ],
+    [
+     "step_2",
+     "support.agents",
+     [
+      [
+       "agent_name",
+       "output"
+      ]
+     ]
+    ]
+   ],
+   "execute_scope_ids": [
+    "step_1"
+   ],
+   "regla_poblacion_unica_activada": false,
+   "scopes_no_ejecutados_con_output": [
+    "step_2"
+   ]
+  }
+ ],
+ "contrato_poblacion_unica_en_el_prompt": true,
+ "correccion": {
+  "contiene_el_error_del_backend": true,
+  "contiene_SINGLE_POPULATION_ERROR": false,
+  "nombra_el_scope_o_la_key_afectados": false,
+  "primera_instruccion_tras_el_error": "La pregunta ACTUAL autorizada es: \"Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra",
+  "mensajes_enviados_en_la_correccion": [
+   "system",
+   "user",
+   "user",
+   "assistant",
+   "user"
+  ]
+ },
+ "documentary_context_enviado": {
+  "recent_reference": null,
+  "pending_dependencies": [
+   {
+    "step_id": "step_1",
+    "domain": "cobalto",
+    "query": "SLA documentado de Cobalto aplicable a casos de prioridad HIGH: definición de incumplimiento del SLA, umbral/tiempo objetivo y cualquier regla necesaria para determinar si un caso incumplió su SLA."
+   }
+  ],
+  "is_retrieved_evidence": false
+ }
+}

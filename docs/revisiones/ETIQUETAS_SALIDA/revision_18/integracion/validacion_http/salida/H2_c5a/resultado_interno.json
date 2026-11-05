@@ -1,0 +1,103 @@
+{
+ "question": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+ "plan": {
+  "reasoning": "La consulta pide registros operacionales de Atlas sobre facturas y requiere listado con campos concretos; corresponde a PostgreSQL, no a documentación ni a Monday. Se debe consultar la entidad public.invoices del dominio atlas y limitar a 5 resultados, excluyendo las facturas rechazadas.",
+  "status": "ready",
+  "message": null,
+  "resolved_question": null,
+  "clarification_options": [],
+  "steps": [
+   {
+    "step_id": "step_1",
+    "analysis_scope_id": "atlas.invoices",
+    "user_fragment": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+    "preparation_error": null,
+    "tool": "sql_query",
+    "domain": "atlas",
+    "query": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"atlas.invoices\", \"domain\": \"atlas\", \"entity\": \"public.invoices\", \"criteria\": {\"population\": {\"statement\": \"Facturas electrónicas procesadas por Atlas.\", \"origin\": \"user\", \"evidence_quote\": \"facturas de Atlas\"}, \"status_exclusion\": {\"statement\": \"No estén rechazadas.\", \"origin\": \"user\", \"evidence_quote\": \"que no estén rechazadas\"}}}",
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [],
+    "depends_on": []
+   }
+  ]
+ },
+ "validation": {
+  "valid": true,
+  "issues": [],
+  "blocked": []
+ },
+ "steps": {
+  "step_1": {
+   "step_id": "step_1",
+   "tool": "sql_query",
+   "domain": "atlas",
+   "query": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"atlas.invoices\", \"domain\": \"atlas\", \"entity\": \"public.invoices\", \"criteria\": {\"population\": {\"statement\": \"Facturas electrónicas procesadas por Atlas.\", \"origin\": \"user\", \"evidence_quote\": \"facturas de Atlas\"}, \"status_exclusion\": {\"statement\": \"No estén rechazadas.\", \"origin\": \"user\", \"evidence_quote\": \"que no estén rechazadas\"}}}",
+   "depends_on": [],
+   "status": "failed",
+   "result": null,
+   "error": {
+    "type": "external_service_error",
+    "message": "No se pudo conectar con OpenAI. Inténtalo de nuevo.",
+    "retryable": true,
+    "service": "openai",
+    "status_code": null,
+    "code": "connection_error"
+   }
+  }
+ },
+ "answer": null,
+ "sources": [],
+ "evidence_sufficient": null,
+ "status": "failed",
+ "error": {
+  "type": "external_service_error",
+  "message": "No fue posible completar la consulta porque las consultas requeridas fallaron o no pudieron ejecutarse por sus dependencias.",
+  "details": [
+   {
+    "type": "external_service_error",
+    "message": "No se pudo conectar con OpenAI. Inténtalo de nuevo.",
+    "retryable": true,
+    "service": "openai",
+    "status_code": null,
+    "code": "connection_error"
+   }
+  ]
+ },
+ "analysis_state": {
+  "request_mode": "new",
+  "scopes": [
+   {
+    "scope_id": "atlas.invoices",
+    "domain": "atlas",
+    "entity": "public.invoices",
+    "criteria": {
+     "population": {
+      "statement": "Facturas electrónicas procesadas por Atlas.",
+      "origin": "user",
+      "evidence_quote": "facturas de Atlas"
+     },
+     "status_exclusion": {
+      "statement": "No estén rechazadas.",
+      "origin": "user",
+      "evidence_quote": "que no estén rechazadas"
+     }
+    }
+   }
+  ],
+  "execute_scope_ids": [
+   "atlas.invoices"
+  ],
+  "request_output": {
+   "atlas.invoices": {
+    "output": {
+     "statement": "Mostrar 5 facturas con su número y su estado.",
+     "evidence_quote": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado."
+    }
+   }
+  }
+ },
+ "resolved_question": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+ "pending_clarification": null
+}

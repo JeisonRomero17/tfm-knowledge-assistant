@@ -1,0 +1,21 @@
+credenciales: cargadas desde /.env
+{
+ "passes": true,
+ "calls": 16,
+ "cost_usd": 0.123693,
+ "turns": {
+  "H2_c5a": {
+   "passes": true,
+   "calls": 8,
+   "cost_usd": 0.06126,
+   "skipped": null
+  },
+  "H3_c5b": {
+   "passes": true,
+   "calls": 8,
+   "cost_usd": 0.062435,
+   "skipped": null
+  }
+ }
+}
+exit 0

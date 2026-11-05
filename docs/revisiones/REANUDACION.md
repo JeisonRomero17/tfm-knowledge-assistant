@@ -639,6 +639,32 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    comprobado gratis en el 8001 (backend = referencia_r4, modelos de la validación, salud y CORS); E6 y
    listado → total de Atlas. La ejecuta el usuario; sin guarda de gasto (≈ 0,45-0,65 USD).
 
+   **Prueba manual desde el frontend: FALLIDA** (trace 176fb1838898; `.../prueba_frontend/ejecucion_1_fallida/`):
+   el intérprete puso el agente como salida de un ámbito NO ejecutado (support.agents); la regla de población única
+   solo cuenta ámbitos ejecutados y la corrección recibió un error sin ámbito ni claves más «Corrige la extracción de
+   la cita». Reconstrucción offline exacta. **Diagnóstico tipado implementado** (`.../diagnostico_ambito_salida/`,
+   código = `referencia_r5`): ámbito, entidad, claves y dos alternativas en la única corrección, con instrucción
+   estructural; regresión 1286/1249/37/0; mutantes 3/3. **Validación por POST /api/query preparada, sin ejecutar**
+   (`.../validacion_http/PREPARACION.md`): registrador en el proceso del servidor que no altera solicitudes ni añade
+   reintentos (16/16 offline, mutantes 2/2), tope 3,00 USD / 45 intentos; esperado ≈ 0,45-0,75 USD.
+
+   **Validación por POST /api/query ejecutada (2026-11-05)** (`.../validacion_http/RESULTADO.md`): H1 (E6) PASA
+   por HTTP (exactitud v6 completa, respuesta publicada idéntica, reglas desde caché; intérprete con un ámbito al
+   1.er intento; revisión documental no concluyente → única reparación, aceptada). H2 (C5a) FALLA por 3 ConnectError
+   transitorios hacia OpenAI (intento + 2 reintentos del SDK) en el plan de salida; H3 no ejecutado. 20 intentos;
+   coste real ≈ 0,435 USD (imputado 2,20 por peor caso de los fallos sin conexión). Acumulado ≈ 11,32 USD. Se detuvo
+   el uvicorn de la prueba manual en el 8001 (PIDs 4544/16272) por decisión del usuario.
+
+   **Continuación H2 → H3 por HTTP (2026-11-05)** (`.../validacion_http/RESULTADO_H2H3.md`): conectividad
+   comprobada gratis; H2 (C5a) pasa 12/12 y H3 (C5b) pasa 11/11 con historial persistido (18). 16 intentos, uso
+   registrado 0,1237 USD, reserva imputada 0. Con H1 de la ejecución anterior: E6, C5a y C5b aprobados por la API
+   HTTP real con referencia_r5. Acumulado ≈ 11,44 USD. Sin commit.
+
+   **Cierre actualizado (2026-11-05)** (`.../revision_18/CIERRE.md` §0): versión vigente referencia_r5; E6 y C5a/C5b
+   aprobados por HTTP en ejecuciones separadas; limitaciones de estabilidad y de revisión documental conservadas.
+   Instrucciones de arranque actualizadas a r5 (`.../prueba_frontend/INSTRUCCIONES.md`, `verificar_arranque.py`
+   ya no exige r4; log del servidor con `cmd /c` en UTF-8). Siguiente paso: comprobación breve de la interfaz.
+
 ## Reglas de trabajo vigentes
 
 - **Secretos:** no leer, inspeccionar ni modificar `.env`, ni mostrar

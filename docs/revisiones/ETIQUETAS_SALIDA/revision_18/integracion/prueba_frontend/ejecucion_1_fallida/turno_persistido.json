@@ -1,0 +1,127 @@
+[
+ {
+  "id": 385,
+  "created_at": "2026-11-05 17:08:30.951680+00:00",
+  "payload": {
+   "plan": {
+    "steps": [
+     {
+      "tool": "rag_search",
+      "group": null,
+      "query": "SLA documentado de Cobalto aplicable a casos de prioridad HIGH: definición de incumplimiento del SLA, umbral/tiempo objetivo y cualquier regla necesaria para determinar si un caso incumplió su SLA.",
+      "domain": "cobalto",
+      "status": null,
+      "filters": [],
+      "step_id": "step_1",
+      "priority": null,
+      "depends_on": [],
+      "user_fragment": null,
+      "analysis_scope_id": null,
+      "preparation_error": null
+     },
+     {
+      "tool": "sql_query",
+      "group": null,
+      "query": "Contar los casos de prioridad HIGH que, según la regla de SLA recuperada en step_1, han incumplido su SLA, agrupados por agente asignado. Incluir el nombre del agente en el resultado y agrupar los casos sin agente bajo «Sin asignar».",
+      "domain": "cobalto",
+      "status": null,
+      "filters": [],
+      "step_id": "step_2",
+      "priority": null,
+      "depends_on": [
+       "step_1"
+      ],
+      "user_fragment": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+      "analysis_scope_id": null,
+      "preparation_error": "Se declaró una salida para una población que no se ejecuta."
+     }
+    ],
+    "status": "ready",
+    "message": null,
+    "reasoning": "La pregunta combina una regla documental del SLA de Cobalto con un cálculo operativo sobre casos en PostgreSQL. Primero se debe recuperar la definición/documentación del SLA aplicable y después usarla para contar casos de prioridad HIGH incumplidos por agente asignado, incluyendo los casos sin agente como «Sin asignar».",
+    "resolved_question": null,
+    "clarification_options": []
+   },
+   "answer": "En Cobalto, el SLA objetivo para los casos de prioridad **HIGH es de 8 horas corridas**. Un caso incumple cuando el tiempo transcurrido es **estrictamente mayor** que ese objetivo; si es igual, todavía no hay incumplimiento.\n\nEl documento «Cobalto - Gestión de SLA» establece estas reglas de cálculo:\n\n- **Casos abiertos (OPEN o IN_PROGRESS):** se mide desde la fecha de creación hasta el instante de referencia de la consulta. La fecha de cierre no interviene, aunque tenga valor.\n- **Casos cerrados (CLOSED):** se mide desde la fecha de creación hasta la fecha de cierre.\n- **Instante de referencia:** es el inicio de la transacción de lectura, único para todos los casos evaluados y constante durante la ejecución. Las fechas y el instante de referencia se interpretan en UTC.\n- **Precisión:** se compara la diferencia exacta entre fechas, incluidos los microsegundos, sin truncar ni redondear.\n- **Fechas ausentes o inconsistentes:** el cumplimiento no puede determinarse si falta una fecha necesaria, si la duración resulta negativa o, en un caso cerrado, si la creación o el cierre son posteriores al instante de referencia. Las fechas no se corrigen ni se sustituyen; una duración negativa no se convierte en cero.\n- **Última actualización:** no detiene ni reinicia el plazo y no sustituye la fecha de cierre ni el instante de referencia.\n- **Estados sin regla:** RESOLVED, cualquier otro estado distinto de los contemplados y los casos sin estado tienen cumplimiento indeterminado.\n- **Casos indeterminados:** quedan fuera tanto del recuento de cumplidos como del de incumplidos. Los casos que superan el objetivo deben identificarse como casos con SLA vencido.\n\n---\n\n**Información pendiente**\n\nNo fue posible obtener la siguiente información. Los resultados anteriores corresponden a las consultas que sí pudieron completarse.\n\n**PostgreSQL · Proyecto: cobalto**\n\n- **Consulta pendiente:** Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».\n- **Motivo:** No pude determinar con seguridad la población y los criterios de esta consulta.",
+   "status": "success",
+   "sources": [
+    {
+     "title": "Cobalto - Gestión de SLA",
+     "source": "confluence",
+     "metadata": {
+      "section": null,
+      "chunk_id": "confluence_524330_0000",
+      "content_type": "page_text",
+      "retrieval_method": "semantic"
+     },
+     "reference": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA"
+    },
+    {
+     "title": "Cobalto - Gestión de SLA",
+     "source": "confluence",
+     "metadata": {
+      "section": "Cálculo del cumplimiento del SLA",
+      "chunk_id": "confluence_524330_0001",
+      "content_type": "page_text",
+      "retrieval_method": "semantic"
+     },
+     "reference": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA"
+    },
+    {
+     "title": "Cobalto - Gestión de SLA",
+     "source": "confluence",
+     "metadata": {
+      "section": "Cálculo del cumplimiento del SLA",
+      "chunk_id": "confluence_524330_0002",
+      "content_type": "page_text",
+      "retrieval_method": "semantic"
+     },
+     "reference": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA"
+    }
+   ],
+   "question": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+   "executions": [
+    {
+     "tool": "rag_search",
+     "count": null,
+     "query": "SLA documentado de Cobalto aplicable a casos de prioridad HIGH: definición de incumplimiento del SLA, umbral/tiempo objetivo y cualquier regla necesaria para determinar si un caso incumplió su SLA.",
+     "domain": "cobalto",
+     "status": "success",
+     "filters": null,
+     "step_id": "step_1",
+     "row_count": null,
+     "truncated": null,
+     "data_status": null,
+     "explanation": null,
+     "generated_sql": null,
+     "applied_criteria": null,
+     "selection_contract": null
+    },
+    {
+     "tool": "sql_query",
+     "count": null,
+     "query": "Contar los casos de prioridad HIGH que, según la regla de SLA recuperada en step_1, han incumplido su SLA, agrupados por agente asignado. Incluir el nombre del agente en el resultado y agrupar los casos sin agente bajo «Sin asignar».",
+     "domain": "cobalto",
+     "status": "failed",
+     "filters": null,
+     "step_id": "step_2",
+     "row_count": null,
+     "truncated": null,
+     "data_status": null,
+     "explanation": null,
+     "generated_sql": null,
+     "applied_criteria": null,
+     "selection_contract": null
+    }
+   ],
+   "analysis_state": {
+    "execute_scope_ids": []
+   },
+   "context_reliable": false,
+   "resolved_question": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+   "confirmed_selection": null,
+   "evidence_sufficient": false,
+   "pending_clarification": null
+  }
+ }
+]

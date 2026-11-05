@@ -38,7 +38,7 @@ At startup, `backend/main.py` loads BGE-M3, embeds a warm-up query and checks th
 There is no pytest configuration. Tests come in two kinds:
 
 - **`verificar_*.py` (repo root):** cumulative `unittest` regression suites.
-  - Each suite does `from verificar_<previous> import *`, which pulls the previous suite's `TestCase` classes into its own namespace. Running the newest leaf (the one no other file imports, currently `verificar_piloto_revision16.py`) runs the whole chain.
+  - Each suite does `from verificar_<previous> import *`, which pulls the previous suite's `TestCase` classes into its own namespace. Running the newest leaf (the one no other file imports, currently `verificar_diagnostico_ambito_salida.py`, 1286 tests) runs the whole chain.
   - There is no `prototype/.venv`. The dependencies are installed in the parent directory's `llm_benchmark/.venv`, so run tests with `..\.venv\Scripts\python.exe`.
   - Importing the services runs `load_dotenv()`, which loads `.env`. The suites never use its credentials, because every external client is mocked.
   - `docs/revisiones/E5_R1/herramientas/run_offline.py` runs a suite without loading `.env` and blocks non-loopback network access. Usage: `..\.venv\Scripts\python.exe -I docs\revisiones\E5_R1\herramientas\run_offline.py . <script.py>`. `run_all_verificar.py` in the same folder runs every `TestCase` in the `verificar_*.py` files exactly once.
@@ -46,7 +46,7 @@ There is no pytest configuration. Tests come in two kinds:
   - `verificar_aclaraciones.load_code()` extracts functions, classes, assignments and `PROMPT += ...` blocks from `backend/app/services/*.py` **by name, using the AST**. Renaming or moving a module-level function, class or prompt constant can break these tests even when the imports still resolve.
   - When you add a suite, chain it to the current leaf, and give its `TestCase` classes names unused by earlier suites: `import *` lets a later class with the same name hide the earlier one, silently dropping its tests from the chain (compare the chain count with `run_all_verificar.py`).
   ```powershell
-  ..\.venv\Scripts\python.exe verificar_piloto_revision16.py
+  ..\.venv\Scripts\python.exe verificar_diagnostico_ambito_salida.py
   ..\.venv\Scripts\python.exe verificar_reparacion_explicita.py ExplicitRepairTests.test_compiled_repair_executes_on_edge_cases_with_correct_totals
   ```
 - **`scripts/test_*.py`:** manual scripts, run as modules, for example `python -m scripts.test_planner`. Many of them call real Postgres, OpenAI, Confluence or Monday. The `_mock` suffix suggests a mocked script but doesn't guarantee one, so read a script before you run it.

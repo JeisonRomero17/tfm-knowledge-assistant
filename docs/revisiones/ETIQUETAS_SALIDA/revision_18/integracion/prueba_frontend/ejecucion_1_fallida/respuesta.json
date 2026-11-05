@@ -1,0 +1,22 @@
+{
+    "question": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+    "status": "success",
+    "answer": "En Cobalto, el SLA objetivo para los casos de prioridad **HIGH es de 8 horas corridas**. Un caso incumple cuando el tiempo transcurrido es **estrictamente mayor** que ese objetivo; si es igual, todavía no hay incumplimiento.\n\nEl documento «Cobalto - Gestión de SLA» establece estas reglas de cálculo:\n\n- **Casos abiertos (OPEN o IN_PROGRESS):** se mide desde la fecha de creación hasta el instante de referencia de la consulta. La fecha de cierre no interviene, aunque tenga valor.\n- **Casos cerrados (CLOSED):** se mide desde la fecha de creación hasta la fecha de cierre.\n- **Instante de referencia:** es el inicio de la transacción de lectura, único para todos los casos evaluados y constante durante la ejecución. Las fechas y el instante de referencia se interpretan en UTC.\n- **Precisión:** se compara la diferencia exacta entre fechas, incluidos los microsegundos, sin truncar ni redondear.\n- **Fechas ausentes o inconsistentes:** el cumplimiento no puede determinarse si falta una fecha necesaria, si la duración resulta negativa o, en un caso cerrado, si la creación o el cierre son posteriores al instante de referencia. Las fechas no se corrigen ni se sustituyen; una duración negativa no se convierte en cero.\n- **Última actualización:** no detiene ni reinicia el plazo y no sustituye la fecha de cierre ni el instante de referencia.\n- **Estados sin regla:** RESOLVED, cualquier otro estado distinto de los contemplados y los casos sin estado tienen cumplimiento indeterminado.\n- **Casos indeterminados:** quedan fuera tanto del recuento de cumplidos como del de incumplidos. Los casos que superan el objetivo deben identificarse como casos con SLA vencido.\n\n---\n\n**Información pendiente**\n\nNo fue posible obtener la siguiente información. Los resultados anteriores corresponden a las consultas que sí pudieron completarse.\n\n**PostgreSQL · Proyecto: cobalto**\n\n- **Consulta pendiente:** Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».\n- **Motivo:** No pude determinar con seguridad la población y los criterios de esta consulta.",
+    "sources": [
+        {"source": "confluence", "title": "Cobalto - Gestión de SLA", "reference": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA", "metadata": {"chunk_id": "confluence_524330_0000", "section": null, "content_type": "page_text", "retrieval_method": "semantic"}},
+        {"source": "confluence", "title": "Cobalto - Gestión de SLA", "reference": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA", "metadata": {"chunk_id": "confluence_524330_0001", "section": "Cálculo del cumplimiento del SLA", "content_type": "page_text", "retrieval_method": "semantic"}},
+        {"source": "confluence", "title": "Cobalto - Gestión de SLA", "reference": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA", "metadata": {"chunk_id": "confluence_524330_0002", "section": "Cálculo del cumplimiento del SLA", "content_type": "page_text", "retrieval_method": "semantic"}}
+    ],
+    "evidence_sufficient": false,
+    "error": {
+        "type": "partial_tool_failure",
+        "message": "La respuesta es parcial porque fallaron algunas consultas.",
+        "details": [
+            {"step_id": "step_2", "tool": "sql_query", "source": "PostgreSQL", "domain": "cobalto", "query": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».", "type": "analysis_preparation_failed", "message": "No pude determinar con seguridad la población y los criterios de esta consulta.", "retryable": false, "service": null}
+        ]
+    },
+    "conversation_id": "3a915e28-55f3-4d07-92e1-d373cc3e2e16",
+    "clarification": null,
+    "request_id": null,
+    "project": null
+}

@@ -1,0 +1,50 @@
+"""Código y modelos de la validación por HTTP: backend idéntico a referencia_r5 y variables de modelo validadas.
+
+Mismo criterio de huella que comprobar_e3.code_version: backend/app/**/*.py (sin copias « OLD») con los finales de
+línea normalizados, más backend/main.py (el punto de entrada del servidor).
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+
+INTEGRACION = Path(__file__).resolve().parents[1]
+REFERENCE = INTEGRACION / 'referencia_r5' / 'indice.json'
+CRLF, LF = chr(13) + chr(10), chr(10)
+
+
+def lf_sha256(path):
+    return hashlib.sha256(Path(path).read_bytes().decode('utf-8').replace(CRLF, LF).encode('utf-8')).hexdigest()
+
+
+def backend_code():
+    files = [p for p in sorted(Path('backend').glob('app/**/*.py'))
+             if '__pycache__' not in p.parts and ' OLD' not in p.name]
+    files.append(Path('backend/main.py'))
+    return {p.as_posix(): lf_sha256(p) for p in files}
+
+
+def backend_digest():
+    return hashlib.sha256(json.dumps(backend_code(), sort_keys=True).encode('utf-8')).hexdigest()
+
+
+def problems(models):
+    """Lista de problemas (vacía si el código es el de referencia_r5 y los modelos del proceso son los validados)."""
+    reference = json.loads(REFERENCE.read_text(encoding='utf-8'))
+    found = []
+    current = backend_code()
+    changed = sorted(p for p in set(current) | set(reference['code']) if current.get(p) != reference['code'].get(p))
+    if changed:
+        found.append(f'backend distinto de referencia_r5: {changed[:5]}')
+    if reference['models_env'] != models:
+        found.append('los modelos del servidor no son los de referencia_r5')
+    process = {name: os.environ.get(name) for name in models}
+    if process != models:
+        found.append(f'variables de modelo del proceso distintas: {process}')
+    from backend.app.core.llm_config import request_options
+    for stage, prefix in (('extraction', 'DOCUMENTARY_EXTRACTION'), ('check', 'DOCUMENTARY_CHECK'),
+                          ('sql_generation', 'SQL_GENERATION'), ('synthesis', 'SYNTHESIS')):
+        expected = {'model': models[f'{prefix}_MODEL'], 'reasoning': {'effort': models[f'{prefix}_EFFORT']}}
+        if request_options(stage) != expected:
+            found.append(f'etapa {stage} resuelta como {request_options(stage)}')
+    return found

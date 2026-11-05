@@ -1,0 +1,25 @@
+{
+ "question": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+ "status": "failed",
+ "answer": null,
+ "sources": [],
+ "evidence_sufficient": null,
+ "error": {
+  "type": "external_service_error",
+  "message": "No fue posible completar la consulta porque las consultas requeridas fallaron o no pudieron ejecutarse por sus dependencias.",
+  "details": [
+   {
+    "type": "external_service_error",
+    "message": "No se pudo conectar con OpenAI. Inténtalo de nuevo.",
+    "retryable": true,
+    "service": "openai",
+    "status_code": null,
+    "code": "connection_error"
+   }
+  ]
+ },
+ "conversation_id": "048f5456-d2ba-4262-8186-1dfa25b0a49d",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

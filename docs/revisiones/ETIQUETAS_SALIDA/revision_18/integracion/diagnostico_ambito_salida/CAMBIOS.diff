@@ -1,0 +1,107 @@
+--- analysis_state_service.py@referencia_r4
++++ analysis_state_service.py
+@@ -1580,6 +1580,38 @@
+     "pasos separados. No elimines criterios de la población base para cumplir esta regla."
+ )
+ 
++# Texto con el que merge_analysis_change rechaza una salida de un ámbito no ejecutado.
++OUTPUT_SCOPE_MERGE_ERROR = "Se declaró una salida para una población que no se ejecuta."
++
++
++def unexecuted_output_scope_error(change):
++    """Diagnóstico de un ámbito NO ejecutado que declara salidas kind=output.
++
++    Solo describe el defecto y las dos alternativas; no mueve claves ni fusiona ámbitos.
++    La respuesta corregida pasa por las mismas validaciones."""
++    if change.mode == "clarify":
++        return None
++    executed = list(dict.fromkeys(change.execute_scope_ids))
++    found = []
++    for scope in change.scopes:
++        keys = [item.key for item in scope.changes if item.kind == "output"]
++        if scope.scope_id not in executed and keys:
++            found.append(f"ámbito '{scope.scope_id}' (entidad {scope.entity}), claves output: {', '.join(keys)}")
++    if not found:
++        return None
++    target = (f"el ámbito ejecutado '{executed[0]}'" if len(executed) == 1
++              else "el único ámbito que debe ejecutarse")
++    return (
++        "Estructura de ámbitos no válida: hay salidas kind=output en un ámbito que no se ejecuta ("
++        + "; ".join(found) + "). Una salida pertenece a la población que se ejecuta. Elige una de "
++        "dos alternativas según la pregunta: (1) si esas claves solo muestran, agrupan o etiquetan "
++        f"los registros de la población ejecutada, decláralas kind=output en {target}, cada una con "
++        "su cita literal, y elimina el ámbito no ejecutado; (2) si la pregunta pide contar o listar "
++        "esa entidad por sí misma, es una consulta independiente que requiere otro paso SQL: no la "
++        "conviertas en salida de otra población; devuélvela como población propia y este paso se "
++        "detendrá."
++    )
++
+ 
+ class AnalysisStateService:
+     def __init__(self, client, model):
+@@ -1785,6 +1817,9 @@
+                 if change.mode != "clarify" and len(set(change.execute_scope_ids)) != 1
+                 else None
+             )
++            # Variante: un único ámbito ejecutado y salidas en otro ámbito no ejecutado.
++            output_scope_error = unexecuted_output_scope_error(change)
++            structural_errors = [item for item in (output_scope_error, scope_error) if item]
+             try:
+                 try:
+                     candidate = merge_analysis_change(
+@@ -1794,11 +1829,16 @@
+                         catalog,
+                     )
+                 except ValueError as merge_error:
+-                    if scope_error is None or type(merge_error) is not ValueError:
++                    if not structural_errors or type(merge_error) is not ValueError:
+                         raise
+-                    raise ValueError(f"{merge_error}\n{scope_error}") from merge_error
+-                if scope_error is not None:
+-                    raise ValueError(scope_error)
++                    combined = ValueError("\n".join([str(merge_error), *structural_errors]))
++                    combined.unexecuted_output_scope = output_scope_error is not None
++                    combined.other_merge_error = str(merge_error) != OUTPUT_SCOPE_MERGE_ERROR
++                    raise combined from merge_error
++                if structural_errors:
++                    structural = ValueError("\n".join(structural_errors))
++                    structural.unexecuted_output_scope = output_scope_error is not None
++                    raise structural
+ 
+                 normalization_only = False
+                 try:
+@@ -1944,6 +1984,24 @@
+                         "No reinicies el análisis vigente."
+                     )
+ 
++                # Error estructural de ámbitos: la instrucción genérica de citas no
++                # lo resuelve; la orientación sobre citas se conserva para las claves
++                # que se muevan y, si hubo otro defecto, también para él.
++                if getattr(exc, "unexecuted_output_scope", False):
++                    correction_instruction = (
++                        "Corrige la estructura de ámbitos con una de las dos alternativas "
++                        "indicadas; no cambies a clarify por este error ni inventes umbrales. "
++                        "Si mueves una clave, conserva su cita literal. "
++                        + ("Corrige también el otro defecto rechazado; si es una cita, "
++                           "corrige su extracción. "
++                           if getattr(exc, "other_merge_error", False) else "")
++                    )
++                else:
++                    correction_instruction = (
++                        "Corrige la extracción de la cita; no cambies "
++                        "a clarify por este error ni inventes umbrales. "
++                    )
++
+                 follow_up_listing = (
+                     "Si la pregunta solo pide listar o "
+                     "mostrar resultados del análisis vigente, "
+@@ -1970,8 +2028,7 @@
+                             "literal de esa pregunta, incluso con "
+                             "origin=documentation. " + QUOTE_RULE + " El historial identifica "
+                             "la regla, pero no autoriza citas en este campo. "
+-                            "Corrige la extracción de la cita; no cambies "
+-                            "a clarify por este error ni inventes umbrales. "
++                            + correction_instruction
+                             + "\n"
+                             + mode_repair_instruction
+                             + "\nCorrige las operaciones propuestas. "

@@ -1,4 +1,67 @@
-# Cierre de la revisión 18 — inventario (sin integrar, sin llamadas)
+# Cierre de la revisión 18
+
+## 0. Estado final (2026-11-05): integrada, versión vigente referencia_r5
+
+**Rama:** `integracion/revision-18`, desde el respaldo `514b02a`.
+- `6aff630`: integración, caché validada y prueba del frontend preparada;
+- el commit siguiente: diagnóstico de ámbito no ejecutado, `referencia_r5` y validación HTTP.
+- **Sin fusión con `main`:** la decides tú.
+
+**Código vigente:** `integracion/referencia_r5/indice.json`: 78 ficheros (`backend/app/**` y `backend/main.py`),
+huella `d3a74cee…`.
+- **Diferencias:**
+  - respecto a `referencia_r4`, solo `analysis_state_service.py`: el diagnóstico tipado de ámbito no ejecutado con
+    salidas (`integracion/diagnostico_ambito_salida/`);
+  - respecto al código final del inventario (`congelado_r3`), también el contrato de una población base
+    (`integracion/poblacion_unica/`).
+- **Regresión sin red:** 1286 pruebas, 1249 OK, 37 archivadas y 0 fallos.
+
+### Validaciones en real sobre el código integrado
+
+| Caso | Código | Ejecución | Resultado |
+|---|---|---|---|
+| **E6 por `POST /api/query`** | **r5** | `integracion/validacion_http/salida/` (H1) | **aprobado**: contraste v6 completo, respuesta HTTP publicada, reglas desde la caché |
+| **C5a por `POST /api/query`** | **r5** | `integracion/validacion_http/salida_h2h3/` (H2) | **aprobado** 12/12. Su 1.er intento, en `salida/`, falló solo por `ConnectError` hacia OpenAI |
+| **C5b por `POST /api/query`** | **r5** | `integracion/validacion_http/salida_h2h3/` (H3) | **aprobado** 11/11: 18, con el historial persistido de H2 |
+| E6, V1 → V2 (caché parcial) | r4 | `integracion/v1v2_b/` | aprobado: V1 20/20 extrae solo las páginas que faltaban; V2 21/21 reutiliza todo, sin `RuleExtraction` |
+| E3b, C1-C4, C5a y C5b (batería integrada) | integrado antes de r4 (= `congelado_r3`) | `integracion/ejecucion/` | 7/8 aprobados; V1 falló (dos ámbitos), lo que llevó a r4 |
+| E6 desde el frontend (manual) | r4 | `integracion/prueba_frontend/ejecucion_1_fallida/` | **fallido** (ámbito no ejecutado con salidas), lo que llevó a r5. Se conserva |
+
+- **Ejecuciones separadas:** E6 y C5a/C5b se aprobaron por HTTP con r5 en dos ejecuciones distintas (`salida/` y
+  `salida_h2h3/`), una vez cada caso, con la misma configuración del servidor y el registrador con límite efectivo.
+- **E3b y C1-C4** no se han repetido con r4 ni con r5.
+- **Persistencia en real:** tablas creadas, 36 estructuras, caché de reglas con 4 páginas (295216, 524322, 524330 y
+  98518, con huellas fijadas) e historial de conversación.
+
+### Limitaciones que se conservan
+
+- **Estabilidad:** cada caso se validó una vez; la variabilidad no está medida.
+- **Revisión documental «no concluyente»:**
+  - en V2 y en H1, la primera comprobación por regla bloqueó sin acusar ningún defecto del SQL (`review_errors: 7`,
+    `sql_errors: 0`);
+  - consumió la única reparación (≈ 0,13 USD), y la segunda comprobación lo aceptó;
+  - si la reparación también se rechaza, el paso falla de forma controlada;
+  - documentada y sin corregir; alternativas en `PLAN.md` y en `revision_17/README.md` §19.
+- **Diagnóstico de ámbito no ejecutado:** sin ejercitar en real; en H1 el intérprete acertó al primer intento.
+- **E3b y C1-C4:** validados con código anterior a r4; los cambios de r4 y r5 están en el intérprete del estado.
+- **Límites que siguen del inventario:**
+  - producción no fija `max_output_tokens`;
+  - ramas no activadas en real;
+  - el campo `aggregate`;
+  - `population_composition_audit` no persiste.
+- **Contabilidad del registrador HTTP:** imputa a peor caso los intentos sin uso. En la ejecución con el corte de red
+  reservó 1,77 USD por intentos que no se facturan.
+
+**Gasto real acumulado:** ≈ **11,44 USD**, más la prueba manual del frontend, que se hizo sin registro.
+
+**Pendiente:**
+- comprobación breve de la interfaz con r5 (`integracion/prueba_frontend/INSTRUCCIONES.md`, actualizado a r5);
+- decidir si las variables de modelo pasan a `.env`;
+- decidir la fusión con `main`.
+
+---
+
+# Inventario previo a la integración (2026-11-03; histórico, sin cambios)
 
 Fecha: 2026-11-03. **Código final** = el de `e4/seguimiento_c5b/congelado_r3` (huella de 85 ficheros, idéntica a
 `prototype_r18` actual). La 3.ª secuencia C5a → C5b queda **aprobada** (`e4/seguimiento_c5b/ejecucion_3/`). Gasto
