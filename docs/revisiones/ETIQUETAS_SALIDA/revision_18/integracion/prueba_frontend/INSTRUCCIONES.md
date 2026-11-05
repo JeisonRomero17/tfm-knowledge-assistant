@@ -1,4 +1,8 @@
-# Arranque para probar desde el frontend: versión vigente referencia_r6
+# Arranque para probar desde el frontend: versión vigente referencia_r7
+
+> **2026-11-05:** el código es ahora `referencia_r7` = r6 + M1 (propagación de NULL de un CASE comparado con
+> `INTERVAL '<literal>'`; `../latencia_e6/`). r7 aún no está validado en real; la comparación del revisor y A1/A2
+> están preparados. La comprobación de arranque exige r7, huella `43fbdd40…`.
 
 Actualizado: 2026-11-05. Rama `integracion/revision-18`.
 - **`referencia_r6`** = `referencia_r5` más la corrección única de fragmentos SQL del planificador
@@ -16,13 +20,13 @@ Actualizado: 2026-11-05. Rama `integracion/revision-18`.
 
 | Comprobación | Exige |
 |---|---|
-| `backend/app/**/*.py` y `backend/main.py` | Idénticos a `../referencia_r6/indice.json`: 78 ficheros, huella `924d305c…` |
-| Variables de modelo del proceso | Las 8 de `referencia_r6` (tabla 2) |
+| `backend/app/**/*.py` y `backend/main.py` | Idénticos a `../referencia_r7/indice.json`: 78 ficheros, huella `43fbdd40…` |
+| Variables de modelo del proceso | Las 8 de `referencia_r7` (tabla 2) |
 | `llm_config.request_options` en cada etapa | `gpt-6.1-sol`, con esfuerzo `medium` |
 | Opcional, `--salud URL` | `GET /api/health`: `{"status": "ok"}` |
 
 - Si algo no coincide, termina con «NO ARRANCAR».
-- Comprobado el 2026-11-05: sin las variables se niega; con ellas responde «OK: código de referencia_r6 y modelos
+- Comprobado el 2026-11-05: sin las variables se niega; con ellas responde «OK: código de referencia_r7 y modelos
   validados».
 
 ## 2. Configuración
@@ -59,7 +63,7 @@ $env:PYTHONUTF8="1"; $env:PYTHONUNBUFFERED="1"
 cmd /c "..\.venv\Scripts\python.exe -X utf8 -m uvicorn backend.main:app --host 127.0.0.1 --port 8001 > docs\revisiones\ETIQUETAS_SALIDA\revision_18\integracion\prueba_frontend\servidor_r6.log 2>&1"
 ```
 
-- Arranca uvicorn solo si la comprobación termina en «OK: código de referencia_r6…».
+- Arranca uvicorn solo si la comprobación termina en «OK: código de referencia_r7…».
 - Sin `--reload`.
 - **Log:** `cmd /c` escribe los bytes tal cual, en UTF-8 y sin decodificar.
   - En la ejecución 1, la tubería de PowerShell 5.1 (`| Tee-Object`) los decodificó con la página de códigos de la

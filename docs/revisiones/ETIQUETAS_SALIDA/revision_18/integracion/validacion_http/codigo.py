@@ -1,7 +1,7 @@
 """Código y modelos de la validación por HTTP: backend idéntico a la referencia vigente y variables de modelo validadas.
 
-Referencia vigente: referencia_r6 (fragmentos SQL del planificador). Las ejecuciones de salida/ y salida_h2h3/ se hicieron
-con referencia_r5 (este fichero en el commit ef3c529).
+Referencia vigente: referencia_r7 (r6 + M1: propagación de NULL con INTERVAL literal). Las ejecuciones de salida/ y
+salida_h2h3/ se hicieron con referencia_r5 (commit ef3c529); salida_seguimiento_r6/, con referencia_r6 (commit c86ead4).
 
 Mismo criterio de huella que comprobar_e3.code_version: backend/app/**/*.py (sin copias « OLD») con los finales de
 línea normalizados, más backend/main.py (el punto de entrada del servidor).
@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 
 INTEGRACION = Path(__file__).resolve().parents[1]
-REFERENCE = INTEGRACION / 'referencia_r6' / 'indice.json'
+REFERENCE = INTEGRACION / 'referencia_r7' / 'indice.json'
 CRLF, LF = chr(13) + chr(10), chr(10)
 
 

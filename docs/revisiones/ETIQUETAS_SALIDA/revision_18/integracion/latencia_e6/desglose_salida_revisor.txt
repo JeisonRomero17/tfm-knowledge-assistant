@@ -1,0 +1,56 @@
+== V1 revisión 1: 5618 tokens de salida, 15593 caracteres; estados {'not_applicable': 21, 'implemented': 24}
+   estructura (claves, estados, llaves)     5688 (36.5 %)
+   code                                     4803 (30.8 %)
+   reason                                   3310 (21.2 %)
+   candidate_id                             1034 ( 6.6 %)
+   summary                                   355 ( 2.3 %)
+   assertion_reason                          223 ( 1.4 %)
+   line_numbers                              178 ( 1.1 %)
+   assertion_situation                         2 ( 0.0 %)
+   reason por estado: {'reason:not_applicable': 1245, 'reason:implemented': 2065, 'code:implemented': 4803}
+   code repetido entre reglas (caracteres evitables con una referencia): 2240 (14.4 %); refs totales 47, distintas 21
+== V2 revisión 1: 5335 tokens de salida, 14426 caracteres; estados {'implemented': 17, 'not_applicable': 11, 'undetermined': 7}
+   estructura (claves, estados, llaves)     4977 (34.5 %)
+   code                                     4371 (30.3 %)
+   reason                                   3277 (22.7 %)
+   candidate_id                             1012 ( 7.0 %)
+   summary                                   355 ( 2.5 %)
+   assertion_reason                          260 ( 1.8 %)
+   line_numbers                              172 ( 1.2 %)
+   assertion_situation                         2 ( 0.0 %)
+   reason por estado: {'reason:implemented': 1311, 'code:implemented': 2720, 'reason:not_applicable': 674, 'reason:undetermined': 1292, 'code:undetermined': 1651}
+   code repetido entre reglas (caracteres evitables con una referencia): 2768 (19.2 %); refs totales 46, distintas 14
+== V2 revisión 2: 5046 tokens de salida, 14659 caracteres; estados {'implemented': 24, 'not_applicable': 11}
+   estructura (claves, estados, llaves)     4970 (33.9 %)
+   code                                     4755 (32.4 %)
+   reason                                   3302 (22.5 %)
+   candidate_id                             1012 ( 6.9 %)
+   summary                                   238 ( 1.6 %)
+   assertion_reason                          205 ( 1.4 %)
+   line_numbers                              175 ( 1.2 %)
+   assertion_situation                         2 ( 0.0 %)
+   reason por estado: {'reason:implemented': 2473, 'code:implemented': 4755, 'reason:not_applicable': 829}
+   code repetido entre reglas (caracteres evitables con una referencia): 1744 (11.9 %); refs totales 46, distintas 18
+== H1 revisión 1: 5509 tokens de salida, 15491 caracteres; estados {'implemented': 17, 'not_applicable': 11, 'undetermined': 7}
+   code                                     5289 (34.1 %)
+   estructura (claves, estados, llaves)     4745 (30.6 %)
+   reason                                   3742 (24.2 %)
+   candidate_id                              924 ( 6.0 %)
+   summary                                   375 ( 2.4 %)
+   assertion_reason                          258 ( 1.7 %)
+   line_numbers                              156 ( 1.0 %)
+   assertion_situation                         2 ( 0.0 %)
+   reason por estado: {'reason:implemented': 1627, 'code:implemented': 3308, 'reason:not_applicable': 733, 'reason:undetermined': 1382, 'code:undetermined': 1981}
+   code repetido entre reglas (caracteres evitables con una referencia): 2856 (18.4 %); refs totales 42, distintas 18
+== H1 revisión 2: 5450 tokens de salida, 15077 caracteres; estados {'implemented': 24, 'not_applicable': 11}
+   code                                     5444 (36.1 %)
+   estructura (claves, estados, llaves)     4680 (31.0 %)
+   reason                                   3359 (22.3 %)
+   candidate_id                              902 ( 6.0 %)
+   summary                                   378 ( 2.5 %)
+   assertion_reason                          230 ( 1.5 %)
+   line_numbers                               82 ( 0.5 %)
+   assertion_situation                         2 ( 0.0 %)
+   reason por estado: {'reason:implemented': 2579, 'code:implemented': 5444, 'reason:not_applicable': 780}
+   code repetido entre reglas (caracteres evitables con una referencia): 3618 (24.0 %); refs totales 41, distintas 13
+== agregado: {'estructura (claves, estados, llaves)': '33.3 %', 'code': '32.8 %', 'reason': '22.6 %', 'candidate_id': '6.5 %', 'summary': '2.3 %', 'assertion_reason': '1.6 %', 'line_numbers': '1.0 %', 'assertion_situation': '0.0 %'}

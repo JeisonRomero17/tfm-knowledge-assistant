@@ -1,0 +1,159 @@
+{
+ "code": {
+  "backend/app/services/sql_operation_facts_service.py": "082269a4920f32b843d8d1e1b2e40f59fc02b39f378eb6c1b6a20044a82b4518",
+  "backend/app/services/documentary_rule_check_service.py": "bd5b2ee14669c684749769ab3dcd6e7547d99f8d01ab730888053a73d90875d2",
+  "backend/app/services/sql_semantic_validator_service.py": "fca820c6bf834d6ab45f8e48505b7550d91543ad2da501b799a80863985a2ab5",
+  "backend/app/services/documentary_rule_service.py": "3f693070c2255acc2d759cf01a9ccb35e419fa0a5ac68798b537040c9615cfbe",
+  "backend/app/core/llm_config.py": "1ca5c2bb15cabf012e1844b9c65c9745c77c14ef33fbad0ece3a1e6422db1f75"
+ },
+ "candidates": {
+  "H1": {
+   "sha256": {
+    "antes": "e5db1b2812325f55f8b6eb988795d670da7120448897727e75e033e5d69729de",
+    "despues": "3b58f1b125d6920138ef7841b22a3ba9f3efe5c27e8e92a1d160e29f9bd1307c"
+   },
+   "filter_contexts": {
+    "antes": [
+     {
+      "case": "CASE WHEN c . status IN …",
+      "residual": "NULL",
+      "context": "other",
+      "null_propagation": {
+       "status": "unknown",
+       "reason": "uso distinto de una comparación con un número en un WHERE positivo"
+      }
+     }
+    ],
+    "despues": [
+     {
+      "case": "CASE WHEN c . status IN …",
+      "residual": "NULL",
+      "context": "other",
+      "null_propagation": {
+       "status": "verified",
+       "branch_columns": [
+        [
+         "c.created_at"
+        ],
+        [
+         "c.closed_at",
+         "c.created_at"
+        ]
+       ],
+       "uses": 1,
+       "compared_with": [
+        "interval_literal"
+       ],
+       "residual_excluded": true,
+       "branch_columns_used_elsewhere": []
+      }
+     }
+    ]
+   },
+   "rules": 35,
+   "exhaustive_assertions": 1,
+   "criterion_checks": [
+    {
+     "key": "population",
+     "covered": true,
+     "sql_lines": [
+      {
+       "candidate_id": "sql-7737c2d411bbf975",
+       "line_from": 6,
+       "line_to": 6,
+       "code": "FROM support.cases AS c"
+      }
+     ],
+     "reason": "La consulta toma como base `support.cases`, que es la entidad autorizada para los casos de soporte de Cobalto. No introduce otra población principal."
+    },
+    {
+     "key": "priority",
+     "covered": true,
+     "sql_lines": [
+      {
+       "candidate_id": "sql-7737c2d411bbf975",
+       "line_from": 9,
+       "line_to": 9,
+       "code": "WHERE c.priority = 'HIGH'"
+      }
+     ],
+     "reason": "Filtra explícitamente a casos con prioridad HIGH, que es el valor exigido por el criterio."
+    }
+   ]
+  },
+  "V2": {
+   "sha256": {
+    "antes": "bfe4dac33775a8d7df5108386c011299cd6cd2ce4fa6628b98d09a90dec68390",
+    "despues": "31226a82a023559098b4d65d07e2421bec67a5c715c0bd8bf121bc14ce190f02"
+   },
+   "filter_contexts": {
+    "antes": [
+     {
+      "case": "CASE WHEN c . status IN …",
+      "residual": "NULL",
+      "context": "other",
+      "null_propagation": {
+       "status": "unknown",
+       "reason": "uso distinto de una comparación con un número en un WHERE positivo"
+      }
+     }
+    ],
+    "despues": [
+     {
+      "case": "CASE WHEN c . status IN …",
+      "residual": "NULL",
+      "context": "other",
+      "null_propagation": {
+       "status": "verified",
+       "branch_columns": [
+        [
+         "c.created_at"
+        ],
+        [
+         "c.closed_at",
+         "c.created_at"
+        ]
+       ],
+       "uses": 1,
+       "compared_with": [
+        "interval_literal"
+       ],
+       "residual_excluded": true,
+       "branch_columns_used_elsewhere": []
+      }
+     }
+    ]
+   },
+   "rules": 35,
+   "exhaustive_assertions": 1,
+   "criterion_checks": [
+    {
+     "key": "population",
+     "covered": true,
+     "sql_lines": [
+      {
+       "candidate_id": "sql-b758c4d0282c8e68",
+       "line_from": 6,
+       "line_to": 9,
+       "code": "FROM support.cases AS c\nLEFT JOIN support.agents AS a\n    ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'"
+      }
+     ],
+     "reason": "La población se toma de support.cases y se filtra por prioridad HIGH; eso corresponde a los casos de soporte de Cobalto de la población solicitada."
+    },
+    {
+     "key": "priority",
+     "covered": true,
+     "sql_lines": [
+      {
+       "candidate_id": "sql-b758c4d0282c8e68",
+       "line_from": 9,
+       "line_to": 9,
+       "code": "WHERE c.priority = 'HIGH'"
+      }
+     ],
+     "reason": "El SQL restringe explícitamente el conjunto a casos con prioridad HIGH, que es el criterio obligatorio de prioridad."
+    }
+   ]
+  }
+ }
+}

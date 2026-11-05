@@ -1,0 +1,762 @@
+{
+ "E3a (e3/ejecucion_2)": {
+  "total_s": 183.8,
+  "llm_s": 178.4,
+  "calls": 17,
+  "usd": 0.4721,
+  "reparacion": true,
+  "coste_intento_2_s": 52.8,
+  "coste_intento_2_usd": 0.1705,
+  "comprobaciones": [
+   [
+    7,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "fases": {
+   "planificador": {
+    "n": 1,
+    "s": 3.6,
+    "usd": 0.0071,
+    "in": 7308,
+    "cached": 0,
+    "out": 365,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "estado": {
+    "n": 2,
+    "s": 3.1,
+    "usd": 0.0058,
+    "in": 10470,
+    "cached": 4480,
+    "out": 222,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "predicados": {
+    "n": 1,
+    "s": 1.8,
+    "usd": 0.0065,
+    "in": 7461,
+    "cached": 0,
+    "out": 201,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "plan_salida": {
+    "n": 1,
+    "s": 2.2,
+    "usd": 0.0063,
+    "in": 6757,
+    "cached": 0,
+    "out": 269,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "generacion_sql#1": {
+    "n": 1,
+    "s": 8.4,
+    "usd": 0.0527,
+    "in": 9442,
+    "cached": 0,
+    "out": 546,
+    "reasoning": 145,
+    "model": "gpt-6.1-sol"
+   },
+   "revision_criterios#1": {
+    "n": 1,
+    "s": 1.2,
+    "usd": 0.005,
+    "in": 6150,
+    "cached": 0,
+    "out": 94,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "extraccion_reglas#1": {
+    "n": 3,
+    "s": 58.2,
+    "usd": 0.0897,
+    "in": 7604,
+    "cached": 2334,
+    "out": 6310,
+    "reasoning": 1341,
+    "model": "gpt-6.1-sol"
+   },
+   "revision_operacion#1": {
+    "n": 1,
+    "s": 1.7,
+    "usd": 0.0086,
+    "in": 10156,
+    "cached": 0,
+    "out": 226,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "comprobacion_reglas#1": {
+    "n": 1,
+    "s": 42.3,
+    "usd": 0.1123,
+    "in": 11513,
+    "cached": 0,
+    "out": 5478,
+    "reasoning": 407,
+    "model": "gpt-6.1-sol"
+   },
+   "reparacion_sql#2": {
+    "n": 1,
+    "s": 11.3,
+    "usd": 0.0618,
+    "in": 10629,
+    "cached": 0,
+    "out": 861,
+    "reasoning": 233,
+    "model": "gpt-6.1-sol"
+   },
+   "revision_criterios#2": {
+    "n": 1,
+    "s": 1.7,
+    "usd": 0.0016,
+    "in": 6201,
+    "cached": 5120,
+    "out": 92,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "revision_operacion#2": {
+    "n": 1,
+    "s": 1.4,
+    "usd": 0.0069,
+    "in": 10663,
+    "cached": 2816,
+    "out": 181,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "comprobacion_reglas#2": {
+    "n": 1,
+    "s": 38.3,
+    "usd": 0.1002,
+    "in": 12027,
+    "cached": 2893,
+    "out": 5424,
+    "reasoning": 242,
+    "model": "gpt-6.1-sol"
+   },
+   "sintesis": {
+    "n": 1,
+    "s": 3.1,
+    "usd": 0.0075,
+    "in": 10639,
+    "cached": 2944,
+    "out": 341,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   }
+  },
+  "perf": {
+   "state.resolve_total": [
+    3.1
+   ],
+   "sql.predicate_review": [
+    1.8
+   ],
+   "sql.output_plan": [
+    2.2
+   ],
+   "sql.generate": [
+    13.9
+   ],
+   "sql.operation_review": [
+    102.3,
+    39.9
+   ],
+   "sql.semantic_review_total": [
+    103.5,
+    41.6
+   ],
+   "sql.checked_attempt": [
+    103.5,
+    41.7
+   ],
+   "sql.repair": [
+    11.3
+   ],
+   "request.total": [
+    183.8
+   ]
+  }
+ },
+ "V1 (v1v2_b)": {
+  "total_s": 127.8,
+  "llm_s": 120.7,
+  "calls": 12,
+  "usd": 0.3031,
+  "reparacion": false,
+  "coste_intento_2_s": 0,
+  "coste_intento_2_usd": 0,
+  "comprobaciones": [
+   [
+    0,
+    0
+   ]
+  ],
+  "fases": {
+   "planificador": {
+    "n": 1,
+    "s": 5.0,
+    "usd": 0.0071,
+    "in": 7308,
+    "cached": 0,
+    "out": 355,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "estado": {
+    "n": 2,
+    "s": 4.4,
+    "usd": 0.0095,
+    "in": 10787,
+    "cached": 0,
+    "out": 319,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "predicados": {
+    "n": 1,
+    "s": 2.5,
+    "usd": 0.0067,
+    "in": 8000,
+    "cached": 0,
+    "out": 163,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "plan_salida": {
+    "n": 1,
+    "s": 2.8,
+    "usd": 0.0063,
+    "in": 6768,
+    "cached": 0,
+    "out": 276,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "generacion_sql#1": {
+    "n": 1,
+    "s": 10.6,
+    "usd": 0.0531,
+    "in": 9498,
+    "cached": 0,
+    "out": 557,
+    "reasoning": 127,
+    "model": "gpt-6.1-sol"
+   },
+   "revision_criterios#1": {
+    "n": 1,
+    "s": 2.5,
+    "usd": 0.0056,
+    "in": 6213,
+    "cached": 0,
+    "out": 206,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "extraccion_reglas#1": {
+    "n": 2,
+    "s": 24.3,
+    "usd": 0.033,
+    "in": 3833,
+    "cached": 1167,
+    "out": 1951,
+    "reasoning": 326,
+    "model": "gpt-6.1-sol"
+   },
+   "revision_operacion#1": {
+    "n": 1,
+    "s": 2.1,
+    "usd": 0.0087,
+    "in": 10559,
+    "cached": 0,
+    "out": 164,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "comprobacion_reglas#1": {
+    "n": 1,
+    "s": 49.1,
+    "usd": 0.1158,
+    "in": 11920,
+    "cached": 0,
+    "out": 5618,
+    "reasoning": 136,
+    "model": "gpt-6.1-sol"
+   },
+   "sintesis": {
+    "n": 1,
+    "s": 17.4,
+    "usd": 0.0574,
+    "in": 9817,
+    "cached": 0,
+    "out": 827,
+    "reasoning": 248,
+    "model": "gpt-6.1-sol"
+   }
+  },
+  "perf": {
+   "state.resolve_total": [
+    4.4
+   ],
+   "sql.predicate_review": [
+    2.5
+   ],
+   "sql.output_plan": [
+    2.9
+   ],
+   "sql.generate": [
+    17.5
+   ],
+   "sql.operation_review": [
+    76.3
+   ],
+   "sql.semantic_review_total": [
+    78.9
+   ],
+   "sql.checked_attempt": [
+    79.0
+   ],
+   "request.total": [
+    127.8
+   ]
+  }
+ },
+ "V2 (v1v2_b)": {
+  "total_s": 167.7,
+  "llm_s": 161.0,
+  "calls": 14,
+  "usd": 0.3586,
+  "reparacion": true,
+  "coste_intento_2_s": 62.9,
+  "coste_intento_2_usd": 0.1314,
+  "comprobaciones": [
+   [
+    7,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "fases": {
+   "planificador": {
+    "n": 1,
+    "s": 3.5,
+    "usd": 0.0023,
+    "in": 7308,
+    "cached": 7168,
+    "out": 360,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "estado": {
+    "n": 2,
+    "s": 4.0,
+    "usd": 0.0035,
+    "in": 10744,
+    "cached": 8704,
+    "out": 287,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "predicados": {
+    "n": 1,
+    "s": 1.6,
+    "usd": 0.0065,
+    "in": 7970,
+    "cached": 0,
+    "out": 120,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "plan_salida": {
+    "n": 1,
+    "s": 2.7,
+    "usd": 0.0063,
+    "in": 6699,
+    "cached": 0,
+    "out": 286,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "generacion_sql#1": {
+    "n": 1,
+    "s": 7.5,
+    "usd": 0.0524,
+    "in": 9434,
+    "cached": 0,
+    "out": 522,
+    "reasoning": 138,
+    "model": "gpt-6.1-sol"
+   },
+   "revision_criterios#1": {
+    "n": 1,
+    "s": 2.3,
+    "usd": 0.0054,
+    "in": 6039,
+    "cached": 0,
+    "out": 200,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "revision_operacion#1": {
+    "n": 1,
+    "s": 2.7,
+    "usd": 0.0066,
+    "in": 10236,
+    "cached": 2816,
+    "out": 182,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "comprobacion_reglas#1": {
+    "n": 1,
+    "s": 60.3,
+    "usd": 0.1048,
+    "in": 10295,
+    "cached": 0,
+    "out": 5335,
+    "reasoning": 651,
+    "model": "gpt-6.1-sol"
+   },
+   "reparacion_sql#2": {
+    "n": 1,
+    "s": 7.6,
+    "usd": 0.0326,
+    "in": 10219,
+    "cached": 4758,
+    "out": 479,
+    "reasoning": 64,
+    "model": "gpt-6.1-sol"
+   },
+   "revision_criterios#2": {
+    "n": 1,
+    "s": 2.3,
+    "usd": 0.0019,
+    "in": 6142,
+    "cached": 5120,
+    "out": 177,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "revision_operacion#2": {
+    "n": 1,
+    "s": 2.2,
+    "usd": 0.0069,
+    "in": 10417,
+    "cached": 2816,
+    "out": 212,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "comprobacion_reglas#2": {
+    "n": 1,
+    "s": 50.8,
+    "usd": 0.09,
+    "in": 10527,
+    "cached": 2669,
+    "out": 5046,
+    "reasoning": 234,
+    "model": "gpt-6.1-sol"
+   },
+   "sintesis": {
+    "n": 1,
+    "s": 13.4,
+    "usd": 0.0394,
+    "in": 10386,
+    "cached": 4206,
+    "out": 806,
+    "reasoning": 222,
+    "model": "gpt-6.1-sol"
+   }
+  },
+  "perf": {
+   "state.resolve_total": [
+    4.0
+   ],
+   "sql.predicate_review": [
+    1.7
+   ],
+   "sql.output_plan": [
+    2.7
+   ],
+   "sql.generate": [
+    13.6
+   ],
+   "sql.operation_review": [
+    63.4,
+    53.5
+   ],
+   "sql.semantic_review_total": [
+    65.7,
+    55.8
+   ],
+   "sql.checked_attempt": [
+    65.8,
+    55.8
+   ],
+   "sql.repair": [
+    7.6
+   ],
+   "request.total": [
+    167.7
+   ]
+  }
+ },
+ "H1 (HTTP r5)": {
+  "total_s": 186.4,
+  "llm_s": 177.3,
+  "calls": 14,
+  "usd": 0.4295,
+  "reparacion": true,
+  "coste_intento_2_s": 73.6,
+  "coste_intento_2_usd": 0.1646,
+  "comprobaciones": [
+   [
+    7,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "fases": {
+   "planificador": {
+    "n": 1,
+    "s": 5.1,
+    "usd": 0.0072,
+    "in": 7308,
+    "cached": 0,
+    "out": 377,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "estado": {
+    "n": 2,
+    "s": 4.6,
+    "usd": 0.0094,
+    "in": 10757,
+    "cached": 0,
+    "out": 294,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "predicados": {
+    "n": 1,
+    "s": 2.3,
+    "usd": 0.0069,
+    "in": 7973,
+    "cached": 0,
+    "out": 205,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "plan_salida": {
+    "n": 1,
+    "s": 2.8,
+    "usd": 0.0063,
+    "in": 6790,
+    "cached": 0,
+    "out": 276,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "generacion_sql#1": {
+    "n": 1,
+    "s": 8.2,
+    "usd": 0.0527,
+    "in": 9508,
+    "cached": 0,
+    "out": 519,
+    "reasoning": 112,
+    "model": "gpt-6.1-sol"
+   },
+   "revision_criterios#1": {
+    "n": 1,
+    "s": 2.3,
+    "usd": 0.0054,
+    "in": 6215,
+    "cached": 0,
+    "out": 167,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "revision_operacion#1": {
+    "n": 1,
+    "s": 2.3,
+    "usd": 0.0088,
+    "in": 10287,
+    "cached": 0,
+    "out": 238,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "comprobacion_reglas#1": {
+    "n": 1,
+    "s": 61.2,
+    "usd": 0.1071,
+    "in": 10404,
+    "cached": 0,
+    "out": 5509,
+    "reasoning": 659,
+    "model": "gpt-6.1-sol"
+   },
+   "reparacion_sql#2": {
+    "n": 1,
+    "s": 16.0,
+    "usd": 0.0625,
+    "in": 10677,
+    "cached": 0,
+    "out": 914,
+    "reasoning": 359,
+    "model": "gpt-6.1-sol"
+   },
+   "revision_criterios#2": {
+    "n": 1,
+    "s": 2.0,
+    "usd": 0.0018,
+    "in": 6062,
+    "cached": 5120,
+    "out": 158,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "revision_operacion#2": {
+    "n": 1,
+    "s": 2.0,
+    "usd": 0.0066,
+    "in": 10319,
+    "cached": 2816,
+    "out": 171,
+    "reasoning": 0,
+    "model": "gpt-5.4-mini"
+   },
+   "comprobacion_reglas#2": {
+    "n": 1,
+    "s": 53.6,
+    "usd": 0.0936,
+    "in": 10444,
+    "cached": 2669,
+    "out": 5450,
+    "reasoning": 264,
+    "model": "gpt-6.1-sol"
+   },
+   "sintesis": {
+    "n": 1,
+    "s": 14.9,
+    "usd": 0.0611,
+    "in": 10514,
+    "cached": 0,
+    "out": 854,
+    "reasoning": 287,
+    "model": "gpt-6.1-sol"
+   }
+  },
+  "perf": {
+   "state.resolve_total": [
+    4.7
+   ],
+   "sql.predicate_review": [
+    2.3
+   ],
+   "sql.output_plan": [
+    2.8
+   ],
+   "sql.generate": [
+    15.0
+   ],
+   "sql.operation_review": [
+    63.9,
+    55.9
+   ],
+   "sql.semantic_review_total": [
+    66.2,
+    57.9
+   ],
+   "sql.checked_attempt": [
+    66.2,
+    58.0
+   ],
+   "sql.repair": [
+    16.1
+   ],
+   "request.total": [
+    186.4
+   ]
+  }
+ },
+ "Manual 2 (r5, solo etapas)": {
+  "perf": {
+   "conversation.load": [
+    0.1
+   ],
+   "state.review": [
+    1.7
+   ],
+   "state.resolve_total": [
+    7.9
+   ],
+   "state.prepare_total": [
+    7.9
+   ],
+   "sql.schema_total": [
+    1.8,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sql.predicate_review": [
+    2.1
+   ],
+   "sql.output_plan": [
+    3.6
+   ],
+   "sql.generate": [
+    18.3
+   ],
+   "sql.operation_review": [
+    61.1,
+    48.4
+   ],
+   "sql.semantic_review_total": [
+    63.7,
+    50.8
+   ],
+   "sql.checked_attempt": [
+    63.7,
+    50.8
+   ],
+   "sql.repair": [
+    7.8
+   ],
+   "sql.database_total": [
+    0.1
+   ],
+   "conversation.save_total": [
+    0.1
+   ],
+   "request.total": [
+    177.8
+   ]
+  }
+ }
+}

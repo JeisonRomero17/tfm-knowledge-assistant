@@ -1,0 +1,87 @@
+{
+ "operadores_interval_strict": {
+  "columns": [
+   "oprname",
+   "proname",
+   "proisstrict"
+  ],
+  "rows": [
+   [
+    "<",
+    "interval_lt",
+    true
+   ],
+   [
+    "<=",
+    "interval_le",
+    true
+   ],
+   [
+    "<>",
+    "interval_ne",
+    true
+   ],
+   [
+    "=",
+    "interval_eq",
+    true
+   ],
+   [
+    ">",
+    "interval_gt",
+    true
+   ],
+   [
+    ">=",
+    "interval_ge",
+    true
+   ]
+  ]
+ },
+ "null_vs_literal": {
+  "columns": [
+   "gt",
+   "ge",
+   "lt",
+   "le",
+   "eq",
+   "ne",
+   "literal_a_la_izquierda"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  ]
+ },
+ "case_residuo_excluido": {
+  "columns": [
+   "count"
+  ],
+  "rows": [
+   [
+    1
+   ]
+  ]
+ },
+ "contraejemplos_no_acreditados": {
+  "columns": [
+   "is_distinct_from",
+   "coalesce_",
+   "not_sigue_null"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    true
+   ]
+  ]
+ }
+}

@@ -1,6 +1,6 @@
 """Comprobación gratuita antes de arrancar el backend para probar desde el frontend (sin LLM ni red).
 
-Versión vigente: la de ../validacion_http/codigo.py (referencia_r6). Usa la misma comprobación que el servidor de la
+Versión vigente: la de ../validacion_http/codigo.py (referencia_r7). Usa la misma comprobación que el servidor de la
 validación por POST /api/query:
 1. backend/app/**/*.py (sin copias « OLD») y backend/main.py idénticos a la referencia vigente;
 2. las 8 variables de modelo del proceso iguales a las de esa referencia, y llm_config.request_options las resuelve así

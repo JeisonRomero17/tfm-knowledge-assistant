@@ -17,6 +17,11 @@ estructura. Cualquier construcción no soportada produce status=unknown.
   conjunción), único contexto donde FALSE y NULL excluyen igual. Cada entrada
   lleva null_propagation: solo acredita que un NULL en las columnas de la rama
   aplicada (o ninguna rama) excluye la fila; nada sobre datos inconsistentes.
+  Se verifica cuando el residuo es NULL, las ramas son estrictas frente a NULL y
+  cada uso es `valor <op> constante` (op en = <> != < > <= >=; constante = número
+  o INTERVAL '<literal>') en una conjunción de un WHERE positivo; compared_with
+  indica la constante y residual_excluded que las filas sin rama aplicable quedan
+  fuera. No acredita que las condiciones WHEN implementen reglas documentadas.
 - temporal_context: funciones de instante actual con su semántica en
   PostgreSQL y el ejecutor, y referencias a columnas sin zona horaria con o
   sin AT TIME ZONE. No decide la dependencia de la zona de la sesión.
@@ -490,14 +495,50 @@ def _null_strict_columns(expression):
     return columns or None
 
 
+def _plain_string_literal(token):
+    """Literal de cadena simple ('…'), sin prefijos E'', U&'' ni $$."""
+    return len(token) >= 2 and token[0] == "'" and token[-1] == "'"
+
+
+def _constant_after(tokens, index):
+    """(longitud, tipo) de una constante no nula que empieza en tokens[index], o None.
+
+    Solo dos formas: un número, o `INTERVAL '<literal>'` (constante de intervalo; un
+    literal inválido es un error de la consulta, no un NULL). Los operadores de
+    comparación de interval (=, <>, <, >, <=, >=) son STRICT en PostgreSQL
+    (pg_proc.proisstrict; comprobado en latencia_e6/semantica_pg.json)."""
+    if index < len(tokens) and _NUMBER.fullmatch(tokens[index]):
+        return 1, 'number'
+    if (index + 1 < len(tokens) and tokens[index].lower() == 'interval'
+            and _plain_string_literal(tokens[index + 1])):
+        return 2, 'interval_literal'
+    return None
+
+
+def _constant_before(tokens, index):
+    """(inicio, tipo) de una constante no nula que termina en tokens[index], o None."""
+    if index >= 0 and _NUMBER.fullmatch(tokens[index]):
+        return index, 'number'
+    if index >= 1 and _plain_string_literal(tokens[index]) and tokens[index - 1].lower() == 'interval':
+        return index - 1, 'interval_literal'
+    return None
+
+
 def _comparison_span(tokens, start, end):
-    """Tramo `valor <op> número` o `número <op> valor` del valor tokens[start:end]."""
+    """Tramo `valor <op> constante` o `constante <op> valor` del valor tokens[start:end],
+    con <op> en _NULL_REJECTING y la constante de _constant_after/_constant_before.
+    Devuelve (inicio, fin, tipo de constante) o None. Cualquier otra forma (columna,
+    función, cast, IS DISTINCT FROM, aritmética alrededor) no se reconoce."""
     while start > 0 and end < len(tokens) and tokens[start - 1] == '(' and tokens[end] == ')':
         start, end = start - 1, end + 1
-    if end + 1 < len(tokens) and tokens[end] in _NULL_REJECTING and _NUMBER.fullmatch(tokens[end + 1]):
-        return start, end + 2
-    if start >= 2 and tokens[start - 1] in _NULL_REJECTING and _NUMBER.fullmatch(tokens[start - 2]):
-        return start - 2, end
+    if end < len(tokens) and tokens[end] in _NULL_REJECTING:
+        constant = _constant_after(tokens, end + 1)
+        if constant:
+            return start, end + 1 + constant[0], constant[1]
+    if start >= 2 and tokens[start - 1] in _NULL_REJECTING:
+        constant = _constant_before(tokens, start - 2)
+        if constant:
+            return constant[0], end, constant[1]
     return None
 
 
@@ -623,11 +664,17 @@ def _null_propagation(tokens, depths, frame, frames, residual, alias):
              else [(frame['start'], frame['end'] + 1)])
     if not spans:
         return unknown('uso del alias no atribuible a la consulta principal')
+    compared_with = []
     for start, end in spans:
         comparison = _comparison_span(tokens, start, end)
-        if comparison is None or not _positive_filter(tokens, depths, *comparison):
-            return unknown('uso distinto de una comparación con un número en un WHERE positivo')
-    return {'status': 'verified', 'branch_columns': branches, 'uses': len(spans)}
+        if comparison is None or not _positive_filter(tokens, depths, comparison[0], comparison[1]):
+            return unknown('uso distinto de una comparación con un número o un INTERVAL literal en un WHERE '
+                           'positivo')
+        compared_with.append(comparison[2])
+    # Solo la exclusión por NULL: no acredita que las condiciones WHEN implementen
+    # las reglas documentadas ni nada sobre datos inconsistentes que cumplan una rama.
+    return {'status': 'verified', 'branch_columns': branches, 'uses': len(spans),
+            'compared_with': compared_with, 'residual_excluded': True}
 
 
 def _filter_contexts(tokens, depths):

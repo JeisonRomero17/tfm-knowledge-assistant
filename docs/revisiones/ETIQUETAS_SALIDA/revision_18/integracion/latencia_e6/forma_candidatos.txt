@@ -1,0 +1,14 @@
+E3a revisión 1:  42.3s out=5478 reglas=43 | forma: CASE … END > INTERVAL
+   filter_contexts: [{"case": "CASE WHEN c . status IN …", "residual": "NULL", "context": "other", "null_propagation": {"status": "unknown", "reason": "uso distinto de una comparación con un número en un WHERE positivo"}}]
+E3a revisión 2:  38.3s out=5424 reglas=43 | forma: OR de conjunciones booleanas
+   filter_contexts: [{"case": "CASE WHEN ( c . assigned_agent_id …", "residual": "NULL", "context": "other", "null_propagation": {"status": "unknown", "reason": "rama fuera del subconjunto estricto frente a NULL"}}, {"case": "CASE WHEN ( c . priority …", "residual": "NULL", "cont
+V1 revisión 1:  49.1s out=5618 reglas=45 | forma: OR de conjunciones booleanas
+   filter_contexts: []
+V2 revisión 1:  60.3s out=5335 reglas=35 | forma: CASE … END > INTERVAL
+   filter_contexts: [{"case": "CASE WHEN c . status IN …", "residual": "NULL", "context": "other", "null_propagation": {"status": "unknown", "reason": "uso distinto de una comparación con un número en un WHERE positivo"}}]
+V2 revisión 2:  50.8s out=5046 reglas=35 | forma: OR de conjunciones booleanas
+   filter_contexts: []
+H1 revisión 1:  61.2s out=5509 reglas=35 | forma: CASE … END > INTERVAL
+   filter_contexts: [{"case": "CASE WHEN c . status IN …", "residual": "NULL", "context": "other", "null_propagation": {"status": "unknown", "reason": "uso distinto de una comparación con un número en un WHERE positivo"}}]
+H1 revisión 2:  53.6s out=5450 reglas=35 | forma: otra
+   filter_contexts: [{"case": "CASE WHEN ( c . assigned_agent_id …", "residual": "NULL", "context": "other", "null_propagation": {"status": "unknown", "reason": "rama fuera del subconjunto estricto frente a NULL"}}, {"case": "CASE WHEN ( c . priority …", "residual": "NULL", "cont

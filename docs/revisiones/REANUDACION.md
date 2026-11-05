@@ -685,6 +685,13 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    los pendientes clasificados: A requisitos (E6 con r6, E3b/C1-C4 con el código vigente, CLAUDE.md/README,
    variables de modelo, fusión), B limitaciones, C mejoras opcionales.
 
+   **Latencia de E6 y M1 (2026-11-05)** (`.../latencia_e6/`): habitual ≈ 103-119 s; la revisión no concluyente añade
+   59-74 s y 0,13-0,17 USD (4/5 E6), siempre con el 1.er candidato `CASE … ELSE NULL END > INTERVAL` y
+   null_propagation unknown. **M1 implementada → referencia_r7** (solo sql_operation_facts_service: INTERVAL
+   '<literal>' como constante, semántica comprobada en PostgreSQL); regresión 1305/1268/37/0; mutantes 3 matados +
+   2 equivalentes. Comparación del revisor antes/después preparada (12 llamadas, tope 2,50 USD, esperado
+   ≈ 1,1-1,4), sin ejecutar. Propuesta M2 (salida compacta del revisor) sin implementar. Sin commit.
+
 ## Reglas de trabajo vigentes
 
 - **Secretos:** no leer, inspeccionar ni modificar `.env`, ni mostrar

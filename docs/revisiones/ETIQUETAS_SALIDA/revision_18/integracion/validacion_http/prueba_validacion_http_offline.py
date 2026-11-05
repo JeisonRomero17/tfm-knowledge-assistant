@@ -428,21 +428,24 @@ seg = load('seguimiento_r6', HERE / 'seguimiento_r6.py')
 
 
 class SeguimientoR6Tests(unittest.TestCase):
-    """seguimiento_r6.py: H2 y H3, límites 3,00 USD / 30 intentos, código exigido = referencia_r6."""
+    """seguimiento_r6.py: H2 y H3, límites 3,00 USD / 30 intentos. Su ejecución (salida_seguimiento_r6/) exigió
+    referencia_r6 (commit c86ead4); el código exigido es ahora la referencia vigente de codigo.py (r7, M1)."""
 
     def test_turns_limits_and_reference(self):
         self.assertEqual([t['id'] for t in seg.vh.TURNS], ['H2_c5a', 'H3_c5b'])
         self.assertEqual(seg.vh.LIMITS, {'budget_usd': 3.00, 'max_attempts': 30})
-        self.assertEqual(seg.vh.codigo.REFERENCE.parent.name, 'referencia_r6')
+        self.assertEqual(seg.vh.codigo.REFERENCE.parent.name, 'referencia_r7')  # ajuste: M1 creó r7
         same = load('validar_http_r6', HERE / 'validar_http.py')
         self.assertEqual(seg.vh.TURNS, [t for t in same.TURNS if t['id'] in ('H2_c5a', 'H3_c5b')])
 
     def test_current_backend_is_r6_and_r6_differs_from_r5_only_in_the_planner_and_orchestrator(self):
         with patch.dict(os.environ, MODELS):
             self.assertEqual(seg.vh.codigo.problems(MODELS), [])
-        r6 = json.loads(seg.vh.codigo.REFERENCE.read_text(encoding='utf-8'))
+        r6 = json.loads((seg.vh.codigo.REFERENCE.parents[1] / 'referencia_r6' / 'indice.json').read_text(encoding='utf-8'))
         self.assertEqual(r6['backend_changed_since_r5'], ['backend/app/services/orchestrator_service.py',
                                                           'backend/app/services/planner_service.py'])
+        r7 = json.loads(seg.vh.codigo.REFERENCE.read_text(encoding='utf-8'))
+        self.assertEqual(r7['backend_changed_since_r6'], ['backend/app/services/sql_operation_facts_service.py'])
 
     def test_refuses_without_authorization(self):
         for args in (['ejecutar', 'x'], []):
