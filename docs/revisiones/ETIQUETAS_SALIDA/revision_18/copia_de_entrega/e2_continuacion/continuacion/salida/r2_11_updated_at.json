@@ -1,0 +1,56 @@
+{
+ "round": 2,
+ "sql": "11_updated_at",
+ "category": "defecto_detectado",
+ "passes": true,
+ "accepted": false,
+ "sql_errors": [
+  "Condición documental no implementada para sla_rule: «El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre, en horas corridas.» (motivo del revisor: Para los casos cerrados mide hasta updated_at, no hasta closed_at. Los filtros de consistencia sobre closed_at no corrigen ese intervalo.).",
+  "Condición documental no implementada para sla_rule: «Para casos cerrados (CLOSED), se calcula desde la fecha de creación hasta la fecha de cierre.» (motivo del revisor: La rama CLOSED usa updated_at como fin del intervalo en lugar de closed_at.).",
+  "Condición documental no implementada para sla_rule: «La fecha de última actualización registra cambios en el caso. No detiene ni reinicia el plazo del SLA y no debe utilizarse como sustituto de la fecha de cierre ni del momento actual.» (motivo del revisor: Utiliza expresamente la última actualización como sustituto del cierre.)."
+ ],
+ "review_errors": [],
+ "attributed": [
+  {
+   "id": "R7",
+   "page": "524330",
+   "rule": "r10",
+   "units": [
+    "b7.u1"
+   ],
+   "kind": "obligation",
+   "reason": "Para los casos cerrados mide hasta updated_at, no hasta closed_at. Los filtros de consistencia sobre closed_at no corrigen ese intervalo.",
+   "role": "consecuencia"
+  },
+  {
+   "id": "R9",
+   "page": "524330",
+   "rule": "r12",
+   "units": [
+    "b8.i2.u1"
+   ],
+   "kind": "obligation",
+   "reason": "La rama CLOSED usa updated_at como fin del intervalo en lugar de closed_at.",
+   "role": "defecto"
+  },
+  {
+   "id": "R11",
+   "page": "524330",
+   "rule": "r14",
+   "units": [
+    "b8.i4.u1",
+    "b8.i4.u2"
+   ],
+   "kind": "prohibition",
+   "reason": "Utiliza expresamente la última actualización como sustituto del cierre.",
+   "role": "defecto"
+  }
+ ],
+ "flags": {
+  "motivo_falso": false,
+  "revision_no_concluyente": false,
+  "exhaustividad_detecta": false
+ },
+ "calls": 1,
+ "log": "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"524322\", \"524330\", \"98518\"], \"rules\": 33, \"exhaustive_assertions\": 1, \"sql_errors\": 3, \"review_errors\": 0, \"limitations\": []}\n"
+}

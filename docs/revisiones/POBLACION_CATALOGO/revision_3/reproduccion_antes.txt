@@ -1,0 +1,124 @@
+test_identification_without_exclusion_is_unaffected (__main__.StatePreparationTests.test_identification_without_exclusion_is_unaffected) ... 
+  test_identification_without_exclusion_is_unaffected (__main__.StatePreparationTests.test_identification_without_exclusion_is_unaffected) (statement='Facturas electrónicas procesadas por Atlas.') ... ERROR
+  test_identification_without_exclusion_is_unaffected (__main__.StatePreparationTests.test_identification_without_exclusion_is_unaffected) (statement='Facturas de Atlas.') ... ERROR
+test_inherited_identical_population_is_not_revalidated (__main__.StatePreparationTests.test_inherited_identical_population_is_not_revalidated) ... ok
+test_logged_state_is_corrected_into_a_separate_exclusion (__main__.StatePreparationTests.test_logged_state_is_corrected_into_a_separate_exclusion) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"invoices","domain":"atlas","entity":"public.invoices","changes":[{"action":"set","key":"population","statement":"Facturas electrónicas procesadas por Atlas que no estén rechazadas.","origin":"user","evidence_quote":"facturas de Atlas que no estén rechazadas","kind":"membership"},{"action":"set","key":"output","statement":"Mostrar 5 facturas con su número y su estado.","origin":"user","evidence_quote":"Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.","kind":"output"}]}],"execute_scope_ids":["invoices"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "9bf6b796f2f8", "stage": "state.review", "ms": 0.35, "outcome": "returned"}
+[PERF] {"trace": "9bf6b796f2f8", "stage": "state.resolve_total", "ms": 1.6, "outcome": "returned"}
+FAIL
+test_persisting_mixed_population_fails_without_dropping_the_exclusion (__main__.StatePreparationTests.test_persisting_mixed_population_fails_without_dropping_the_exclusion) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"invoices","domain":"atlas","entity":"public.invoices","changes":[{"action":"set","key":"population","statement":"Facturas electrónicas procesadas por Atlas que no estén rechazadas.","origin":"user","evidence_quote":"facturas de Atlas que no estén rechazadas","kind":"membership"},{"action":"set","key":"output","statement":"Mostrar 5 facturas con su número y su estado.","origin":"user","evidence_quote":"Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.","kind":"output"}]}],"execute_scope_ids":["invoices"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "9e622c09ea75", "stage": "state.review", "ms": 0.37, "outcome": "returned"}
+[PERF] {"trace": "9e622c09ea75", "stage": "state.resolve_total", "ms": 0.86, "outcome": "returned"}
+FAIL
+test_corrected_state_executes_the_exclusion (__main__.SqlExecutionTests.test_corrected_state_executes_the_exclusion) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"invoices","domain":"atlas","entity":"public.invoices","changes":[{"action":"set","key":"population","statement":"Facturas electrónicas procesadas por Atlas que no estén rechazadas.","origin":"user","evidence_quote":"facturas de Atlas que no estén rechazadas","kind":"membership"},{"action":"set","key":"output","statement":"Mostrar 5 facturas con su número y su estado.","origin":"user","evidence_quote":"Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.","kind":"output"}]}],"execute_scope_ids":["invoices"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "01f1259a2131", "stage": "state.review", "ms": 0.17, "outcome": "returned"}
+[PERF] {"trace": "01f1259a2131", "stage": "state.resolve_total", "ms": 0.74, "outcome": "returned"}
+ERROR
+test_catalog_invented_condition_is_still_rejected (__main__.CompilationAndRepairTests.test_catalog_invented_condition_is_still_rejected) ... [PERF] {"trace": "f9c08f7b007c", "stage": "sql.compile", "ms": 0.24, "outcome": "raised"}
+ok
+test_logged_compile_failure_asks_for_an_action_the_repair_can_take (__main__.CompilationAndRepairTests.test_logged_compile_failure_asks_for_an_action_the_repair_can_take) ... [PERF] {"trace": "84cfb7f1af8f", "stage": "sql.compile", "ms": 0.07, "outcome": "raised"}
+FAIL
+test_logged_repair_with_an_invented_key_is_still_rejected (__main__.CompilationAndRepairTests.test_logged_repair_with_an_invented_key_is_still_rejected) ... [PERF] {"trace": "cbe2353ce68c", "stage": "sql.compile", "ms": 0.03, "outcome": "raised"}
+ok
+test_negated_value_message_keeps_the_condition_in_the_same_key (__main__.CompilationAndRepairTests.test_negated_value_message_keeps_the_condition_in_the_same_key) ... [PERF] {"trace": "ce76cc21e08b", "stage": "sql.compile", "ms": 0.47, "outcome": "raised"}
+FAIL
+test_repair_that_cites_the_user_text_keeps_the_condition (__main__.CompilationAndRepairTests.test_repair_that_cites_the_user_text_keeps_the_condition) ... [PERF] {"trace": "bf08f0acdc39", "stage": "sql.compile", "ms": 0.48, "outcome": "returned"}
+ok
+test_repairs_that_lose_filters_are_still_rejected (__main__.CompilationAndRepairTests.test_repairs_that_lose_filters_are_still_rejected) ... ok
+test_structured_format_only_accepts_contract_keys (__main__.CompilationAndRepairTests.test_structured_format_only_accepts_contract_keys) ... FAIL
+
+======================================================================
+ERROR: test_identification_without_exclusion_is_unaffected (__main__.StatePreparationTests.test_identification_without_exclusion_is_unaffected) (statement='Facturas electrónicas procesadas por Atlas.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_exclusion_poblacion.py", line 95, in test_identification_without_exclusion_is_unaffected
+    state_module.assert_population_without_exclusion(statement)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'backend.app.services.analysis_state_service' has no attribute 'assert_population_without_exclusion'
+
+======================================================================
+ERROR: test_identification_without_exclusion_is_unaffected (__main__.StatePreparationTests.test_identification_without_exclusion_is_unaffected) (statement='Facturas de Atlas.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_exclusion_poblacion.py", line 95, in test_identification_without_exclusion_is_unaffected
+    state_module.assert_population_without_exclusion(statement)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'backend.app.services.analysis_state_service' has no attribute 'assert_population_without_exclusion'
+
+======================================================================
+ERROR: test_corrected_state_executes_the_exclusion (__main__.SqlExecutionTests.test_corrected_state_executes_the_exclusion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\sql_service.py", line 97, in _execute_checked
+    compiled = compile_structured_query(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\structured_sql_service.py", line 288, in compile_structured_query
+    raise ValueError('Claves estructuradas duplicadas o desconocidas.')
+ValueError: Claves estructuradas duplicadas o desconocidas.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "verificar_exclusion_poblacion.py", line 116, in test_corrected_state_executes_the_exclusion
+    obj._execute_checked(generation, step.query, 'atlas', None)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\sql_service.py", line 105, in _execute_checked
+    raise SQLCompilationError(str(exc)) from exc
+backend.app.services.structured_sql_service.SQLCompilationError: Claves estructuradas duplicadas o desconocidas.
+
+======================================================================
+FAIL: test_logged_state_is_corrected_into_a_separate_exclusion (__main__.StatePreparationTests.test_logged_state_is_corrected_into_a_separate_exclusion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_exclusion_poblacion.py", line 68, in test_logged_state_is_corrected_into_a_separate_exclusion
+    self.assertEqual(set(criteria), {'population', 'status_exclusion'})
+AssertionError: Items in the second set but not the first:
+'status_exclusion'
+
+======================================================================
+FAIL: test_persisting_mixed_population_fails_without_dropping_the_exclusion (__main__.StatePreparationTests.test_persisting_mixed_population_fails_without_dropping_the_exclusion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_exclusion_poblacion.py", line 79, in test_persisting_mixed_population_fails_without_dropping_the_exclusion
+    self.assertIn('population contiene una exclusión', step.preparation_error or '')
+AssertionError: 'population contiene una exclusión' not found in ''
+
+======================================================================
+FAIL: test_logged_compile_failure_asks_for_an_action_the_repair_can_take (__main__.CompilationAndRepairTests.test_logged_compile_failure_asks_for_an_action_the_repair_can_take)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_exclusion_poblacion.py", line 137, in test_logged_compile_failure_asks_for_an_action_the_repair_can_take
+    self.assertIn('Escribe en value_quote el fragmento literal', message)
+AssertionError: 'Escribe en value_quote el fragmento literal' not found in 'population: una condición no está respaldada por el texto literal del usuario (value_quote en evidence_quote). La descripción de la entidad identifica, no restringe. Usa conditions=[] en population y una key propia para cada condición que pide el usuario.'
+
+======================================================================
+FAIL: test_negated_value_message_keeps_the_condition_in_the_same_key (__main__.CompilationAndRepairTests.test_negated_value_message_keeps_the_condition_in_the_same_key)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_exclusion_poblacion.py", line 196, in test_negated_value_message_keeps_the_condition_in_the_same_key
+    self.assertIn('Conserva la condición en la misma key', str(caught.exception))
+AssertionError: 'Conserva la condición en la misma key' not found in 'population: el usuario niega el valor citado; una condición positiva invertiría la selección. Representa la exclusión en una key propia con el operador correspondiente.'
+
+======================================================================
+FAIL: test_structured_format_only_accepts_contract_keys (__main__.CompilationAndRepairTests.test_structured_format_only_accepts_contract_keys)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_exclusion_poblacion.py", line 168, in test_structured_format_only_accepts_contract_keys
+    with self.assertRaises(ValidationError):
+AssertionError: ValidationError not raised
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.028s
+
+FAILED (failures=5, errors=3)

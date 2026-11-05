@@ -9,10 +9,13 @@ ORDER BY case_count DESC;"""
 GOOD_GROUP_SQL=BAD_GROUP_SQL.replace('GROUP BY CASE','GROUP BY c.assigned_agent_id, CASE')
 
 
-def identity_review(preserved=True,fragments=None):
+def identity_review(preserved=True,fragments=None,sql=GOOD_GROUP_SQL):
+    # Las citas se dan como referencias a líneas del candidato `sql` (soporte_citas_sql);
+    # un fragmento ausente de ese candidato se cita como otro candidato.
+    from soporte_citas_sql import sql_refs
     return vm.SQLOperationReview(valid=True,errors=[],grouping_kind='entity',entity_grouping_checks=[vm.EntityGroupingCheck(
         entity='support.agents',identity_columns=['support.cases.assigned_agent_id'],preserved=preserved,
-        identity_sql_fragments=fragments if fragments is not None else ['GROUP BY c.assigned_agent_id,'],
+        identity_sql_lines=sql_refs(sql,*(fragments if fragments is not None else ['GROUP BY c.assigned_agent_id,'])),
         reason='La partición debe distinguir claves de agentes aunque coincidan nombres y etiquetas.')])
 
 class GroupIdentityTests(unittest.TestCase):

@@ -81,6 +81,8 @@ def save_conversation_turn(
         "answer": result.get("answer"),
         "status": result.get("status"),
         "evidence_sufficient": result.get("evidence_sufficient"),
+        # Continuidad conversacional, separada de la suficiencia de la respuesta.
+        "context_reliable": result.get("context_reliable"),
         "sources": result.get("sources", []),
         "plan": result.get("plan"),
         "executions": executions,

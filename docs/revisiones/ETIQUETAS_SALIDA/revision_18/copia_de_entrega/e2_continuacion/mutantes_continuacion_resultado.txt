@@ -1,0 +1,8 @@
+codigo_no_verificado | exit 1 | Ran 6 tests in 16.979s FAILED (failures=1) | detectado
+criterios_no_verificados | exit 1 | Ran 6 tests in 15.660s FAILED (failures=1) | detectado
+ronda_1_no_exigida | exit 1 | Ran 6 tests in 15.236s FAILED (failures=1) | detectado
+huella_no_verificada | exit 0 | Ran 6 tests in 14.517s OK | SOBREVIVE
+sin_parada_en_fallo | exit 1 | Ran 6 tests in 16.878s FAILED (failures=1) | detectado
+sin_parada_por_aceptacion_falsa | exit 1 | Ran 6 tests in 15.982s FAILED (failures=1) | detectado
+_base (2ª pasada) | exit 0 | Ran 7 tests in 17.311s OK
+huella_no_verificada (2ª pasada) | exit 1 | Ran 7 tests in 14.448s FAILED (failures=1) | detectado

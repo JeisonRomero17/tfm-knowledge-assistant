@@ -23,6 +23,14 @@ from backend.app.connectors.confluence import (
 from backend.app.connectors.confluence import (
     get_space,
     search_project_pages,
+    ConfluenceConfigurationError,
+    ConfluenceExternalError,
+)
+
+from backend.app.connectors.monday import (
+    MondayConfigurationError,
+    MondayExternalError,
+    MondayResourceNotFoundError,
 )
 
 import logging
@@ -31,6 +39,130 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 logger = logging.getLogger(__name__)
+
+# ============================================================
+# Disponibilidad por fuente
+# ============================================================
+
+SOURCE_LABELS = {
+    "confluence": "Confluence",
+    "monday": "Monday",
+    "postgresql": "PostgreSQL",
+}
+
+
+class CatalogConfigurationError(ValueError):
+    """La configuración de proyectos de una fuente es contradictoria."""
+
+    def __init__(self, service: str, message: str):
+        super().__init__(message)
+        self.service = service
+
+
+def classify_source_error(error: Exception) -> dict | None:
+    """
+    Clasifica solo los fallos esperados de una fuente externa:
+    no disponible (caída, red, límite) o configuración inválida.
+    Cualquier otra excepción devuelve None y debe propagarse.
+    """
+
+    if isinstance(error, (MondayExternalError, ConfluenceExternalError)):
+        service = "monday" if isinstance(error, MondayExternalError) else "confluence"
+        # El estado HTTP distingue credenciales o permisos (401/403) y un
+        # recurso inexistente (404) de una caída del servicio.
+        status = {
+            401: "invalid_configuration",
+            403: "invalid_configuration",
+            404: "resource_not_found",
+        }.get(getattr(error, "status_code", None), "unavailable")
+    elif isinstance(error, MondayResourceNotFoundError):
+        service, status = "monday", "resource_not_found"
+    elif isinstance(error, MondayConfigurationError):
+        service, status = "monday", "invalid_configuration"
+    elif isinstance(error, ConfluenceConfigurationError):
+        service, status = "confluence", "invalid_configuration"
+    elif isinstance(error, CatalogConfigurationError):
+        service, status = error.service, "invalid_configuration"
+    else:
+        return None
+
+    return {
+        "service": service,
+        "status": status,
+        "message": str(error),
+        "retryable": (
+            bool(getattr(error, "retryable", False))
+            if status == "unavailable"
+            else False
+        ),
+        "status_code": getattr(error, "status_code", None),
+    }
+
+
+def source_failure(source: dict) -> dict:
+    """Error público de un paso que necesita una fuente no consultable."""
+
+    label = SOURCE_LABELS.get(source["service"], source["service"])
+
+    if source["status"] == "unavailable":
+        error_type = "source_unavailable"
+        message = (
+            f"{label} no pudo consultarse en esta solicitud: "
+            f"{source['message']}"
+        )
+    elif source["status"] == "resource_not_found":
+        error_type = "source_resource_not_found"
+        message = (
+            f"{label} respondió, pero el recurso solicitado no existe "
+            f"o no es accesible: {source['message']}"
+        )
+    else:
+        error_type = "source_configuration_error"
+        message = (
+            f"La configuración de {label} no es válida: "
+            f"{source['message']}"
+        )
+
+    return {
+        "type": error_type,
+        "message": message,
+        "retryable": source["retryable"],
+        "service": source["service"],
+        "status_code": source.get("status_code"),
+    }
+
+
+class ProjectCatalog(dict):
+    """
+    Catálogo de una sola solicitud: proyectos y estado de cada fuente.
+
+    Se construye en cada get_catalog() y no se guarda en el servicio, para
+    que la disponibilidad de una petición no se mezcle con la de otra.
+    Un catálogo parcial no acredita que un proyecto ausente no exista.
+    """
+
+    def __init__(self, projects=(), sources: dict | None = None):
+        super().__init__(projects)
+        self.sources = dict(sources or {})
+
+    @property
+    def partial(self) -> bool:
+        return any(
+            source["status"] != "available"
+            for source in self.sources.values()
+        )
+
+    def failed_sources(self) -> dict[str, dict]:
+        return {
+            name: source
+            for name, source in self.sources.items()
+            if source["status"] != "available"
+        }
+
+
+def catalog_sources(catalog) -> dict[str, dict]:
+    """Estado por fuente; un dict simple se considera completo."""
+    return getattr(catalog, "sources", None) or {}
 
 # ============================================================
 # Normalización
@@ -212,9 +344,10 @@ class ProjectCatalogService:
                     continue
 
                 if key in projects:
-                    raise ValueError(
+                    raise CatalogConfigurationError(
+                        "confluence",
                         "Más de una página de Confluence "
-                        f"declara el dominio '{key}'."
+                        f"declara el dominio '{key}'.",
                     )
 
                 projects[key] = {
@@ -260,9 +393,10 @@ class ProjectCatalogService:
                 continue
 
             if domain in projects:
-                raise ValueError(
+                raise CatalogConfigurationError(
+                    "monday",
                     "Más de un board de Monday declara "
-                    f"el dominio '{domain}'."
+                    f"el dominio '{domain}'.",
                 )
 
             projects[domain] = {
@@ -341,10 +475,27 @@ class ProjectCatalogService:
         # nuevamente las fuentes externas.
         # ====================================================
 
-        def discover_with_timing(source_name, discover_fn):
+        def discover_with_timing(source_name, service, discover_fn):
             start = time.perf_counter()
 
-            projects = discover_fn()
+            # Solo los fallos esperados de la fuente se conservan como
+            # estado; los errores de programación se propagan.
+            try:
+                projects = discover_fn()
+            except Exception as error:
+                failure = classify_source_error(error)
+
+                if failure is None:
+                    raise
+
+                logger.warning(
+                    "[CATALOG] %s no consultable: status=%s retryable=%s",
+                    source_name,
+                    failure["status"],
+                    failure["retryable"],
+                )
+
+                return {}, failure
 
             logger.warning(
                 "[CATALOG] %s: %.2fs, proyectos=%d",
@@ -353,7 +504,13 @@ class ProjectCatalogService:
                 len(projects),
             )
 
-            return projects
+            return projects, {
+                "service": service,
+                "status": "available",
+                "message": None,
+                "retryable": False,
+                "status_code": None,
+            }
 
 
         with ThreadPoolExecutor(max_workers=2) as executor:
@@ -361,17 +518,27 @@ class ProjectCatalogService:
             confluence_future = executor.submit(
                 discover_with_timing,
                 "Confluence",
+                "confluence",
                 self._discover_confluence_projects,
             )
 
             monday_future = executor.submit(
                 discover_with_timing,
                 "Monday",
+                "monday",
                 self._discover_monday_projects,
             )
 
-            confluence_projects = confluence_future.result()
-            monday_projects = monday_future.result()
+            confluence_projects, confluence_status = confluence_future.result()
+            monday_projects, monday_status = monday_future.result()
+
+        def presence(found, source_status):
+            # Una fuente fallida no acredita ausencia.
+            if found is not None:
+                return "detected"
+            if source_status["status"] == "available":
+                return "not_detected"
+            return source_status["status"]
 
         start = time.perf_counter()
         sql_projects = self._discover_sql_projects()
@@ -436,6 +603,7 @@ class ProjectCatalogService:
                 ),
 
                 "confluence": {
+                    "status": presence(confluence, confluence_status),
                     "detected": (
                         confluence
                         is not None
@@ -457,6 +625,7 @@ class ProjectCatalogService:
                 },
 
                 "monday": {
+                    "status": presence(monday, monday_status),
                     "detected": (
                         monday
                         is not None
@@ -478,6 +647,7 @@ class ProjectCatalogService:
                 },
 
                 "sql": {
+                    "status": "configured" if sql else "not_configured",
                     "configured": (
                         sql
                         is not None
@@ -500,7 +670,20 @@ class ProjectCatalogService:
             len(catalog),
         )
                 
-        return catalog
+        return ProjectCatalog(
+            catalog,
+            sources={
+                "confluence": confluence_status,
+                "monday": monday_status,
+                "postgresql": {
+                    "service": "postgresql",
+                    "status": "available",
+                    "message": None,
+                    "retryable": False,
+                    "status_code": None,
+                },
+            },
+        )
 
         # --------------------------------------------------------
     # Consulta de proyectos y capacidades

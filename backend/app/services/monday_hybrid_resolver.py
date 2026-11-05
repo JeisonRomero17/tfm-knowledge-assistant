@@ -1,36 +1,47 @@
 
 from backend.app.services.monday_concept_resolver import (
-    normalize_label,
     resolve_literal_label,
     resolve_business_concept,
+    resolve_requested_column,
 )
 
 
-def _get_labels(metadata: dict, column_id: str, label_ids: list[str]) -> list[dict]:
+def _non_executable_column(requested_column: dict, column_name: str, requested_term: str) -> dict | None:
     """
-    Recupera los nombres actuales de las etiquetas
-    usando sus IDs técnicos.
+    Clasifica un filtro cuya columna no admite filtrado por etiquetas.
+
+    - ambiguous_column: varias columnas coinciden tras normalizar.
+    - unsupported_filter: la columna no existe o su tipo no está implementado.
+    Devuelve None si la columna es única y de opciones.
     """
 
-    for column in metadata.get("columns", []):
-        if column.get("id") != column_id:
-            continue
+    status = requested_column["status"]
 
-        labels_by_id = {
-            str(label["id"]): label
-            for label in column.get("labels", [])
+    if status == "option_column":
+        return None
+
+    if status == "ambiguous_column":
+        return {
+            "status": "ambiguous_column",
+            "requested_term": requested_term,
+            "column_name": column_name,
+            "candidate_columns": [
+                column.get("name") for column in requested_column["candidates"]
+            ],
         }
 
-        return [
-            {
-                "id": label_id,
-                "name": labels_by_id[label_id]["name"],
-            }
-            for label_id in label_ids
-            if label_id in labels_by_id
-        ]
+    column = requested_column["column"] or {}
 
-    return []
+    return {
+        "status": "unsupported_filter",
+        "requested_term": requested_term,
+        "column_name": column.get("name") or column_name,
+        "column_type": column.get("type"),
+        "reason": (
+            "column_not_found" if status == "column_not_found"
+            else "column_type_not_supported"
+        ),
+    }
 
 
 def _matches_requested_column(
@@ -48,37 +59,46 @@ def _matches_requested_column(
     if not column_name:
         return True
 
-    for column in metadata.get("columns", []):
-        if (
-            normalize_label(column.get("name", ""))
-            == normalize_label(column_name)
-        ):
-            return (
-                str(column.get("id"))
-                == str(resolved_column_id)
-            )
+    # Misma resolución única que el resto del flujo: nunca se compara
+    # solo con la primera columna que coincide.
+    requested_column = resolve_requested_column(metadata, column_name)
 
-    return False
+    if requested_column["status"] != "option_column":
+        return False
+
+    return str(requested_column["column"].get("id")) == str(resolved_column_id)
 
 def resolve_hybrid_concept(
     context: dict,
     requested_term: str,
     column_name: str | None = None,
-    proposed_concept: str | None = None,
 ) -> dict:
     """
     Resuelve una expresión utilizando:
 
     1. Metadata técnica de Monday.
     2. Reglas empresariales registradas.
-    3. Propuestas semánticas del LLM.
 
-    Una propuesta del LLM nunca se considera
-    confirmada automáticamente.
+    Sin una interpretación confiable, pide aclaración al usuario; nunca
+    sustituye el término por una interpretación no confirmada.
     """
 
     metadata = context["technical_metadata"]
     semantic_status = context["semantic_status"]
+
+    # 0. La columna solicitada debe identificar una única columna de
+    # opciones. Si no existe, no es de un tipo filtrable o hay varias
+    # coincidencias, el filtro no puede ejecutarse ni aclararse con
+    # etiquetas: se informa como no soportado o ambiguo.
+    if column_name:
+        non_executable = _non_executable_column(
+            resolve_requested_column(metadata, column_name),
+            column_name,
+            requested_term,
+        )
+
+        if non_executable is not None:
+            return non_executable
 
     # 1. Buscar una etiqueta literal de Monday.
     # Se requiere identificar la columna para
@@ -140,78 +160,20 @@ def resolve_hybrid_concept(
             "reason": "ambiguous_business_concept",
         }
 
-    # 4. El LLM puede proponer utilizar otro
-    # concepto empresarial ya registrado.
-    #
-    # IMPORTANTE:
-    # proposed_concept es una propuesta, no una
-    # autorización para ejecutar la consulta.
-    if proposed_concept:
-        candidate = resolve_business_concept(
-            context,
-            proposed_concept,
-        )
-
-        if candidate["status"] == "resolved":
-            
-            if not _matches_requested_column(
-                metadata,
-                column_name,
-                candidate["column_id"],
-            ):
-                return {
-                    "status": "clarification_required",
-                    "requested_term": requested_term,
-                    "reason": "proposed_concept_column_mismatch",
-                }
-
-            labels = _get_labels(
-                metadata,
-                candidate["column_id"],
-                candidate["label_ids"],
-            )
-
-            # Defensa adicional: no proponemos
-            # etiquetas que ya no existan.
-            if len(labels) != len(candidate["label_ids"]):
-                return {
-                    "status": "invalid_configuration",
-                    "requested_term": requested_term,
-                    "validation_errors": [
-                        "La propuesta contiene etiquetas inexistentes."
-                    ],
-                }
-
-            return {
-                "status": "confirmation_required",
-                "source": "llm_proposal",
-                "requested_term": requested_term,
-                "proposed_concept": candidate["concept"],
-                "column_id": candidate["column_id"],
-                "label_ids": candidate["label_ids"],
-                "labels": labels,
-                "question": (
-                    f"Para interpretar '{requested_term}', "
-                    f"¿quieres utilizar los valores "
-                    f"{', '.join(label['name'] for label in labels)}?"
-                ),
-            }
-
-    # 5. Sin una interpretación confiable,
+    # 4. Sin una interpretación confiable,
     # solicitamos aclaración al usuario.
     
     available_columns = []
 
-    for column in metadata.get("columns", []):
+    # Si el Planner identificó una columna, ya se comprobó que es única y de
+    # opciones: mostrar únicamente sus etiquetas.
+    candidates = (
+        [resolve_requested_column(metadata, column_name)["column"]]
+        if column_name
+        else metadata.get("columns", [])
+    )
 
-        # Si el Planner identificó una columna,
-        # mostrar únicamente sus etiquetas.
-        if column_name:
-            if (
-                normalize_label(column.get("name", ""))
-                != normalize_label(column_name)
-            ):
-                continue
+    for column in candidates:
 
         if (
             column.get("type") in {"status", "dropdown"}

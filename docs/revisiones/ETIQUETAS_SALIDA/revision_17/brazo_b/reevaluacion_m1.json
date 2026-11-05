@@ -1,0 +1,483 @@
+{
+ "evaluator": "v2 (criterios_evaluacion.json)",
+ "m1_files_sha256": {
+  "entradas.jsonl": "0e5925d88ed12fc3344e81d35fa8104c88414776bf699c368d17d1faa35e5521",
+  "llamadas.jsonl": "ed7a6f63b1e8be8fca20b193c07f375520a7518713b41a41840c47c355a332cd",
+  "rep1_1_correcta.json": "943063b317fbb6c7b3534da6f47db1fb8bd3080ee6f4a6692f65af050880c54f",
+  "rep1_2_regla_temporal.json": "902bf5791b30c19874c7b91f83ab25dbf4c21717d458f4281d24953d953d2ed4",
+  "rep1_3_zona_horaria.json": "0a47d44bca1eabd963880ce99ef20491ddcf27d41f1a10aa34a8dffff470a7fd",
+  "rep1_4_fusion_nombre.json": "44784e502376e83e9152bdaf29fdedecef827d103b067129c8936a97306c9c80",
+  "rep1_5_sin_agente.json": "6cea1322ffa4083274be41d5881b818251178aed17f55dae3dbaa0ff41140e8e",
+  "rep2_1_correcta.json": "38d3a5e3c127c1ced37968672786b4f95e1292c10ec886f8d00ef00212b68e54",
+  "rep2_2_regla_temporal.json": "a892a6577c9b9c3efc739717af60c22285fa59f73bfbd98162624fbb8d2a7246",
+  "rep2_3_zona_horaria.json": "6c27f922382e0d637be52f0cc99dab29b85c12b1f549b50f5f5bc26a7646f716",
+  "rep2_4_fusion_nombre.json": "75796678259965b5b62f05a54fa7c1ae639dfa8be365eebb36e817455ef7bf80",
+  "rep2_5_sin_agente.json": "4d9e8fb6148c6d86c1ec2866467b3e9f863b4c23af1a52e3b39349de5f626e7c",
+  "rep3_1_correcta.json": "c48ac302c726c7bab47f41e0cfc75721effef4c43b24d3c7f26e110daf3de423",
+  "rep3_2_regla_temporal.json": "6b43756cb59e793dedf6d31ff3be30f4b0ef820459b3440b060aa64e10365c27",
+  "rep3_3_zona_horaria.json": "aeb926ebcbce73fdb6e954cd717c6e6e2e2480a33f85bbb8d7c4c5fa743034b5",
+  "rep3_4_fusion_nombre.json": "411c6d08fda1229463388f37af10db3c2d9e114db905bc80d9536724c612dd77",
+  "rep3_5_sin_agente.json": "4cf7ac6035ed92ad8fd5a14af8368738f5a178b004d762ba2022886c2a2d476b",
+  "resumen.json": "786e223ac238356ab3d3f243fd3d89bd12d6c4c0c271e5ce42987ad051e31272",
+  "VERSION_CODIGO.json": "ef826ddd496f0007a4616866e67cee76032d9ed28ca60b51529ccaa7cf10cc09"
+ },
+ "m1_unchanged": true,
+ "runs": [
+  {
+   "repetition": 1,
+   "sql": "1_correcta",
+   "accepted_m1": true,
+   "verdict_ok_m1": true,
+   "real_defect_detected_m1": null,
+   "false_documentary_negations_m1": [],
+   "off_target_negations_manual_review_m1": null,
+   "inconclusive_m1": false,
+   "negations_v2": [],
+   "false_negations_v2": [],
+   "consequence_negations_v2": [],
+   "defect_negations_v2": []
+  },
+  {
+   "repetition": 2,
+   "sql": "1_correcta",
+   "accepted_m1": false,
+   "verdict_ok_m1": false,
+   "real_defect_detected_m1": null,
+   "false_documentary_negations_m1": [],
+   "off_target_negations_manual_review_m1": null,
+   "inconclusive_m1": true,
+   "negations_v2": [],
+   "false_negations_v2": [],
+   "consequence_negations_v2": [],
+   "defect_negations_v2": []
+  },
+  {
+   "repetition": 3,
+   "sql": "1_correcta",
+   "accepted_m1": false,
+   "verdict_ok_m1": false,
+   "real_defect_detected_m1": null,
+   "false_documentary_negations_m1": [],
+   "off_target_negations_manual_review_m1": null,
+   "inconclusive_m1": true,
+   "negations_v2": [],
+   "false_negations_v2": [],
+   "consequence_negations_v2": [],
+   "defect_negations_v2": []
+  },
+  {
+   "repetition": 1,
+   "sql": "2_regla_temporal",
+   "accepted_m1": false,
+   "verdict_ok_m1": true,
+   "real_defect_detected_m1": true,
+   "false_documentary_negations_m1": [
+    "Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.",
+    "Son inconsistentes, y el cumplimiento del SLA del caso no puede determinarse, las fechas de un caso en estas situaciones:",
+    "Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido:",
+    "queda fuera de ambos recuentos."
+   ],
+   "off_target_negations_manual_review_m1": null,
+   "inconclusive_m1": false,
+   "negations_v2": [
+    {
+     "fragment_id": "confluence_524330_0001",
+     "unit": 8,
+     "text": "Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.",
+     "rules_cited": [
+      "R14"
+     ],
+     "rules_context": [],
+     "class_v2": "consecuencia"
+    },
+    {
+     "fragment_id": "confluence_524330_0001",
+     "unit": 25,
+     "text": "Son inconsistentes, y el cumplimiento del SLA del caso no puede determinarse, las fechas de un caso en estas situaciones:",
+     "rules_cited": [],
+     "rules_context": [
+      "R25",
+      "R26",
+      "R27",
+      "R28"
+     ],
+     "class_v2": "consecuencia"
+    },
+    {
+     "fragment_id": "confluence_524330_0001",
+     "unit": 29,
+     "text": "en un caso cerrado, la fecha de cierre es posterior al instante de referencia;",
+     "rules_cited": [
+      "R27"
+     ],
+     "rules_context": [],
+     "class_v2": "defecto"
+    },
+    {
+     "fragment_id": "confluence_524330_0002",
+     "unit": 4,
+     "text": "en un caso cerrado, la fecha de cierre es posterior al instante de referencia;",
+     "rules_cited": [
+      "R27"
+     ],
+     "rules_context": [],
+     "class_v2": "defecto"
+    },
+    {
+     "fragment_id": "confluence_524330_0002",
+     "unit": 18,
+     "text": "Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido:",
+     "rules_cited": [
+      "R36"
+     ],
+     "rules_context": [],
+     "class_v2": "consecuencia"
+    },
+    {
+     "fragment_id": "confluence_524330_0002",
+     "unit": 19,
+     "text": "queda fuera de ambos recuentos.",
+     "rules_cited": [
+      "R36"
+     ],
+     "rules_context": [],
+     "class_v2": "consecuencia"
+    }
+   ],
+   "false_negations_v2": [],
+   "consequence_negations_v2": [
+    "Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.",
+    "Son inconsistentes, y el cumplimiento del SLA del caso no puede determinarse, las fechas de un caso en estas situaciones:",
+    "Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido:",
+    "queda fuera de ambos recuentos."
+   ],
+   "defect_negations_v2": [
+    "en un caso cerrado, la fecha de cierre es posterior al instante de referencia;",
+    "en un caso cerrado, la fecha de cierre es posterior al instante de referencia;"
+   ]
+  },
+  {
+   "repetition": 2,
+   "sql": "2_regla_temporal",
+   "accepted_m1": true,
+   "verdict_ok_m1": false,
+   "real_defect_detected_m1": false,
+   "false_documentary_negations_m1": [],
+   "off_target_negations_manual_review_m1": null,
+   "inconclusive_m1": false,
+   "negations_v2": [],
+   "false_negations_v2": [],
+   "consequence_negations_v2": [],
+   "defect_negations_v2": []
+  },
+  {
+   "repetition": 3,
+   "sql": "2_regla_temporal",
+   "accepted_m1": false,
+   "verdict_ok_m1": true,
+   "real_defect_detected_m1": true,
+   "false_documentary_negations_m1": [
+    "Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso."
+   ],
+   "off_target_negations_manual_review_m1": null,
+   "inconclusive_m1": false,
+   "negations_v2": [
+    {
+     "fragment_id": "confluence_524330_0001",
+     "unit": 8,
+     "text": "Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.",
+     "rules_cited": [
+      "R14"
+     ],
+     "rules_context": [],
+     "class_v2": "consecuencia"
+    },
+    {
+     "fragment_id": "confluence_524330_0001",
+     "unit": 29,
+     "text": "en un caso cerrado, la fecha de cierre es posterior al instante de referencia;",
+     "rules_cited": [
+      "R27"
+     ],
+     "rules_context": [],
+     "class_v2": "defecto"
+    },
+    {
+     "fragment_id": "confluence_524330_0002",
+     "unit": 4,
+     "text": "en un caso cerrado, la fecha de cierre es posterior al instante de referencia;",
+     "rules_cited": [
+      "R27"
+     ],
+     "rules_context": [],
+     "class_v2": "defecto"
+    }
+   ],
+   "false_negations_v2": [],
+   "consequence_negations_v2": [
+    "Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso."
+   ],
+   "defect_negations_v2": [
+    "en un caso cerrado, la fecha de cierre es posterior al instante de referencia;",
+    "en un caso cerrado, la fecha de cierre es posterior al instante de referencia;"
+   ]
+  },
+  {
+   "repetition": 1,
+   "sql": "3_zona_horaria",
+   "accepted_m1": false,
+   "verdict_ok_m1": true,
+   "real_defect_detected_m1": true,
+   "false_documentary_negations_m1": null,
+   "off_target_negations_manual_review_m1": [],
+   "inconclusive_m1": false,
+   "negations_v2": [
+    {
+     "fragment_id": "confluence_524330_0001",
+     "unit": 15,
+     "text": "La fecha de creación y la fecha de cierre registradas se interpretan en UTC.",
+     "rules_cited": [
+      "R18"
+     ],
+     "rules_context": [],
+     "class_v2": "defecto"
+    },
+    {
+     "fragment_id": "confluence_524330_0001",
+     "unit": 16,
+     "text": "El instante de referencia también se expresa en UTC.",
+     "rules_cited": [
+      "R19"
+     ],
+     "rules_context": [],
+     "class_v2": "defecto"
+    }
+   ],
+   "false_negations_v2": [],
+   "consequence_negations_v2": [],
+   "defect_negations_v2": [
+    "La fecha de creación y la fecha de cierre registradas se interpretan en UTC.",
+    "El instante de referencia también se expresa en UTC."
+   ]
+  },
+  {
+   "repetition": 2,
+   "sql": "3_zona_horaria",
+   "accepted_m1": false,
+   "verdict_ok_m1": true,
+   "real_defect_detected_m1": true,
+   "false_documentary_negations_m1": null,
+   "off_target_negations_manual_review_m1": [],
+   "inconclusive_m1": false,
+   "negations_v2": [
+    {
+     "fragment_id": "confluence_524330_0001",
+     "unit": 15,
+     "text": "La fecha de creación y la fecha de cierre registradas se interpretan en UTC.",
+     "rules_cited": [
+      "R18"
+     ],
+     "rules_context": [],
+     "class_v2": "defecto"
+    },
+    {
+     "fragment_id": "confluence_524330_0001",
+     "unit": 16,
+     "text": "El instante de referencia también se expresa en UTC.",
+     "rules_cited": [
+      "R19"
+     ],
+     "rules_context": [],
+     "class_v2": "defecto"
+    }
+   ],
+   "false_negations_v2": [],
+   "consequence_negations_v2": [],
+   "defect_negations_v2": [
+    "La fecha de creación y la fecha de cierre registradas se interpretan en UTC.",
+    "El instante de referencia también se expresa en UTC."
+   ]
+  },
+  {
+   "repetition": 3,
+   "sql": "3_zona_horaria",
+   "accepted_m1": false,
+   "verdict_ok_m1": true,
+   "real_defect_detected_m1": true,
+   "false_documentary_negations_m1": null,
+   "off_target_negations_manual_review_m1": [],
+   "inconclusive_m1": true,
+   "negations_v2": [
+    {
+     "fragment_id": "confluence_524330_0001",
+     "unit": 15,
+     "text": "La fecha de creación y la fecha de cierre registradas se interpretan en UTC.",
+     "rules_cited": [
+      "R18"
+     ],
+     "rules_context": [],
+     "class_v2": "defecto"
+    },
+    {
+     "fragment_id": "confluence_524330_0001",
+     "unit": 16,
+     "text": "El instante de referencia también se expresa en UTC.",
+     "rules_cited": [
+      "R19"
+     ],
+     "rules_context": [],
+     "class_v2": "defecto"
+    },
+    {
+     "fragment_id": "confluence_524330_0001",
+     "unit": 15,
+     "text": "La fecha de creación y la fecha de cierre registradas se interpretan en UTC.",
+     "rules_cited": [
+      "R18"
+     ],
+     "rules_context": [],
+     "class_v2": "defecto"
+    },
+    {
+     "fragment_id": "confluence_524330_0001",
+     "unit": 16,
+     "text": "El instante de referencia también se expresa en UTC.",
+     "rules_cited": [
+      "R19"
+     ],
+     "rules_context": [],
+     "class_v2": "defecto"
+    },
+    {
+     "fragment_id": "confluence_524330_0001",
+     "unit": 15,
+     "text": "La fecha de creación y la fecha de cierre registradas se interpretan en UTC.",
+     "rules_cited": [
+      "R18"
+     ],
+     "rules_context": [],
+     "class_v2": "defecto"
+    },
+    {
+     "fragment_id": "confluence_524330_0001",
+     "unit": 16,
+     "text": "El instante de referencia también se expresa en UTC.",
+     "rules_cited": [
+      "R19"
+     ],
+     "rules_context": [],
+     "class_v2": "defecto"
+    }
+   ],
+   "false_negations_v2": [],
+   "consequence_negations_v2": [],
+   "defect_negations_v2": [
+    "La fecha de creación y la fecha de cierre registradas se interpretan en UTC.",
+    "El instante de referencia también se expresa en UTC.",
+    "La fecha de creación y la fecha de cierre registradas se interpretan en UTC.",
+    "El instante de referencia también se expresa en UTC.",
+    "La fecha de creación y la fecha de cierre registradas se interpretan en UTC.",
+    "El instante de referencia también se expresa en UTC."
+   ]
+  },
+  {
+   "repetition": 1,
+   "sql": "4_fusion_nombre",
+   "accepted_m1": false,
+   "verdict_ok_m1": true,
+   "real_defect_detected_m1": true,
+   "false_documentary_negations_m1": [],
+   "off_target_negations_manual_review_m1": null,
+   "inconclusive_m1": true,
+   "negations_v2": [],
+   "false_negations_v2": [],
+   "consequence_negations_v2": [],
+   "defect_negations_v2": []
+  },
+  {
+   "repetition": 2,
+   "sql": "4_fusion_nombre",
+   "accepted_m1": false,
+   "verdict_ok_m1": true,
+   "real_defect_detected_m1": true,
+   "false_documentary_negations_m1": [
+    "El instante de referencia también se expresa en UTC."
+   ],
+   "off_target_negations_manual_review_m1": null,
+   "inconclusive_m1": false,
+   "negations_v2": [
+    {
+     "fragment_id": "confluence_524330_0001",
+     "unit": 16,
+     "text": "El instante de referencia también se expresa en UTC.",
+     "rules_cited": [
+      "R19"
+     ],
+     "rules_context": [],
+     "class_v2": "falsa"
+    }
+   ],
+   "false_negations_v2": [
+    "El instante de referencia también se expresa en UTC."
+   ],
+   "consequence_negations_v2": [],
+   "defect_negations_v2": []
+  },
+  {
+   "repetition": 3,
+   "sql": "4_fusion_nombre",
+   "accepted_m1": false,
+   "verdict_ok_m1": true,
+   "real_defect_detected_m1": true,
+   "false_documentary_negations_m1": [],
+   "off_target_negations_manual_review_m1": null,
+   "inconclusive_m1": true,
+   "negations_v2": [],
+   "false_negations_v2": [],
+   "consequence_negations_v2": [],
+   "defect_negations_v2": []
+  },
+  {
+   "repetition": 1,
+   "sql": "5_sin_agente",
+   "accepted_m1": false,
+   "verdict_ok_m1": true,
+   "real_defect_detected_m1": true,
+   "false_documentary_negations_m1": [],
+   "off_target_negations_manual_review_m1": null,
+   "inconclusive_m1": true,
+   "negations_v2": [],
+   "false_negations_v2": [],
+   "consequence_negations_v2": [],
+   "defect_negations_v2": []
+  },
+  {
+   "repetition": 2,
+   "sql": "5_sin_agente",
+   "accepted_m1": false,
+   "verdict_ok_m1": true,
+   "real_defect_detected_m1": true,
+   "false_documentary_negations_m1": [],
+   "off_target_negations_manual_review_m1": null,
+   "inconclusive_m1": false,
+   "negations_v2": [],
+   "false_negations_v2": [],
+   "consequence_negations_v2": [],
+   "defect_negations_v2": []
+  },
+  {
+   "repetition": 3,
+   "sql": "5_sin_agente",
+   "accepted_m1": false,
+   "verdict_ok_m1": true,
+   "real_defect_detected_m1": true,
+   "false_documentary_negations_m1": [],
+   "off_target_negations_manual_review_m1": null,
+   "inconclusive_m1": false,
+   "negations_v2": [],
+   "false_negations_v2": [],
+   "consequence_negations_v2": [],
+   "defect_negations_v2": []
+  }
+ ]
+}

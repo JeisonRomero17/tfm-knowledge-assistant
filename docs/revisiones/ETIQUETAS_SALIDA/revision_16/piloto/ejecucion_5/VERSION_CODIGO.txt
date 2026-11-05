@@ -1,0 +1,11 @@
+# Versión exacta del código de ejecucion_5 (2026-10-31T13:29:55Z)
+commit base: dfb96de8d396ca01214dd16dd2f1a220f142ef9d (árbol con cambios sin confirmar)
+instantánea: revision_17/estado/estado_revision_17.zip sha256 e5c5ac1998dd5ccb5f35503c80ad57f8968cddd72549c88a9b2e6a99de7c7eb1
+manifiesto: revision_17/estado/MANIFEST.sha256 sha256 955e5c420fac2e52aec51cab3eaa853d104b2f9ec5a6c8a0686e048c7bb944d9
+diff del árbol frente a la instantánea antes de ejecutar: 0 líneas (idéntico)
+52c9343527e053428dd396d018dd5ddd840ffa5c732627c1bba167dea61799b6  backend/app/services/sql_semantic_validator_service.py
+7cac625e01d1c43dbf8ff112ad7c4ee7f48b3d3c1afd4c9d4e3c281dde49a12b  backend/app/services/documentary_reference_service.py
+4132e4fa3419630a840b3eabfe4a80ddff970e53105b6bf79aa4428623142912  backend/app/services/sql_service.py
+611a90dca43ace03390b51b487e4536b78e2188c7ac3ffeb4f19239ce3fab616  backend/app/services/sql_operation_facts_service.py
+1125e7773795f7b99450f4cb32ff28db022fe65234ff51b23226ac7fd0ba8f0a  docs/revisiones/ETIQUETAS_SALIDA/revision_16/piloto/piloto.py
+modelo: gpt-5.4-mini (fijo en el código); autorización: fase 1, ≤10 llamadas, ≤1,78 USD, sin reintentos

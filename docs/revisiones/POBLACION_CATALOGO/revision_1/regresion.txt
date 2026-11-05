@@ -1,0 +1,4 @@
+d13_chain.log:Ran 872 tests in 6.362s
+d13_chain.log:OK
+d13_all.log:Ran 872 tests in 5.146s
+d13_all.log:OK

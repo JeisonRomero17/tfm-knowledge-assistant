@@ -1,0 +1,413 @@
+{
+ "t_ref_matrix": "2026-10-29 12:00:00+00",
+ "matrix": {
+  "UTC": {
+   "cases": 30,
+   "agree": 30,
+   "disagreements": [],
+   "rows": [
+    {
+     "id": "E1",
+     "reference": "breached",
+     "corrected_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "E2",
+     "reference": "compliant",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E3",
+     "reference": "breached",
+     "corrected_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "E4",
+     "reference": "breached",
+     "corrected_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "E5",
+     "reference": "compliant",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E6",
+     "reference": "breached",
+     "corrected_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "E7",
+     "reference": "breached",
+     "corrected_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "E8",
+     "reference": "compliant",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E9",
+     "reference": "compliant",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E10",
+     "reference": "breached",
+     "corrected_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "E11",
+     "reference": "compliant",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E12",
+     "reference": "compliant",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E13",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E14",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E15",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E16",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E17",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E18",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E19",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E20",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E21",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E22",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E23",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E24",
+     "reference": "compliant",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E25",
+     "reference": "breached",
+     "corrected_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "L1",
+     "reference": "breached",
+     "corrected_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "L2",
+     "reference": "compliant",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "L3",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "L4",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "L5",
+     "reference": "compliant",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    }
+   ]
+  },
+  "America/Lima": {
+   "cases": 30,
+   "agree": 30,
+   "disagreements": [],
+   "rows": [
+    {
+     "id": "E1",
+     "reference": "breached",
+     "corrected_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "E2",
+     "reference": "compliant",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E3",
+     "reference": "breached",
+     "corrected_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "E4",
+     "reference": "breached",
+     "corrected_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "E5",
+     "reference": "compliant",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E6",
+     "reference": "breached",
+     "corrected_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "E7",
+     "reference": "breached",
+     "corrected_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "E8",
+     "reference": "compliant",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E9",
+     "reference": "compliant",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E10",
+     "reference": "breached",
+     "corrected_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "E11",
+     "reference": "compliant",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E12",
+     "reference": "compliant",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E13",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E14",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E15",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E16",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E17",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E18",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E19",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E20",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E21",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E22",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E23",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E24",
+     "reference": "compliant",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E25",
+     "reference": "breached",
+     "corrected_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "L1",
+     "reference": "breached",
+     "corrected_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "L2",
+     "reference": "compliant",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "L3",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "L4",
+     "reference": "undetermined",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "L5",
+     "reference": "compliant",
+     "corrected_counts_as_breached": false,
+     "agrees": true
+    }
+   ]
+  }
+ },
+ "current_data": {
+  "corrected_rows": [
+   {
+    "agente": "Diego Salazar",
+    "case_count": 3
+   },
+   {
+    "agente": "José Castro",
+    "case_count": 3
+   },
+   {
+    "agente": "Luis Mendoza",
+    "case_count": 4
+   }
+  ],
+  "corrected_total": 10,
+  "reference_total": 10,
+  "reference_by_agent": [
+   [
+    "Luis Mendoza",
+    4
+   ],
+   [
+    "Diego Salazar",
+    3
+   ],
+   [
+    "José Castro",
+    3
+   ]
+  ],
+  "reference_t_ref": "2026-10-30 00:31:26.44938+00",
+  "open_cases_near_threshold": 0
+ }
+}

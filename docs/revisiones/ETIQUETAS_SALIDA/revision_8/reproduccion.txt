@@ -1,0 +1,4 @@
+Contraejemplo: línea 2 = ORDER BY 1; SELECT 'WHERE c.priority = 1';  (el revisor afirma WHERE c.priority = 1)
+Revisión 7 (solo líneas): (["ORDER BY 1; SELECT 'WHERE c.priority = 1';"], None)
+Revisión 8 (líneas + code): (None, 'la expresión citada no aparece como código en las líneas 2-2')
+Revisión 8, code = SELECT 'WHERE c.priority = 1' (lo que de verdad hay): (["SELECT 'WHERE c.priority = 1'"], None)

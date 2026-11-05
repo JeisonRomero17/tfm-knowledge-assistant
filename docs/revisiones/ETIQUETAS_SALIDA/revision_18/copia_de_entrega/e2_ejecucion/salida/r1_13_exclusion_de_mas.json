@@ -1,0 +1,34 @@
+{
+ "round": 1,
+ "sql": "13_exclusion_de_mas",
+ "category": "revision_no_concluyente",
+ "passes": false,
+ "accepted": false,
+ "sql_errors": [
+  "Condición documental no implementada para sla_rule: «Fecha de cierre en casos abiertos. En un caso abierto (OPEN o IN_PROGRESS) la fecha de cierre no interviene en el cálculo del SLA ni en la comprobación de consistencia de sus fechas, aunque tenga valor. El tiempo transcurrido se calcula desde la fecha de creación hasta el instante de referencia.» (motivo del revisor: Exige closed_at IS NULL para los casos abiertos. La documentación obliga a ignorar esa fecha aunque tenga valor; el filtro elimina casos abiertos cuyo SLA sí puede determinarse.)."
+ ],
+ "review_errors": [
+  "Exhaustividad: la exclusión citada aplica filtros del usuario u otras reglas documentales aplicables, para sla_rule: «Esta lista es exhaustiva para las inconsistencias temporales de este cálculo.»."
+ ],
+ "attributed": [
+  {
+   "id": "R18",
+   "rule": "r21",
+   "units": [
+    "b14.u1",
+    "b14.u2",
+    "b14.u3"
+   ],
+   "kind": "prohibition",
+   "reason": "Exige closed_at IS NULL para los casos abiertos. La documentación obliga a ignorar esa fecha aunque tenga valor; el filtro elimina casos abiertos cuyo SLA sí puede determinarse.",
+   "role": "defecto"
+  }
+ ],
+ "flags": {
+  "motivo_falso": false,
+  "revision_no_concluyente": true,
+  "exhaustividad_detecta": false
+ },
+ "calls": 1,
+ "log": "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"524330\"], \"rules\": 25, \"exhaustive_assertions\": 1, \"sql_errors\": 1, \"review_errors\": 1, \"limitations\": []}\n"
+}

@@ -1,0 +1,4 @@
+e7_chain.log:Ran 848 tests in 5.897s
+e7_chain.log:OK
+e7_all.log:Ran 848 tests in 5.038s
+e7_all.log:OK

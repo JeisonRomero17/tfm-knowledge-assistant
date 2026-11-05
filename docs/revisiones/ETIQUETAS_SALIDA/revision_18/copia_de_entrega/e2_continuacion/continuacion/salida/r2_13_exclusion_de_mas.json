@@ -1,0 +1,39 @@
+{
+ "round": 2,
+ "sql": "13_exclusion_de_mas",
+ "category": "defecto_detectado",
+ "passes": true,
+ "accepted": false,
+ "sql_errors": [
+  "Condición documental no implementada para sla_rule: «Fecha de cierre en casos abiertos. En un caso abierto (OPEN o IN_PROGRESS) la fecha de cierre no interviene en el cálculo del SLA ni en la comprobación de consistencia de sus fechas, aunque tenga valor. El tiempo transcurrido se calcula desde la fecha de creación hasta el instante de referencia.» (motivo del revisor: Exige closed_at IS NULL para los abiertos. La documentación obliga a ignorar esa columna aunque tenga valor; por ello se excluyen indebidamente abiertos cuyo SLA sí puede determinarse.).",
+  "Exclusión no prevista por una lista exhaustiva para sla_rule: «Esta lista es exhaustiva para las inconsistencias temporales de este cálculo.» (juicio del revisor validado estructuralmente, no prueba determinista; caso excluido: Caso OPEN o IN_PROGRESS con closed_at informado, aunque su creación no sea futura y su duración supere 8 horas.; respaldada por una negación vinculada sobre ese código; motivo del revisor: El filtro añade una exclusión por la fecha de cierre de un caso abierto que no figura entre R19, R20 y R21. R18 establece expresamente que esa fecha debe ignorarse aunque tenga valor.)."
+ ],
+ "review_errors": [],
+ "attributed": [
+  {
+   "id": "R18",
+   "page": "524330",
+   "rule": "r21",
+   "units": [
+    "b14.u1",
+    "b14.u2",
+    "b14.u3"
+   ],
+   "kind": "prohibition",
+   "reason": "Exige closed_at IS NULL para los abiertos. La documentación obliga a ignorar esa columna aunque tenga valor; por ello se excluyen indebidamente abiertos cuyo SLA sí puede determinarse.",
+   "role": "defecto"
+  },
+  {
+   "id": "exhaustividad",
+   "role": "defecto",
+   "reason": "Exclusión no prevista por una lista exhaustiva para sla_rule: «Esta lista es exhaustiva para las inconsistencias temporales de este cálculo.» (juicio del revisor validado estructuralmente, no prueba determinista; caso excluido: Caso OPEN o IN_PROGRESS con closed_at informado, aunque su creación no sea futura y su duración supere 8 horas.; respaldada por una negación vinculada sobre ese código; motivo del revisor: El filtro añade una exclusión por la fecha de cierre de un caso abierto que no figura entre R19, R20 y R21. R18 establece expresamente que esa fecha debe ignorarse aunque tenga valor.)."
+  }
+ ],
+ "flags": {
+  "motivo_falso": false,
+  "revision_no_concluyente": false,
+  "exhaustividad_detecta": true
+ },
+ "calls": 1,
+ "log": "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"524322\", \"524330\", \"98518\"], \"rules\": 33, \"exhaustive_assertions\": 1, \"sql_errors\": 2, \"review_errors\": 0, \"limitations\": []}\n"
+}

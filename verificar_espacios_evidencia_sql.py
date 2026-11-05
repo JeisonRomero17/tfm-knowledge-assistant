@@ -17,7 +17,7 @@ ORDER BY
   agent_name ASC;"""
 
 def recorded_review():
-    return identity_review(True,['LEFT JOIN support.agents AS a','ON a.agent_id = c.assigned_agent_id','GROUP BY c.assigned_agent_id, a.agent_name'])
+    return identity_review(True,['LEFT JOIN support.agents AS a','ON a.agent_id = c.assigned_agent_id','GROUP BY c.assigned_agent_id, a.agent_name'],RECORDED_SQL)
 
 class SQLEvidenceWhitespaceTests(unittest.TestCase):
     def test_recorded_multiline_group_by_accepts_one_line_fragment(self):
@@ -57,7 +57,7 @@ class SQLEvidenceWhitespaceTests(unittest.TestCase):
             with self.subTest(fragment=fragment):self.assertFalse(sql_fragment_matches(fragment,RECORDED_SQL))
     def test_identity_rejection_and_invented_evidence_remain_blocked(self):
         helper=GroupIdentityTests()
-        for decision in [identity_review(False,[]),identity_review(True,['GROUP BY c.nonexistent'])]:
+        for decision in [identity_review(False,[]),identity_review(True,['GROUP BY c.nonexistent'],RECORDED_SQL)]:
             with self.subTest(decision=decision),self.assertRaises(ValueError):helper.validate(decision,RECORDED_SQL)
     def test_recorded_query_executes_without_sql_repair_or_extra_review(self):
         generation=good();generation.sql=RECORDED_SQL

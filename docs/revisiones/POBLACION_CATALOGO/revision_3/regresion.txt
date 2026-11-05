@@ -1,0 +1,4 @@
+d13c_chain.log:Ran 900 tests in 5.088s
+d13c_chain.log:OK
+d13c_all.log:Ran 900 tests in 6.022s
+d13c_all.log:OK

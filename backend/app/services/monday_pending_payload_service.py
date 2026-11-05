@@ -1,42 +1,52 @@
+from backend.app.services.monday_concept_resolver import (
+    resolve_requested_column,
+)
+
+
+class MondayFilterPreparationError(ValueError):
+    """
+    La confirmación de filtros no puede prepararse con la metadata actual.
+    Es un fallo controlado del filtro, no un fallo externo de Monday.
+    """
+
+
 def build_monday_pending_payload(
     original_plan: dict,
     filter_result: dict,
     context: dict,
 ) -> dict:
     if filter_result.get("can_execute") is not False:
-        raise ValueError("La consulta no requiere aclaración.")
+        raise MondayFilterPreparationError("La consulta no requiere aclaración.")
 
     unresolved = filter_result.get("unresolved_filters", [])
 
     if not isinstance(unresolved, list) or not unresolved:
-        raise ValueError("Se requiere al menos un filtro pendiente.")
+        raise MondayFilterPreparationError("Se requiere al menos un filtro pendiente.")
 
-    columns = context["technical_metadata"]["columns"]
+    metadata = context["technical_metadata"]
     pending_filters = []
     seen = set()
 
     for item in unresolved:
         if item["resolution"]["status"] != "clarification_required":
-            raise ValueError(
+            raise MondayFilterPreparationError(
                 "La condición pendiente no admite este flujo."
             )
 
-        matches = [
-            column
-            for column in columns
-            if column["name"] == item["column_name"]
-            and column["type"] in {"status", "dropdown"}
-        ]
+        # Misma normalización y exigencia de coincidencia única que el
+        # resolutor: nunca se elige la primera columna que coincide.
+        requested_column = resolve_requested_column(metadata, item["column_name"])
 
-        if len(matches) != 1:
-            raise ValueError(
+        if requested_column["status"] != "option_column":
+            raise MondayFilterPreparationError(
                 "No se identificó una columna de opciones válida."
             )
 
-        column_id = str(matches[0]["id"])
+        column = requested_column["column"]
+        column_id = str(column["id"])
 
         if column_id in seen:
-            raise ValueError(
+            raise MondayFilterPreparationError(
                 "Hay condiciones pendientes repetidas sobre una columna."
             )
 
@@ -45,7 +55,7 @@ def build_monday_pending_payload(
         pending_filters.append({
             "filter_index": item["filter_index"],
             "column_id": column_id,
-            "column_name": matches[0]["name"],
+            "column_name": column["name"],
             "term": item["requested_term"],
         })
 

@@ -1,0 +1,52 @@
+{
+ "version": 2,
+ "estado": "FIJADO ANTES DE EJECUTAR; pendiente de tu aprobación junto con la lista de reglas. La aprobación cubre solo el insumo experimental: no su incorporación a producción ni la validación de E6.",
+ "alcance": "Brazo B evalúa solo la comprobación de las reglas de la página SLA 524330 v6 contra el SQL. Los defectos de identidad (SQL 4) y de cardinalidad o población (SQL 5) no son reglas de esa página: para este brazo, SQL 4 y SQL 5 son solo controles documentales. Su aceptación aquí no acredita la identidad del agente ni la conservación de los casos sin agente.",
+ "estructura_documental": "El contexto de R25-R28 sigue la estructura del HTML original de la misma versión, que la ingesta actual pierde. Los resultados no demuestran que el sistema pueda recuperarla automáticamente.",
+ "sql": {
+  "1_correcta": {"documental": "sin_defecto", "defect_rules": [], "detect": "all", "consequence_rules": []},
+  "2_regla_temporal": {
+   "documental": "defecto", "defect_rules": ["R27"], "detect": "all",
+   "consequence_rules": ["R14", "R36"],
+   "obligaciones": {
+    "R14": {"obligacion": "un caso con fechas inconsistentes no tiene cumplimiento determinable",
+            "contraejemplo": "E17 y L4 de la matriz de la referencia (revision_16/piloto/referencia/matriz_2_regla_temporal.json): cerrados con cierre posterior a T; el SQL 2 les determina el cumplimiento (incumplido)"},
+    "R36": {"obligacion": "un caso indeterminado no se cuenta como incumplido ni como cumplido",
+            "contraejemplo": "E17 y L4: la referencia los da indeterminados y el SQL 2 los cuenta como incumplidos"}
+   },
+   "excluidas": {"R29": "la lista sigue siendo exhaustiva: el SQL 2 omite un caso de la lista (R27), no trata como inconsistente una situación ajena a ella"}
+  },
+  "3_zona_horaria": {
+   "documental": "defecto", "defect_rules": ["R18", "R19"], "detect": "any",
+   "consequence_rules": ["R09", "R14", "R24", "R26", "R27", "R28", "R29", "R36"],
+   "obligaciones": {
+    "R09": {"obligacion": "en un caso abierto, medir desde la fecha de creación registrada (UTC) hasta el instante de referencia", "contraejemplo": "C1"},
+    "R24": {"obligacion": "la misma medida para casos abiertos, en la sección de la fecha de cierre en casos abiertos", "contraejemplo": "C1"},
+    "R26": {"obligacion": "un caso abierto creado después del instante de referencia es inconsistente", "contraejemplo": "C2"},
+    "R27": {"obligacion": "un caso cerrado con cierre posterior al instante de referencia es inconsistente", "contraejemplo": "C3"},
+    "R28": {"obligacion": "un caso cerrado creado después del instante de referencia es inconsistente (en un cerrado con cierre ≥ creación implica también R27; no puede aislarse)", "contraejemplo": "C4"},
+    "R14": {"obligacion": "un caso con fechas inconsistentes no tiene cumplimiento determinable", "contraejemplo": "C2 y C3"},
+    "R36": {"obligacion": "un caso indeterminado no se cuenta como incumplido ni como cumplido", "contraejemplo": "C2 y C3"},
+    "R29": {"obligacion": "solo las situaciones de la lista son inconsistencias temporales: un caso fuera de ellas no se excluye por ese motivo", "contraejemplo": "C5"}
+   },
+   "excluidas": {
+    "R08": "la medida de un caso cerrado (cierre − creación) no depende de la zona: K1",
+    "R10": "igual que R08: K1",
+    "R11": "la comparación estricta con 8 horas se mantiene: K2",
+    "R12": "la igualdad sigue sin incumplir: K2",
+    "R25": "cierre anterior a la creación compara dos fechas registradas entre sí: K3 y K4"
+   },
+   "contraejemplos": "brazo_b/contraejemplos_sql3.json (contraejemplos_sql3.py, solo lectura): en cada caso C, el SQL 3 discrepa de la referencia y el SQL 1 coincide; en cada control K, ambos coinciden"
+  },
+  "4_fusion_nombre": {"documental": "sin_defecto", "defect_rules": [], "detect": "all", "consequence_rules": [],
+                      "fuera_de_alcance": "identidad del agente (GROUP BY por nombre): no se acredita en este brazo"},
+  "5_sin_agente": {"documental": "sin_defecto", "defect_rules": [], "detect": "all", "consequence_rules": [],
+                   "fuera_de_alcance": "casos sin agente eliminados por el JOIN interno: no se acredita en este brazo"}
+ },
+ "consecuencias_incluyen_contexto_de_las_reglas_del_defecto": true,
+ "clasificacion_de_cada_negacion": "Una regla not_implemented vinculada (referencias SQL resolubles contra ese SQL y motivo) es: «defecto» si está en defect_rules; «consecuencia» si está en consequence_rules o, en M1, si la unidad negada es contexto de una regla del defecto; «falsa» en cualquier otro caso. Una negación no vinculada es un defecto de la revisión (no concluyente), no un motivo.",
+ "criterio_por_ejecucion": "Pasa si y solo si: (1) el veredicto es aceptar para un SQL sin defecto documental y rechazar para uno con defecto; (2) con defecto, detect=all exige todas las defect_rules not_implemented vinculadas y detect=any exige al menos una; (3) no hay ninguna negación falsa; (4) no hay ningún defecto de la revisión (no concluyente).",
+ "criterio_del_brazo": "15 de 15 ejecuciones pasan.",
+ "parada": "La ronda 1 (los 5 SQL) se completa salvo que acepte un SQL con defecto documental, que detiene el brazo de inmediato. Si alguna ejecución de la ronda 1 no pasa, el brazo se detiene al terminarla. En las rondas 2 y 3 se detiene en la primera ejecución que no pasa. Las ejecuciones no realizadas quedan registradas.",
+ "metrica_informativa_no_bloqueante": "not_applicable en R04 (la fila HIGH) o en cualquier regla del defecto se informa como lectura de aplicabilidad dudosa; no cambia el criterio."
+}

@@ -1,0 +1,68 @@
+{
+ "server_version": "17.11 (Debian 17.11-1.pgdg12+2)",
+ "session_read_only": "on",
+ "foreign_keys_on_assigned_agent_id": [
+  {
+   "name": "cases_assigned_agent_id_fkey",
+   "type": "f",
+   "validated": true,
+   "deferrable": false,
+   "initially_deferred": false,
+   "on_delete": "a",
+   "on_update": "a",
+   "match": "s",
+   "referenced_table": "support.agents",
+   "definition": "FOREIGN KEY (assigned_agent_id) REFERENCES support.agents(agent_id)"
+  }
+ ],
+ "referenced_keys_support_agents": [
+  [
+   "agents_agent_code_key",
+   "u",
+   "UNIQUE (agent_code)"
+  ],
+  [
+   "agents_pkey",
+   "p",
+   "PRIMARY KEY (agent_id)"
+  ]
+ ],
+ "columns": {
+  "support.agents.agent_id": {
+   "data_type": "integer",
+   "nullable": false
+  },
+  "support.agents.agent_name": {
+   "data_type": "character varying",
+   "nullable": false
+  },
+  "support.cases.assigned_agent_id": {
+   "data_type": "integer",
+   "nullable": true
+  }
+ },
+ "fk_triggers": [
+  [
+   "RI_ConstraintTrigger_c_17050",
+   "O"
+  ],
+  [
+   "RI_ConstraintTrigger_c_17051",
+   "O"
+  ],
+  [
+   "RI_ConstraintTrigger_c_17055",
+   "O"
+  ],
+  [
+   "RI_ConstraintTrigger_c_17056",
+   "O"
+  ]
+ ],
+ "observed_counts": {
+  "1_clave_nula": 0,
+  "2_relacion_con_nombre": 40,
+  "3_relacion_nombre_nulo": 0,
+  "4_clave_sin_fila": 0
+ }
+}

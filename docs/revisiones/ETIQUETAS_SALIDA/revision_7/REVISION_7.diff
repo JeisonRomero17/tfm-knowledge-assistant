@@ -1,0 +1,1076 @@
+diff --git backend/app/services/sql_semantic_validator_service.py backend/app/services/sql_semantic_validator_service.py
+index 8161b9e..85aafaf 100644
+--- backend/app/services/sql_semantic_validator_service.py
++++ backend/app/services/sql_semantic_validator_service.py	
+@@ -1,7 +1,8 @@
++import hashlib
+ import json
+ import re
+ 
+-from pydantic import BaseModel, Field, create_model
++from pydantic import BaseModel, Field, StrictInt, create_model
+ from typing import Literal, Union
+ 
+ from backend.app.services.sql_context_builder import (
+@@ -10,10 +11,18 @@ from backend.app.services.sql_context_builder import (
+ from backend.app.services.performance_service import measure_stage
+ from backend.app.services.schema_registry_service import get_domain_schema
+ 
++
++class SQLLineRef(BaseModel):
++    """Referencia a líneas del candidato SQL revisado (no texto copiado)."""
++    candidate_id: str = Field(description="sql_candidate_id del SQL revisado.")
++    line_from: StrictInt = Field(description="Primera línea citada de sql_lines (desde 1).")
++    line_to: StrictInt = Field(description="Última línea citada de sql_lines, inclusive.")
++
++
+ class CriterionSQLCheck(BaseModel):
+     key: str
+     covered: bool
+-    sql_fragments: list[str]
++    sql_lines: list[SQLLineRef]
+     reason: str
+ 
+ class SQLCriteriaReview(BaseModel):
+@@ -22,7 +31,7 @@ class SQLCriteriaReview(BaseModel):
+ class EntityGroupingCheck(BaseModel):
+     entity: str
+     identity_columns: list[str]
+-    identity_sql_fragments: list[str]
++    identity_sql_lines: list[SQLLineRef]
+     preserved: bool
+     reason: str
+ 
+@@ -32,7 +41,7 @@ class FormulaBehaviorCheck(BaseModel):
+     assessment: Literal["verified", "not_applicable", "rejected"]
+     reason: str
+     document_quotes: list[str]
+-    sql_fragments: list[str]
++    sql_lines: list[SQLLineRef]
+ 
+ 
+ class DocumentaryApplicabilityCheck(BaseModel):
+@@ -41,7 +50,7 @@ class DocumentaryApplicabilityCheck(BaseModel):
+     reason: str
+     mode: Literal["universal", "selection", "row_dependent", "unavailable"] = "unavailable"
+     document_quotes: list[str] = Field(default_factory=list)
+-    sql_fragments: list[str] = Field(default_factory=list)
++    sql_lines: list[SQLLineRef] = Field(default_factory=list)
+     applicability_columns: list[str] = Field(default_factory=list, description=(
+         "Columnas físicas calificadas que determinan qué valor documental "
+         "corresponde al registro; no incluir las usadas solo para calcular la métrica."
+@@ -675,6 +684,45 @@ def _assert_coalesce_residuals(tokens):
+                 )
+ 
+ 
++def sql_candidate(sql):
++    """Numeración estable del candidato exacto que recibe un revisor.
++
++    El identificador depende del texto completo: un candidato reparado (otro
++    texto) tiene otro identificador y las referencias anteriores no sirven.
++    """
++    return {
++        "sql_candidate_id": "sql-" + hashlib.sha256(sql.encode("utf-8")).hexdigest()[:16],
++        "sql_lines": [{"line": number, "text": text}
++                      for number, text in enumerate(sql.split("\n"), start=1)],
++    }
++
++
++def resolve_sql_refs(refs, sql):
++    """Fragmentos del candidato reconstruidos por el backend desde sus líneas.
++
++    Devuelve (fragmentos, error). Rechaza referencias de otro candidato, fuera
++    de rango, invertidas o a líneas sin código SQL. Una referencia válida solo
++    acredita procedencia literal, no respaldo semántico.
++    """
++    candidate_id = sql_candidate(sql)["sql_candidate_id"]
++    lines = sql.split("\n")
++    fragments = []
++    for ref in refs:
++        if ref.candidate_id != candidate_id:
++            return None, "referencia de otro candidato SQL"
++        start, end = ref.line_from, ref.line_to
++        if type(start) is not int or type(end) is not int:
++            return None, "líneas no enteras"
++        if not 1 <= start <= end <= len(lines):
++            return None, f"líneas {start}-{end} fuera del candidato (1-{len(lines)})"
++        text = "\n".join(lines[start - 1:end])
++        tokens = _sql_evidence_tokens(text)
++        if not tokens or all(token.startswith(("--", "/*")) for token in tokens):
++            return None, f"líneas {start}-{end} sin código SQL"
++        fragments.append(text)
++    return fragments, None
++
++
+ def sql_fragment_matches(fragment, sql):
+     """Aceptar solo diferencias de espaciado, sin alterar los lexemas SQL."""
+     offered = _sql_evidence_tokens(fragment)
+@@ -713,8 +761,10 @@ Un filtro de estado o prioridad no demuestra una comparación temporal.
+ Comentarios, alias y cálculos que no afectan al resultado no acreditan
+ la condición de selección.
+ 
+-Cada comprobación debe incluir covered, reason y sql_fragments:
+-fragmentos literales del SQL que demuestren el criterio.
++Cada comprobación debe incluir covered, reason y sql_lines: referencias
++{candidate_id, line_from, line_to} a las líneas numeradas de sql_lines, con
++candidate_id igual a sql_candidate_id, que demuestren el criterio. No copies
++texto del SQL: el backend reconstruye el fragmento desde esas líneas.
+ Si falta o es incorrecto, devuelve covered=false y explica el defecto.
+ No inventes evidencia.
+ 
+@@ -741,10 +791,11 @@ Clasifica grouping_kind según la solicitud, no según si el SQL implementó la
+ es entity. En entity incluye un entity_grouping_checks por entidad agrupada.
+ La población correcta y una suma correcta NO demuestran identidad preservada.
+ Para cada comprobación identifica entity, identity_columns físicas autorizadas,
+-preserved, reason e identity_sql_fragments: fragmentos literales del SQL que
+-acrediten cómo la agrupación conserva las claves, no solo que aparecen en ON.
+-Si la clave no forma parte de la partición de grupos ni está preservada por una
+-subconsulta equivalente, preserved=false. No inventes fragmentos ni unicidad.
++preserved, reason e identity_sql_lines: referencias a las líneas de sql_lines
++(con candidate_id igual a sql_candidate_id) que acrediten cómo la agrupación
++conserva las claves, no solo que aparecen en ON. Si la clave no forma parte de
++la partición de grupos ni está preservada por una subconsulta equivalente,
++preserved=false. No inventes referencias ni unicidad.
+ 
+ Nombres, alias de salida y etiquetas de NULL no son identidades únicas, salvo
+ una garantía de unicidad explícita del esquema. No infieras esa garantía de
+@@ -960,6 +1011,7 @@ def validate_sql_semantics(
+                             ),
+                             "dependency_context": dependency_context,
+                             "sql": sql,
++                            **sql_candidate(sql),
+                         },
+                         ensure_ascii=False,
+                     ),
+@@ -975,8 +1027,14 @@ def validate_sql_semantics(
+                 "No fue posible revisar los criterios SQL."
+             )
+ 
++        # Fragmentos reconstruidos por el backend desde las líneas citadas
++        # del candidato revisado; una referencia inválida no aporta ninguno.
++        resolved = {
++            id(check): resolve_sql_refs(check.sql_lines, sql)
++            for check in review.checks
++        }
+         checks = [
+-            check.model_dump()
++            {**check.model_dump(), "sql_fragments": resolved[id(check)][0] or []}
+             for check in review.checks
+         ]
+ 
+@@ -1009,7 +1067,7 @@ def validate_sql_semantics(
+             if check.key not in required_criteria:
+                 continue
+ 
+-            if not check.covered or not check.sql_fragments:
++            if not check.covered or not check.sql_lines:
+                 errors.append(
+                     f"{check.key}: no se acreditó el criterio "
+                     f"obligatorio "
+@@ -1017,12 +1075,10 @@ def validate_sql_semantics(
+                     f"Motivo de la revisión: {check.reason}"
+                 )
+ 
+-            elif any(
+-                not sql_fragment_matches(part, sql)
+-                for part in check.sql_fragments
+-            ):
++            elif resolved[id(check)][1]:
+                 evidence_errors.append(
+-                    f"{check.key}: evidencia no literal del SQL."
++                    f"{check.key}: evidencia SQL no verificable "
++                    f"({resolved[id(check)][1]})."
+                 )
+ 
+     print(
+@@ -1179,20 +1235,21 @@ def validate_sql_operation(generator, current_question, scope, schema, sql, chec
+                     "missing_data e inconsistent_data comprueba la consecuencia efectiva "
+                     "de ausencias e inconsistencias según la documentación. No inventes "
+                     "tratamientos ni valores por defecto. verified y not_applicable "
+-                    "requieren citas documentales y fragmentos SQL literales que respalden "
++                    "requieren citas documentales literales y referencias sql_lines que respalden "
+                     "la conclusión; not_applicable necesita explicar por qué no aplica, "
+                     "no sirve para evitar la revisión. Si falta respaldo, rejected. Una "
+                     "coincidencia de conteos no prueba equivalencia. No añadas filtros "
+                     "para ocultar pérdida de casos. "
+                     "No basta una conclusión afirmativa: declara mode y cita "
+                     "document_quotes LITERALES con el valor Y sus condiciones "
+-                    "documentales completas, además de sql_fragments LITERALES "
+-                    "que prueben su implementación. universal solo si la evidencia "
++                    "documentales completas, además de sql_lines: referencias a las "
++                    "líneas de sql_lines (candidate_id igual a sql_candidate_id) que "
++                    "prueben su implementación; no copies texto del SQL. universal solo si la evidencia "
+                     "define una regla independiente de atributos; selection si "
+                     "criterios vigentes garantizan su condición, identificados "
+                     "en selection_criterion_keys; row_dependent si cambia entre "
+                     "registros, identificando applicability_columns autorizadas "
+-                    "que seleccionan el valor y sus ramas completas en sql_fragments. "
++                    "que seleccionan el valor y sus ramas completas en sql_lines. "
+                     "No confundas las columnas del cálculo con las que determinan "
+                     "el objetivo. Si faltan pruebas, mode=unavailable y valid=false. "
+                     + json.dumps(
+@@ -1209,6 +1266,7 @@ def validate_sql_operation(generator, current_question, scope, schema, sql, chec
+                         "schema": schema,
+                         "presentation_history": criteria.get("output"),
+                         "sql": sql,
++                        **sql_candidate(sql),
+                         "documentation_evidence": (scope.get("documentation_evidence", []) if required_documentary else []),
+                         "dependency_context": dependency_context,
+                     },
+@@ -1246,13 +1304,16 @@ def validate_sql_operation(generator, current_question, scope, schema, sql, chec
+         for check in item.formula_checks:
+             if check.assessment == "rejected":
+                 identity_errors.append(f"Comportamiento documental rechazado para {item.key}/{check.aspect}: {check.reason}")
+-            elif (not check.reason.strip() or not check.document_quotes or not check.sql_fragments
++            elif (not check.reason.strip() or not check.document_quotes or not check.sql_lines
+                   or any(not has_documentary_quote(quote, texts) for quote in check.document_quotes)
+-                  or any(not sql_fragment_matches(fragment, sql) for fragment in check.sql_fragments)):
++                  or resolve_sql_refs(check.sql_lines, sql)[1]):
+                 identity_errors.append(f"Comportamiento documental sin evidencia verificable para {item.key}/{check.aspect}.")
+-        if (item.mode == "unavailable" or not item.document_quotes or not item.sql_fragments
++        # Fragmentos reconstruidos desde las líneas citadas del candidato.
++        item_fragments, item_error = resolve_sql_refs(item.sql_lines, sql)
++        item_fragments = item_fragments or []
++        if (item.mode == "unavailable" or not item.document_quotes or not item.sql_lines
+                 or any(not has_documentary_quote(quote, texts) for quote in item.document_quotes)
+-                or any(not sql_fragment_matches(fragment, sql) for fragment in item.sql_fragments)):
++                or item_error):
+             identity_errors.append(f"Aplicabilidad documental sin evidencia literal verificable para {item.key}.")
+         authorized_columns = {
+             table["qualified_name"] + "." + column["name"]
+@@ -1267,7 +1328,7 @@ def validate_sql_operation(generator, current_question, scope, schema, sql, chec
+                 name = column.rsplit(".", 1)[-1]
+                 referenced = any(name in _sql_evidence_tokens(fragment)
+                                  or '"' + name.replace('"', '""') + '"' in _sql_evidence_tokens(fragment)
+-                                 for fragment in item.sql_fragments)
++                                 for fragment in item_fragments)
+                 if column not in authorized_columns or not referenced:
+                     identity_errors.append(f"Columna de aplicabilidad no acreditada en SQL para {item.key}: {column}.")
+         elif item.mode == "selection":
+@@ -1285,11 +1346,12 @@ def validate_sql_operation(generator, current_question, scope, schema, sql, chec
+             identity_errors.append(
+                 f"Agrupación sin identidad preservada para {check.entity}: {check.reason}"
+             )
+-        elif not check.identity_columns or not check.identity_sql_fragments:
++        elif not check.identity_columns or not check.identity_sql_lines:
+             identity_errors.append(f"Identidad agrupada sin evidencia para {check.entity}.")
+-        elif any(not sql_fragment_matches(fragment, sql)
+-                 for fragment in check.identity_sql_fragments):
+-            identity_errors.append(f"Evidencia no literal de identidad agrupada para {check.entity}.")
++        elif resolve_sql_refs(check.identity_sql_lines, sql)[1]:
++            identity_errors.append(
++                f"Evidencia SQL no verificable de identidad agrupada para {check.entity}: "
++                f"{resolve_sql_refs(check.identity_sql_lines, sql)[1]}.")
+     if identity_errors:
+         operation = operation.model_copy(update={
+             "valid": False, "errors": operation.errors + identity_errors,
+diff --git backend/app/services/literal_quote_service.py backend/app/services/literal_quote_service.py
+index d4d2d93..b47f151 100644
+--- backend/app/services/literal_quote_service.py
++++ backend/app/services/literal_quote_service.py	
+@@ -8,9 +8,10 @@ qué diferencias de PRESENTACIÓN se toleran; nunca se tolera una paráfrasis:
+ - cuando la cita se conserva como dato, se devuelve el tramo exacto de la
+   fuente, no la versión del modelo.
+ 
+-Las citas de SQL no usan este módulo: sql_fragment_matches compara lexemas
+-exactos, porque en literales e identificadores entre comillas un cambio de
+-mayúsculas o espacios altera el significado.
++Las citas de SQL no usan este módulo. Los revisores SQL citan referencias a
++líneas del candidato y el backend reconstruye el fragmento
++(sql_semantic_validator_service.resolve_sql_refs); sql_fragment_matches, con
++lexemas exactos, queda para comparar texto SQL cuando hace falta.
+ """
+ 
+ import json
+diff --git verificar_aplicabilidad_documental.py verificar_aplicabilidad_documental.py
+index 47b3d47..1a93aa4 100644
+--- verificar_aplicabilidad_documental.py
++++ verificar_aplicabilidad_documental.py	
+@@ -5,6 +5,7 @@ from backend.app.services import sql_semantic_validator_service as vm
+ from backend.app.services.structured_sql_service import is_simple_count_query
+ from backend.app.models.sql_models import SQLGenerationResult,SQLStructuredQuery
+ from verificar_representacion_sql import gm,sm,RequestedOutputPlan
++from soporte_citas_sql import sql_refs,request_refs,request_sql,with_sql_refs,FOREIGN_CANDIDATE
+ 
+ DOC='El objetivo depende de la banda: A tiene objetivo 5; B tiene objetivo 20.'
+ SCOPE_RULE={'scope_id':'records','domain':'test','entity':'ops.records','criteria':{
+@@ -16,8 +17,9 @@ SCHEMA_RULE={'domain':'test','tables':[{'qualified_name':'ops.records','columns'
+ BAD='SELECT COUNT(*) AS count FROM ops.records WHERE elapsed > 5;'
+ GOOD="SELECT COUNT(*) AS count FROM ops.records WHERE elapsed > CASE WHEN band = 'A' THEN 5 WHEN band = 'B' THEN 20 ELSE NULL END;"
+ 
+-def op_review(valid=True,checks=True):
+-    return vm.SQLOperationReview(valid=True,errors=[],
++def op_review(valid=True,checks=True,sql=GOOD):
++    # Citas SQL por referencia a líneas del candidato revisado (soporte_citas_sql).
++    return vm.SQLOperationReview(**with_sql_refs(dict(valid=True,errors=[],
+         documentary_applicability_checks=([{'key':'rule','valid':valid,
+         'reason':'La condición de aplicación se conserva.' if valid else 'El valor no es universal.',
+         'mode':'row_dependent','document_quotes':[DOC],'sql_fragments':[GOOD],
+@@ -25,7 +27,7 @@ def op_review(valid=True,checks=True):
+         'formula_checks':[{'aspect':aspect,'assessment':'verified' if aspect in ('branches','default_behavior') else 'not_applicable',
+             'reason':'Regla por banda; sin campos de fechas ni fórmulas temporales.',
+             'document_quotes':[DOC],'sql_fragments':[GOOD]}
+-            for aspect in ['branches','default_behavior','missing_data','inconsistent_data']]}] if checks else []))
++            for aspect in ['branches','default_behavior','missing_data','inconsistent_data']]}] if checks else [])),sql))
+ 
+ def generator(review):
+     return SimpleNamespace(model='mock',client=SimpleNamespace(responses=SimpleNamespace(
+diff --git verificar_cobertura_formulas.py verificar_cobertura_formulas.py
+index 9aeaf23..a9a0599 100644
+--- verificar_cobertura_formulas.py
++++ verificar_cobertura_formulas.py	
+@@ -20,7 +20,7 @@ class FormulaCoverageTests(unittest.TestCase):
+     def test_each_aspect_requires_literal_documents_and_sql(self):
+         for aspect in ['branches','default_behavior','missing_data','inconsistent_data']:
+             for changes in [{'document_quotes':[]},{'document_quotes':['Paráfrasis sin respaldo']},
+-                            {'sql_fragments':[]},{'sql_fragments':['SQL inventado']},{'reason':''}]:
++                            {'sql_lines':[]},{'sql_lines':[vm.SQLLineRef(candidate_id='sql-otro-candidato',line_from=1,line_to=1)]},{'reason':''}]:
+                 with self.subTest(aspect=aspect,changes=changes),self.assertRaisesRegex(ValueError,'sin evidencia verificable'):
+                     validate(self.proof(aspect,**changes))
+     def test_not_applicable_is_not_an_evidence_bypass(self):
+diff --git verificar_espacios_evidencia_sql.py verificar_espacios_evidencia_sql.py
+index 4ea05a0..1c62233 100644
+--- verificar_espacios_evidencia_sql.py
++++ verificar_espacios_evidencia_sql.py	
+@@ -17,7 +17,7 @@ ORDER BY
+   agent_name ASC;"""
+ 
+ def recorded_review():
+-    return identity_review(True,['LEFT JOIN support.agents AS a','ON a.agent_id = c.assigned_agent_id','GROUP BY c.assigned_agent_id, a.agent_name'])
++    return identity_review(True,['LEFT JOIN support.agents AS a','ON a.agent_id = c.assigned_agent_id','GROUP BY c.assigned_agent_id, a.agent_name'],RECORDED_SQL)
+ 
+ class SQLEvidenceWhitespaceTests(unittest.TestCase):
+     def test_recorded_multiline_group_by_accepts_one_line_fragment(self):
+@@ -57,7 +57,7 @@ class SQLEvidenceWhitespaceTests(unittest.TestCase):
+             with self.subTest(fragment=fragment):self.assertFalse(sql_fragment_matches(fragment,RECORDED_SQL))
+     def test_identity_rejection_and_invented_evidence_remain_blocked(self):
+         helper=GroupIdentityTests()
+-        for decision in [identity_review(False,[]),identity_review(True,['GROUP BY c.nonexistent'])]:
++        for decision in [identity_review(False,[]),identity_review(True,['GROUP BY c.nonexistent'],RECORDED_SQL)]:
+             with self.subTest(decision=decision),self.assertRaises(ValueError):helper.validate(decision,RECORDED_SQL)
+     def test_recorded_query_executes_without_sql_repair_or_extra_review(self):
+         generation=good();generation.sql=RECORDED_SQL
+diff --git verificar_esquema_revision_completa.py verificar_esquema_revision_completa.py
+index 72c63d3..d30bc4e 100644
+--- verificar_esquema_revision_completa.py
++++ verificar_esquema_revision_completa.py	
+@@ -1,17 +1,19 @@
+ """Regresión: contexto textual hacia revisión de operación con esquema estructurado."""
+ from verificar_aplicabilidad_previa import *
+ from verificar_aplicabilidad_documental import vm, DOC, GOOD, SCOPE_RULE, SCHEMA_RULE, op_review
++from soporte_citas_sql import sql_refs, request_refs, request_sql, with_sql_refs, FOREIGN_CANDIDATE
+ 
+ class SchemaBoundaryTests(unittest.TestCase):
+     def semantic_client(self):
+         def parse(**kwargs):
+             fmt=kwargs['text_format']
++            # Citas SQL como referencias a líneas del candidato recibido (soporte_citas_sql).
+             if 'documentary_applicability_checks' in fmt.model_fields:
+-                data=op_review().model_dump()
++                data=op_review(sql=request_sql(kwargs)).model_dump()
+             else:
+-                data={'checks':[{'key':key,'covered':True,'sql_fragments':['FROM ops.records'],
++                data=with_sql_refs({'checks':[{'key':key,'covered':True,'sql_fragments':['FROM ops.records'],
+                                  'reason':'Población y criterio verificados.'}
+-                                for key in SCOPE_RULE['criteria']]}
++                                for key in SCOPE_RULE['criteria']]},request_sql(kwargs))
+             return SimpleNamespace(output_parsed=fmt.model_validate(data))
+         return SimpleNamespace(model='mock',client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(side_effect=parse))))
+     def test_full_sql_with_real_text_context_reaches_both_reviews(self):
+diff --git verificar_etiquetas_salida.py verificar_etiquetas_salida.py
+index bc7638f..f309e91 100644
+--- verificar_etiquetas_salida.py
++++ verificar_etiquetas_salida.py	
+@@ -40,6 +40,7 @@ SQLService._execute_checked.
+ """
+ from verificar_turnos_conversacion import *
+ from backend.app.services.sql_semantic_validator_service import assert_documentary_case_residuals as guard
++from soporte_citas_sql import sql_refs, request_refs, request_sql, with_sql_refs, FOREIGN_CANDIDATE
+ 
+ LABEL = "CASE WHEN c.assignee IS NULL THEN 'Sin asignar' ELSE c.assignee END"
+ FORMULA = ("CASE WHEN c.priority = 'HIGH' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0 "
+@@ -157,6 +158,8 @@ def coherent_reviews(sql, threshold=None):
+     la forma sin compilar)."""
+     fragment = threshold or THRESHOLD
+     def parse(**kwargs):
++        # Citas SQL como referencias a líneas del candidato recibido (soporte_citas_sql).
++        reviewed = request_sql(kwargs)
+         fmt = kwargs['text_format']
+         if fmt is vm.SQLCriteriaReview:
+             data = {'checks': [
+@@ -175,7 +178,7 @@ def coherent_reviews(sql, threshold=None):
+                                     'reason': 'Regla por banda; el residuo es NULL.',
+                                     'document_quotes': [DOC], 'sql_fragments': [fragment]}
+                                    for aspect in ['branches', 'default_behavior', 'missing_data', 'inconsistent_data']]}]}
+-        return SimpleNamespace(output_parsed=fmt.model_validate(data))
++        return SimpleNamespace(output_parsed=fmt.model_validate(with_sql_refs(data, reviewed)))
+     return SimpleNamespace(model='mock', client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(side_effect=parse))))
+ 
+ 
+diff --git verificar_evidencia_criterios_sql.py verificar_evidencia_criterios_sql.py
+index 75e4dcc..35bb447 100644
+--- verificar_evidencia_criterios_sql.py
++++ verificar_evidencia_criterios_sql.py	
+@@ -11,13 +11,16 @@ GROUP BY
+  a.agent_name
+ ORDER BY case_count DESC;"""
+ 
+-def criterion(fragment,covered=True,key='population'):
+-    return vm.CriterionSQLCheck(key=key,covered=covered,sql_fragments=[fragment],reason='Evidencia del criterio.')
++def criterion(fragment,covered=True,key='population',sql=MULTILINE_SQL):
++    # El revisor cita líneas del candidato (soporte_citas_sql); un fragmento
++    # ausente del candidato se representa como una referencia a otro candidato.
++    from soporte_citas_sql import sql_refs
++    return vm.CriterionSQLCheck(key=key,covered=covered,sql_lines=sql_refs(sql,fragment),reason='Evidencia del criterio.')
+ 
+ class CriteriaEvidenceFormatTests(unittest.TestCase):
+     def validate(self,checks,sql=MULTILINE_SQL,scope=None):
+         review=vm.SQLCriteriaReview(checks=checks)
+-        op=identity_review(True,['GROUP BY c.assigned_agent_id, a.agent_name'])
++        op=identity_review(True,['GROUP BY c.assigned_agent_id, a.agent_name'],sql)
+         g=SimpleNamespace(model='mock',client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(side_effect=[
+             SimpleNamespace(output_parsed=review),SimpleNamespace(output_parsed=op)]))))
+         with patch.object(vm,'build_sql_context',return_value=RS):
+@@ -26,20 +29,29 @@ class CriteriaEvidenceFormatTests(unittest.TestCase):
+     def test_multiline_population_evidence_reaches_operation_review(self):
+         g=self.validate([criterion('GROUP BY c.assigned_agent_id, a.agent_name')])
+         self.assertEqual(g.client.responses.parse.call_count,2)
+-    def test_tabs_and_punctuation_spacing_are_accepted_for_criteria(self):
++    def test_line_reference_does_not_depend_on_copied_spacing(self):
++        # Ajuste (citas por referencia): el revisor ya no copia texto; cita las
++        # líneas que contienen la agrupación, sea cual sea su formato.
+         self.validate([criterion('GROUP\tBY c . assigned_agent_id , a . agent_name')])
+-    def test_all_fragments_are_checked(self):
++    def test_all_references_are_checked(self):
+         check=criterion('FROM support.cases c')
+-        check.sql_fragments.append('FROM invented.table')
+-        with self.assertRaisesRegex(ValueError,'evidencia no literal'):self.validate([check])
+-    def test_code_inside_comment_or_string_is_not_criterion_evidence(self):
+-        fragment='WHERE c.priority = 1'
+-        for suffix in [" -- WHERE c.priority = 1"," /* WHERE c.priority = 1 */"," SELECT 'WHERE c.priority = 1';"]:
+-            with self.subTest(suffix=suffix),self.assertRaisesRegex(ValueError,'evidencia no literal'):
+-                self.validate([criterion(fragment)],MULTILINE_SQL+suffix)
+-    def test_quoted_values_and_identifiers_remain_exact(self):
++        check.sql_lines.append(vm.SQLLineRef(candidate_id='sql-otro-candidato',line_from=1,line_to=1))
++        with self.assertRaisesRegex(ValueError,'evidencia SQL no verificable'):self.validate([check])
++    def test_comment_only_lines_are_not_criterion_evidence(self):
++        # Ajuste: con referencias, citar código dentro de un comentario es citar
++        # líneas sin código SQL, que se rechaza. (Una línea con código y un
++        # literal de texto es una referencia válida; su lectura es semántica.)
++        for suffix in ["\n-- WHERE c.priority = 1","\n/* WHERE c.priority = 1 */"]:
++            sql=MULTILINE_SQL+suffix;last=len(sql.split('\n'))
++            check=vm.CriterionSQLCheck(key='population',covered=True,reason='Comentario.',sql_lines=[
++                vm.SQLLineRef(candidate_id=vm.sql_candidate(sql)['sql_candidate_id'],line_from=last,line_to=last)])
++            with self.subTest(suffix=suffix),self.assertRaisesRegex(ValueError,'sin código SQL'):
++                self.validate([check],sql)
++    def test_text_absent_from_the_candidate_cannot_be_cited(self):
++        # Ajuste: lo que antes era una cita no literal es ahora una referencia
++        # que no pertenece al candidato.
+         for fragment in ["'Sin  asignar'",'"agent_name"',"COUNT(*) AS other_count"]:
+-            with self.subTest(fragment=fragment),self.assertRaisesRegex(ValueError,'evidencia no literal'):
++            with self.subTest(fragment=fragment),self.assertRaisesRegex(ValueError,'evidencia SQL no verificable'):
+                 self.validate([criterion(fragment)])
+     def test_uncovered_or_missing_criterion_stays_blocked(self):
+         for checks in [[],[criterion('FROM support.cases c',covered=False)]]:
+@@ -57,7 +69,7 @@ class CriteriaEvidenceFormatTests(unittest.TestCase):
+         obj.text_to_sql.client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(side_effect=[
+             SimpleNamespace(output_parsed=vm.SQLCriteriaReview(checks=[
+                 criterion('GROUP BY c.assigned_agent_id, a.agent_name')])),
+-            SimpleNamespace(output_parsed=identity_review(True,['GROUP BY c.assigned_agent_id, a.agent_name']))
++            SimpleNamespace(output_parsed=identity_review(True,['GROUP BY c.assigned_agent_id, a.agent_name'],MULTILINE_SQL))
+         ])))
+         with patch.object(sm,'validate_sql_semantics',side_effect=vm.validate_sql_semantics),patch.object(vm,'build_sql_context',return_value=RS):
+             result=obj.ask(GROUP_Q+MARKER+json.dumps(SCOPE),'cobalto')
+diff --git verificar_evidencia_revisor_sla.py verificar_evidencia_revisor_sla.py
+index 34e1b5d..677a487 100644
+--- verificar_evidencia_revisor_sla.py
++++ verificar_evidencia_revisor_sla.py	
+@@ -2,31 +2,29 @@
+ 
+ Repetición real (trace 06955e1749cf): de nuevo parcial. En los dos intentos,
+ la revisión LLM de criterios citó `END > INTERVAL '8 hours'` para sla_rule,
+-pero ambos candidatos contienen `END ) > INTERVAL '8 hours'`: "sla_rule:
+-evidencia no literal del SQL". validate_sql_semantics lanzaba ese error antes
+-de validate_sql_operation, así que la barrera CASE determinista nunca se
+-ejecutó y la única reparación solo recibió el defecto de la cita. Por eso
+-conservó el ELSE temporal no acreditado y ORDER BY sobre el alias.
+-
+-Responsabilidades:
+-- Una cita no literal del revisor no demuestra que el SQL sea incorrecto,
+-  pero tampoco acredita el criterio: se sigue rechazando (sin eliminar
+-  paréntesis ni otros lexemas).
+-- Los defectos estructurales conocidos los detecta la barrera determinista,
+-  sin coste de llamadas.
+-
+-Corrección (sin llamadas nuevas): con un criterio documental vigente, la
+-barrera se evalúa antes de la revisión LLM de criterios en la vía SQL
+-completa. La revisión se sigue haciendo (mismo presupuesto) y el rechazo
+-reúne ambos diagnósticos, separando el estructural de la evidencia del
+-revisor. Así la única reparación recibe todos los defectos conocidos.
+-
+-Pendiente (propuesta, no implementado): que un defecto de la cita del revisor
+-no consuma la reparación SQL. Ver docs/revisiones/ETIQUETAS_SALIDA/revision_6/.
+-
+-Real: barrera, validate_sql_semantics, validate_sql_operation y
+-SQLService.ask. Simulado: generación, reparación y revisores LLM (las dos
+-revisiones registradas, literales del log), validate_sql y PostgreSQL.
++pero ambos candidatos contienen `END ) > INTERVAL '8 hours'`. El error de la
++cita se lanzaba antes de la barrera CASE determinista, que nunca se ejecutó, y
++la única reparación solo recibió el defecto de la cita: conservó el ELSE
++temporal no acreditado y ORDER BY sobre el alias.
++
++Revisión 6: la barrera se evalúa antes de la revisión LLM de criterios (mismo
++presupuesto) y el rechazo separa `Estructura:` de `Evidencia del revisor:`.
++
++Revisión 7 (opción A): los revisores ya no copian texto del SQL. Citan
++referencias {candidate_id, line_from, line_to} a las líneas numeradas del
++candidato exacto que reciben, y el backend reconstruye el fragmento desde ese
++mismo candidato. La cita del revisor registrado corresponde a las líneas del
++`END` y de `) > INTERVAL '8 hours'`: con referencias se reconstruye con el
++paréntesis, sin alterar el SQL ni flexibilizar lexemas. Se rechazan las
++referencias de otro candidato (obsoletas tras una reparación), fuera de rango,
++invertidas, no enteras o a líneas sin código. Una referencia válida solo
++acredita procedencia, no respaldo semántico: cobertura, aplicabilidad
++documental y barrera estructural siguen igual.
++
++Real: barrera, validate_sql_semantics, validate_sql_operation,
++resolve_sql_refs y SQLService.ask. Simulado: generación, reparación y
++revisores LLM (las revisiones registradas, con sus citas convertidas a líneas
++por soporte_citas_sql), validate_sql y PostgreSQL.
+ """
+ from verificar_reparacion_etiqueta_sla import *
+ 
+@@ -70,18 +68,40 @@ SCOPE_RUN_2 = copy.deepcopy(SLA_SCOPE_AGENT)
+ SCOPE_RUN_2['criteria']['sla_rule']['evidence_quote'] = 'Según el SLA documentado de Cobalto'
+ 
+ 
++
++from soporte_citas_sql import sql_refs, request_sql, with_sql_refs, FOREIGN_CANDIDATE
++
++# La cita registrada `END > INTERVAL '8 hours'` quería señalar las líneas del
++# END y de `) > INTERVAL '8 hours'`. Con referencias, el revisor cita esas
++# líneas; aquí se expresa con su texto exacto para localizarlas.
++LINES_INTENT = "END ) > INTERVAL '8 hours'"
++
++
++def as_line_review(review):
++    converted = copy.deepcopy(review)
++    for check in converted['checks']:
++        check['sql_fragments'] = [LINES_INTENT if fragment == "END > INTERVAL '8 hours'" else fragment
++                                  for fragment in check['sql_fragments']]
++    return converted
++
++
++REVIEW_1_LINES, REVIEW_2_LINES = as_line_review(REVIEW_1), as_line_review(REVIEW_2)
++
++
+ def recorded_path(first_sql, repaired_sql, criteria_reviews):
+-    """SQLService.ask real con revisiones de criterios en orden y una revisión
++    """SQLService.ask real con revisiones de criterios en orden (citas
++    traducidas a líneas del candidato que recibe cada revisión) y una revisión
+     de operación coherente (solo se alcanza si los criterios se acreditan)."""
+     pending = list(criteria_reviews)
+     operation = reviews()
+ 
+     def parse(**kwargs):
++        reviewed = request_sql(kwargs)
+         if kwargs['text_format'] is vm.SQLCriteriaReview:
+-            return SimpleNamespace(output_parsed=vm.SQLCriteriaReview.model_validate(pending.pop(0)))
+-        response = operation(**kwargs)
+-        data = response.output_parsed.model_dump()
+-        data['entity_grouping_checks'][0]['identity_sql_fragments'] = ['GROUP BY c.assigned_agent_id,']
++            return SimpleNamespace(output_parsed=vm.SQLCriteriaReview.model_validate(
++                with_sql_refs(pending.pop(0), reviewed)))
++        data = operation(**kwargs).output_parsed.model_dump()
++        data['entity_grouping_checks'][0]['identity_sql_lines'] = sql_refs(reviewed, 'GROUP BY c.assigned_agent_id,')
+         return SimpleNamespace(output_parsed=kwargs['text_format'].model_validate(data))
+ 
+     def generation(sql):
+@@ -107,18 +127,34 @@ def recorded_path(first_sql, repaired_sql, criteria_reviews):
+         except ValueError as error:
+             result = error
+     formats = [call.kwargs['text_format'] for call in client.responses.parse.call_args_list]
+-    return result, database, obj, output.getvalue(), formats
++    payloads = [json.loads(call.kwargs['input'][-1]['content']) for call in client.responses.parse.call_args_list]
++    return result, database, obj, output.getvalue(), formats, payloads
++
++
++def failed_line(log):
++    return next(line for line in log.splitlines() if line.startswith('[SQL REPAIR FAILED]'))
++
++
++def ref(sql, start, end):
++    return vm.SQLLineRef(candidate_id=vm.sql_candidate(sql)['sql_candidate_id'], line_from=start, line_to=end)
+ 
+ 
+ class RecordedEvidenceTests(unittest.TestCase):
+-    """La cita registrada del revisor y la literalidad, sin flexibilizar."""
++    """La cita registrada y su equivalente por referencias, sin flexibilizar."""
+ 
+-    def test_only_the_comparison_fragment_is_not_literal(self):
++    def test_only_the_comparison_fragment_is_not_literal_as_copied_text(self):
+         for sql in (CAND_1, CAND_2):
+             self.assertEqual([fragment for fragment in SLA_FRAGMENTS if not vm.sql_fragment_matches(fragment, sql)],
+                              ["END > INTERVAL '8 hours'"])
+-            # El paréntesis es un lexema significativo: con él, la cita sí es literal.
+-            self.assertTrue(vm.sql_fragment_matches("END ) > INTERVAL '8 hours'", sql))
++
++    def test_line_reference_rebuilds_the_parenthesis_without_altering_the_sql(self):
++        for sql in (CAND_1, CAND_2):
++            refs = [vm.SQLLineRef(**item) for item in sql_refs(sql, LINES_INTENT)]
++            fragments, error = vm.resolve_sql_refs(refs, sql)
++            self.assertIsNone(error)
++            self.assertEqual(fragments, ["    END\n  ) > INTERVAL '8 hours'"])
++            self.assertIn(fragments[0], sql)
++            self.assertEqual(refs[0].line_to - refs[0].line_from, 1)
+ 
+     def test_both_candidates_keep_known_structural_defects(self):
+         first, second = barrier_message(CAND_1), barrier_message(CAND_2)
+@@ -133,29 +169,37 @@ class RecordedEvidenceTests(unittest.TestCase):
+ 
+ 
+ class RecordedRunTests(unittest.TestCase):
+-    """Reproducción integrada con las dos revisiones registradas."""
++    """Reproducción integrada con las revisiones registradas, citando líneas."""
++
++    def test_reviewers_receive_the_numbered_candidate_of_each_attempt(self):
++        _, _, _, _, _, payloads = recorded_path(CAND_1, ADMITTED, [REVIEW_1_LINES, REVIEW_ADMITTED])
++        self.assertEqual([payload['sql'] for payload in payloads], [CAND_1, ADMITTED, ADMITTED])
++        for payload in payloads:
++            candidate = vm.sql_candidate(payload['sql'])
++            self.assertEqual(payload['sql_candidate_id'], candidate['sql_candidate_id'])
++            self.assertEqual('\n'.join(line['text'] for line in payload['sql_lines']), payload['sql'])
++        self.assertNotEqual(payloads[0]['sql_candidate_id'], payloads[1]['sql_candidate_id'])
+ 
+-    def test_recorded_sequence_fails_but_repair_receives_every_known_defect(self):
+-        result, database, obj, log, formats = recorded_path(CAND_1, CAND_2, [REVIEW_1, REVIEW_2])
++    def test_recorded_sequence_now_fails_only_on_structure(self):
++        result, database, obj, log, formats, _ = recorded_path(CAND_1, CAND_2, [REVIEW_1_LINES, REVIEW_2_LINES])
+         self.assertIsInstance(result, ValueError)
+         database.assert_not_called()
+         obj.text_to_sql.repair.assert_called_once()
+         repair_error = obj.text_to_sql.repair.call_args.kwargs['database_error']
+-        # Estructura (barrera) y evidencia del revisor, separadas.
+         self.assertIn('Estructura: Cobertura estructural no acreditada en 3 expresión(es) CASE', repair_error)
+         self.assertIn('su alias agent_name aparece sin cualificar', repair_error)
+         self.assertIn('ELSE CURRENT_TIMESTAMP - c . created_at END', repair_error)
+-        self.assertIn('Evidencia del revisor: sla_rule: evidencia no literal del SQL', repair_error)
+-        failed = next(line for line in log.splitlines() if line.startswith('[SQL REPAIR FAILED]'))
++        self.assertNotIn('Evidencia del revisor', repair_error)
++        failed = failed_line(log)
+         self.assertIn('en 2 expresión(es) CASE', failed)
+-        self.assertIn('Evidencia del revisor', failed)
+-        # Presupuesto: una revisión de criterios por intento, sin llamadas nuevas.
++        self.assertNotIn('Evidencia del revisor', failed)
+         self.assertEqual(formats, [vm.SQLCriteriaReview, vm.SQLCriteriaReview])
+ 
+     def test_repair_addressing_every_defect_reaches_an_admitted_sql(self):
+-        result, database, obj, _, formats = recorded_path(CAND_1, ADMITTED, [REVIEW_1, REVIEW_ADMITTED])
++        result, database, obj, _, formats, _ = recorded_path(CAND_1, ADMITTED, [REVIEW_1_LINES, REVIEW_ADMITTED])
+         self.assertNotIsInstance(result, Exception, result)
+         self.assertTrue(result['sql_repaired'])
++        obj.text_to_sql.repair.assert_called_once()
+         database.assert_called_once()
+         executed = database.call_args.kwargs['sql']
+         self.assertEqual(executed, ADMITTED)
+@@ -167,42 +211,136 @@ class RecordedRunTests(unittest.TestCase):
+                          'ORDER BY\n  a.agent_name ASC']:
+             self.assertIn(fragment, executed)
+         self.assertNotIn('ELSE CURRENT_TIMESTAMP', executed)
+-        # Intento 1: solo criterios; intento 2: criterios y operación.
+-        self.assertEqual(formats[:2], [vm.SQLCriteriaReview, vm.SQLCriteriaReview])
++        self.assertEqual(formats, [vm.SQLCriteriaReview, vm.SQLCriteriaReview, formats[2]])
+         self.assertEqual(len(formats), 3)
+ 
+-    def test_non_literal_citation_on_an_admitted_sql_is_still_rejected(self):
+-        """Límite pendiente: un defecto solo de la cita del revisor también
+-        agota la única reparación; no se acepta por flexibilizar la cita."""
+-        result, database, _, log, _ = recorded_path(ADMITTED, ADMITTED, [REVIEW_2, REVIEW_2])
++    def test_admitted_sql_with_line_citations_needs_no_repair(self):
++        result, database, obj, _, formats, _ = recorded_path(ADMITTED, ADMITTED, [REVIEW_ADMITTED])
++        self.assertNotIsInstance(result, Exception, result)
++        self.assertFalse(result['sql_repaired'])
++        obj.text_to_sql.repair.assert_not_called()
++        database.assert_called_once()
++        self.assertEqual(len(formats), 2)
++
++
++class LineReferenceValidationTests(unittest.TestCase):
++    """Tipos, límites y rangos; referencias de otro candidato u obsoletas."""
++
++    def test_reference_types_are_strict(self):
++        candidate_id = vm.sql_candidate(ADMITTED)['sql_candidate_id']
++        for bad in ['3', 3.0, True, None]:
++            with self.subTest(bad=bad), self.assertRaises(Exception):
++                vm.SQLLineRef.model_validate({'candidate_id': candidate_id, 'line_from': bad, 'line_to': 3})
++
++    def test_invalid_ranges_and_candidates_are_rejected(self):
++        total = len(ADMITTED.split('\n'))
++        cases = {
++            'fuera_de_rango': ([ref(ADMITTED, total, total + 1)], 'fuera del candidato'),
++            'cero': ([ref(ADMITTED, 0, 1)], 'fuera del candidato'),
++            'negativa': ([ref(ADMITTED, -2, 1)], 'fuera del candidato'),
++            'invertida': ([ref(ADMITTED, 5, 4)], 'fuera del candidato'),
++            'otro_candidato': ([ref(CAND_1, 1, 1)], 'otro candidato'),
++            'inventado': ([vm.SQLLineRef(candidate_id=FOREIGN_CANDIDATE, line_from=1, line_to=1)], 'otro candidato'),
++            'una_mala_entre_buenas': ([ref(ADMITTED, 1, 1), ref(ADMITTED, total + 3, total + 3)], 'fuera del candidato'),
++        }
++        for name, (refs, reason) in cases.items():
++            with self.subTest(name):
++                fragments, error = vm.resolve_sql_refs(refs, ADMITTED)
++                self.assertIsNone(fragments)
++                self.assertIn(reason, error)
++
++    def test_comment_only_lines_are_rejected(self):
++        sql = ADMITTED + '\n-- WHERE c.priority = \'HIGH\''
++        total = len(sql.split('\n'))
++        fragments, error = vm.resolve_sql_refs([ref(sql, total, total)], sql)
++        self.assertIsNone(fragments)
++        self.assertIn('sin código SQL', error)
++
++    def test_stale_references_after_repair_are_rejected(self):
++        # El revisor del intento 2 reutiliza las referencias del candidato 1.
++        stale = {'checks': [
++            {'key': key, 'covered': True, 'reason': 'Citas del SQL anterior.',
++             'sql_lines': sql_refs(CAND_1, *fragments)}
++            for key, fragments in [('population', ['FROM support.cases AS c']),
++                                   ('priority', ["WHERE c.priority = 'HIGH'"]),
++                                   ('sla_rule', [LINES_INTENT])]]}
++        result, database, obj, log, _, _ = recorded_path(CAND_1, ADMITTED, [REVIEW_1_LINES, stale])
+         self.assertIsInstance(result, ValueError)
+         database.assert_not_called()
+-        failed = next(line for line in log.splitlines() if line.startswith('[SQL REPAIR FAILED]'))
+-        self.assertIn('Evidencia del revisor', failed)
++        obj.text_to_sql.repair.assert_called_once()
++        failed = failed_line(log)
++        self.assertIn('Evidencia del revisor: population: evidencia SQL no verificable (referencia de otro candidato SQL)', failed)
+         self.assertNotIn('Estructura:', failed)
+ 
++    def test_out_of_range_reference_in_the_full_path_is_rejected(self):
++        total = len(ADMITTED.split('\n'))
++        review = copy.deepcopy(REVIEW_ADMITTED)
++        review['checks'][2] = {'key': 'sla_rule', 'covered': True, 'reason': 'Fuera de rango.',
++                               'sql_lines': [ref(ADMITTED, total, total + 4).model_dump()]}
++        result, database, _, log, _, _ = recorded_path(ADMITTED, ADMITTED, [review, review])
++        self.assertIsInstance(result, ValueError)
++        database.assert_not_called()
++        self.assertIn('sla_rule: evidencia SQL no verificable (líneas', failed_line(log))
++
++
++class LineReferenceContractTests(unittest.TestCase):
++    """El contrato del LLM y las instrucciones piden referencias, no texto SQL."""
++
++    def test_strict_schemas_use_integer_line_references(self):
++        from openai.lib._pydantic import to_strict_json_schema
++        for model in (vm.SQLCriteriaReview, vm.SQLOperationReview):
++            with self.subTest(model=model.__name__):
++                text = json.dumps(to_strict_json_schema(model))
++                self.assertNotIn('sql_fragments', text)
++                self.assertIn('line_from', text)
++        ref_schema = to_strict_json_schema(vm.SQLLineRef)
++        self.assertEqual(ref_schema['properties']['line_from']['type'], 'integer')
++        self.assertEqual(sorted(ref_schema['required']), ['candidate_id', 'line_from', 'line_to'])
++
++    def test_reviewer_instructions_no_longer_ask_for_copied_sql(self):
++        for prompt in (vm.CRITERION_REVIEW_PROMPT, vm.OPERATION_REVIEW_PROMPT):
++            self.assertNotIn('sql_fragments', prompt)
++            self.assertNotIn('fragmentos literales del SQL', prompt)
++            self.assertIn('sql_lines', prompt)
++
++    def test_operation_reviewer_instructions_use_references(self):
++        _, _, obj, _, _, _ = recorded_path(ADMITTED, ADMITTED, [REVIEW_ADMITTED])
++        call = obj.text_to_sql.client.responses.parse.call_args_list[1].kwargs
++        developer = next(item['content'] for item in call['input'] if item['role'] == 'developer')
++        self.assertNotIn('sql_fragments LITERALES', developer)
++        self.assertNotIn('fragmentos SQL literales', developer)
++        self.assertIn('sql_lines', developer)
++        payload = json.loads(call['input'][-1]['content'])
++        self.assertEqual(payload['sql_candidate_id'], vm.sql_candidate(ADMITTED)['sql_candidate_id'])
++
+ 
+ class SLAEvidenceRejectionsKeptTests(unittest.TestCase):
+-    """Se conservan los rechazos de citas inventadas y de ampliaciones."""
++    """Se conservan los rechazos de citas inventadas, de ampliaciones y de cobertura."""
+ 
+     def test_invented_citation_is_rejected(self):
+         invented = copy.deepcopy(REVIEW_ADMITTED)
+         invented['checks'][2]['sql_fragments'] = ["c.status = 'RESOLVED'"]
+-        result, database, _, log, _ = recorded_path(ADMITTED, ADMITTED, [invented, invented])
++        result, database, _, log, _, _ = recorded_path(ADMITTED, ADMITTED, [invented, invented])
+         self.assertIsInstance(result, ValueError)
+         database.assert_not_called()
+-        self.assertIn('sla_rule: evidencia no literal del SQL', log)
++        self.assertIn('sla_rule: evidencia SQL no verificable (referencia de otro candidato SQL)', failed_line(log))
+ 
+-    def test_documentary_amplification_is_rejected_even_with_literal_citations(self):
+-        literal = copy.deepcopy(REVIEW_2)
+-        literal['checks'][2]['sql_fragments'] = SLA_FRAGMENTS[:3] + ["END ) > INTERVAL '8 hours'"]
+-        result, database, _, log, _ = recorded_path(CAND_2, CAND_2, [literal, literal])
++    def test_documentary_amplification_is_rejected_even_with_valid_references(self):
++        result, database, _, log, _, _ = recorded_path(CAND_2, CAND_2, [REVIEW_2_LINES, REVIEW_2_LINES])
+         self.assertIsInstance(result, ValueError)
+         database.assert_not_called()
+-        failed = next(line for line in log.splitlines() if line.startswith('[SQL REPAIR FAILED]'))
++        failed = failed_line(log)
+         self.assertIn('alternativa residual', failed)
+         self.assertNotIn('Evidencia del revisor', failed)
+ 
++    def test_valid_reference_is_not_semantic_support(self):
++        uncovered = copy.deepcopy(REVIEW_ADMITTED)
++        uncovered['checks'][2]['covered'] = False
++        result, database, _, log, _, _ = recorded_path(ADMITTED, ADMITTED, [uncovered, uncovered])
++        self.assertIsInstance(result, ValueError)
++        database.assert_not_called()
++        self.assertIn('sla_rule: no se acreditó el criterio obligatorio', failed_line(log))
++
+ 
+ if __name__ == '__main__':
+     unittest.main(verbosity=2)
+diff --git verificar_identidad_agrupacion.py verificar_identidad_agrupacion.py
+index ead0759..6d5e3f3 100644
+--- verificar_identidad_agrupacion.py
++++ verificar_identidad_agrupacion.py	
+@@ -9,10 +9,13 @@ ORDER BY case_count DESC;"""
+ GOOD_GROUP_SQL=BAD_GROUP_SQL.replace('GROUP BY CASE','GROUP BY c.assigned_agent_id, CASE')
+ 
+ 
+-def identity_review(preserved=True,fragments=None):
++def identity_review(preserved=True,fragments=None,sql=GOOD_GROUP_SQL):
++    # Las citas se dan como referencias a líneas del candidato `sql` (soporte_citas_sql);
++    # un fragmento ausente de ese candidato se cita como otro candidato.
++    from soporte_citas_sql import sql_refs
+     return vm.SQLOperationReview(valid=True,errors=[],grouping_kind='entity',entity_grouping_checks=[vm.EntityGroupingCheck(
+         entity='support.agents',identity_columns=['support.cases.assigned_agent_id'],preserved=preserved,
+-        identity_sql_fragments=fragments if fragments is not None else ['GROUP BY c.assigned_agent_id,'],
++        identity_sql_lines=sql_refs(sql,*(fragments if fragments is not None else ['GROUP BY c.assigned_agent_id,'])),
+         reason='La partición debe distinguir claves de agentes aunque coincidan nombres y etiquetas.')])
+ 
+ class GroupIdentityTests(unittest.TestCase):
+diff --git verificar_ramas_estructurales.py verificar_ramas_estructurales.py
+index a00d3b5..3fc4079 100644
+--- verificar_ramas_estructurales.py
++++ verificar_ramas_estructurales.py	
+@@ -61,7 +61,8 @@ class StructuralCaseTests(unittest.TestCase):
+         generation=gm.SQLGenerationResult(answerable=True,sql=sql,structured_query=None,tables_used=['ops.records'],explanation='fixture')
+         object.__setattr__(generation,'_requires_full_sql',True)
+         def parse(**kwargs):
+-            data={'checks':[{'key':key,'covered':True,'sql_fragments':['FROM ops.records'],'reason':'Afirmación insuficiente'} for key in SCOPE_RULE['criteria']]}
++            # Citas SQL como referencias a líneas del candidato recibido (soporte_citas_sql).
++            data=with_sql_refs({'checks':[{'key':key,'covered':True,'sql_fragments':['FROM ops.records'],'reason':'Afirmación insuficiente'} for key in SCOPE_RULE['criteria']]},request_sql(kwargs))
+             return SimpleNamespace(output_parsed=kwargs['text_format'].model_validate(data))
+         obj=sm.SQLService.__new__(sm.SQLService);obj.text_to_sql=SimpleNamespace(model='mock',client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(side_effect=parse))))
+         with patch.object(sm,'validate_sql'),patch.object(vm,'build_sql_context',return_value='Texto'),patch.object(vm,'get_domain_schema',return_value=SCHEMA_RULE),patch.object(sm,'execute_read_only_sql') as db:
+diff --git verificar_reparacion_etiqueta_sla.py verificar_reparacion_etiqueta_sla.py
+index de51fbb..c1cd318 100644
+--- verificar_reparacion_etiqueta_sla.py
++++ verificar_reparacion_etiqueta_sla.py	
+@@ -96,19 +96,22 @@ def barrier_message(sql):
+ 
+ 
+ def reviews():
+-    """Revisores coherentes con citas literales del SQL y del documento."""
++    """Revisores coherentes: citan líneas del candidato recibido y el documento
++    literal (las citas SQL se traducen con soporte_citas_sql)."""
+     def parse(**kwargs):
+         fmt = kwargs['text_format']
++        reviewed = request_sql(kwargs)
+         if fmt is vm.SQLCriteriaReview:
+-            return SimpleNamespace(output_parsed=vm.SQLCriteriaReview(checks=[
++            return SimpleNamespace(output_parsed=vm.SQLCriteriaReview.model_validate(with_sql_refs({'checks': [
+                 {'key': 'population', 'covered': True, 'sql_fragments': ['FROM support.cases c'], 'reason': 'Casos.'},
+                 {'key': 'priority', 'covered': True, 'sql_fragments': ["c.priority = 'HIGH'"], 'reason': 'HIGH.'},
+-                {'key': 'sla_rule', 'covered': True, 'sql_fragments': ["> INTERVAL '8 hours'"], 'reason': 'Objetivo HIGH.'}]))
++                {'key': 'sla_rule', 'covered': True, 'sql_fragments': ["> INTERVAL '8 hours'"], 'reason': 'Objetivo HIGH.'}]},
++                reviewed)))
+         checks = [{'aspect': aspect, 'assessment': 'verified', 'reason': 'Ramas cerradas y abiertas; el resto, NULL.',
+                    'document_quotes': [RULE_TEXT.split('\n')[1]],
+                    'sql_fragments': ["WHEN c.status = 'CLOSED' THEN c.closed_at - c.created_at"]}
+                   for aspect in ['branches', 'default_behavior', 'missing_data', 'inconsistent_data']]
+-        return SimpleNamespace(output_parsed=fmt.model_validate({
++        return SimpleNamespace(output_parsed=fmt.model_validate(with_sql_refs({
+             'valid': True, 'errors': [], 'grouping_kind': 'entity',
+             'entity_grouping_checks': [{'entity': 'support.agents', 'identity_columns': ['support.cases.assigned_agent_id'],
+                                         'preserved': True, 'identity_sql_fragments': ['GROUP BY sbc.assigned_agent_id,'],
+@@ -116,7 +119,8 @@ def reviews():
+             'documentary_applicability_checks': [{
+                 'key': 'sla_rule', 'valid': True, 'mode': 'selection', 'reason': 'La prioridad HIGH fija 8 horas.',
+                 'document_quotes': [LEVELS_TEXT], 'sql_fragments': ["> INTERVAL '8 hours'"],
+-                'applicability_columns': [], 'selection_criterion_keys': ['priority'], 'formula_checks': checks}]}))
++                'applicability_columns': [], 'selection_criterion_keys': ['priority'], 'formula_checks': checks}]},
++            reviewed)))
+     return Mock(side_effect=parse)
+ 
+ 
+diff --git verificar_reparacion_explicita.py verificar_reparacion_explicita.py
+index 7a64e53..1bce3bd 100644
+--- verificar_reparacion_explicita.py
++++ verificar_reparacion_explicita.py	
+@@ -94,13 +94,15 @@ class ExplicitRepairTests(unittest.TestCase):
+                 return SimpleNamespace(output_parsed=fmt.model_validate(plan()))
+             payload=json.loads(kwargs['input'][-1]['content']);sql=payload['sql']
+             if fmt is vm.SQLCriteriaReview:
+-                data={'checks':[{'key':k,'covered':True,'sql_fragments':['FROM ops.records'],'reason':'fixture'} for k in S['criteria']]}
++                # Citas SQL como referencias a líneas del candidato recibido (soporte_citas_sql).
++                data=with_sql_refs({'checks':[{'key':k,'covered':True,'sql_fragments':['FROM ops.records'],'reason':'fixture'} for k in S['criteria']]},sql)
+             else:
+                 data={'valid':True,'errors':[],'grouping_kind':'category','entity_grouping_checks':[],
+                     'documentary_applicability_checks':[{'key':'rule','valid':True,'reason':'fixture','mode':'row_dependent',
+                     'document_quotes':[D],'sql_fragments':[sql], 'applicability_columns':['ops.records.band','ops.records.status'],
+                     'selection_criterion_keys':[], 'formula_checks':[{'aspect':a,'assessment':'verified','reason':'fixture',
+                     'document_quotes':[D],'sql_fragments':[sql]} for a in ['branches','default_behavior','missing_data','inconsistent_data']]}]}
++                data=with_sql_refs(data,sql)
+             return SimpleNamespace(output_parsed=fmt.model_validate(data))
+         generator.client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(side_effect=parse)))
+         obj=sm.SQLService.__new__(sm.SQLService);obj.text_to_sql=generator;db=database();executed=[]
+diff --git verificar_retiro_ausente_y_prueba_documental.py verificar_retiro_ausente_y_prueba_documental.py
+index 71ba9d5..fbd591e 100644
+--- verificar_retiro_ausente_y_prueba_documental.py
++++ verificar_retiro_ausente_y_prueba_documental.py	
+@@ -39,7 +39,11 @@ class DocumentaryProofTests(unittest.TestCase):
+     def proof(self,**updates):
+         review=op_review();item=review.documentary_applicability_checks[0]
+         if 'sql_fragments' in updates:
+-            updates['formula_checks']=[check.model_copy(update={'sql_fragments':updates['sql_fragments']}) for check in item.formula_checks]
++            # Citas por referencia a líneas del candidato indicado (soporte_citas_sql).
++            sql,fragments=updates.pop('sql_fragments')
++            refs=[vm.SQLLineRef(**ref) for ref in sql_refs(sql,*fragments)]
++            updates['sql_lines']=refs
++            updates['formula_checks']=[check.model_copy(update={'sql_lines':refs}) for check in item.formula_checks]
+         review.documentary_applicability_checks=[item.model_copy(update=updates)]
+         return review
+     def test_recorded_affirmative_without_proof_is_rejected(self):
+@@ -49,14 +53,14 @@ class DocumentaryProofTests(unittest.TestCase):
+             validate(review,BAD)
+     def test_claimed_governing_column_absent_in_sql_is_rejected(self):
+         with self.assertRaisesRegex(ValueError,'Columna de aplicabilidad'):
+-            validate(self.proof(sql_fragments=[BAD]),BAD)
++            validate(self.proof(sql_fragments=(BAD,[BAD])),BAD)
+     def test_invented_sql_fragment_cannot_prove_dependency(self):
+         with self.assertRaisesRegex(ValueError,'evidencia literal'):
+             validate(self.proof(),BAD)
+     def test_column_name_in_literal_is_not_a_column_reference(self):
+         sql="SELECT COUNT(*) FROM ops.records WHERE 'band'='band' AND elapsed>5;"
+         with self.assertRaisesRegex(ValueError,'Columna de aplicabilidad'):
+-            validate(self.proof(sql_fragments=[sql]),sql)
++            validate(self.proof(sql_fragments=(sql,[sql])),sql)
+     def test_fabricated_document_quote_is_rejected(self):
+         with self.assertRaisesRegex(ValueError,'evidencia literal'):
+             validate(self.proof(document_quotes=['Toda banda tiene objetivo 5.']))
+@@ -67,7 +71,7 @@ class DocumentaryProofTests(unittest.TestCase):
+         scope=copy.deepcopy(SCOPE_RULE);scope['criteria']['band_filter']={'statement':'Banda A.','origin':'user'}
+         sql="SELECT COUNT(*) FROM ops.records WHERE band='A' AND elapsed>5;"
+         validate(self.proof(mode='selection',selection_criterion_keys=['band_filter'],
+-            applicability_columns=[],sql_fragments=[sql]),sql,scope)
++            applicability_columns=[],sql_fragments=(sql,[sql])),sql,scope)
+     def test_valid_row_dependent_proof_is_accepted(self):
+         validate(self.proof(),GOOD)
+ 
+diff --git verificar_revision_documental_coherente.py verificar_revision_documental_coherente.py
+index 36e303f..a7668f0 100644
+--- verificar_revision_documental_coherente.py
++++ verificar_revision_documental_coherente.py	
+@@ -1,6 +1,7 @@
+ """Contratos por modo y transmisión de aplicabilidad hasta revisión y reparación."""
+ from verificar_contrato_aplicabilidad import *
+ from verificar_aplicabilidad_documental import vm, op_review, DOC, GOOD, BAD, SCOPE_RULE, SCHEMA_RULE
++from soporte_citas_sql import sql_refs, request_refs, request_sql, with_sql_refs, FOREIGN_CANDIDATE
+ 
+ class CoherentDocumentaryReviewTests(unittest.TestCase):
+     def capture(self,scope=None):
+@@ -35,9 +36,10 @@ class CoherentDocumentaryReviewTests(unittest.TestCase):
+         def parse(**kwargs):
+             fmt=kwargs['text_format']
+             if 'documentary_applicability_checks' in fmt.model_fields:
+-                return SimpleNamespace(output_parsed=fmt.model_validate(op_review().model_dump()))
++                # Citas SQL como referencias a líneas del candidato recibido (soporte_citas_sql).
++                return SimpleNamespace(output_parsed=fmt.model_validate(op_review(sql=request_sql(kwargs)).model_dump()))
+             if fmt is vm.SQLCriteriaReview:
+-                data={'checks':[{'key':key,'covered':True,'sql_fragments':['FROM ops.records'],'reason':'fixture'} for key in SCOPE_RULE['criteria']]}
++                data=with_sql_refs({'checks':[{'key':key,'covered':True,'sql_fragments':['FROM ops.records'],'reason':'fixture'} for key in SCOPE_RULE['criteria']]},request_sql(kwargs))
+                 return SimpleNamespace(output_parsed=fmt.model_validate(data))
+             return parse_generation(**kwargs)
+         generator.client.responses.parse.side_effect=parse;generator.repair=Mock()
+diff --git verificar_revision_grupos_empates.py verificar_revision_grupos_empates.py
+index cbea05b..ecfdd0e 100644
+--- verificar_revision_grupos_empates.py
++++ verificar_revision_grupos_empates.py	
+@@ -41,7 +41,7 @@ INSERT INTO support.cases VALUES(1,1),(2,1),(3,2),(4,NULL),(5,3);""")
+         self.assertNotEqual(counts,sorted(counts,reverse=True))
+     def test_model_receives_partition_and_tie_rules(self):
+         from verificar_identidad_agrupacion import vm, GROUP_Q, SCOPE, RS
+-        decision=identity_review(True,['GROUP BY c.assigned_agent_id, a.agent_name'])
++        decision=identity_review(True,['GROUP BY c.assigned_agent_id, a.agent_name'],sql=LOG_SQL)
+         client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(return_value=SimpleNamespace(output_parsed=decision))))
+         obj=SimpleNamespace(client=client,model='mock')
+         vm.validate_sql_operation(obj,GROUP_Q,SCOPE,RS,LOG_SQL,[],'cobalto')
+@@ -56,7 +56,7 @@ INSERT INTO support.cases VALUES(1,1),(2,1),(3,2),(4,NULL),(5,3);""")
+         obj,execute,_=helper.fixture(candidate,candidate)
+         obj.text_to_sql.model='mock'
+         obj.text_to_sql.client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(
+-            return_value=SimpleNamespace(output_parsed=identity_review(True,['GROUP BY c.assigned_agent_id, a.agent_name'])))))
++            return_value=SimpleNamespace(output_parsed=identity_review(True,['GROUP BY c.assigned_agent_id, a.agent_name'],sql=LOG_SQL)))))
+         with patch.object(sm,'validate_sql_semantics',side_effect=lambda **kw:vm.validate_sql_operation(
+                 kw['generator'],GROUP_Q,SCOPE,RS,kw['sql'],[],'cobalto')):
+             result=obj.ask(GROUP_Q+MARKER+json.dumps(SCOPE),'cobalto')
+diff --git soporte_citas_sql.py soporte_citas_sql.py
+new file mode 100644
+index 0000000..21727a0
+--- /dev/null
++++ soporte_citas_sql.py
+@@ -0,0 +1,56 @@
++"""Apoyo de pruebas: citas SQL de revisores simulados como referencias a líneas.
++
++No es una suite. Los revisores LLM ya no copian texto del SQL: devuelven
++referencias {candidate_id, line_from, line_to} a las líneas numeradas del
++candidato que reciben, y el backend reconstruye el fragmento. Los fixtures
++anteriores expresaban la cita como texto; aquí se traduce a la referencia que
++daría el revisor simulado sobre ese candidato:
++- un fragmento presente se cita con el menor tramo de líneas que lo contiene;
++- un fragmento ausente del candidato (cita inventada o de otro SQL) se
++  representa como una referencia a otro candidato, que el backend rechaza.
++"""
++import json
++
++from backend.app.services.sql_semantic_validator_service import sql_candidate, sql_fragment_matches
++
++FOREIGN_CANDIDATE = 'sql-otro-candidato'
++
++
++def sql_refs(sql, *fragments):
++    candidate_id = sql_candidate(sql)['sql_candidate_id']
++    lines = sql.split('\n')
++    refs = []
++    for fragment in fragments:
++        span = next(((start + 1, start + length)
++                     for length in range(1, len(lines) + 1)
++                     for start in range(len(lines) - length + 1)
++                     if sql_fragment_matches(fragment, '\n'.join(lines[start:start + length]))), None)
++        refs.append({'candidate_id': candidate_id, 'line_from': span[0], 'line_to': span[1]} if span
++                    else {'candidate_id': FOREIGN_CANDIDATE, 'line_from': 1, 'line_to': 1})
++    return refs
++
++
++def request_sql(kwargs):
++    """SQL candidato que recibió el revisor en la llamada simulada."""
++    return json.loads(kwargs['input'][-1]['content'])['sql']
++
++
++def request_refs(kwargs, *fragments):
++    return sql_refs(request_sql(kwargs), *fragments)
++
++
++def with_sql_refs(data, sql):
++    """Convierte un fixture con citas de texto en el formato de referencias."""
++    if isinstance(data, list):
++        return [with_sql_refs(item, sql) for item in data]
++    if not isinstance(data, dict):
++        return data
++    converted = {}
++    for key, value in data.items():
++        if key == 'sql_fragments':
++            converted['sql_lines'] = sql_refs(sql, *value)
++        elif key == 'identity_sql_fragments':
++            converted['identity_sql_lines'] = sql_refs(sql, *value)
++        else:
++            converted[key] = with_sql_refs(value, sql)
++    return converted

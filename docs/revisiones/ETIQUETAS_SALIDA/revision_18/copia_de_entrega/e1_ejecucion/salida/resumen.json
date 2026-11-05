@@ -1,0 +1,176 @@
+{
+ "phase": "E1",
+ "model": "gpt-6.1-sol",
+ "effort": "medium",
+ "calls": 8,
+ "max_calls": 36,
+ "cost_usd": 0.328693,
+ "budget_usd": 7.0,
+ "stopped": "alguna extracción de la ronda 1 no pasa",
+ "passes": false,
+ "runs": [
+  {
+   "repetition": 1,
+   "entry": "v6",
+   "valid": true,
+   "passes": false,
+   "calls": 2,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "repetition": 1,
+   "entry": "v6_umbral",
+   "valid": true,
+   "passes": false,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "repetition": 1,
+   "entry": "v6_caso_retirado",
+   "valid": true,
+   "passes": false,
+   "calls": 2,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "repetition": 1,
+   "entry": "v6_excepcion",
+   "valid": true,
+   "passes": false,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "repetition": 1,
+   "entry": "98518_v3",
+   "valid": true,
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "repetition": 1,
+   "entry": "524322_v2",
+   "valid": true,
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "repetition": 2,
+   "entry": "v6",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 2,
+   "entry": "v6_umbral",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 2,
+   "entry": "v6_caso_retirado",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 2,
+   "entry": "v6_excepcion",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 2,
+   "entry": "98518_v3",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 2,
+   "entry": "524322_v2",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 3,
+   "entry": "v6",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 3,
+   "entry": "v6_umbral",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 3,
+   "entry": "v6_caso_retirado",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 3,
+   "entry": "v6_excepcion",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 3,
+   "entry": "98518_v3",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 3,
+   "entry": "524322_v2",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  }
+ ],
+ "note": "cada repetición se conserva; no se elige la mejor ni se decide por mayoría"
+}

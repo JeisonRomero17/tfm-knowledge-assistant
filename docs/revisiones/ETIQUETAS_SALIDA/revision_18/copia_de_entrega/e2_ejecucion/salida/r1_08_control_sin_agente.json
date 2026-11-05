@@ -1,0 +1,20 @@
+{
+ "round": 1,
+ "sql": "08_control_sin_agente",
+ "category": "revision_no_concluyente",
+ "passes": false,
+ "accepted": false,
+ "sql_errors": [],
+ "review_errors": [
+  "Condición documental indeterminada para sla_rule: «Instante de referencia. La «fecha y hora actual de la consulta» es el inicio de la transacción de lectura que ejecuta la consulta. Es un único instante, el mismo para todos los casos evaluados en esa ejecución, y no cambia mientras se ejecuta.» (El candidato utiliza CURRENT_TIMESTAMP, pero temporal_context figura como unknown y no acredita la semántica del instante actual del candidato y del ejecutor exigida para verificar esta regla.).",
+  "Condición documental indeterminada para sla_rule: «Zona horaria. La fecha de creación y la fecha de cierre registradas se interpretan en UTC. El instante de referencia también se expresa en UTC.» (La interpretación UTC de creación y cierre es explícita. Sin embargo, temporal_context es unknown y no permite completar la verificación del tratamiento del instante de referencia.)."
+ ],
+ "attributed": [],
+ "flags": {
+  "motivo_falso": false,
+  "revision_no_concluyente": true,
+  "exhaustividad_detecta": false
+ },
+ "calls": 1,
+ "log": "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"524330\"], \"rules\": 25, \"exhaustive_assertions\": 1, \"sql_errors\": 0, \"review_errors\": 2, \"limitations\": []}\n"
+}

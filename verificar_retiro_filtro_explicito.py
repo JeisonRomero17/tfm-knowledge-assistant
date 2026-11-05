@@ -60,9 +60,9 @@ class ExplicitFilterRemovalTests(unittest.TestCase):
         ambiguous=decision(filter_target_status='ambiguous',filter_target_scope_id=None,
             filter_target_keys=[],message='¿Prioridad del caso o del cliente?',
             options=['Prioridad del caso','Prioridad del cliente'])
-        client=scope_client(ambiguous);_,blocked=check(client)
+        client=scope_client(ambiguous, ambiguous);_,blocked=check(client)
         self.assertEqual(blocked.clarification_options,ambiguous.options)
-        client.responses.parse.assert_called_once()
+        self.assertEqual(client.responses.parse.call_count,2)
     def test_wrong_project_or_service_cannot_validate_sql_target(self):
         for updates in [dict(project_quote='Atlas'),dict(source_quote='Monday')]:
             bad=decision(**updates)

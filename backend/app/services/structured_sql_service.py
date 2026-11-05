@@ -8,6 +8,9 @@ from backend.app.services.selection_criteria_service import assert_selection_cri
 class SQLCompilationError(ValueError):
     """Fallo de compilación; mensaje detallado solo para reparación y diagnóstico."""
 
+class ConditionalRuleRequired(SQLCompilationError):
+    """La representación escalar propuesta perdió una dependencia documental."""
+
 
 OPERATORS = {'eq': '=', 'ne': '<>', 'gt': '>', 'ge': '>=', 'lt': '<', 'le': '<='}
 
@@ -24,27 +27,198 @@ def numbers(text):
     return {Decimal(v.replace(',', '.')) for v in re.findall(
         r'(?<!\w)[+-]?\d+(?:[.,]\d+)?(?!\w)', text or '')}
 
+# Constantes que el lenguaje fija sin escribir la cifra. Es un léxico cerrado
+# del idioma, no de proyectos ni columnas: cada significado admite solo el
+# valor 0 y los operadores que expresa. Las negaciones se reconocen primero.
+SEMANTIC_CONSTANTS = (
+    ('non_negative', r'no\s+(?:(?:es|sea|son|sean|resulta|resulte|resultan|resulten)\s+)?negativ[oa]s?|non-?negatives?', ('ge',)),
+    ('non_positive', r'no\s+(?:(?:es|sea|son|sean|resulta|resulte|resultan|resulten)\s+)?positiv[oa]s?|non-?positives?', ('le',)),
+    ('negative', r'negativ[oa]s?|negatives?', ('lt',)),
+    ('positive', r'positiv[oa]s?|positives?', ('gt',)),
+    ('zero', r'cero|zero', ('eq', 'ne', 'gt', 'ge', 'lt', 'le')),
+)
+# Una negación cercana no capturada arriba vuelve ambiguo un signo.
+NEGATION_BEFORE = r'(?:\b(?:no|sin|ni|nunca|excepto|salvo|excluy\w*|distint\w*|not|without|except)\b\W+(?:\w+\W+){0,2})$'
+NUMERIC_TYPE = r'\b(?:smallint|integer|bigint|int[248]?|numeric|decimal|real|double precision|float[48]?|money)\b'
+
+
+def _plain(text):
+    return ' '.join((text or '').casefold().split())
+
+
+def semantic_meanings(text):
+    """Significados inequívocos presentes en el texto; 'ambiguous' si hay duda."""
+    remaining, found = _plain(text), set()
+    for meaning, pattern, _ in SEMANTIC_CONSTANTS:
+        for match in list(re.finditer(r'(?<!\w)(?:' + pattern + r')(?!\w)', remaining)):
+            sign = meaning in ('negative', 'positive')
+            negated = sign and re.search(NEGATION_BEFORE, remaining[:match.start()])
+            found.add('ambiguous' if negated else meaning)
+        remaining = re.sub(r'(?<!\w)(?:' + pattern + r')(?!\w)', lambda m: ' ' * len(m.group()), remaining)
+    return found
+
+
+def accredited_derivation(statement):
+    """Constante que el backend acredita a partir de la statement.
+
+    Solo si la statement expresa exactamente un significado del léxico, sin
+    ambigüedad. Devuelve la cita literal, el significado, los operadores y el
+    único valor admitidos, o None. No sustituye a validate_derived_constant:
+    lo que proponga el modelo se sigue validando al compilar.
+    """
+    meanings = semantic_meanings(statement)
+    if len(meanings) != 1 or 'ambiguous' in meanings:
+        return None
+    meaning = next(iter(meanings))
+    pattern, operators = next((p, ops) for name, p, ops in SEMANTIC_CONSTANTS if name == meaning)
+    match = re.search(r'(?<!\w)(?:' + pattern + r')(?!\w)', statement or '', re.I)
+    if match is None:
+        return None
+    return {
+        'value_source': 'derived',
+        'derivation': {'meaning': meaning, 'expression_quote': match.group()},
+        'operators': list(operators),
+        'values': ['0'],
+    }
+
+
+def validate_derived_constant(key, condition, criterion, columns):
+    """Una constante derivada debe estar citada, ser inequívoca y coincidir con su significado."""
+    derivation = condition.get('derivation')
+    if criterion.get('origin') != 'user':
+        raise ValueError(
+            f'{key}: un criterio origin=documentation toma sus valores de la '
+            'documentación (value_source=documentation), no de una derivación.'
+        )
+    if not derivation or condition['kind'] != 'column':
+        raise ValueError(f'{key}: value_source=derived requiere derivation en una condición de columna.')
+    column_type = str(columns[condition['column']].get('type', ''))
+    if not re.search(NUMERIC_TYPE, column_type, re.I):
+        raise ValueError(f'{key}: una constante derivada solo se compara con columnas numéricas.')
+    from backend.app.services.literal_quote_service import USER_TEXT, is_literal
+    meaning, quote = derivation['meaning'], _plain(derivation['expression_quote'])
+    statement = criterion.get('statement', '')
+    if not is_literal(derivation['expression_quote'], statement, USER_TEXT):
+        raise ValueError(
+            f'{key}: expression_quote debe ser un fragmento literal de la statement del criterio.'
+        )
+    if semantic_meanings(quote) != {meaning} or meaning not in semantic_meanings(statement):
+        raise ValueError(
+            f'{key}: la cita no expresa de forma inequívoca el significado {meaning}. '
+            'No derives constantes de expresiones negadas o ambiguas; declara '
+            'answerable=false si la condición no puede representarse.'
+        )
+    operators = next(ops for name, _, ops in SEMANTIC_CONSTANTS if name == meaning)
+    values = condition['values']
+    if (condition['operator'] not in operators or len(values) != 1
+            or not re.fullmatch(r'[+-]?\d+(?:[.,]\d+)?', values[0])
+            or Decimal(values[0].replace(',', '.')) != 0):
+        raise ValueError(
+            f'{key}: {meaning} solo admite el valor 0 con el operador '
+            + '/'.join(operators) + '. No uses otra constante.'
+        )
+
+
+def order_items(order_by):
+    """(columna, dirección) de cada elemento; un nombre simple es asc."""
+    items = []
+    for item in order_by or []:
+        if isinstance(item, str):
+            items.append((item, 'asc'))
+        elif isinstance(item, dict):
+            items.append((item.get('column'), item.get('direction') or 'asc'))
+        else:
+            items.append((item.column, item.direction))
+    for name, direction in items:
+        if not isinstance(name, str) or direction not in ('asc', 'desc'):
+            raise ValueError('Ordenación estructurada inválida.')
+    return items
+
+
+def assert_repair_preserves_output(failed_query, repaired_query=None, repaired_sql=None,
+                                   check_filters=True):
+    """Una reparación puede cambiar de representación, no la salida pedida.
+
+    Conserva los campos, las columnas de ordenación y el límite del intento
+    fallido; la dirección puede corregirse. Con SQL libre es una comprobación
+    de presencia, no una prueba de equivalencia: la revisión semántica sigue.
+    check_filters=False cuando el backend ya rechazó esos bindings como
+    representación infiel (regla condicional): sus columnas no son la condición.
+    """
+    failed_query = failed_query or {}
+    columns = list(failed_query.get('columns') or [])
+    order_columns = [name for name, _ in order_items(failed_query.get('order_by'))]
+    limit = failed_query.get('limit')
+    if repaired_query is not None:
+        kept_columns = set(repaired_query.get('columns') or [])
+        kept_order = {name for name, _ in order_items(repaired_query.get('order_by'))}
+        problems = (
+            [f'campo {name}' for name in columns if name not in kept_columns]
+            + [f'orden por {name}' for name in order_columns if name not in kept_order]
+            + (['límite'] if limit is not None and repaired_query.get('limit') != limit else [])
+        )
+    else:
+        text = ' '.join(re.sub(r"'(?:[^']|'')*'", "''", (repaired_sql or '').casefold()).split())
+        def mentions(name, part):
+            return re.search(r'(?<![\w$])"?' + re.escape(name.casefold()) + r'"?(?![\w$])', part)
+        select_part = text.split(' from ', 1)[0] if ' from ' in text else text
+        order_part = text.rsplit('order by', 1)[1] if 'order by' in text else ''
+        final_limit = re.search(r'\blimit\s+(\d+)\s*;?\s*$', text)
+        where_part = text.split(' where ', 1)[1] if ' where ' in text else ''
+        filter_columns = sorted({
+            name
+            for binding in failed_query.get('criteria') or []
+            for condition in binding.get('conditions') or []
+            for name in (
+                [condition.get('column')] if condition.get('kind') == 'column'
+                else [(condition.get('duration') or {}).get(key)
+                      for key in ('start_column', 'end_column', 'status_column')]
+            )
+            if name
+        }) if check_filters else []
+        problems = (
+            [f'filtro sobre {name}' for name in filter_columns if not mentions(name, where_part)] +
+            [f'campo {name}' for name in columns
+             if '*' not in select_part and not mentions(name, select_part)]
+            + [f'orden por {name}' for name in order_columns if not mentions(name, order_part)]
+            + (['límite'] if limit is not None
+               and (final_limit is None or int(final_limit.group(1)) != limit) else [])
+        )
+    if problems:
+        raise SQLCompilationError(
+            'La reparación cambió la salida solicitada: ' + ', '.join(problems) + '. '
+            'Cambiar de representación debe conservar campos, orden y límite.'
+        )
+
+
+def assert_repair_preserves_conditions(failed_query, repaired_query):
+    """Una reparación estructurada no puede retirar comparaciones ni sus operandos."""
+    def comparisons(query):
+        found = {}
+        for binding in (query or {}).get('criteria', []):
+            found[binding.get('key')] = [
+                condition for condition in binding.get('conditions', [])
+                if condition.get('operator') not in ('is_null', 'not_null')
+            ]
+        return found
+    before, after = comparisons(failed_query), comparisons(repaired_query)
+    for key, conditions in before.items():
+        kept = [c for c in after.get(key, []) if c.get('values')]
+        if len(kept) < len(conditions):
+            raise SQLCompilationError(
+                f'{key}: la reparación eliminó una comparación o su operando. '
+                'Quitar un operando indispensable no es una reparación válida; '
+                'la condición solicitada debe conservarse.'
+            )
+
+
 def has_documentary_quote(quote, texts):
-    # Tolerar presentación de citas, nunca paráfrasis ni cambios de contenido.
-    quote = (quote or "").strip()
-    if len(quote) >= 2 and quote.startswith('"') and quote.endswith('"'):
-        try:
-            decoded = json.loads(quote)
-            if isinstance(decoded, str):
-                quote = decoded.strip()
-        except (ValueError, TypeError):
-            pass
-    pairs = {'"': '"', "'": "'", "“": "”", "‘": "’", "«": "»"}
-    while len(quote) >= 2 and quote[0] in pairs and quote[-1] == pairs[quote[0]]:
-        quote = quote[1:-1].strip()
-    # Solo escapes de espacio: no decodificar Unicode ni otros caracteres.
-    for escaped, whitespace in (("\\n", "\n"), ("\\r", "\r"), ("\\t", "\t")):
-        quote = quote.replace(escaped, whitespace)
-    normalized_quote = " ".join(quote.split())
-    return bool(normalized_quote) and any(
-        normalized_quote in " ".join(text.split())
-        for text in texts
-    )
+    # Política DOCUMENT: presentación de la cita (comillas, cadena JSON,
+    # escapes de espacio y espacios), nunca paráfrasis, mayúsculas ni cifras
+    # truncadas.
+    from backend.app.services.literal_quote_service import DOCUMENT, is_literal
+
+    return is_literal(quote, texts, DOCUMENT)
 
 def evidence_texts(scope, dependency_context):
     texts = []
@@ -159,18 +333,73 @@ def compile_structured_query(query, scope, schema, dependency_context=None):
         # Validar también lo recuperado del estado; nunca confiar en SQL almacenado.
         from backend.app.models.sql_models import SQLCriterionBinding
         binding = SQLCriterionBinding.model_validate(binding).model_dump()
+        if key == 'population' and criterion.get('origin') == 'user':
+            # population identifica la entidad: su statement puede incluir la
+            # descripción autorizada del catálogo, que no restringe. Una
+            # condición dentro de population se acredita solo con el texto
+            # literal del usuario (evidence_quote), nunca con su statement.
+            from backend.app.services.literal_quote_service import USER_TEXT, find_literal, is_literal
+            evidence = criterion.get('evidence_quote') or ''
+            for condition in binding['conditions']:
+                if not condition.get('values'):
+                    continue
+                quote = condition.get('value_quote') or ''
+                if not is_literal(quote, evidence, USER_TEXT):
+                    raise ValueError(
+                        'population: una condición no está respaldada por el texto literal '
+                        'del usuario (value_quote en evidence_quote). La descripción de la '
+                        'entidad identifica, no restringe. Escribe en value_quote el '
+                        'fragmento literal de evidence_quote que respalda el valor. Si '
+                        'ningún fragmento del usuario lo respalda, declara answerable=false. '
+                        'Usa solo las keys del contrato vigente; no crees keys nuevas ni '
+                        'retires la condición.'
+                    )
+                # Una cita literal no basta si el usuario la niega: "no están
+                # rechazadas" no respalda status = 'REJECTED'.
+                span = find_literal(quote, evidence, USER_TEXT)
+                position = evidence.find(span) if span else -1
+                if condition.get('operator') in ('eq', 'in') and position >= 0 and re.search(
+                        NEGATION_BEFORE, evidence[:position].casefold()):
+                    raise ValueError(
+                        'population: el usuario niega el valor citado; una condición positiva '
+                        'invertiría la selección. Conserva la condición en la misma key con '
+                        'un operador de exclusión (ne o not_in) y su cita literal. Usa solo '
+                        'las keys del contrato vigente.'
+                    )
         predicates, literal_numbers, literal_values = [], set(), set()
         for condition in binding['conditions']:
             values = condition['values']
             literal_values.update(values)
+            # Procedencia de los valores: literal (cifras de la statement),
+            # derived (constante de una expresión inequívoca) o documentation.
+            source = condition.get('value_source') or (
+                'documentation' if criterion.get('origin') == 'documentation' else 'literal'
+            )
+            if source != 'derived' and condition.get('derivation') is not None:
+                raise ValueError(f'{key}: derivation solo corresponde a value_source=derived.')
+            if source == 'documentation' and criterion.get('origin') != 'documentation':
+                raise ValueError(
+                    f'{key}: un criterio origin=user no toma valores de la documentación; '
+                    'usa sus cifras literales o una constante derivada justificada.'
+                )
+            if source == 'literal' and criterion.get('origin') == 'documentation':
+                raise ValueError(
+                    f'{key}: los valores de un criterio documental proceden de la '
+                    'documentación (value_source=documentation).'
+                )
             if condition['kind'] == 'column':
                 if condition['duration'] is not None:
                     raise ValueError('Una condición de columna no admite duración.')
                 name = condition['column']
                 expression = column(name)
                 enum_values(name, values)
-                for value in values:
-                    literal_numbers.update(numbers(value))
+                if source == 'derived':
+                    validate_derived_constant(key, condition, criterion, columns)
+                else:
+                    for value in values:
+                        literal_numbers.update(numbers(value))
+            elif source == 'derived':
+                raise ValueError(f'{key}: value_source=derived requiere una condición de columna.')
             else:
                 d = condition['duration']
                 if condition['column'] is not None or not d:
@@ -235,6 +464,17 @@ def compile_structured_query(query, scope, schema, dependency_context=None):
                 predicate = expression + (' IS NULL' if op == 'is_null' else ' IS NOT NULL')
             else:
                 if not values or (op in OPERATORS and len(values) != 1):
+                    if (len(values) > 1 and op in OPERATORS
+                            and criterion.get('origin') == 'documentation'):
+                        raise ConditionalRuleRequired(
+                            'Cantidad de valores incompatible con el operador. '
+                            'Una comparación documental con varios objetivos no cabe '
+                            'en un binding escalar. Usa structured_query=null y SQL '
+                            'completo que conserve las condiciones de aplicación de '
+                            'cada valor. No reduzcas la lista a un único valor ni '
+                            'añadas filtros para evitar la dependencia. Si no puedes '
+                            'acreditar la asociación, declara answerable=false.'
+                        )
                     raise ValueError('Cantidad de valores incompatible con el operador.')
                 rendered = values if condition['kind'] == 'duration' else list(map(quoted, values))
                 if op in ('in', 'not_in'):
@@ -265,7 +505,19 @@ def compile_structured_query(query, scope, schema, dependency_context=None):
             raise ValueError(
                 f"{key}: las cantidades estructuradas no coinciden "
                 f"con el criterio vigente. "
-                f"Esperadas={expected}; recibidas={received}."
+                f"Esperadas={expected}; recibidas={received}. "
+                "Las cifras literales deben figurar en la statement. Si una "
+                "constante la fija una expresión inequívoca de la statement, "
+                "declárala con value_source=derived y derivation (meaning y "
+                "expression_quote literal). No elimines el valor ni la "
+                "condición: quitar un operando indispensable no la repara."
+                + (
+                    " Derivación acreditada por el backend para esta clave: "
+                    + json.dumps(accredited_derivation(criterion.get("statement")),
+                                 ensure_ascii=False)
+                    + ". Solo se acepta esa constante, con uno de esos operadores."
+                    if accredited_derivation(criterion.get("statement")) else ""
+                )
             )
         all_values.update(literal_values)
         if not predicates and key != 'population':
@@ -294,7 +546,12 @@ def compile_structured_query(query, scope, schema, dependency_context=None):
     if all_predicates:
         sql += '\nWHERE ' + '\n  AND '.join(f'({p})' for p in all_predicates)
     if query.operation == 'list' and query.order_by:
-        sql += '\nORDER BY ' + ', '.join(column(name) for name in query.order_by)
+        # La dirección es un campo explícito; el nombre se autoriza tal cual,
+        # sin interpretar fragmentos SQL dentro de él.
+        sql += '\nORDER BY ' + ', '.join(
+            column(name) + (' DESC' if direction == 'desc' else '')
+            for name, direction in order_items(query.order_by)
+        )
     if query.operation == 'list' and limit is not None:
         sql += f'\nLIMIT {limit}'
     sql += ';'
@@ -303,6 +560,9 @@ def compile_structured_query(query, scope, schema, dependency_context=None):
 
 def cached_count_query(sql, scope):
     from backend.app.models.sql_models import SQLStructuredQuery
+
+    if not is_simple_count_query(sql, scope):
+        return None
 
     if not isinstance(scope, dict):
         return None
@@ -386,6 +646,19 @@ def is_simple_count_query(sql, scope):
         return False
 
     candidate = sql.strip().removesuffix(";").strip()
+    # Alternativas y comparaciones contra expresiones condicionales no son
+    # representables como bindings escalares unidos por AND.
+    from backend.app.services.sql_semantic_validator_service import _sql_evidence_tokens
+    tokens = _sql_evidence_tokens(candidate)
+    for index, token in enumerate(tokens):
+        if token.casefold() == "or":
+            return False
+        if token.casefold() == "case" and index:
+            prior = index - 1
+            while prior >= 0 and tokens[prior] == "(":
+                prior -= 1
+            if prior >= 0 and tokens[prior] in ("=", ">", "<", "!", ">=", "<=", "<>", "!="):
+                return False
     remaining = re.sub(
         r"^SELECT\b", "", candidate, count=1, flags=re.I
     )

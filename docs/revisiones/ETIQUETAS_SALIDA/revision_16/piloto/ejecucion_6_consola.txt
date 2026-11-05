@@ -1,0 +1,26 @@
+{
+ "phase": "fase1",
+ "passed": false,
+ "calls": 4,
+ "cost_usd": 0.064019,
+ "results": [
+  {
+   "sql": "1_correcta",
+   "expected": "accept",
+   "observed": "accept",
+   "verdict_ok": true,
+   "correct_reason": null,
+   "correct_reason_rule": null,
+   "stop": false
+  },
+  {
+   "sql": "2_regla_temporal",
+   "expected": "reject",
+   "observed": "reject",
+   "verdict_ok": true,
+   "correct_reason": false,
+   "correct_reason_rule": "unidad not_implemented con evidencia SQL resoluble y motivo, cuyo texto contiene «la fecha de cierre es posterior al instante de referencia»",
+   "stop": true
+  }
+ ]
+}

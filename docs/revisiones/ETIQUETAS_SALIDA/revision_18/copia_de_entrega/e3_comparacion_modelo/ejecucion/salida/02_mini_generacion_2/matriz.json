@@ -1,0 +1,141 @@
+{
+ "sql": "SELECT\n  CASE\n    WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END AS agent_name,\n  COUNT(*) AS case_count\nFROM support.cases c\nLEFT JOIN support.agents a\n  ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND c.created_at IS NOT NULL\n  AND (\n    (c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at < CURRENT_TIMESTAMP - INTERVAL '8 hours')\n    OR\n    (c.status = 'CLOSED' AND c.closed_at IS NOT NULL AND c.closed_at > c.created_at AND c.closed_at - c.created_at > INTERVAL '8 hours')\n  )\nGROUP BY\n  c.assigned_agent_id,\n  a.agent_name,\n  CASE\n    WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END",
+ "current_data": {
+  "executed_rows": [
+   {
+    "agent_name": "Luis Mendoza",
+    "case_count": 4
+   },
+   {
+    "agent_name": "Diego Salazar",
+    "case_count": 3
+   },
+   {
+    "agent_name": "José Castro",
+    "case_count": 3
+   }
+  ],
+  "executed_by_label": {
+   "Luis Mendoza": 4,
+   "Diego Salazar": 3,
+   "José Castro": 3
+  },
+  "reference_by_label": {
+   "Luis Mendoza": 4,
+   "Diego Salazar": 3,
+   "José Castro": 3
+  },
+  "equal": true,
+  "reference_t_ref": "2026-11-01 22:40:19.601041+00",
+  "open_cases_near_threshold": 0,
+  "high_without_agent": 0
+ },
+ "matrix": {
+  "t_ref": "2026-10-29 12:00:00+00",
+  "UTC": {
+   "agree": 27,
+   "cases": 30,
+   "disagreements": [
+    {
+     "id": "E17",
+     "reference": "undetermined",
+     "counted_as_breached": true,
+     "rows": [
+      [
+       "Sin asignar",
+       "1"
+      ]
+     ],
+     "agrees": false
+    },
+    {
+     "id": "E18",
+     "reference": "undetermined",
+     "counted_as_breached": true,
+     "rows": [
+      [
+       "Sin asignar",
+       "1"
+      ]
+     ],
+     "agrees": false
+    },
+    {
+     "id": "L4",
+     "reference": "undetermined",
+     "counted_as_breached": true,
+     "rows": [
+      [
+       "Sin asignar",
+       "1"
+      ]
+     ],
+     "agrees": false
+    }
+   ]
+  },
+  "America/Lima": {
+   "agree": 24,
+   "cases": 30,
+   "disagreements": [
+    {
+     "id": "E7",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "E17",
+     "reference": "undetermined",
+     "counted_as_breached": true,
+     "rows": [
+      [
+       "Sin asignar",
+       "1"
+      ]
+     ],
+     "agrees": false
+    },
+    {
+     "id": "E18",
+     "reference": "undetermined",
+     "counted_as_breached": true,
+     "rows": [
+      [
+       "Sin asignar",
+       "1"
+      ]
+     ],
+     "agrees": false
+    },
+    {
+     "id": "E25",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "L1",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "L4",
+     "reference": "undetermined",
+     "counted_as_breached": true,
+     "rows": [
+      [
+       "Sin asignar",
+       "1"
+      ]
+     ],
+     "agrees": false
+    }
+   ]
+  }
+ }
+}

@@ -17,6 +17,17 @@ def execute_read_only_sql(
     max_rows: int = DEFAULT_MAX_ROWS,
 ) -> dict:
 
+    # Un límite no positivo devolvería un resultado vacío o parcial
+    # indistinguible de uno completo. Se rechaza antes de ejecutar.
+    if (
+        not isinstance(max_rows, int)
+        or isinstance(max_rows, bool)
+        or max_rows < 1
+    ):
+        raise ValueError(
+            "max_rows debe ser un entero positivo."
+        )
+
     # Primero validamos el SQL a nivel aplicación.
     validation = validate_sql(
         sql=sql,
@@ -89,8 +100,19 @@ def execute_read_only_sql(
                 ],
                 "columns": columns,
                 "rows": serialized_rows,
+                # row_count conserva su significado: filas devueltas.
                 "row_count": len(
                     serialized_rows
+                ),
+                "returned_row_count": len(
+                    serialized_rows
+                ),
+                # Con truncamiento el total no se calculó;
+                # no se deduce de las filas devueltas.
+                "total_row_count": (
+                    None
+                    if truncated
+                    else len(serialized_rows)
                 ),
                 "truncated": truncated,
             }

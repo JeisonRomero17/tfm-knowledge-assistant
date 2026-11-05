@@ -16,7 +16,9 @@ class DirectJoinTests(unittest.TestCase):
     def test_initial_format_preserves_simple_list_limit_and_order(self):
         fmt=self.fmt();g=bad();g.structured_query.columns=['case_id'];result=fmt.model_validate(g.model_dump())
         self.assertEqual(result.structured_query.limit,3)
-        self.assertEqual(result.structured_query.order_by,['case_id'])
+        # Contrato de ordenación explícita: un nombre sin dirección es asc.
+        self.assertEqual([item.model_dump() for item in result.structured_query.order_by],
+                         [{'column':'case_id','direction':'asc'}])
         sql=compile_structured_query(result.structured_query,SCOPE,RS)['sql']
         self.assertTrue(sql.endswith('ORDER BY "case_id"\nLIMIT 3;'))
 

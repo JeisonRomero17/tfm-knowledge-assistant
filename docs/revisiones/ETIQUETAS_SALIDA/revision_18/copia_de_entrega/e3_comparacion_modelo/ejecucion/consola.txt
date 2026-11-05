@@ -1,0 +1,28 @@
+﻿credenciales: cargadas desde prototype/.env
+{
+ "phase": "comparación de modelo de generación y reparación (E3a, peticiones grabadas)",
+ "calls": 12,
+ "cost_usd": 0.155772,
+ "budget_usd": 1.5,
+ "complete": true,
+ "stopped": null,
+ "by_arm_and_request": {
+  "mini": {
+   "generacion": {
+    "incorrecto": 3
+   },
+   "reparacion": {
+    "incorrecto": 3
+   }
+  },
+  "sol": {
+   "generacion": {
+    "correcto": 3
+   },
+   "reparacion": {
+    "correcto": 3
+   }
+  }
+ },
+ "note": "evidencia limitada sobre estas dos peticiones; tres repeticiones no permiten una causa general"
+}

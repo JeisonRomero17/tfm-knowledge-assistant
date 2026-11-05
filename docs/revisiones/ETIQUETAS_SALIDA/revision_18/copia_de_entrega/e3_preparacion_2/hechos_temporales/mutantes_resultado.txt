@@ -1,0 +1,26 @@
+﻿_base | exit 0 | Ran 1233 tests in 22.371s OK (skipped=37)
+generacion_con_modelo_fijo | exit 1 | Ran 1233 tests in 22.459s FAILED (failures=1, skipped=37) | detectado
+    ReglasModeloGeneracionTests.test_only_generation_and_repair_change_model
+reparacion_con_modelo_fijo | exit 1 | Ran 1233 tests in 22.214s FAILED (failures=1, skipped=37) | detectado
+    ReglasModeloGeneracionTests.test_only_generation_and_repair_change_model
+instante_sin_conversion | exit 1 | Ran 1233 tests in 22.153s FAILED (failures=8, skipped=37) | detectado
+    ReglasInstanteConvertidoTests.test_column_and_function_conversions_keep_their_previous_meaning
+    ReglasInstanteConvertidoTests.test_counterexamples_are_described_not_judged
+    ReglasInstanteConvertidoTests.test_the_six_saved_sol_candidates_convert_the_current_instant
+tipo_resultante_sin_cambio | exit 1 | Ran 1233 tests in 22.612s FAILED (failures=8, skipped=37) | detectado
+    ReglasInstanteConvertidoTests.test_column_and_function_conversions_keep_their_previous_meaning
+    ReglasInstanteConvertidoTests.test_counterexamples_are_described_not_judged
+    ReglasInstanteConvertidoTests.test_the_six_saved_sol_candidates_convert_the_current_instant
+zona_sin_texto | exit 1 | Ran 1233 tests in 22.220s FAILED (failures=8, skipped=37) | detectado
+    ReglasInstanteConvertidoTests.test_column_and_function_conversions_keep_their_previous_meaning
+    ReglasInstanteConvertidoTests.test_counterexamples_are_described_not_judged
+    ReglasInstanteConvertidoTests.test_the_six_saved_sol_candidates_convert_the_current_instant
+prompt_exige_conversion_por_columna | exit 1 | Ran 1233 tests in 22.445s FAILED (failures=1, skipped=37) | detectado
+    ReglasInstanteConvertidoTests.test_the_check_prompt_does_not_require_a_conversion_per_column
+timezone_no_reconocida | exit 1 | Ran 1233 tests in 22.385s FAILED (failures=3, skipped=37) | detectado
+    ReglasInstanteConvertidoTests.test_column_and_function_conversions_keep_their_previous_meaning
+    ReglasZonaTimezoneTests.test_only_the_two_argument_pg_catalog_form_is_credited
+    ReglasZonaTimezoneTests.test_timezone_function_and_at_time_zone_give_the_same_facts
+timezone_no_estricta | exit 1 | Ran 1233 tests in 22.229s FAILED (failures=1, skipped=37) | detectado
+    ReglasZonaTimezoneTests.test_timezone_function_and_at_time_zone_give_the_same_facts
+Sin detectar por su prueba: ninguno

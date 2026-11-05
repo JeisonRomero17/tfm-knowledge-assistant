@@ -1,0 +1,18 @@
+test_columns_omitted_by_the_insert_have_defaults (__main__.ServiceContractTests.test_columns_omitted_by_the_insert_have_defaults) ... ok
+test_ddl_declares_every_column_the_service_reads_or_writes (__main__.ServiceContractTests.test_ddl_declares_every_column_the_service_reads_or_writes) ... ok
+test_every_statement_is_idempotent (__main__.ServiceContractTests.test_every_statement_is_idempotent) ... ok
+test_read_index_matches_the_query (__main__.ServiceContractTests.test_read_index_matches_the_query) ... ok
+test_service_uses_the_installed_table (__main__.ServiceContractTests.test_service_uses_the_installed_table) ... ok
+test_types_match_the_service_usage (__main__.ServiceContractTests.test_types_match_the_service_usage) ... ok
+test_compatible_table_has_no_problems (__main__.CompatibilityTests.test_compatible_table_has_no_problems) ... ok
+test_incompatible_structures_are_reported (__main__.CompatibilityTests.test_incompatible_structures_are_reported) ... ok
+test_compatible_table_without_index_only_gets_the_index (__main__.InstallerTransactionTests.test_compatible_table_without_index_only_gets_the_index) ... ok
+test_incompatible_table_is_reported_without_any_ddl (__main__.InstallerTransactionTests.test_incompatible_table_is_reported_without_any_ddl) ... ok
+test_main_exits_with_error_on_incompatible_table (__main__.InstallerTransactionTests.test_main_exits_with_error_on_incompatible_table) ... ok
+test_missing_table_is_created_with_schema_and_index (__main__.InstallerTransactionTests.test_missing_table_is_created_with_schema_and_index) ... ok
+test_second_run_on_compatible_table_changes_nothing (__main__.InstallerTransactionTests.test_second_run_on_compatible_table_changes_nothing) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.010s
+
+OK

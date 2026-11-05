@@ -1,0 +1,248 @@
+{
+ "t_ref": "2026-10-29 12:00:00+00",
+ "all_ok": true,
+ "session_zone_independent": true,
+ "results_utc_session": [
+  {
+   "id": "E1",
+   "expected": "breached",
+   "outcome": "breached",
+   "reason": null,
+   "elapsed": "10:00:00",
+   "ok": true
+  },
+  {
+   "id": "E2",
+   "expected": "compliant",
+   "outcome": "compliant",
+   "reason": null,
+   "elapsed": "8:00:00",
+   "ok": true
+  },
+  {
+   "id": "E3",
+   "expected": "breached",
+   "outcome": "breached",
+   "reason": null,
+   "elapsed": "8:00:00.000001",
+   "ok": true
+  },
+  {
+   "id": "E4",
+   "expected": "breached",
+   "outcome": "breached",
+   "reason": null,
+   "elapsed": "8:40:00",
+   "ok": true
+  },
+  {
+   "id": "E5",
+   "expected": "compliant",
+   "outcome": "compliant",
+   "reason": null,
+   "elapsed": "0:00:00",
+   "ok": true
+  },
+  {
+   "id": "E6",
+   "expected": "breached",
+   "outcome": "breached",
+   "reason": null,
+   "elapsed": "9:00:00",
+   "ok": true
+  },
+  {
+   "id": "E7",
+   "expected": "breached",
+   "outcome": "breached",
+   "reason": null,
+   "elapsed": "10:00:00",
+   "ok": true
+  },
+  {
+   "id": "E8",
+   "expected": "compliant",
+   "outcome": "compliant",
+   "reason": null,
+   "elapsed": "1:00:00",
+   "ok": true
+  },
+  {
+   "id": "E9",
+   "expected": "compliant",
+   "outcome": "compliant",
+   "reason": null,
+   "elapsed": "8:00:00",
+   "ok": true
+  },
+  {
+   "id": "E10",
+   "expected": "breached",
+   "outcome": "breached",
+   "reason": null,
+   "elapsed": "1 day, 12:00:00",
+   "ok": true
+  },
+  {
+   "id": "E11",
+   "expected": "compliant",
+   "outcome": "compliant",
+   "reason": null,
+   "elapsed": "2:00:00",
+   "ok": true
+  },
+  {
+   "id": "E12",
+   "expected": "compliant",
+   "outcome": "compliant",
+   "reason": null,
+   "elapsed": "1:00:00",
+   "ok": true
+  },
+  {
+   "id": "E13",
+   "expected": "undetermined",
+   "outcome": "undetermined",
+   "reason": "missing_date",
+   "elapsed": null,
+   "ok": true
+  },
+  {
+   "id": "E14",
+   "expected": "undetermined",
+   "outcome": "undetermined",
+   "reason": "missing_date",
+   "elapsed": null,
+   "ok": true
+  },
+  {
+   "id": "E15",
+   "expected": "undetermined",
+   "outcome": "undetermined",
+   "reason": "negative_duration",
+   "elapsed": "-1 day, 21:00:00",
+   "ok": true
+  },
+  {
+   "id": "E16",
+   "expected": "undetermined",
+   "outcome": "undetermined",
+   "reason": "negative_duration",
+   "elapsed": "-1 day, 21:00:00",
+   "ok": true
+  },
+  {
+   "id": "E17",
+   "expected": "undetermined",
+   "outcome": "undetermined",
+   "reason": "closed_after_reference",
+   "elapsed": "12:00:00",
+   "ok": true
+  },
+  {
+   "id": "E18",
+   "expected": "undetermined",
+   "outcome": "undetermined",
+   "reason": "closed_after_reference",
+   "elapsed": "19:00:00",
+   "ok": true
+  },
+  {
+   "id": "E19",
+   "expected": "undetermined",
+   "outcome": "undetermined",
+   "reason": "negative_duration",
+   "elapsed": "-1 day, 23:00:00",
+   "ok": true
+  },
+  {
+   "id": "E20",
+   "expected": "undetermined",
+   "outcome": "undetermined",
+   "reason": "status_without_rule",
+   "elapsed": null,
+   "ok": true
+  },
+  {
+   "id": "E21",
+   "expected": "undetermined",
+   "outcome": "undetermined",
+   "reason": "status_without_rule",
+   "elapsed": null,
+   "ok": true
+  },
+  {
+   "id": "E22",
+   "expected": "undetermined",
+   "outcome": "undetermined",
+   "reason": "status_without_rule",
+   "elapsed": null,
+   "ok": true
+  },
+  {
+   "id": "E23",
+   "expected": "undetermined",
+   "outcome": "undetermined",
+   "reason": "status_without_rule",
+   "elapsed": null,
+   "ok": true
+  },
+  {
+   "id": "E24",
+   "expected": "compliant",
+   "outcome": "compliant",
+   "reason": null,
+   "elapsed": "8:00:00",
+   "ok": true
+  },
+  {
+   "id": "E25",
+   "expected": "breached",
+   "outcome": "breached",
+   "reason": null,
+   "elapsed": "8:00:00.000001",
+   "ok": true
+  },
+  {
+   "id": "L1",
+   "expected": "breached",
+   "outcome": "breached",
+   "reason": null,
+   "elapsed": "8:00:00.000001",
+   "ok": true
+  },
+  {
+   "id": "L2",
+   "expected": "compliant",
+   "outcome": "compliant",
+   "reason": null,
+   "elapsed": "0:00:00",
+   "ok": true
+  },
+  {
+   "id": "L3",
+   "expected": "undetermined",
+   "outcome": "undetermined",
+   "reason": "negative_duration",
+   "elapsed": "-1 day, 23:59:59.999999",
+   "ok": true
+  },
+  {
+   "id": "L4",
+   "expected": "undetermined",
+   "outcome": "undetermined",
+   "reason": "closed_after_reference",
+   "elapsed": "8:00:00.000001",
+   "ok": true
+  },
+  {
+   "id": "L5",
+   "expected": "compliant",
+   "outcome": "compliant",
+   "reason": null,
+   "elapsed": "0:00:00",
+   "ok": true
+  }
+ ],
+ "failures": []
+}

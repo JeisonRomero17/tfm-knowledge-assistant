@@ -1,0 +1,14 @@
+{
+ "read_at": "2026-10-28T22:21:04.886756+00:00",
+ "project": "boreal",
+ "board_id": "18433805133",
+ "column": "Prioridad",
+ "column_id": "color_mm7rhxmv",
+ "visible_text": "Alta",
+ "board_item_count": 5,
+ "matching_item_ids": [
+  "13197483532",
+  "13197484812",
+  "13197485158"
+ ]
+}

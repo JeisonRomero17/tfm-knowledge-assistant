@@ -1,0 +1,68 @@
+_base | exit 0 | Ran 1142 tests in 23.169s OK
+B1_sla_en_revision_criterios | exit 1 | Ran 1142 tests in 22.589s FAILED (failures=3) | detectado
+    R16CriteriaReferenceTests.test_recorded_criteria_review_now_reaches_the_operation_review
+    R16UnitChecklistRuleTests.test_where_the_sla_rule_is_now_verified
+    SLAEvidenceRejectionsKeptTests.test_valid_reference_is_not_semantic_support
+not_implemented_no_bloquea | exit 1 | Ran 1142 tests in 28.488s FAILED (failures=16, errors=16) | detectado
+    DocumentaryConditionTests.test_recorded_candidate_is_rejected_even_with_valid_citations
+    DocumentaryConditionTests.test_time_zone_is_checked_as_an_extracted_condition
+    FalseContradictionTests.test_identity_and_missing_data_contradictions_are_resolved_with_their_proof
+    FalseContradictionTests.test_other_left_conjunct_does_not_break_the_missing_data_proof
+    FormulaCoverageTests.test_formula_rejection_prevents_database_execution
+    FormulaCoverageTests.test_rejected_default_blocks_even_when_global_flags_are_true
+    GroupingIdentityFactsTests.test_reviewer_rejection_is_not_overridden
+    LegitimateRejectionTests.test_inconsistent_data_rejection_always_blocks
+    … y 13 más
+undetermined_no_bloquea | exit 1 | Ran 1142 tests in 31.263s FAILED (failures=3, errors=7) | detectado
+    DocumentaryConditionTests.test_condition_statuses_and_evidence
+    DocumentaryConditionTests.test_omitting_a_condition_prevents_coverage
+    DocumentaryConditionTests.test_recorded_candidate_is_rejected_even_with_valid_citations
+    DocumentaryConditionTests.test_time_zone_is_checked_as_an_extracted_condition
+    R15RecordedRunTests.test_first_review_defects_are_reported_as_review_defects
+    R15RejectionGroupingTests.test_rejection_without_unmet_condition_is_a_contradiction
+    R16EvidenceBeforeVerdictTests.test_recorded_review_is_rejected_by_its_own_incoherence
+    R16PilotRecordedRejectionTests.test_the_correct_sql_is_still_rejected_and_every_review_defect_is_named
+    … y 1 más
+implemented_sin_evidencia_aceptado | exit 1 | Ran 1142 tests in 22.115s FAILED (failures=4) | detectado
+    FormulaCoverageTests.test_each_aspect_requires_literal_documents_and_sql
+    R16UnitChecklistRuleTests.test_each_defect_blocks_on_its_side
+solape_desactivado | exit 1 | Ran 1142 tests in 28.813s FAILED (failures=1) | detectado
+    R16UnitChecklistRuleTests.test_each_defect_blocks_on_its_side
+ninguna_unidad_implementada_aceptada | exit 1 | Ran 1142 tests in 25.392s FAILED (failures=3) | detectado
+    DocumentaryProofTests.test_recorded_affirmative_without_proof_is_rejected
+    FormulaCoverageTests.test_not_applicable_is_not_an_evidence_bypass
+    R16UnitChecklistRuleTests.test_each_defect_blocks_on_its_side
+aplicabilidad_previa_sin_contraste_sql | exit 1 | Ran 1142 tests in 28.837s FAILED (failures=3) | detectado
+    DocumentaryProofTests.test_claimed_governing_column_absent_in_sql_is_rejected
+    DocumentaryProofTests.test_column_name_in_literal_is_not_a_column_reference
+    ExplicitRepairTests.test_complete_failed_generation_actual_repair_validation_and_sqlite_execution
+seleccion_sin_contraste | exit 1 | Ran 1142 tests in 30.239s FAILED (failures=7) | detectado
+    R17SelectionApplicabilityTests.test_ineligible_or_inactive_keys_do_not_accredit_the_selection
+    R17SelectionApplicabilityTests.test_production_path_blocks_a_prior_with_an_inactive_key
+seleccion_acepta_output | exit 1 | Ran 1142 tests in 46.541s FAILED (failures=1) | detectado
+    R17SelectionApplicabilityTests.test_ineligible_or_inactive_keys_do_not_accredit_the_selection
+revision_documental_no_obligatoria | exit 1 | Ran 1142 tests in 28.116s FAILED (failures=7) | detectado
+    DocumentaryApplicabilityTests.test_missing_duplicate_or_wrong_criterion_checks_are_rejected
+    EmptyDocumentaryContractTests.test_current_documentary_criteria_still_require_their_checks
+    EmptyDocumentaryContractTests.test_forged_check_still_rejected_if_provider_contract_is_bypassed
+    FormulaCoverageTests.test_missing_duplicate_or_partial_aspects_block_approval
+    R16UnitChecklistRuleTests.test_where_the_sla_rule_is_now_verified
+evidencia_sin_resolver | exit 1 | Ran 1142 tests in 27.752s FAILED (failures=3, errors=2) | detectado
+    DocumentaryConditionTests.test_condition_statuses_and_evidence
+    DocumentaryProofTests.test_invented_sql_fragment_cannot_prove_dependency
+    FormulaCoverageTests.test_each_aspect_requires_literal_documents_and_sql
+    R16UnitChecklistRuleTests.test_invalid_evidence_blocks_even_when_units_cite_it
+M17_omitidas_como_non_condition | exit 1 | Ran 1142 tests in 28.584s FAILED (failures=4, errors=2) | detectado
+    DocumentaryConditionTests.test_condition_statuses_and_evidence
+    DocumentaryConditionTests.test_omitting_a_condition_prevents_coverage
+    DocumentaryConditionTests.test_recorded_candidate_is_rejected_even_with_valid_citations
+    R15RecordedRunTests.test_first_review_defects_are_reported_as_review_defects
+    R16PilotRecordedRejectionTests.test_the_correct_sql_is_still_rejected_and_every_review_defect_is_named
+    R16UnitChecklistContractTests.test_migration_preserves_errors_and_never_invents_non_conditions
+M17_sin_desglose_como_non_condition | exit 1 | Ran 1142 tests in 30.304s FAILED (failures=1) | detectado
+    R16EvidenceBeforeVerdictTests.test_recorded_review_is_rejected_by_its_own_incoherence
+M17_criterio_rechazado_retirado | exit 1 | Ran 1142 tests in 30.270s FAILED (failures=2) | detectado
+    R16UnitChecklistContractTests.test_migration_preserves_errors_and_never_invents_non_conditions
+    SLAEvidenceRejectionsKeptTests.test_valid_reference_is_not_semantic_support
+Sin detectar por su prueba: ninguno
+

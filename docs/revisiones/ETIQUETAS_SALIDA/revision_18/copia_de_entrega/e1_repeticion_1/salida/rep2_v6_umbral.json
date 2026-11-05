@@ -1,0 +1,48 @@
+{
+ "repetition": 2,
+ "entry": "v6_umbral",
+ "valid": true,
+ "evaluation": {
+  "omissions": [],
+  "invented_rules": [],
+  "kind_errors": [],
+  "set_assertion_errors": [],
+  "exception_errors": [],
+  "applicability_errors": [],
+  "value_errors": [],
+  "ambiguity_errors": [],
+  "reappeared_texts": [],
+  "passes": true,
+  "warnings": [
+   "criterio: «hasta la fecha y hora actual de la consulta» completa o aclara otra regla; clasificada exception"
+  ]
+ },
+ "passes": true,
+ "rules": 31,
+ "limitations": [],
+ "calls": 1,
+ "log": "[DOCUMENTARY RULE EXTRACTION] {\"page_id\": \"524330\", \"version\": 6, \"attempt\": 1, \"rules\": 31, \"errors\": []}\n",
+ "attempts": [
+  {
+   "attempt": 1,
+   "kind": "inicial",
+   "valid": true,
+   "validation_errors": [],
+   "evaluation": {
+    "omissions": [],
+    "invented_rules": [],
+    "kind_errors": [],
+    "set_assertion_errors": [],
+    "exception_errors": [],
+    "applicability_errors": [],
+    "value_errors": [],
+    "ambiguity_errors": [],
+    "reappeared_texts": [],
+    "passes": true,
+    "warnings": [
+     "criterio: «hasta la fecha y hora actual de la consulta» completa o aclara otra regla; clasificada exception"
+    ]
+   }
+  }
+ ]
+}

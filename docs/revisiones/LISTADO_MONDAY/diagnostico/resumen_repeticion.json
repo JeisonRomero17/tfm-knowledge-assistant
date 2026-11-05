@@ -1,0 +1,105 @@
+{
+ "question": "¿Qué tareas del proyecto Boreal tienen prioridad Alta?",
+ "http_status": 200,
+ "elapsed_s": 18.72,
+ "status": "failed",
+ "error_type": "synthesis_validation_error",
+ "filter_calls": [
+  {
+   "project": "boreal",
+   "board_id": "18433805133",
+   "filters": [
+    {
+     "column_id": "color_mm7rhxmv",
+     "label_ids": [
+      "110"
+     ]
+    }
+   ],
+   "item_ids": [
+    "13197483532",
+    "13197484812",
+    "13197485158"
+   ],
+   "count": 3,
+   "truncated": false
+  }
+ ],
+ "reference": {
+  "column": "Prioridad",
+  "item_ids_with_text_Alta": [
+   "13197483532",
+   "13197484812",
+   "13197485158"
+  ],
+  "board_item_count": 5
+ },
+ "source_item_ids": [],
+ "attempts": [
+  {
+   "attempt": 1,
+   "defects": [
+    {
+     "code": "operation_unknown_evidence",
+     "refs": [
+      "operations[0]",
+      "step_1"
+     ]
+    },
+    {
+     "code": "uncovered_step",
+     "refs": [
+      "step_1"
+     ]
+    },
+    {
+     "code": "claim_not_single_value",
+     "refs": [
+      "value_claims[0]"
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "source": "question_parameter",
+     "field": null,
+     "evidence_id": null,
+     "detected_kinds": []
+    }
+   ],
+   "operations_evidence": [
+    [
+     "step_1"
+    ]
+   ],
+   "answer_value_kinds": []
+  },
+  {
+   "attempt": 2,
+   "defects": [
+    {
+     "code": "claim_not_single_value",
+     "refs": [
+      "value_claims[0]"
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "source": "question_parameter",
+     "field": null,
+     "evidence_id": null,
+     "detected_kinds": []
+    }
+   ],
+   "operations_evidence": [
+    [
+     "step_1_monday_1",
+     "step_1_monday_2",
+     "step_1_monday_3"
+    ]
+   ],
+   "answer_value_kinds": []
+  }
+ ]
+}

@@ -1,0 +1,3 @@
+﻿Estado anterior (reconstruido con antes_r12.py en una copia con backend, scripts, suites, frontend/src/App.tsx y el registro de la revisión 10):
+Cadena (verificar_hechos_operacion.py, run_offline): Ran 1011 tests - OK
+Todas las clases (run_all_verificar.py, run_offline): Ran 1011 tests - OK

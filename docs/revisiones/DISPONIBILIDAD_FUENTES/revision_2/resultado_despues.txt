@@ -1,0 +1,45 @@
+test_all_sources_available (__main__.TransportControlTests.test_all_sources_available) ... [CATALOG] Confluence: 0.00s, proyectos=1
+[CATALOG] Monday: 0.00s, proyectos=2
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 0.00s, dominios=4
+ok
+test_failed_documentary_dependency_blocks_dependent_sql (__main__.InjectedFailureTests.test_failed_documentary_dependency_blocks_dependent_sql) ... ok
+test_failed_source_is_not_reported_as_missing_project (__main__.InjectedFailureTests.test_failed_source_is_not_reported_as_missing_project) ... ok
+test_independent_sql_continues_when_monday_times_out (__main__.InjectedFailureTests.test_independent_sql_continues_when_monday_times_out) ... ok
+test_mixed_request_keeps_independent_steps (__main__.InjectedFailureTests.test_mixed_request_keeps_independent_steps) ... ok
+test_deleted_board_in_metadata_blocks_only_its_step (__main__.ResourceClassificationTests.test_deleted_board_in_metadata_blocks_only_its_step) ... ok
+test_http_statuses_are_classified_by_cause (__main__.ResourceClassificationTests.test_http_statuses_are_classified_by_cause) ... [CATALOG] Confluence no consultable: status=invalid_configuration retryable=False
+[CATALOG] Monday: 0.00s, proyectos=2
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 0.00s, dominios=4
+[CATALOG] Confluence no consultable: status=invalid_configuration retryable=False
+[CATALOG] Monday: 0.00s, proyectos=2
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 0.00s, dominios=4
+[CATALOG] Confluence no consultable: status=resource_not_found retryable=False
+[CATALOG] Monday: 0.00s, proyectos=2
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 0.00s, dominios=4
+[CATALOG] Confluence no consultable: status=unavailable retryable=True
+[CATALOG] Monday: 0.00s, proyectos=2
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 0.00s, dominios=4
+[CATALOG] Confluence no consultable: status=unavailable retryable=True
+[CATALOG] Monday: 0.00s, proyectos=2
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 0.00s, dominios=4
+ok
+test_not_found_errors_are_typed_without_broad_captures (__main__.ResourceClassificationTests.test_not_found_errors_are_typed_without_broad_captures) ... ok
+test_catalog_copies_keep_availability (__main__.PropagationTests.test_catalog_copies_keep_availability) ... [CATALOG] Confluence: 0.00s, proyectos=1
+[CATALOG] Monday no consultable: status=unavailable retryable=True
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 0.00s, dominios=3
+ok
+test_resume_receives_the_partial_catalog (__main__.PropagationTests.test_resume_receives_the_partial_catalog) ... ok
+test_confluence_failure_is_a_single_attempt (__main__.LatencyTests.test_confluence_failure_is_a_single_attempt) ... ok
+test_sql_waits_for_the_monday_retry_budget (__main__.LatencyTests.test_sql_waits_for_the_monday_retry_budget) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.184s
+
+OK

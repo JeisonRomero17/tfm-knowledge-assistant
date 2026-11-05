@@ -1,0 +1,47 @@
+# Mutantes de la reparación acotada de C5a (2026-11-03), uno por invocación con su base sin mutar
+_base | exit 0 | Ran 1267 tests in 23.840s OK (skipped=37)
+retirada_sin_issue | exit 1 | Ran 1267 tests in 24.130s FAILED (failures=4, skipped=37) | detectado
+    ReglasReparacionCampoNoPedidoTests.test_reviewer_not_identifying_the_field_keeps_it
+Sin detectar por su prueba: ninguno
+_base | exit 0 | Ran 1267 tests in 24.145s OK (skipped=37)
+cualquier_aspecto_acredita | exit 1 | Ran 1267 tests in 24.007s FAILED (failures=1, skipped=37) | detectado
+    ReglasReparacionCampoNoPedidoTests.test_reviewer_not_identifying_the_field_keeps_it
+Sin detectar por su prueba: ninguno
+_base | exit 0 | Ran 1267 tests in 31.571s OK (skipped=37)
+cita_parcial_acredita | exit 1 | Ran 1267 tests in 25.024s FAILED (failures=2, skipped=37) | detectado
+    ReglasReparacionCampoNoPedidoTests.test_ambiguous_or_shared_quotes_keep_the_field
+    ReglasReparacionCampoNoPedidoTests.test_explicitly_requested_identifier_is_kept
+Sin detectar por su prueba: ninguno
+_base | exit 0 | Ran 1267 tests in 25.863s OK (skipped=37)
+solape_con_otro_campo_aceptado | exit 0 | Ran 1267 tests in 27.296s OK (skipped=37) | SOBREVIVE
+Sin detectar por su prueba: ['solape_con_otro_campo_aceptado']
+_base | exit 0 | Ran 1267 tests in 23.767s OK (skipped=37)
+limite_no_acreditado | exit 1 | Ran 1267 tests in 23.947s FAILED (failures=1, errors=1, skipped=37) | detectado
+    ReglasReparacionCampoNoPedidoTests.test_only_the_accredited_field_may_be_removed
+    ReglasReparacionCampoNoPedidoTests.test_recorded_c5a_repair_now_removes_only_invoice_id_and_runs
+Sin detectar por su prueba: ninguno
+_base | exit 0 | Ran 1267 tests in 24.658s OK (skipped=37)
+campo_multicolumna_retirable | exit 1 | Ran 1267 tests in 23.790s FAILED (failures=1, skipped=37) | detectado
+    ReglasReparacionCampoNoPedidoTests.test_ambiguous_or_shared_quotes_keep_the_field
+Sin detectar por su prueba: ninguno
+_base | exit 0 | Ran 1267 tests in 23.591s OK (skipped=37)
+barrera_ignora_permiso | exit 1 | Ran 1267 tests in 23.624s FAILED (failures=1, errors=1, skipped=37) | detectado
+    ReglasReparacionCampoNoPedidoTests.test_only_the_accredited_field_may_be_removed
+    ReglasReparacionCampoNoPedidoTests.test_recorded_c5a_repair_now_removes_only_invoice_id_and_runs
+Sin detectar por su prueba: ninguno
+_base | exit 0 | Ran 1267 tests in 23.526s OK (skipped=37)
+issues_no_transmitidos | exit 1 | Ran 1267 tests in 23.351s FAILED (failures=1, skipped=37) | detectado
+    ReglasReparacionCampoNoPedidoTests.test_recorded_c5a_repair_now_removes_only_invoice_id_and_runs
+Sin detectar por su prueba: ninguno
+_base | exit 0 | Ran 1267 tests in 23.156s OK (skipped=37)
+plan_de_salida_no_registrado | exit 1 | Ran 1267 tests in 23.746s FAILED (failures=1, skipped=37) | detectado
+    ReglasReparacionCampoNoPedidoTests.test_recorded_c5a_repair_now_removes_only_invoice_id_and_runs
+Sin detectar por su prueba: ninguno
+_base | exit 0 | Ran 1267 tests in 24.251s OK (skipped=37)
+solape_con_otro_campo_aceptado | exit 1 | Ran 1267 tests in 24.205s FAILED (failures=1, skipped=37) | detectado
+    ReglasReparacionCampoNoPedidoTests.test_ambiguous_or_shared_quotes_keep_the_field
+Sin detectar por su prueba: ninguno
+
+# solape_con_otro_campo_aceptado sobrevivió en la 1.ª ronda: el caso de solape también contenía texto ajeno a
+# la selección y la regla de cobertura ya lo rechazaba. Se añadió un solape puro (otro campo con la cita 'facturas
+# de Atlas'); la 2.ª ronda (última línea de ese mutante) lo detecta. Total: 9/9 detectados por su prueba.

@@ -1,0 +1,32 @@
+{
+ "session_read_only": "on",
+ "support_cases_columns": [
+  {
+   "column": "created_at",
+   "data_type": "timestamp without time zone",
+   "precision": 6,
+   "nullable": "NO",
+   "comment": null
+  },
+  {
+   "column": "updated_at",
+   "data_type": "timestamp without time zone",
+   "precision": 6,
+   "nullable": "NO",
+   "comment": null
+  },
+  {
+   "column": "closed_at",
+   "data_type": "timestamp without time zone",
+   "precision": 6,
+   "nullable": "YES",
+   "comment": null
+  }
+ ],
+ "support_cases_table_comment": null,
+ "session_timezone": "Etc/UTC",
+ "server_timezone_setting": "Etc/UTC",
+ "server_timezone_boot_value": "GMT",
+ "role_or_database_timezone_overrides": [],
+ "documentation_pages_mentioning_a_timezone": []
+}

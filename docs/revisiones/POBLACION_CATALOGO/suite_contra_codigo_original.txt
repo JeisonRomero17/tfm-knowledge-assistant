@@ -1,0 +1,124 @@
+test_original_fixture_question_resolves_the_entity_from_the_registry (__main__.IdentificationTests.test_original_fixture_question_resolves_the_entity_from_the_registry) ... [ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"sla","domain":"cobalto","entity":"support.cases","changes":[{"action":"set","key":"population","statement":"Casos de soporte de Cobalto.","origin":"user","evidence_quote":"Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad ULTRA han incumplido su SLA?","kind":"membership"},{"action":"set","key":"sla_rule","statement":"Casos que han incumplido el SLA documentado de Cobalto.","origin":"documentation","evidence_quote":"Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad ULTRA han incumplido su SLA?","kind":"membership"},{"action":"set","key":"priority","statement":"Casos con prioridad ULTRA.","origin":"user","evidence_quote":"Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad ULTRA han incumplido su SLA?","kind":"membership"}]}],"execute_scope_ids":["sla"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "3e07b377049a", "stage": "state.review", "ms": 0.14, "outcome": "returned"}
+[PERF] {"trace": "3e07b377049a", "stage": "state.resolve_total", "ms": 1.3, "outcome": "returned"}
+ok
+test_recorded_real_population_identifies_the_entity_without_restricting (__main__.IdentificationTests.test_recorded_real_population_identifies_the_entity_without_restricting) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[PERF] {"trace": "97560e9152e0", "stage": "sql.compile", "ms": 0.65, "outcome": "returned"}
+ok
+test_registry_description_reaches_the_interpreter (__main__.IdentificationTests.test_registry_description_reaches_the_interpreter) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+ok
+test_unambiguous_context_reference_to_another_entity (__main__.IdentificationTests.test_unambiguous_context_reference_to_another_entity) ... ok
+test_words_without_any_source_are_rejected (__main__.IdentificationTests.test_words_without_any_source_are_rejected) ... 
+  test_words_without_any_source_are_rejected (__main__.IdentificationTests.test_words_without_any_source_are_rejected) (statement='Casos urgentes de soporte de Cobalto.') ... FAIL
+  test_words_without_any_source_are_rejected (__main__.IdentificationTests.test_words_without_any_source_are_rejected) (statement='Casos de soporte de Cobalto abiertos en 2026.') ... FAIL
+  test_words_without_any_source_are_rejected (__main__.IdentificationTests.test_words_without_any_source_are_rejected) (statement='Casos sin respuesta de Cobalto.') ... FAIL
+  test_words_without_any_source_are_rejected (__main__.IdentificationTests.test_words_without_any_source_are_rejected) (statement='De los.') ... FAIL
+test_catalog_text_cannot_accredit_a_condition (__main__.RestrictionTests.test_catalog_text_cannot_accredit_a_condition) ... [PERF] {"trace": "d5297d749e25", "stage": "sql.compile", "ms": 0.16, "outcome": "returned"}
+FAIL
+test_changing_the_description_does_not_change_the_restrictions (__main__.RestrictionTests.test_changing_the_description_does_not_change_the_restrictions) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[PERF] {"trace": "4bab4e49ed13", "stage": "sql.compile", "ms": 0.16, "outcome": "returned"}
+[PERF] {"trace": "83cabd028da3", "stage": "sql.compile", "ms": 0.09, "outcome": "raised"}
+[CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[PERF] {"trace": "ec035ab3b09f", "stage": "sql.compile", "ms": 0.16, "outcome": "returned"}
+[PERF] {"trace": "14cb74c9864e", "stage": "sql.compile", "ms": 0.09, "outcome": "raised"}
+ok
+test_documentary_rules_keep_their_wording_and_origin (__main__.RestrictionTests.test_documentary_rules_keep_their_wording_and_origin) ... ok
+test_explicit_filter_and_follow_up_keep_the_selection (__main__.RestrictionTests.test_explicit_filter_and_follow_up_keep_the_selection) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[PERF] {"trace": "4b324ede0d0f", "stage": "sql.compile", "ms": 0.16, "outcome": "returned"}
+[CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"follow_up","message":null,"scopes":[{"scope_id":"invoices","domain":"atlas","entity":"public.invoices","changes":[]}],"execute_scope_ids":["invoices"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "b92cc42c5fab", "stage": "state.review", "ms": 0.13, "outcome": "returned"}
+[PERF] {"trace": "b92cc42c5fab", "stage": "state.resolve_total", "ms": 0.34, "outcome": "returned"}
+[PERF] {"trace": "2922828e741d", "stage": "sql.compile", "ms": 0.15, "outcome": "returned"}
+ok
+test_limitation_omitted_condition_without_key_is_not_detected_deterministically (__main__.RestrictionTests.test_limitation_omitted_condition_without_key_is_not_detected_deterministically)
+LIMITACIÓN documentada: si el intérprete omite la exclusión y no crea ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[PERF] {"trace": "c78a64e15090", "stage": "sql.compile", "ms": 0.09, "outcome": "returned"}
+ok
+test_negated_value_cannot_become_a_positive_condition (__main__.RestrictionTests.test_negated_value_cannot_become_a_positive_condition) ... [PERF] {"trace": "c960de0633d5", "stage": "sql.compile", "ms": 0.11, "outcome": "returned"}
+FAIL
+test_negation_in_its_own_key_is_executed (__main__.RestrictionTests.test_negation_in_its_own_key_is_executed) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[PERF] {"trace": "76f56e84c700", "stage": "sql.compile", "ms": 0.15, "outcome": "returned"}
+ok
+test_user_text_accredits_a_condition_inside_population (__main__.RestrictionTests.test_user_text_accredits_a_condition_inside_population) ... [PERF] {"trace": "f54e371f8819", "stage": "sql.compile", "ms": 0.11, "outcome": "returned"}
+ok
+test_identification_only_has_no_applied_criteria (__main__.ExplanationTests.test_identification_only_has_no_applied_criteria) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+FAIL
+test_restrictions_listed_apart_from_identification (__main__.ExplanationTests.test_restrictions_listed_apart_from_identification) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+FAIL
+
+======================================================================
+FAIL: test_words_without_any_source_are_rejected (__main__.IdentificationTests.test_words_without_any_source_are_rejected) (statement='Casos urgentes de soporte de Cobalto.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_poblacion_catalogo.py", line 141, in test_words_without_any_source_are_rejected
+    with self.assertRaisesRegex(ValueError, 'Palabras no acreditadas|population vacía'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_words_without_any_source_are_rejected (__main__.IdentificationTests.test_words_without_any_source_are_rejected) (statement='Casos de soporte de Cobalto abiertos en 2026.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_poblacion_catalogo.py", line 141, in test_words_without_any_source_are_rejected
+    with self.assertRaisesRegex(ValueError, 'Palabras no acreditadas|population vacía'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_words_without_any_source_are_rejected (__main__.IdentificationTests.test_words_without_any_source_are_rejected) (statement='Casos sin respuesta de Cobalto.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_poblacion_catalogo.py", line 141, in test_words_without_any_source_are_rejected
+    with self.assertRaisesRegex(ValueError, 'Palabras no acreditadas|population vacía'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_words_without_any_source_are_rejected (__main__.IdentificationTests.test_words_without_any_source_are_rejected) (statement='De los.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_poblacion_catalogo.py", line 141, in test_words_without_any_source_are_rejected
+    with self.assertRaisesRegex(ValueError, 'Palabras no acreditadas|population vacía'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_catalog_text_cannot_accredit_a_condition (__main__.RestrictionTests.test_catalog_text_cannot_accredit_a_condition)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_poblacion_catalogo.py", line 156, in test_catalog_text_cannot_accredit_a_condition
+    with self.assertRaisesRegex(ValueError, 'no está respaldada por el texto literal'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_negated_value_cannot_become_a_positive_condition (__main__.RestrictionTests.test_negated_value_cannot_become_a_positive_condition)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_poblacion_catalogo.py", line 166, in test_negated_value_cannot_become_a_positive_condition
+    with self.assertRaisesRegex(ValueError, 'el usuario niega el valor citado'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_identification_only_has_no_applied_criteria (__main__.ExplanationTests.test_identification_only_has_no_applied_criteria)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_poblacion_catalogo.py", line 256, in test_identification_only_has_no_applied_criteria
+    self.assertTrue(explanation.endswith('Criterios aplicados: ninguno además de la entidad.'))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_restrictions_listed_apart_from_identification (__main__.ExplanationTests.test_restrictions_listed_apart_from_identification)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_poblacion_catalogo.py", line 249, in test_restrictions_listed_apart_from_identification
+    self.assertEqual(explanation, 'Operación count sobre public.invoices (Facturas electrónicas procesadas '
+AssertionError: 'Oper[28 chars]oices. Criterios aplicados: Facturas electróni[39 chars]TED.' != 'Oper[28 chars]oices (Facturas electrónicas procesadas por At[40 chars]TED.'
+- Operación count sobre public.invoices. Criterios aplicados: Facturas electrónicas procesadas por Atlas.; Estado REJECTED.
+?                                      ^^^^^^^^^^^^^^^^^^^^^^^                                           ^
++ Operación count sobre public.invoices (Facturas electrónicas procesadas por Atlas.). Criterios aplicados: Estado REJECTED.
+?                                      ^^                                           ^^^^^^^^^^^^^^^^^^^^^^^
+
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.028s
+
+FAILED (failures=8)

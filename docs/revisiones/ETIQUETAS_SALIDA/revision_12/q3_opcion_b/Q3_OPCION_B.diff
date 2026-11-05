@@ -1,0 +1,826 @@
+diff --git a/backend/app/services/sql_semantic_validator_service.py b/backend/app/services/sql_semantic_validator_service.py
+index 00fa9c5..940f3e5 100644
+--- a/backend/app/services/sql_semantic_validator_service.py
++++ b/backend/app/services/sql_semantic_validator_service.py
+@@ -59,18 +59,28 @@ class FormulaBehaviorCheck(BaseModel):
+ 
+ class OperationIssue(BaseModel):
+     aspect: Literal["identity_merge", "requested_entity", "output_fields", "cardinality",
+-                    "selection", "presentation", "operation", "schema", "other"] = Field(description=(
++                    "selection", "ordering", "presentation", "operation", "schema", "other"] = Field(description=(
+         "identity_merge: la partición de GROUP BY fusiona registros distintos de la entidad. "
+         "requested_entity: se agrupa otra entidad o nivel que el pedido. output_fields: faltan "
+         "o sobran campos o etiquetas pedidas. cardinality: un JOIN u otra construcción multiplica "
+-        "o pierde filas. selection: población, filtros o criterios. presentation: orden, formato "
+-        "o legibilidad de etiquetas. operation: agregación o cálculo. schema: tablas o columnas. "
+-        "other: cualquier otro defecto."
++        "o pierde filas. selection: población, filtros o criterios. ordering: ORDER BY y el orden "
++        "de las filas. presentation: formato o legibilidad de etiquetas (no el orden). "
++        "operation: agregación o cálculo. schema: tablas o columnas. other: cualquier otro defecto."
+     ))
+     entity: str | None = Field(description=(
+         "Entidad calificada (esquema.tabla) con identity_merge o requested_entity; si no, null."
+     ))
+     reason: str
++    ordering_claim: Literal["order_not_respected", "selection_order", "unrequested_order", "other"] | None = Field(
++        default=None, description=(
++            "Solo con aspect=ordering (si no, null). order_not_respected: no respeta el orden "
++            "pedido. selection_order: el orden decide qué filas quedan. unrequested_order: "
++            "impone un orden no pedido. other: otro motivo."
++        ))
++    request_quote: str | None = Field(default=None, description=(
++        "Con aspect=ordering: cita literal de current_question que pide el orden que exiges; "
++        "null si no hay ninguna."
++    ))
+ 
+ 
+ class DocumentaryApplicabilityCheck(BaseModel):
+@@ -829,6 +839,23 @@ def _missing_data_proof(facts):
+                                  "null_propagation": entry["null_propagation"]} for entry in contexts]}
+ 
+ 
++def _ordering_policy_basis(issue, facts, ordering_decision):
++    """Q3 (opción B): un issue de orden se resuelve por POLÍTICA DE
++    INTERPRETACIÓN, no por prueba, solo si el plan interpretó que no se pidió
++    orden, el ORDER BY solo presenta (hecho estructural) y el revisor no aporta
++    ninguna cita de un orden pedido. explicit, implicit_selection y
++    undetermined siguen bloqueando."""
++    ordering = (facts or {}).get("ordering_context") or {}
++    if (issue.aspect != "ordering"
++            or issue.ordering_claim not in ("order_not_respected", "unrequested_order")
++            or issue.request_quote is not None
++            or not ordering_decision or ordering_decision.get("effective") != "none_by_interpretation"
++            or ordering_decision.get("basis") != "llm_interpretation"
++            or ordering.get("presentation_only") is not True or ordering.get("row_selecting_clauses") != []):
++        return None
++    return {"plan_ordering": ordering_decision, "ordering_context": ordering}
++
++
+ def sql_fragment_matches(fragment, sql):
+     """Aceptar solo diferencias de espaciado, sin alterar los lexemas SQL."""
+     offered = _sql_evidence_tokens(fragment)
+@@ -988,7 +1015,10 @@ del esquema o restricciones adicionales sin respaldo: uno por elemento de
+ issues, con el aspect que corresponda exactamente al defecto. identity_merge
+ es solo la afirmación de que la partición de GROUP BY fusiona registros
+ distintos de la entidad; una etiqueta visible ambigua es presentation, y
+-agrupar otra entidad es requested_entity. errors debe quedar vacío.
++agrupar otra entidad es requested_entity. Un defecto del ORDER BY es ordering,
++no presentation: indica ordering_claim y, si exiges un orden pedido, su cita
++literal de current_question en request_quote (null si no la hay).
++errors debe quedar vacío.
+ issues, como errors contiene exclusivamente incumplimientos: no incluyas comprobaciones
+ correctas, observaciones informativas ni frases como 'esto es correcto'.
+ El backend refuta con pruebas deterministas algunas afirmaciones (identity_merge
+@@ -1023,6 +1053,7 @@ def validate_sql_semantics(
+     sql,
+     dependency_context,
+     documentary_predicate_reviews=None,
++    ordering_decision=None,
+ ):
+     marker = "CRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:"
+     scope = {}
+@@ -1245,11 +1276,13 @@ def validate_sql_semantics(
+         domain=domain,
+         dependency_context=dependency_context,
+         documentary_predicate_reviews=documentary_predicate_reviews,
++        ordering_decision=ordering_decision,
+     )
+ 
+ @measure_stage("sql.operation_review")
+ def validate_sql_operation(generator, current_question, scope, schema, sql, checks, domain,
+-                           dependency_context=None, documentary_predicate_reviews=None):
++                           dependency_context=None, documentary_predicate_reviews=None,
++                           ordering_decision=None):
+     criteria = scope.get("criteria", {})
+     required_documentary = {key for key, criterion in criteria.items()
+                             if key != "output" and criterion.get("origin") == "documentation"}
+@@ -1443,9 +1476,14 @@ def validate_sql_operation(generator, current_question, scope, schema, sql, chec
+     issue_errors = []
+     for issue in operation.issues:
+         proof = _identity_proof(facts, issue.entity) if issue.aspect == "identity_merge" else None
++        policy = _ordering_policy_basis(issue, facts, ordering_decision) if issue.aspect == "ordering" else None
+         if proof:
+             resolved.append({"source": "issues", "aspect": "identity_merge", "entity": issue.entity,
+-                             "claim": issue.reason, "proof": proof})
++                             "claim": issue.reason, "resolution": "proof", "proof": proof})
++        elif policy:
++            resolved.append({"source": "issues", "aspect": "ordering", "ordering_claim": issue.ordering_claim,
++                             "claim": issue.reason, "resolution": "interpretation_policy",
++                             "not_a_proof": "no demuestra que el usuario no pidiera orden", "basis": policy})
+         else:
+             issue_errors.append(f"[{issue.aspect}{' ' + issue.entity if issue.entity else ''}] {issue.reason}")
+     required_documentary = {key for key, criterion in criteria.items()
+@@ -1487,7 +1525,7 @@ def validate_sql_operation(generator, current_question, scope, schema, sql, chec
+                      if branches_verified and len(required_documentary) == 1 else None)
+             if proof:
+                 resolved.append({"source": "formula_checks", "aspect": "missing_data", "criterion": item.key,
+-                                 "claim": missing_rejection.reason, "proof": proof,
++                                 "claim": missing_rejection.reason, "resolution": "proof", "proof": proof,
+                                  "not_proven": "inconsistent_data"})
+             else:
+                 identity_errors.append(f"Comportamiento documental rechazado para {item.key}/missing_data: "
+@@ -1530,7 +1568,8 @@ def validate_sql_operation(generator, current_question, scope, schema, sql, chec
+             proof = _identity_proof(facts, check.entity)
+             if proof:
+                 resolved.append({"source": "entity_grouping_checks", "aspect": "identity_merge",
+-                                 "entity": check.entity, "claim": check.reason, "proof": proof})
++                                 "entity": check.entity, "claim": check.reason, "resolution": "proof",
++                                 "proof": proof})
+                 continue
+             identity_errors.append(
+                 f"Agrupación sin identidad preservada para {check.entity}: {check.reason}"
+@@ -1551,12 +1590,16 @@ def validate_sql_operation(generator, current_question, scope, schema, sql, chec
+         operation.model_dump_json(),
+     )
+     for item in resolved:
+-        print("[SQL OPERATION CONTRADICTION RESOLVED]", json.dumps(item, ensure_ascii=False))
++        # Una resolución por política de interpretación no es una prueba: se
++        # registra con otro prefijo para no confundirlas.
++        print("[SQL OPERATION CONTRADICTION RESOLVED]" if item["resolution"] == "proof"
++              else "[SQL OPERATION RESOLVED BY INTERPRETATION POLICY]", json.dumps(item, ensure_ascii=False))
+ 
+     # valid=false solo deja de bloquear si todos sus defectos declarados
+     # quedaron refutados por una prueba; sin defectos refutados, bloquea.
+     if not operation.errors and not operation.valid and resolved:
+-        print("[SQL OPERATION REVIEW] Rechazo del revisor refutado en todos sus defectos declarados.")
++        print("[SQL OPERATION REVIEW] Rechazo del revisor resuelto en todos sus defectos declarados "
++              "(pruebas o política de interpretación).")
+     if operation.errors or (not operation.valid and not resolved):
+         raise ValueError(
+             "Operación SQL rechazada: "
+diff --git a/backend/app/services/text_to_sql_service.py b/backend/app/services/text_to_sql_service.py
+index 06b6d25..decd4cc 100644
+--- a/backend/app/services/text_to_sql_service.py
++++ b/backend/app/services/text_to_sql_service.py
+@@ -477,6 +477,25 @@ class RequestedOutputField(BaseModel):
+     )
+ 
+ 
++class OrderingEvidence(BaseModel):
++    source: Literal["current_question", "previous_request_output"]
++    quote: str = Field(description="Cita literal de su fuente.")
++
++
++class OrderingRequest(BaseModel):
++    kind: Literal["explicit", "implicit_selection", "none_by_interpretation", "undetermined"] = Field(
++        description=(
++            "explicit: el usuario pide un orden de presentación. implicit_selection: el orden "
++            "es necesario para elegir registros (las últimas cinco, el más reciente, los tres "
++            "mayores). none_by_interpretation: según tu interpretación no se pidió orden. "
++            "undetermined: no puedes decidirlo."
++        ))
++    evidence: list[OrderingEvidence] = Field(description=(
++        "Citas que fundamentan explicit o implicit_selection; [] en los demás casos."
++    ))
++    rationale: str
++
++
+ class RequestedOutputPlan(BaseModel):
+     count_target: Literal["none", "rows", "non_null_values", "distinct_values", "other"] = Field(
+         default="none", description=(
+@@ -498,6 +517,9 @@ class RequestedOutputPlan(BaseModel):
+         "de listado u orden ASC o DESC."
+     ))
+     explanation: str
++    ordering: OrderingRequest | None = Field(default=None, description=(
++        "Solicitud de orden de la petición actual. null equivale a undetermined."
++    ))
+ 
+ 
+ SYSTEM_PROMPT += """
+@@ -590,6 +612,16 @@ del único valor aplicable. No confundas una dependencia documental planificada
+ con una regla ya acreditada. No añadas restricciones para evitar la dependencia.
+ """
+ 
++OUTPUT_PLAN_PROMPT += """
++ordering declara si la petición actual pide orden: explicit si pide un orden
++de presentación (cita literal en evidence); implicit_selection si el orden
++decide qué registros se eligen ('las últimas cinco', 'el más reciente');
++none_by_interpretation si, según tu interpretación, no se pide ningún orden
++(evidence=[]); undetermined si no puedes decidirlo, por ejemplo cuando la
++petición puede heredar un orden anterior. Agrupar ('por cada agente') no es
++ordenar. No declares un orden que el usuario no pidió.
++"""
++
+ 
+ @measure_stage("sql.output_plan")
+ def plan_requested_output(client, model, payload, schema):
+@@ -646,6 +678,16 @@ def plan_requested_output(client, model, payload, schema):
+     return plan
+ 
+ 
++def ordering_decision_for(plan, payload):
++    """Decisión determinista sobre la solicitud de orden, con el contexto que
++    el orquestador registró para este paso (None fuera de una petición)."""
++    from backend.app.services.ordering_request_service import current_ordering_context, ordering_decision
++    decision = ordering_decision(getattr(plan, "ordering", None), payload.get("current_question"),
++                                 current_ordering_context())
++    print("[SQL ORDERING DECISION]", json.dumps(decision, ensure_ascii=False))
++    return decision
++
++
+ def initial_generation_format(payload, schema, output_plan=None):
+     """Restringir la proyección simple a columnas físicas de la entidad base.
+ 
+@@ -911,6 +953,7 @@ class TextToSQLService:
+         generation_format = SQLGenerationResult
+         requires_full_sql = False
+         predicate_reviews = []
++        ordering = None
+         if payload.get("analysis_scope"):
+             schema = get_domain_schema(domain)
+             initial_generation_format(payload, schema)
+@@ -922,6 +965,7 @@ class TextToSQLService:
+                     explanation="; ".join(item["reason"] for item in unavailable))
+             requires_full_sql = any(item["mode"] == "row_dependent" for item in predicate_reviews)
+             output_plan = plan_requested_output(self.client, self.model, payload, schema)
++            ordering = ordering_decision_for(output_plan, payload)
+             if output_plan is not None:
+                 if any(not field.resolved for field in output_plan.fields):
+                     return SQLGenerationResult(
+@@ -954,6 +998,7 @@ class TextToSQLService:
+         if result is not None:
+             object.__setattr__(result, "_requires_full_sql", requires_full_sql)
+             object.__setattr__(result, "_documentary_predicate_reviews", predicate_reviews)
++            object.__setattr__(result, "_ordering_decision", ordering)
+         return result
+ 
+     @measure_stage("sql.repair")
+diff --git a/backend/app/services/sql_service.py b/backend/app/services/sql_service.py
+index 5353be8..a8afed1 100644
+--- a/backend/app/services/sql_service.py
++++ b/backend/app/services/sql_service.py
+@@ -132,6 +132,7 @@ class SQLService:
+                 checks=compiled["checks"], domain=domain,
+                 dependency_context=dependency_context,
+                 documentary_predicate_reviews=getattr(generation, "_documentary_predicate_reviews", []),
++                ordering_decision=getattr(generation, "_ordering_decision", None),
+             )
+         else:
+             if not generation.sql.strip():
+@@ -147,6 +148,7 @@ class SQLService:
+                     question=question, domain=domain, sql=generation.sql,
+                     dependency_context=dependency_context,
+                     documentary_predicate_reviews=getattr(generation, "_documentary_predicate_reviews", []),
++                    ordering_decision=getattr(generation, "_ordering_decision", None),
+                 )
+             except ValueError as exc:
+                 validation_errors.append(f"Validación semántica: {exc}")
+@@ -271,6 +273,12 @@ class SQLService:
+                     "Debe conservar las condiciones documentales en SQL completo."
+                 )
+ 
++            # La reparación no vuelve a planificar la salida: conserva la
++            # decisión sobre el orden de la generación original.
++            if repaired_generation is not None:
++                object.__setattr__(repaired_generation, "_ordering_decision",
++                                   getattr(generation, "_ordering_decision", None))
++
+             # Una reparación estructurada debe conservar cada comparación
+             # solicitada con su operando; retirarlo no corrige la consulta.
+             # Diagnóstico del candidato reparado antes de cualquier rechazo,
+diff --git a/backend/app/services/orchestrator_service.py b/backend/app/services/orchestrator_service.py
+index b4f39cf..c84a479 100644
+--- a/backend/app/services/orchestrator_service.py
++++ b/backend/app/services/orchestrator_service.py
+@@ -5,6 +5,12 @@ from backend.app.services.planner_service import (
+     PlannerService,
+ )
+ 
++from backend.app.services.ordering_request_service import (
++    ordering_context_scope,
++    remember_step_context,
++    step_context_from_state,
++    step_ordering_context,
++)
+ from backend.app.services.rag import (
+     RAGService,
+ )
+@@ -138,6 +144,7 @@ class OrchestratorService:
+ 
+     @measure_stage("request.total")
+     @schema_snapshot_scope
++    @ordering_context_scope
+     def ask(
+         self,
+         question: str,
+@@ -783,6 +790,8 @@ class OrchestratorService:
+ 
+                 step.analysis_scope_id = scope_id
+                 step.query = local_step.query
++                # Contexto de salida para la decisión sobre el orden (Q3).
++                remember_step_context(step.step_id, step_context_from_state(candidate, previous, scope_id))
+ 
+                 used_ids.add(scope_id)
+                 prepared.append(candidate)
+@@ -1383,6 +1392,7 @@ class OrchestratorService:
+         }
+ 
+     @schema_snapshot_scope
++    @ordering_context_scope
+     def resume_confirmed_query(
+         self,
+         confirmation: dict,
+@@ -1932,11 +1942,12 @@ class OrchestratorService:
+             step.query,
+         )
+                 
+-        result = self.sql_service.ask(
+-            question=step.query,
+-            domain=step.domain,
+-            dependency_context=dependency_context,
+-        )
++        with step_ordering_context(step.step_id):
++            result = self.sql_service.ask(
++                question=step.query,
++                domain=step.domain,
++                dependency_context=dependency_context,
++            )
+ 
+         logger.warning(
+             "[SQL DIAGNOSTICO] %s",
+diff --git a/verificar_aclaraciones.py b/verificar_aclaraciones.py
+index 2145f10..be86190 100644
+--- a/verificar_aclaraciones.py
++++ b/verificar_aclaraciones.py
+@@ -26,6 +26,9 @@ from backend.app.services.conversation_clarification_service import (
+ )
+ from backend.app.services.execution_scope_service import append_scope, scope_descriptions
+ from backend.app.services.conversation_scope_review_service import ScopeReview, review_scope, needs_scope_review
++from backend.app.services.ordering_request_service import (
++    ordering_context_scope, remember_step_context, step_context_from_state, step_ordering_context,
++)
+ 
+ 
+ def load_code(filename, names, extra=None):
+@@ -46,6 +49,9 @@ def load_code(filename, names, extra=None):
+                clarification_result=clarification_result, last_analysis=last_analysis, ScopeClarificationRequired=ScopeClarificationRequired, resolve_clarification_reply=resolve_clarification_reply,
+                review_scope=review_scope, logger=logging.getLogger('test'), measure_stage=lambda name: lambda f: f,
+                schema_snapshot_scope=lambda f:f, append_scope=append_scope,
++               # Contexto de orden (Q3): funciones reales, sin efectos externos.
++               ordering_context_scope=ordering_context_scope, remember_step_context=remember_step_context,
++               step_context_from_state=step_context_from_state, step_ordering_context=step_ordering_context,
+                SynthesisResult=SynthesisResult, SynthesisGeneration=SynthesisGeneration, SynthesisSource=SynthesisSource)
+     env.update(extra or {})
+     exec(compile(module, str(path), 'exec'), env)
+diff --git a/backend/app/services/ordering_request_service.py b/backend/app/services/ordering_request_service.py
+new file mode 100644
+index 0000000..801ab6e
+--- /dev/null
++++ b/backend/app/services/ordering_request_service.py
+@@ -0,0 +1,133 @@
++"""Solicitud de orden de la petición actual (Q3, revisión 12).
++
++El plan de salida (LLM) declara una de cuatro clases y su evidencia; este
++módulo decide, de forma determinista, la clase efectiva y su procedencia:
++
++- explicit / implicit_selection: solo con una cita literal de la pregunta
++  actual (USER_TEXT); si no, undetermined.
++- none_by_interpretation: SIEMPRE es una interpretación del LLM. Las
++  comprobaciones léxicas y de contexto solo pueden degradarla a
++  undetermined; superarlas no la convierte en prueba de que el usuario no
++  pidió orden.
++- undetermined.
++
++El contexto de la petición (salida de la petición anterior, salida de esta)
++lo registra el orquestador por paso SQL; sin contexto, una interpretación de
++«sin orden» se degrada a undetermined.
++"""
++from contextlib import contextmanager
++from contextvars import ContextVar
++from functools import wraps
++import re
++import unicodedata
++
++from backend.app.services.literal_quote_service import USER_TEXT, is_literal
++
++ORDERING_KINDS = ("explicit", "implicit_selection", "none_by_interpretation", "undetermined")
++
++# Lista cerrada e incompleta por naturaleza: solo degrada, nunca acredita.
++_ORDERING_TERMS = re.compile(
++    r"\b(orden\w*|ascendente\w*|descendente\w*|primer\w*|ultim\w*|mayor\w*|menor\w*|"
++    r"top|ranking\w*|reciente\w*|antigu\w*|mas|menos)\b"
++)
++
++_STEP_CONTEXTS = ContextVar("sql_ordering_step_contexts", default=None)
++_CURRENT_CONTEXT = ContextVar("sql_ordering_context", default=None)
++
++
++def ordering_context_scope(function):
++    """Cada petición empieza sin contextos de orden y los limpia al terminar."""
++    @wraps(function)
++    def wrapped(*args, **kwargs):
++        token = _STEP_CONTEXTS.set({})
++        try:
++            return function(*args, **kwargs)
++        finally:
++            _STEP_CONTEXTS.reset(token)
++    return wrapped
++
++
++def remember_step_context(step_id, context):
++    contexts = _STEP_CONTEXTS.get()
++    if contexts is not None:
++        contexts[step_id] = context
++
++
++@contextmanager
++def step_ordering_context(step_id):
++    token = _CURRENT_CONTEXT.set((_STEP_CONTEXTS.get() or {}).get(step_id))
++    try:
++        yield
++    finally:
++        _CURRENT_CONTEXT.reset(token)
++
++
++def current_ordering_context():
++    return _CURRENT_CONTEXT.get()
++
++
++def step_context_from_state(candidate, previous, scope_id):
++    """Contexto de salida de un paso: textos de la salida de esta petición y
++    si la petición anterior declaró alguna salida (orden, límite o columnas)."""
++    current = ((candidate or {}).get("request_output") or {}).get(scope_id) or {}
++    return {
++        "current_output_texts": [
++            text for item in current.values() if isinstance(item, dict)
++            for text in (item.get("evidence_quote"), item.get("statement")) if isinstance(text, str)
++        ],
++        "previous_request_output": bool((previous or {}).get("request_output")),
++    }
++
++
++def _ordering_terms(text):
++    normalized = "".join(char for char in unicodedata.normalize("NFKD", (text or "").lower())
++                         if not unicodedata.combining(char))
++    return sorted({match.group(1) for match in _ORDERING_TERMS.finditer(normalized)})
++
++
++def _field(item, name):
++    return item.get(name) if isinstance(item, dict) else getattr(item, name, None)
++
++
++def ordering_decision(declared, current_question, context):
++    """Decisión registrable: declarado, efectivo, base, evidencia verificada,
++    comprobaciones de coherencia y motivo de degradación."""
++    kind = _field(declared, "kind") if declared is not None else None
++    declared_evidence = _field(declared, "evidence") if declared is not None else None
++    evidence = [{"source": _field(item, "source"), "quote": _field(item, "quote")}
++                for item in (declared_evidence if isinstance(declared_evidence, (list, tuple)) else [])]
++    for item in evidence:
++        item["verified"] = (item["source"] == "current_question" and isinstance(item["quote"], str)
++                            and is_literal(item["quote"], current_question or "", USER_TEXT))
++    decision = {"declared": kind, "effective": "undetermined", "basis": None, "evidence": evidence,
++                "consistency_checks": None, "demoted_reason": None}
++
++    if kind not in ORDERING_KINDS:
++        decision["demoted_reason"] = "el plan de salida no declaró la solicitud de orden"
++    elif kind in ("explicit", "implicit_selection"):
++        if evidence and all(item["verified"] for item in evidence):
++            decision.update({"effective": kind, "basis": "user_literal"})
++        else:
++            # Una cita heredada no se puede verificar en este paso.
++            decision["demoted_reason"] = "evidencia no literal en la pregunta actual o no verificable"
++    elif kind == "none_by_interpretation":
++        checks = {
++            "ordering_terms_in_question": _ordering_terms(current_question),
++            "ordering_terms_in_current_output": sorted({
++                term for text in ((context or {}).get("current_output_texts") or [])
++                for term in _ordering_terms(text)}),
++            "previous_request_output": (context or {}).get("previous_request_output"),
++            "context_available": context is not None,
++        }
++        decision["consistency_checks"] = checks
++        if not checks["context_available"]:
++            decision["demoted_reason"] = "sin contexto de la petición"
++        elif checks["ordering_terms_in_question"] or checks["ordering_terms_in_current_output"]:
++            decision["demoted_reason"] = "términos de ordenación en la petición"
++        elif checks["previous_request_output"]:
++            decision["demoted_reason"] = "la petición anterior declaró una salida que podría heredarse"
++        else:
++            decision.update({"effective": "none_by_interpretation", "basis": "llm_interpretation"})
++    else:
++        decision["demoted_reason"] = "declarado indeterminado"
++    return decision
+diff --git a/verificar_orden_interpretacion.py b/verificar_orden_interpretacion.py
+new file mode 100644
+index 0000000..2b35f1d
+--- /dev/null
++++ b/verificar_orden_interpretacion.py
+@@ -0,0 +1,316 @@
++"""E6, revisión 12, Q3 (opción B): orden resuelto por política de interpretación.
++
++Un issue de ordering solo se resuelve si el plan interpretó que no se pidió
++orden (none_by_interpretation, superadas las comprobaciones que solo
++degradan), el ORDER BY solo presenta (hecho estructural) y el revisor no aporta
++una cita de orden pedido. Se registra como política de interpretación, nunca
++como prueba. explicit, implicit_selection y undetermined siguen bloqueando, y
++Q3 no resuelve campos, etiquetas, selección, cardinalidad ni otros aspectos.
++"""
++from verificar_contradicciones_operacion import *  # noqa: F401,F403
++
++import contextlib
++import io
++import json
++import unittest
++from types import SimpleNamespace
++from unittest.mock import Mock
++
++import backend.app.services.sql_semantic_validator_service as vm
++from backend.app.services import ordering_request_service as orq
++from backend.app.services.sql_service import SQLService
++from backend.app.services.text_to_sql_service import OrderingRequest, ordering_decision_for
++
++E6_QUESTION = ("Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA "
++               "por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como "
++               "«Sin asignar».")
++# Salida de esta petición registrada en 0c09a753accd (agrupación y etiqueta, sin orden).
++E6_CONTEXT = {"current_output_texts": [
++    "por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar»",
++    "Agrupar por agente asignado, incluyendo los casos sin agente como «Sin asignar»."],
++    "previous_request_output": False}
++FIVE = "Muestra las últimas cinco facturas de Atlas."
++
++
++def declared(kind, *quotes, source='current_question'):
++    return {"kind": kind, "evidence": [{"source": source, "quote": quote} for quote in quotes], "rationale": "r"}
++
++
++def decide(kind, question, context=E6_CONTEXT, *quotes, source='current_question'):
++    return orq.ordering_decision(declared(kind, *quotes, source=source), question, context)
++
++
++class OrderingDecisionTests(unittest.TestCase):
++    """Clase efectiva, procedencia y degradación (sin LLM)."""
++
++    def test_grouping_question_without_order_is_an_interpretation_not_a_proof(self):
++        decision = decide('none_by_interpretation', E6_QUESTION)
++        self.assertEqual((decision['effective'], decision['basis']), ('none_by_interpretation', 'llm_interpretation'))
++        self.assertEqual(decision['consistency_checks'], {
++            'ordering_terms_in_question': [], 'ordering_terms_in_current_output': [],
++            'previous_request_output': False, 'context_available': True})
++
++    def test_last_five(self):
++        selection = decide('implicit_selection', FIVE, E6_CONTEXT, 'las últimas cinco')
++        self.assertEqual((selection['effective'], selection['basis']), ('implicit_selection', 'user_literal'))
++        self.assertTrue(selection['evidence'][0]['verified'])
++        as_none = decide('none_by_interpretation', FIVE)
++        self.assertEqual((as_none['effective'], as_none['consistency_checks']['ordering_terms_in_question']),
++                         ('undetermined', ['ultimas']))
++        not_literal = decide('implicit_selection', FIVE, E6_CONTEXT, 'últimas 5')
++        self.assertEqual((not_literal['effective'], not_literal['evidence'][0]['verified']), ('undetermined', False))
++
++    def test_inherited_order(self):
++        follow_up = {"current_output_texts": [], "previous_request_output": True}
++        self.assertEqual(decide('none_by_interpretation', '¿Y solo los abiertos?', follow_up)['effective'],
++                         'undetermined')
++        same = decide('explicit', 'Solo los abiertos, en el mismo orden', follow_up, 'en el mismo orden')
++        self.assertEqual((same['effective'], same['basis']), ('explicit', 'user_literal'))
++        inherited = decide('explicit', '¿Y solo los abiertos?', follow_up, 'ordenados por fecha de creación',
++                           source='previous_request_output')
++        self.assertEqual(inherited['effective'], 'undetermined')
++
++    def test_presentation_change(self):
++        question = 'Muéstralos con el nombre del agente en vez del identificador'
++        without = {"current_output_texts": ['con el nombre del agente en vez del identificador'],
++                   "previous_request_output": False}
++        self.assertEqual(decide('none_by_interpretation', question, without)['effective'], 'none_by_interpretation')
++        after_output = dict(without, previous_request_output=True)
++        self.assertEqual(decide('none_by_interpretation', question, after_output)['effective'], 'undetermined')
++        ordered_output = dict(without, current_output_texts=['Ordenar por nombre del agente.'])
++        self.assertEqual(decide('none_by_interpretation', question, ordered_output)['effective'], 'undetermined')
++
++    def test_only_demotes_and_missing_declaration_or_context_is_undetermined(self):
++        self.assertEqual(decide('none_by_interpretation', '¿Cuántas órdenes de compra hay?')['effective'],
++                         'undetermined')  # falso positivo léxico: solo bloquea
++        self.assertEqual(decide('none_by_interpretation', E6_QUESTION, None)['effective'], 'undetermined')
++        self.assertEqual(orq.ordering_decision(None, E6_QUESTION, E6_CONTEXT)['effective'], 'undetermined')
++        self.assertEqual(decide('undetermined', E6_QUESTION)['effective'], 'undetermined')
++        self.assertEqual(decide('explicit', E6_QUESTION)['effective'], 'undetermined')  # explícito sin cita
++
++    def test_context_reaches_the_decision_only_inside_its_request_and_step(self):
++        plan = SimpleNamespace(ordering=OrderingRequest(kind='none_by_interpretation', evidence=[], rationale='r'))
++        payload = {'current_question': E6_QUESTION}
++        with contextlib.redirect_stdout(io.StringIO()):
++            self.assertEqual(ordering_decision_for(plan, payload)['effective'], 'undetermined')
++
++            @orq.ordering_context_scope
++            def request():
++                orq.remember_step_context('step_2', E6_CONTEXT)
++                with orq.step_ordering_context('step_2'):
++                    inside = ordering_decision_for(plan, payload)['effective']
++                with orq.step_ordering_context('otro'):
++                    other = ordering_decision_for(plan, payload)['effective']
++                return inside, other
++            self.assertEqual(request(), ('none_by_interpretation', 'undetermined'))
++            # Al terminar la petición no queda contexto.
++            with orq.step_ordering_context('step_2'):
++                self.assertEqual(ordering_decision_for(plan, payload)['effective'], 'undetermined')
++
++    def test_state_context_is_built_from_current_and_previous_output(self):
++        candidate = {"request_output": {"s": {"k": {"statement": "Agrupar por agente.", "evidence_quote": "por agente"}}}}
++        self.assertEqual(orq.step_context_from_state(candidate, {"request_output": {"x": {}}}, 's'),
++                         {"current_output_texts": ["por agente", "Agrupar por agente."],
++                          "previous_request_output": True})
++        self.assertEqual(orq.step_context_from_state({}, {}, 's'),
++                         {"current_output_texts": [], "previous_request_output": False})
++
++
++def ordering_issue(claim='unrequested_order', quote=None):
++    return {"aspect": "ordering", "entity": None, "reason": "orden por a.agent_name (simulado)",
++            "ordering_claim": claim, "request_quote": quote}
++
++
++def bare_review(*issues):
++    return {"valid": False, "errors": [], "issues": list(issues), "grouping_kind": "none",
++            "entity_grouping_checks": [], "documentary_applicability_checks": []}
++
++
++def review_with_ordering(review, decision, sql=REPAIRED, question=E6_QUESTION):
++    reviewer = SimpleNamespace(model='mock', client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(
++        side_effect=lambda **kwargs: SimpleNamespace(output_parsed=kwargs['text_format'].model_validate(review))))))
++    log = io.StringIO()
++    error = None
++    with contextlib.redirect_stdout(log):
++        try:
++            vm.validate_sql_operation(reviewer, question, USER_SCOPE, SCHEMA, sql, [], 'cobalto',
++                                      dependency_context=DEPENDENCY, ordering_decision=decision)
++        except ValueError as exc:
++            error = str(exc)
++    lines = log.getvalue().splitlines()
++    policy = [json.loads(line.split('] ', 1)[1]) for line in lines
++              if line.startswith('[SQL OPERATION RESOLVED BY INTERPRETATION POLICY]')]
++    proofs = [json.loads(line.split('] ', 1)[1]) for line in lines
++              if line.startswith('[SQL OPERATION CONTRADICTION RESOLVED]')]
++    return error, policy, proofs
++
++
++NONE = decide('none_by_interpretation', E6_QUESTION)
++
++
++class OrderingPolicyResolutionTests(unittest.TestCase):
++    """Se resuelve solo con las tres condiciones, y se rotula como política."""
++
++    def test_resolved_and_recorded_as_interpretation_policy(self):
++        for claim in ('unrequested_order', 'order_not_respected'):
++            with self.subTest(claim=claim):
++                error, policy, proofs = review_with_ordering(bare_review(ordering_issue(claim)), NONE)
++                self.assertIsNone(error)
++                self.assertEqual(proofs, [])
++                [item] = policy
++                self.assertEqual((item['aspect'], item['resolution']), ('ordering', 'interpretation_policy'))
++                self.assertIn('no demuestra', item['not_a_proof'])
++                self.assertEqual(item['basis']['plan_ordering']['basis'], 'llm_interpretation')
++                self.assertIs(item['basis']['ordering_context']['presentation_only'], True)
++
++    def test_typed_real_run_shape(self):
++        # identidad (prueba) + orden (política) + etiqueta «Sin asignar» (presentation):
++        # la etiqueta sigue bloqueando.
++        review = bare_review(identity_issue(), ordering_issue(),
++                             {"aspect": "presentation", "entity": None, "reason": "etiqueta ambigua"})
++        error, policy, proofs = review_with_ordering(review, NONE)
++        self.assertIn('[presentation] etiqueta ambigua', error)
++        self.assertNotIn('orden por a.agent_name', error)
++        self.assertEqual(([item['aspect'] for item in policy], [item['aspect'] for item in proofs]),
++                         (['ordering'], ['identity_merge']))
++
++
++class OrderingPolicyBlockingTests(unittest.TestCase):
++    """Todo lo demás sigue bloqueando."""
++
++    def assert_blocks(self, review, decision, sql=REPAIRED, question=E6_QUESTION):
++        error, policy, _ = review_with_ordering(review, decision, sql, question)
++        self.assertIsNotNone(error)
++        self.assertEqual(policy, [])
++        return error
++
++    def test_explicit_implicit_selection_undetermined_and_missing_decision_block(self):
++        five_sql = REPAIRED.replace('ORDER BY a.agent_name ASC NULLS FIRST;', 'ORDER BY a.agent_name ASC;')
++        for name, decision in {
++            'explicit': decide('explicit', E6_QUESTION, E6_CONTEXT, 'por cada agente asignado'),
++            'implicit_selection': decide('implicit_selection', FIVE, E6_CONTEXT, 'las últimas cinco'),
++            'undetermined': decide('undetermined', E6_QUESTION),
++            'degradado_por_salida_previa': decide('none_by_interpretation', E6_QUESTION,
++                                                  dict(E6_CONTEXT, previous_request_output=True)),
++            'sin_decision': None,
++        }.items():
++            with self.subTest(name):
++                self.assertIn('[ordering]', self.assert_blocks(bare_review(ordering_issue()), decision, five_sql))
++
++    def test_reviewer_quote_or_other_claims_block(self):
++        cases = {
++            'cita_literal': ordering_issue(quote='por cada agente asignado'),
++            'cita_no_literal': ordering_issue(quote='ordenados por agente'),
++            'selection_order': ordering_issue('selection_order'),
++            'other': ordering_issue('other'),
++            'sin_claim': ordering_issue(None),
++        }
++        for name, issue in cases.items():
++            with self.subTest(name):
++                self.assert_blocks(bare_review(issue), NONE)
++
++    def test_row_selecting_or_missing_order_by_block(self):
++        limited = REPAIRED.replace('ORDER BY a.agent_name ASC NULLS FIRST;', 'ORDER BY a.agent_name ASC NULLS FIRST LIMIT 10;')
++        unordered = REPAIRED.replace('\nORDER BY a.agent_name ASC NULLS FIRST;', ';')
++        for name, sql in {'limit': limited, 'sin_order_by': unordered}.items():
++            with self.subTest(name):
++                self.assert_blocks(bare_review(ordering_issue()), NONE, sql)
++
++    def test_q3_never_resolves_other_aspects(self):
++        for aspect in ('presentation', 'output_fields', 'selection', 'cardinality', 'operation',
++                       'schema', 'requested_entity', 'other'):
++            with self.subTest(aspect):
++                issue = {"aspect": aspect, "entity": 'support.agents' if aspect == 'requested_entity' else None,
++                         "reason": "orden y etiquetas (simulado)", "ordering_claim": "unrequested_order",
++                         "request_quote": None}
++                self.assertIn(f'[{aspect}', self.assert_blocks(bare_review(issue), NONE))
++
++    def test_valid_false_without_issues_still_blocks(self):
++        self.assertIn('Operación no validada', self.assert_blocks(bare_review(), NONE))
++
++
++class OrderingPlumbingTests(unittest.TestCase):
++    """La decisión llega a la revisión de operación, también tras la reparación."""
++
++    def test_repaired_generation_keeps_the_original_decision(self):
++        decision = {"effective": "none_by_interpretation", "basis": "llm_interpretation"}
++        original = SimpleNamespace(answerable=True, sql='SELECT 1', structured_query=None, tables_used=[],
++                                   explanation='e')
++        object.__setattr__(original, '_ordering_decision', decision)
++        repaired = SimpleNamespace(answerable=True, sql='SELECT 2', structured_query=None, tables_used=[],
++                                   explanation='e')
++        service = SQLService.__new__(SQLService)
++        service.text_to_sql = SimpleNamespace(generate=Mock(return_value=original), repair=Mock(return_value=repaired))
++        seen = []
++
++        def execute(generation, **kwargs):
++            seen.append(getattr(generation, '_ordering_decision', None))
++            if len(seen) == 1:
++                raise ValueError('rechazo simulado')
++            return {'tables_used': [], 'columns': [], 'rows': [], 'row_count': 0, 'returned_row_count': 0,
++                    'total_row_count': 0, 'truncated': False}
++        service._execute_checked = execute
++        with contextlib.redirect_stdout(io.StringIO()):
++            service.ask('pregunta', 'cobalto')
++        self.assertEqual(seen, [decision, decision])
++
++    def test_full_sql_path_forwards_the_decision(self):
++        captured = {}
++        original = vm.validate_sql_operation
++
++        def spy(*args, **kwargs):
++            captured.update(kwargs)
++        vm.validate_sql_operation = spy
++        self.addCleanup(setattr, vm, 'validate_sql_operation', original)
++        lines = refs(REPAIRED, 12, 13, "FROM support.cases c\n  WHERE c.priority = 'HIGH'")
++        criteria_review = {"checks": [{"key": key, "covered": True, "reason": "r", "sql_lines": lines}
++                                      for key in ("population", "priority")]}
++        reviewer = SimpleNamespace(model='mock', client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(
++            side_effect=lambda **kwargs: SimpleNamespace(
++                output_parsed=kwargs['text_format'].model_validate(criteria_review))))))
++        question = E6_QUESTION + "\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nx\n" + json.dumps(USER_SCOPE)
++        original_context = vm.build_sql_context
++        vm.build_sql_context = lambda domain: 'texto'
++        self.addCleanup(setattr, vm, 'build_sql_context', original_context)
++        original_schema = vm.get_domain_schema
++        vm.get_domain_schema = lambda domain: SCHEMA
++        self.addCleanup(setattr, vm, 'get_domain_schema', original_schema)
++        with contextlib.redirect_stdout(io.StringIO()):
++            vm.validate_sql_semantics(reviewer, question, 'cobalto', REPAIRED, DEPENDENCY, ordering_decision=NONE)
++        self.assertIs(captured['ordering_decision'], NONE)
++
++    def test_orchestrator_runs_sql_inside_its_step_context(self):
++        from verificar_aclaraciones import O
++        service = O['OrchestratorService'].__new__(O['OrchestratorService'])
++        seen = []
++        service.sql_service = SimpleNamespace(ask=Mock(side_effect=lambda **kwargs: seen.append(
++            orq.current_ordering_context()) or {'rows': []}))
++        step = SimpleNamespace(step_id='step_2', domain='cobalto', query='q')
++
++        @orq.ordering_context_scope
++        def request():
++            orq.remember_step_context('step_2', E6_CONTEXT)
++            service._execute_sql(step, None)
++        request()
++        self.assertEqual(seen, [E6_CONTEXT])
++        source = Path('backend/app/services/orchestrator_service.py').read_text(encoding='utf-8')
++        self.assertEqual(source.count('@ordering_context_scope'), 2)
++        self.assertIn('remember_step_context(step.step_id, step_context_from_state(candidate, previous, scope_id))',
++                      source)
++
++
++class OrderingContractTests(unittest.TestCase):
++    def test_schemas_and_prompts(self):
++        from backend.app.services.text_to_sql_service import OUTPUT_PLAN_PROMPT, RequestedOutputPlan
++        plan_schema = json.dumps(RequestedOutputPlan.model_json_schema())
++        for value in ('none_by_interpretation', 'implicit_selection', 'previous_request_output'):
++            self.assertIn(value, plan_schema)
++        self.assertIn("Agrupar ('por cada agente') no es\nordenar", OUTPUT_PLAN_PROMPT)
++        issue_schema = json.dumps(vm.SQLOperationReview.model_json_schema())
++        for value in ('"ordering"', 'unrequested_order', 'request_quote'):
++            self.assertIn(value, issue_schema)
++        self.assertIn('Un defecto del ORDER BY es ordering,\nno presentation', vm.OPERATION_REVIEW_PROMPT)
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=2)

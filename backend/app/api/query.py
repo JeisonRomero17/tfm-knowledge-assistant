@@ -70,6 +70,22 @@ def query(
     except InvalidClarificationReply as exc:
         raise HTTPException(status_code=409, detail=str(exc))
     except Exception as exc:
+        # Fallo esperado de una fuente externa que no quedó acotado a un
+        # paso: respuesta controlada con su causa, no un 500 genérico.
+        from backend.app.services.project_catalog_service import (
+            classify_source_error, source_failure,
+        )
+        source_error = classify_source_error(exc)
+        if source_error is not None:
+            failure = source_failure(source_error)
+            logger.warning("[API] Fuente no consultable: type=%s service=%s",
+                           failure["type"], failure["service"])
+            return QueryResponse.model_validate({
+                "question": payload.question.strip(), "status": "failed",
+                "answer": None, "sources": [], "evidence_sufficient": None,
+                "error": {**failure, "details": [failure]},
+                "conversation_id": conversation_id,
+            })
         from backend.app.services.openai_error_service import classify_openai_error
         provider_error = classify_openai_error(exc)
         if provider_error is not None:

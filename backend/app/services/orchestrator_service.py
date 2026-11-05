@@ -5,6 +5,12 @@ from backend.app.services.planner_service import (
     PlannerService,
 )
 
+from backend.app.services.ordering_request_service import (
+    ordering_context_scope,
+    remember_step_context,
+    step_context_from_state,
+    step_ordering_context,
+)
 from backend.app.services.rag import (
     RAGService,
 )
@@ -98,37 +104,21 @@ def public_failed_query(step_result, plan, question):
 
 
 def normalize_user_fragment(value, question):
-    fragment = (value or "").strip()
+    """Tramo exacto de la pregunta citado por el Planner.
 
-    # Conservar el texto si ya coincide literalmente.
-    if fragment and fragment in question:
-        return fragment
+    Política USER_TEXT: se toleran espacios, mayúsculas (si el tramo es
+    único), comillas envolventes y ¿…? añadidos al separar una subpregunta;
+    se devuelve el texto original, sin palabras, filtros, acentos ni
+    paráfrasis nuevos.
+    """
+    from backend.app.services.literal_quote_service import USER_TEXT, find_literal
 
-    # Admitir interrogación envolvente añadida por el modelo.
-    candidate = (
-        fragment
-        .removeprefix("¿")
-        .removesuffix("?")
-        .strip()
-    )
-
-    # El contenido interior debe seguir siendo literal.
-    if candidate and candidate in question:
-        return candidate
-
-    # El Planner puede capitalizar una subpregunta al separarla. Se admite
-    # solo esa diferencia y se restaura el tramo exacto de la pregunta original:
-    # no se introducen palabras, filtros, cambios de acentos ni paráfrasis.
-    if candidate:
-        import re
-        matches = list(re.finditer(re.escape(candidate), question, re.IGNORECASE))
-        original_spans = {match.group(0) for match in matches}
-        if len(original_spans) == 1:
-            return matches[0].group(0)
-
-    raise ValueError(
-        "Falta un fragmento literal de la solicitud SQL."
-    )
+    fragment = find_literal(value, question, USER_TEXT)
+    if fragment is None:
+        raise ValueError(
+            "Falta un fragmento literal de la solicitud SQL."
+        )
+    return fragment
 
 from backend.app.services.conversation_clarification_service import (
     clarification_result, latest_pending, last_analysis, ScopeClarificationRequired,
@@ -154,6 +144,7 @@ class OrchestratorService:
 
     @measure_stage("request.total")
     @schema_snapshot_scope
+    @ordering_context_scope
     def ask(
         self,
         question: str,
@@ -201,11 +192,40 @@ class OrchestratorService:
             self._remember_turn(conversation_id, immediate_result)
             return immediate_result
 
-        plan, monday_metadata = self.planner.plan_with_metadata(
-            question,
-            catalog=catalog,
-            conversation_context=conversation_context,
-        )
+        # Estado de disponibilidad propio de esta solicitud: nunca se guarda
+        # en atributos compartidos del servicio.
+        metadata_errors = {}
+
+        from backend.app.services.planner_service import MondayMetadataUnavailable
+        try:
+            plan, monday_metadata = self.planner.plan_with_metadata(
+                question,
+                catalog=catalog,
+                conversation_context=conversation_context,
+                metadata_errors=metadata_errors,
+            )
+        except MondayMetadataUnavailable as exc:
+            from backend.app.services.project_catalog_service import source_failure
+            failures = [source_failure(item) for item in exc.failures.values()]
+            result = {
+                "question": original_user_question,
+                "status": "failed", "answer": None,
+                "sources": [], "evidence_sufficient": None,
+                "plan": None, "steps": {},
+                "error": {
+                    "type": failures[0]["type"],
+                    "message": (
+                        "No se pudo planificar la consulta porque falta "
+                        "información de una fuente no disponible."
+                    ),
+                    "retryable": all(item["retryable"] for item in failures),
+                    "details": failures,
+                },
+                "analysis_state": last_analysis(conversation_context),
+                "pending_clarification": None,
+            }
+            self._remember_turn(conversation_id, result)
+            return result
 
         logger.warning(
             "[ORCH] Planner terminó en %.2fs. Status=%s",
@@ -309,6 +329,7 @@ class OrchestratorService:
         try:
             analysis_state = self._prepare_sql_steps(
                 question, plan, conversation_context, catalog,
+                original_question=(original_question if latest_pending(conversation_context) else None),
             )
         except ScopeClarificationRequired as exc:
             clarification_plan = plan.model_copy(update={
@@ -366,6 +387,8 @@ class OrchestratorService:
             self._remember_turn(conversation_id, result)
             return result
 
+        blocked_steps = self._blocked_steps(plan, validation, metadata_errors)
+
         # ====================================================
         # Detectar filtros Monday que requieren confirmación.
         # Esta revisión ocurre ANTES de ejecutar herramientas.
@@ -377,6 +400,10 @@ class OrchestratorService:
         for step in plan.steps:
 
             if step.tool != "monday_search" or not step.filters:
+                continue
+
+            # Un paso que necesita una fuente no consultable no se prepara.
+            if step.step_id in blocked_steps:
                 continue
 
             project = catalog.get(step.domain)
@@ -402,13 +429,28 @@ class OrchestratorService:
                     "al tablero del catálogo."
                 )
 
-            context = (
-                MondaySemanticContextService()
-                .get_project_context(
-                    project=step.domain,
-                    technical_metadata=technical_metadata,
+            try:
+                context = (
+                    MondaySemanticContextService()
+                    .get_project_context(
+                        project=step.domain,
+                        technical_metadata=technical_metadata,
+                    )
                 )
-            )
+            except Exception as exc:
+                from backend.app.services.project_catalog_service import (
+                    classify_source_error, source_failure,
+                )
+                failure = classify_source_error(exc)
+                # Solo un fallo esperado de la fuente bloquea el paso.
+                if failure is None:
+                    raise
+                blocked_steps[step.step_id] = source_failure(failure)
+                logger.warning(
+                    "[ORCH] Step=%s bloqueado al preparar Monday: %s",
+                    step.step_id, failure["status"],
+                )
+                continue
             monday_contexts[(step.domain, str(board_id))] = context
             # Verificar que el tablero coincida con el catálogo.
             if str(context["board_id"]) != str(board_id):
@@ -432,11 +474,28 @@ class OrchestratorService:
                         "para crear una confirmación."
                     )
 
-                payload = build_monday_pending_payload(
-                    original_plan=plan.model_dump(),
-                    filter_result=resolution,
-                    context=context,
-                )["query_plan"]
+                # Un filtro que no puede prepararse para confirmación es un
+                # fallo controlado de ese paso, no un error del servidor. Los
+                # fallos externos no se capturan aquí.
+                from backend.app.services.monday_pending_payload_service import (
+                    MondayFilterPreparationError,
+                )
+                try:
+                    payload = build_monday_pending_payload(
+                        original_plan=plan.model_dump(),
+                        filter_result=resolution,
+                        context=context,
+                    )["query_plan"]
+                except MondayFilterPreparationError as exc:
+                    logger.warning(
+                        "[MONDAY] Step=%s no preparado para confirmación: %s",
+                        step.step_id, exc,
+                    )
+                    step.preparation_error = (
+                        "No se pudo preparar la confirmación de los filtros "
+                        f"de Monday: {exc}"
+                    )
+                    continue
 
                 confirmation_steps.append({
                     "step_id": step.step_id,
@@ -500,6 +559,7 @@ class OrchestratorService:
             validation=validation,
             monday_contexts=monday_contexts,
             start_time=start_time,
+            blocked_steps=blocked_steps,
         )
 
         result["analysis_state"] = analysis_state
@@ -513,6 +573,37 @@ class OrchestratorService:
         )
 
         return result
+
+    @staticmethod
+    def _blocked_steps(plan, validation, metadata_errors=None):
+        """
+        Pasos que necesitan una fuente no consultable en esta solicitud,
+        con su error público. Combina el veredicto del validador y la
+        metadata Monday que no pudo recuperarse.
+        """
+        from backend.app.services.project_catalog_service import source_failure
+
+        blocked = {
+            issue["step_id"]: issue["error"]
+            for issue in validation.get("blocked") or []
+        }
+
+        for step in plan.steps:
+            failure = (metadata_errors or {}).get(step.domain)
+            if (
+                step.tool == "monday_search"
+                and failure is not None
+                and step.step_id not in blocked
+            ):
+                blocked[step.step_id] = source_failure(failure)
+
+        for step_id, error in blocked.items():
+            logger.warning(
+                "[ORCH] Step=%s bloqueado: type=%s service=%s",
+                step_id, error["type"], error.get("service"),
+            )
+
+        return blocked
 
     @staticmethod
     def _normalize_plan_identity(plan):
@@ -559,6 +650,7 @@ class OrchestratorService:
         plan,
         context,
         catalog,
+        original_question=None,
     ):
         turns = context.get("turns", [])
         previous = (
@@ -577,10 +669,21 @@ class OrchestratorService:
                 continue
 
             try:
-                fragment = normalize_user_fragment(
-                    step.user_fragment,
-                    question,
-                )
+                # Tras una aclaración, la pregunta resuelta no reemplaza la
+                # procedencia de una cita escrita en el mensaje actual.
+                sources = [("resolved_question", question)]
+                if original_question is not None and latest_pending(context):
+                    sources.insert(0, ("original_question", original_question))
+                fragment = None
+                for source_name, literal_source in sources:
+                    try:
+                        fragment = normalize_user_fragment(step.user_fragment, literal_source)
+                        break
+                    except ValueError:
+                        continue
+                if fragment is None:
+                    raise ValueError("Falta un fragmento literal de la solicitud SQL.")
+                logger.warning("[CONTEXT] Fragmento SQL validado: step=%s source=%s", step.step_id, source_name)
 
                 step.user_fragment = fragment
 
@@ -687,6 +790,8 @@ class OrchestratorService:
 
                 step.analysis_scope_id = scope_id
                 step.query = local_step.query
+                # Contexto de salida para la decisión sobre el orden (Q3).
+                remember_step_context(step.step_id, step_context_from_state(candidate, previous, scope_id))
 
                 used_ids.add(scope_id)
                 prepared.append(candidate)
@@ -704,8 +809,13 @@ class OrchestratorService:
                 )
 
         if not prepared:
+            # La salida de una petición anterior no se arrastra a otro turno.
             return {
-                **previous,
+                **{
+                    key: value
+                    for key, value in previous.items()
+                    if key != "request_output"
+                },
                 "execute_scope_ids": [],
             }
 
@@ -727,7 +837,7 @@ class OrchestratorService:
                 if scope["scope_id"] in state["execute_scope_ids"]:
                     scopes[scope["scope_id"]] = scope
 
-        return {
+        merged = {
             "request_mode": (
                 "follow_up" if follow_up else "new"
             ),
@@ -738,6 +848,20 @@ class OrchestratorService:
                 for scope_id in state["execute_scope_ids"]
             ],
         }
+
+        # Solo la salida (orden, límite, columnas) de esta petición. Se guarda
+        # como referencia para un seguimiento que aluda a esos registros,
+        # nunca como criterio de selección.
+        request_output = {
+            scope_id: output
+            for state in prepared
+            for scope_id, output in (state.get("request_output") or {}).items()
+            if scope_id in state["execute_scope_ids"]
+        }
+        if request_output:
+            merged["request_output"] = request_output
+
+        return merged
 
     @measure_stage("conversation.save_total")
     def _remember_turn(
@@ -776,6 +900,7 @@ class OrchestratorService:
         start_time: float,
         confirmed_query: dict | None = None,
         confirmed_steps: dict | None = None,
+        blocked_steps: dict | None = None,
     ) -> dict:
 
         # 3. Aquí almacenaremos los resultados
@@ -818,6 +943,19 @@ class OrchestratorService:
                     step.step_id,
                     blocked_dependencies,
                 )
+                continue
+
+            if step.step_id in (blocked_steps or {}):
+                step_results[step.step_id] = {
+                    "step_id": step.step_id,
+                    "tool": step.tool,
+                    "domain": step.domain,
+                    "query": step.query,
+                    "depends_on": step.depends_on,
+                    "status": "failed",
+                    "result": None,
+                    "error": blocked_steps[step.step_id],
+                }
                 continue
         
             dependency_context = (
@@ -923,6 +1061,15 @@ class OrchestratorService:
 
             elif "external_service_error" in error_types:
                 overall_error_type = "external_service_error"
+
+            elif error_types & {"source_unavailable", "project_unverified"}:
+                overall_error_type = "source_unavailable"
+
+            elif "source_configuration_error" in error_types:
+                overall_error_type = "source_configuration_error"
+
+            elif "source_resource_not_found" in error_types:
+                overall_error_type = "source_resource_not_found"
 
             else:
                 overall_error_type = "tool_execution_error"
@@ -1052,9 +1199,23 @@ class OrchestratorService:
                 ),
             }
 
+            # Filtros de Monday no ejecutables: su mensaje ya es público y
+            # describe la causa verificada (columna y motivo).
+            from backend.app.services.monday_plan_filter_service import NON_EXECUTABLE_STATUSES
+
             for step_result in failed_steps:
                 failure = step_result.get("error") or {}
                 tool = step_result["tool"]
+
+                if failure.get("type") in NON_EXECUTABLE_STATUSES and failure.get("service") == "monday":
+                    reason_labels[failure["type"]] = failure.get("message") or reason_labels["tool_execution_error"]
+
+                # Fuente no consultable: el mensaje nombra la fuente y la causa.
+                if failure.get("type") in (
+                    "source_unavailable", "source_configuration_error", "project_unverified",
+                    "source_resource_not_found",
+                ):
+                    reason_labels[failure["type"]] = failure.get("message") or reason_labels["tool_execution_error"]
 
                 partial_errors.append({
                     "step_id": step_result["step_id"],
@@ -1071,6 +1232,8 @@ class OrchestratorService:
                         reason_labels["tool_execution_error"],
                     ),
                     "retryable": failure.get("retryable", False),
+                    # Fuente afectada, cuando la causa la identifica.
+                    "service": failure.get("service"),
                 })
 
         try:
@@ -1101,6 +1264,9 @@ class OrchestratorService:
 
         answer = synthesis.answer
         evidence_sufficient = synthesis.evidence_sufficient
+        insufficiency_causes = list(
+            getattr(synthesis, "insufficiency_causes", []) or []
+        )
         response_error = None
 
         if partial_errors:
@@ -1149,6 +1315,8 @@ class OrchestratorService:
             )
 
             evidence_sufficient = False
+            if "failed_step" not in insufficiency_causes:
+                insufficiency_causes.append("failed_step")
 
             response_error = {
                 "type": "partial_tool_failure",
@@ -1158,6 +1326,41 @@ class OrchestratorService:
                 ),
                 "details": partial_errors,
             }
+
+        # Salida parcial verificada: el cuerpo del modelo se rechazó y answer
+        # contiene solo hechos del backend. Se señala de forma explícita y no
+        # sustituye a un fallo de herramienta: se añade a sus detalles.
+        partial_synthesis = bool(getattr(synthesis, "partial_synthesis", False))
+        if partial_synthesis:
+            evidence_sufficient = False
+            message = (
+                "No se pudo completar la respuesta solicitada; se muestran "
+                "solo los hechos verificados de la consulta."
+            )
+            if response_error is not None:
+                response_error["details"] = list(response_error["details"]) + [{
+                    "type": "partial_synthesis", "message": message,
+                    "code": "retrieval_assertion_in_body",
+                }]
+            else:
+                response_error = {
+                    "type": "partial_synthesis", "message": message,
+                    "details": [{"code": "retrieval_assertion_in_body"}],
+                }
+
+        # Continuidad: sin pasos fallidos. En una salida parcial se exige
+        # además que cada paso SQL tenga un ámbito preparado y validado y que
+        # las fuentes publicadas procedan de hechos verificados del backend.
+        context_reliable = not partial_errors
+        if partial_synthesis:
+            context_reliable = (
+                context_reliable
+                and all(
+                    step.analysis_scope_id and not step.preparation_error
+                    for step in plan.steps if step.tool == "sql_query"
+                )
+                and bool(synthesis.sources)
+            )
 
         logger.warning(
             "[ORCH] Synthesis terminó en %.2fs",
@@ -1181,9 +1384,15 @@ class OrchestratorService:
             "evidence_sufficient": evidence_sufficient,
             "status": "success",
             "error": response_error,
+            # Uso interno (no forma parte de QueryResponse): causas verificadas
+            # y continuidad conversacional. Un turno sin fallos sirve de
+            # antecedente aunque su listado esté truncado.
+            "insufficiency_causes": insufficiency_causes,
+            "context_reliable": context_reliable,
         }
 
     @schema_snapshot_scope
+    @ordering_context_scope
     def resume_confirmed_query(
         self,
         confirmation: dict,
@@ -1263,7 +1472,14 @@ class OrchestratorService:
                 )
             )
 
-        for selected in confirmed_steps.values():
+        blocked_steps = self._blocked_steps(plan, validation)
+
+        for step_id, selected in confirmed_steps.items():
+            # Sin la fuente no se puede revalidar el tablero: el paso se
+            # bloquea y los demás pueden ejecutarse.
+            if step_id in blocked_steps:
+                continue
+
             board_id = catalog[
                 selected["project"]
             ]["monday"]["board_id"]
@@ -1287,7 +1503,12 @@ class OrchestratorService:
             monday_contexts={},
             start_time=start_time,
             confirmed_query=confirmation,
-            confirmed_steps=confirmed_steps,
+            confirmed_steps={
+                step_id: selected
+                for step_id, selected in confirmed_steps.items()
+                if step_id not in blocked_steps
+            },
+            blocked_steps=blocked_steps,
         )
 
         result["analysis_state"] = query_plan.get(
@@ -1313,12 +1534,15 @@ class OrchestratorService:
             execution = steps.get(step.step_id, {})
             data = execution.get("result") or {}
 
+            board_id = (
+                (catalog.get(step.domain) or {}).get("monday", {}).get("board_id")
+                or (confirmed_steps.get(step.step_id) or {}).get("board_id")
+            )
+
             monday_results.append({
                 "step_id": step.step_id,
                 "project": step.domain,
-                "board_id": str(
-                    catalog[step.domain]["monday"]["board_id"]
-                ),
+                "board_id": str(board_id) if board_id is not None else None,
                 "status": execution.get("status"),
                 "count": data.get("count"),
                 "items": data.get("items", []),
@@ -1334,12 +1558,16 @@ class OrchestratorService:
         )
 
         evidence_sufficient = result["evidence_sufficient"]
+        insufficiency_causes = list(result.get("insufficiency_causes") or [])
 
-        if result["status"] == "success" and any(
+        failed_steps = any(
             step.get("status") in {"failed", "skipped"}
             for step in steps.values()
-        ):
+        )
+        if result["status"] == "success" and failed_steps:
             evidence_sufficient = False
+            if "failed_step" not in insufficiency_causes:
+                insufficiency_causes.append("failed_step")
 
         return {
             "question": confirmation["original_question"],
@@ -1347,6 +1575,12 @@ class OrchestratorService:
             "answer": result["answer"],
             "sources": result["sources"],
             "evidence_sufficient": evidence_sufficient,
+            "insufficiency_causes": insufficiency_causes,
+            "context_reliable": (
+                result["status"] == "success"
+                and result.get("context_reliable", True) is True
+                and not failed_steps
+            ),
             "error": result["error"],
             "conversation_id": conversation_id,
             "request_id": confirmation["request_id"],
@@ -1385,6 +1619,30 @@ class OrchestratorService:
         provider_error = classify_openai_error(error)
         if provider_error is not None:
             return provider_error
+
+        # Filtro de Monday no ejecutable por una causa del propio filtro
+        # (no soportado, columna ambigua o reglas inválidas). No es un fallo
+        # externo: los errores del servicio se clasifican más abajo.
+        from backend.app.services.monday_plan_filter_service import MondayFilterNotExecutable
+        if isinstance(error, MondayFilterNotExecutable):
+            return {
+                "type": error.status,
+                "message": str(error),
+                "retryable": False,
+                "service": "monday",
+                "status_code": None,
+            }
+
+        # Recurso inexistente o configuración inválida de una fuente: no es
+        # una caída del servicio. Las caídas siguen clasificándose abajo.
+        from backend.app.services.project_catalog_service import (
+            classify_source_error, source_failure,
+        )
+        source_error = classify_source_error(error)
+        if source_error is not None and source_error["status"] in (
+            "invalid_configuration", "resource_not_found",
+        ):
+            return source_failure(source_error)
 
         # ====================================================
         # 1. Errores externos de Monday
@@ -1496,10 +1754,18 @@ class OrchestratorService:
             }
 
         except Exception as error:
+            classified = self._classify_step_error(error)
+            # Diagnóstico interno: clase de la excepción y tipo clasificado, sin
+            # su mensaje; el motivo concreto lo registra la etapa que la lanza.
+            logger.warning(
+                "[ORCH STEP ERROR] step=%s tool=%s error_class=%s type=%s",
+                getattr(step, "step_id", None), getattr(step, "tool", None),
+                type(error).__name__, classified.get("type"),
+            )
             return {
                 "status": "failed",
                 "result": None,
-                "error": self._classify_step_error(error),
+                "error": classified,
             }
         
     def _execute_step(
@@ -1619,6 +1885,22 @@ class OrchestratorService:
                     filters=resolved_filters,
                 )
 
+            # Un filtro no soportado, una columna ambigua o reglas inválidas
+            # impiden ejecutar el paso: fallo controlado con su causa. Los
+            # filtros resueltos no se ejecutan sin los demás, porque ampliaría
+            # la selección solicitada.
+            from backend.app.services.monday_plan_filter_service import (
+                MondayFilterNotExecutable,
+                NON_EXECUTABLE_STATUSES,
+                describe_unresolved_filters,
+            )
+
+            if resolution["status"] in NON_EXECUTABLE_STATUSES:
+                raise MondayFilterNotExecutable(
+                    resolution["status"],
+                    describe_unresolved_filters(resolution["unresolved_filters"]),
+                )
+
             # Si existe alguna ambigüedad o configuración inválida,
             # impedir la ejecución sin filtros.
             raise ValueError(
@@ -1660,11 +1942,12 @@ class OrchestratorService:
             step.query,
         )
                 
-        result = self.sql_service.ask(
-            question=step.query,
-            domain=step.domain,
-            dependency_context=dependency_context,
-        )
+        with step_ordering_context(step.step_id):
+            result = self.sql_service.ask(
+                question=step.query,
+                domain=step.domain,
+                dependency_context=dependency_context,
+            )
 
         logger.warning(
             "[SQL DIAGNOSTICO] %s",

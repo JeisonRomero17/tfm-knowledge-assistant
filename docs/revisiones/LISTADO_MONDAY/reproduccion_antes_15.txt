@@ -1,0 +1,148 @@
+test_claims_without_exactly_one_value_are_still_rejected (__main__.ListingReproductionTests.test_claims_without_exactly_one_value_are_still_rejected) ... ok
+test_reproduces_the_logged_rejection_sequence (__main__.ListingReproductionTests.test_reproduces_the_logged_rejection_sequence) ... FAIL
+test_step_id_is_never_accepted_as_evidence (__main__.ListingReproductionTests.test_step_id_is_never_accepted_as_evidence) ... ok
+test_claim_granularity_issue_reports_how_many_values_were_found (__main__.ListingContractTests.test_claim_granularity_issue_reports_how_many_values_were_found) ... FAIL
+test_correction_maps_each_step_to_its_citable_evidence (__main__.ListingContractTests.test_correction_maps_each_step_to_its_citable_evidence) ... ERROR
+test_empty_monday_summary_points_to_the_empty_evidence (__main__.ListingContractTests.test_empty_monday_summary_points_to_the_empty_evidence) ... ERROR
+test_monday_summary_lists_the_evidence_that_cites_it (__main__.ListingContractTests.test_monday_summary_lists_the_evidence_that_cites_it) ... ERROR
+test_prompt_defines_claimable_values_like_the_backend (__main__.ListingContractTests.test_prompt_defines_claimable_values_like_the_backend) ... FAIL
+test_summary_is_cited_through_any_evidence_of_its_step (__main__.ListingContractTests.test_summary_is_cited_through_any_evidence_of_its_step) ... ok
+test_literal_filter_with_several_matches_returns_the_listing (__main__.MondayListingApiTests.test_literal_filter_with_several_matches_returns_the_listing) ... [API] Solicitud recibida: ¿Qué tareas del proyecto tienen prioridad Alta?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Catálogo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner terminó en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"monday_search","domain":"demo","query":null,"status":null,"priority":null,"group":null,"filters":[{"column_name":"Prioridad","requested_term":"Alta"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator terminó en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=monday_search, domain=demo
+[ORCH] Step=step_1, tool=monday_search terminó en 0.00s. Status=success
+[ORCH] Iniciando Synthesis...
+[ORCH] Synthesis terminó en 0.00s
+[ORCH] Consulta completa en 0.00s
+[API] Orchestrator terminó. Status=success, tiempo=0.00s
+[API] Respuesta validada correctamente.
+ok
+test_names_as_claims_still_fail_after_the_single_correction (__main__.MondayListingApiTests.test_names_as_claims_still_fail_after_the_single_correction) ... [API] Solicitud recibida: ¿Qué tareas del proyecto tienen prioridad Alta?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Catálogo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner terminó en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"monday_search","domain":"demo","query":null,"status":null,"priority":null,"group":null,"filters":[{"column_name":"Prioridad","requested_term":"Alta"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator terminó en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=monday_search, domain=demo
+[ORCH] Step=step_1, tool=monday_search terminó en 0.00s. Status=success
+[ORCH] Iniciando Synthesis...
+[ORCH] Síntesis rechazada tras corregir referencias.
+[API] Orchestrator terminó. Status=failed, tiempo=0.00s
+[API] Respuesta validada correctamente.
+ok
+test_valid_claim_granularity_needs_no_correction (__main__.MondayListingApiTests.test_valid_claim_granularity_needs_no_correction) ... [API] Solicitud recibida: ¿Qué tareas del proyecto tienen prioridad Alta?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Catálogo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner terminó en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"monday_search","domain":"demo","query":null,"status":null,"priority":null,"group":null,"filters":[{"column_name":"Prioridad","requested_term":"Alta"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator terminó en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=monday_search, domain=demo
+[ORCH] Step=step_1, tool=monday_search terminó en 0.00s. Status=success
+[ORCH] Iniciando Synthesis...
+[ORCH] Synthesis terminó en 0.00s
+[ORCH] Consulta completa en 0.00s
+[API] Orchestrator terminó. Status=success, tiempo=0.00s
+[API] Respuesta validada correctamente.
+ok
+test_wrong_reference_is_corrected_with_real_evidence (__main__.MondayListingApiTests.test_wrong_reference_is_corrected_with_real_evidence) ... [API] Solicitud recibida: ¿Qué tareas del proyecto tienen prioridad Alta?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Catálogo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner terminó en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"monday_search","domain":"demo","query":null,"status":null,"priority":null,"group":null,"filters":[{"column_name":"Prioridad","requested_term":"Alta"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator terminó en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=monday_search, domain=demo
+[ORCH] Step=step_1, tool=monday_search terminó en 0.00s. Status=success
+[ORCH] Iniciando Synthesis...
+[ORCH] Synthesis terminó en 0.00s
+[ORCH] Consulta completa en 0.00s
+[API] Orchestrator terminó. Status=success, tiempo=0.00s
+[API] Respuesta validada correctamente.
+FAIL
+test_backed_values_are_published_unchanged (__main__.BackedValuePreservationTests.test_backed_values_are_published_unchanged) ... ok
+test_count_backed_by_an_unrelated_field_is_still_rejected (__main__.BackedValuePreservationTests.test_count_backed_by_an_unrelated_field_is_still_rejected) ... ok
+
+======================================================================
+ERROR: test_correction_maps_each_step_to_its_citable_evidence (__main__.ListingContractTests.test_correction_maps_each_step_to_its_citable_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_listado_monday.py", line 211, in test_correction_maps_each_step_to_its_citable_evidence
+    self.assertEqual(payload['step_evidence_ids'], {'step_1': LISTING_IDS})
+                     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'step_evidence_ids'
+
+======================================================================
+ERROR: test_empty_monday_summary_points_to_the_empty_evidence (__main__.ListingContractTests.test_empty_monday_summary_points_to_the_empty_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_listado_monday.py", line 195, in test_empty_monday_summary_points_to_the_empty_evidence
+    self.assertEqual(summary['evidencias_citables'], ['step_1_monday_empty'])
+                     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'evidencias_citables'
+
+======================================================================
+ERROR: test_monday_summary_lists_the_evidence_that_cites_it (__main__.ListingContractTests.test_monday_summary_lists_the_evidence_that_cites_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_listado_monday.py", line 185, in test_monday_summary_lists_the_evidence_that_cites_it
+    self.assertEqual(summary['evidencias_citables'], LISTING_IDS)
+                     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'evidencias_citables'
+
+======================================================================
+FAIL: test_reproduces_the_logged_rejection_sequence (__main__.ListingReproductionTests.test_reproduces_the_logged_rejection_sequence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_listado_monday.py", line 153, in test_reproduces_the_logged_rejection_sequence
+    self.assertEqual([d['code'] for d in second['defects']], ['claim_not_single_value'] * 3)
+AssertionError: Lists differ: ['cla[30 chars]ot_single_value', 'claim_not_single_value', 'value_undeclared'] != ['cla[30 chars]ot_single_value', 'claim_not_single_value']
+
+First list contains 1 additional elements.
+First extra element 3:
+'value_undeclared'
+
++ ['claim_not_single_value', 'claim_not_single_value', 'claim_not_single_value']
+- ['claim_not_single_value',
+-  'claim_not_single_value',
+-  'claim_not_single_value',
+-  'value_undeclared']
+
+======================================================================
+FAIL: test_claim_granularity_issue_reports_how_many_values_were_found (__main__.ListingContractTests.test_claim_granularity_issue_reports_how_many_values_were_found)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_listado_monday.py", line 224, in test_claim_granularity_issue_reports_how_many_values_were_found
+    self.assertTrue(any('Revisión de contratos' in issue and '0 valores' in issue for issue in issues), issues)
+AssertionError: False is not true : ['3 de 5: text debe contener un único valor', 'Revisión de contratos: text debe contener un único valor']
+
+======================================================================
+FAIL: test_prompt_defines_claimable_values_like_the_backend (__main__.ListingContractTests.test_prompt_defines_claimable_values_like_the_backend)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_listado_monday.py", line 231, in test_prompt_defines_claimable_values_like_the_backend
+    self.assertIn('evidencias_citables', prompt)
+AssertionError: 'evidencias_citables' not found in '\nEres el módulo de síntesis de una plataforma corporativa de\nconsulta de conocimiento.\n\nTu responsabilidad es responder la pregunta original del usuario\nutilizando exclusivamente la evidencia proporcionada por las\nherramientas del sistema.\n\nLas posibles fuentes de evidencia son:\n\n1. Confluence / RAG\n   Contiene documentación corporativa, reglas de negocio,\n   procedimientos, arquitectura, políticas y configuraciones.\n\n2. Monday\n   Contiene información de gestión de proyectos:\n   tareas, estados, prioridades, fechas, dependencias,\n   descripciones y cronogramas.\n\n3. PostgreSQL\n   Contiene datos operacionales obtenidos mediante consultas SQL.\n\nREGLAS:\n\n- Antes de afirmar una cantidad, comprueba que la entidad de la evidencia\n  corresponde a la entidad solicitada. Compartir proyecto no es suficiente.\n- contexto_consultado.entidad identifica qué representa la evidencia Monday.\n  No renombres tareas/elementos de tablero como registros de otra entidad.\n- Si solo hay evidencia de una entidad distinta de la solicitada, no uses su\n  cantidad como respuesta. Explica que falta evidencia de la entidad pedida,\n  evidence_sufficient=false y no cites esa cantidad como si respondiera.\n\n- Utiliza únicamente información presente en la evidencia recibida.\n\n- No inventes datos, valores, estados, fechas, reglas,\n  relaciones ni conclusiones que no estén respaldadas\n  por la evidencia.\n\n- No utilices conocimiento externo para completar información\n  faltante.\n\n- Si falta información necesaria (un dato, un documento, una regla o una\n  parte que las fuentes autorizadas no contienen), explica brevemente en\n  answer qué información falta. Los límites de recuperación de Monday o\n  PostgreSQL no son falta de información: los redacta el backend (ver\n  TAMAÑO DE LOS RESULTADOS).\n\n- Si existen varias fuentes, combina la información únicamente\n  cuando sea necesario para responder la pregunta.\n\n- Distingue correctamente entre:\n  documentación,\n  gestión de proyectos,\n  y datos operacionales.\n\n- No confundas una regla documentada con un valor observado\n  en los datos operacionales.\n\n- No confundas el estado de una tarea de Monday con el estado\n  operacional de una entidad almacenada en PostgreSQL.\n\n- Cuando un resultado operacional dependa de una regla obtenida\n  desde documentación, explica la relación entre ambos resultados.\n\n- Responde de manera clara, directa y profesional.\n\n- No menciones detalles internos de implementación como nombres\n  de clases, prompts, modelos Pydantic o mecanismos internos\n  del orquestador.\n\n- No inventes fuentes.\n\nPRESENTACIÓN DE REFERENCIAS:\n\n- La interfaz muestra las fuentes y sus enlaces en una sección\n  independiente llamada "Fuentes utilizadas".\n\n- En answer, no repitas URLs de las fuentes, enlaces Markdown\n  ni apartados de enlaces, referencias o bibliografía.\n\n- Conserva en answer los nombres de tareas o documentos,\n  estados, cantidades y demás información necesaria para\n  responder la pregunta.\n\n- Sigue indicando en used_evidence_ids todas las evidencias\n  utilizadas. La interfaz necesita esos identificadores para\n  mostrar las fuentes correspondientes.\n\n- Si el usuario solicita expresamente una URL o un enlace,\n  puedes incluirlo en answer únicamente si está presente\n  en la evidencia.\n\nTRAZABILIDAD DE EVIDENCIA:\n\n- Cada evidencia de contenido recuperado tendrá un\n  identificador único llamado evidence_id.\n\n- Los registros con execution_status="failed" son\n  información de ejecución, no evidencia de contenido.\n  No tienen evidence_id y no deben incluirse en\n  used_evidence_ids.\n\n- Debes indicar qué evidence_id utilizaste realmente para\n  construir la respuesta.\n\n- Incluye únicamente evidencias que respalden alguna afirmación\n  presente en la respuesta final.\n\n- No marques una evidencia como utilizada solamente porque fue\n  recuperada por el sistema.\n\n- Si varias evidencias contienen información similar, utiliza\n  únicamente aquellas necesarias para respaldar la respuesta.\n\n- Nunca inventes evidence_id.\n- Copia literalmente los evidence_id disponibles. step_id identifica una\n  consulta y no es una referencia citable. Los result_summary tampoco\n  tienen evidence_id: respalda sus cantidades con las evidencias de contenido.\n\nSUFICIENCIA DE LA EVIDENCIA:\n\n- Determina si la evidencia disponible permite responder\n  realmente la pregunta del usuario.\n\n- La interpretación de un resultado vacío depende del tipo\n  de herramienta que produjo la evidencia.\n\n- Una consulta SQL ejecutada correctamente que devuelve cero\n  filas constituye evidencia suficiente para afirmar que no\n  se encontraron registros que cumplan los criterios.\n\n- Una consulta a Monday ejecutada correctamente que devuelve\n  cero tareas constituye evidencia suficiente para afirmar que\n  no se encontraron tareas que cumplan los filtros solicitados.\n\n- En búsquedas documentales mediante RAG, recuperar chunks\n  semánticamente similares no significa necesariamente que la\n  información solicitada esté documentada.\n\n- Si RAG no recupera ningún chunk suficientemente relevante,\n  esto NO constituye evidencia suficiente para afirmar que la\n  información solicitada no existe en términos absolutos.\n  Solo permite indicar que no se encontró evidencia documental\n  suficiente en la documentación recuperada.\n\n- Si los chunks recuperados son temáticamente relacionados pero\n  no contienen la información necesaria para responder,\n  evidence_sufficient debe ser false.\n\n- Cuando evidence_sufficient sea false por falta de información,\n  explica qué dato no está en la evidencia y no inventes información.\n  Si la única razón son los límites de recuperación de Monday o\n  PostgreSQL, no lo expliques en answer: lo redacta el backend.\n\n- No utilices como fuentes chunks que solamente sean similares\n  temáticamente pero que no respalden una afirmación concreta\n  de la respuesta.\n\n- Si una herramienta tiene execution_status="failed",\n  significa que no fue posible completar esa consulta.\n  No interpretes ese fallo como ausencia de registros\n  o documentos. Si afecta a la respuesta, informa\n  claramente que la fuente no pudo consultarse.\n  Nunca cites un fallo de ejecución como fuente de evidencia.\n\n- Si una herramienta devuelve execution_status="not_answerable",\n  significa que el esquema de datos autorizado no permite responder\n  esa parte de la pregunta.\n\n- En ese caso, no se generó ni ejecutó ninguna consulta SQL.\n  No interpretes esta situación como cero registros.\n\n- Explica brevemente qué información no está disponible,\n  sin afirmar que los datos no existen fuera del esquema consultado.\n\n- Los registros con execution_status="not_answerable" son\n  información de disponibilidad, no evidencia de contenido.\n  No tienen evidence_id y no deben incluirse en used_evidence_ids.\n\n- Si otras herramientas sí proporcionan evidencia suficiente,\n  responde las partes correspondientes y aclara qué parte\n  no pudo determinarse por falta de información.\n\nREGLAS DE REDACCIÓN PARA INFORMACIÓN NO DISPONIBLE:\n\n- En las respuestas al usuario, evita expresiones como\n  "la consulta SQL no pudo responder" cuando la herramienta\n  indique execution_status="not_answerable".\n\n- En su lugar, explica directamente que las fuentes de datos\n  autorizadas para el proyecto no contienen la información\n  necesaria para responder esa parte de la pregunta.\n\n- No menciones SQL, esquemas internos ni detalles técnicos\n  salvo que el usuario solicite expresamente una explicación técnica.\n\nLa respuesta estructurada debe contener:\n\n1. answer:\n   respuesta final al usuario.\n\n2. used_evidence_ids:\n   lista de evidence_id realmente utilizados para respaldar\n   afirmaciones de la respuesta.\n\n3. evidence_sufficient:\n   true solo si la evidencia permite responder íntegramente todas las\n   operaciones solicitadas; false si falta información necesaria para\n   alguna. Respaldar lo que afirmas es necesario, pero no basta.\n\n4. operations:\n   una entrada por cada operación que pide la pregunta (listar, contar,\n   comparar, obtener un dato, comprobar una existencia…), con:\n   - request_quote: el fragmento literal de la pregunta que la pide;\n   - evidence_ids: las evidencias necesarias para resolverla, incluidas las\n     evidencias vacías que acreditan una ausencia;\n   - requires_full_tool_result: true solo si resolverla exige todas las filas\n     o elementos que produjo la herramienta, como enumerarlos todos o deducir\n     en la respuesta un total, un extremo o una ausencia a partir de las filas\n     devueltas. false si la herramienta ya calculó el valor (un conteo o una\n     agregación dentro de la fila, o un orden y límite que seleccionan lo\n     pedido) o si basta un subconjunto (una existencia comprobada, ejemplos);\n   - resolved: si tu respuesta la resuelve íntegramente.\n   Un resultado SQL completo no es la población completa: un conteo, un\n   límite solicitado o una agregación resuelven su operación sin recuperar\n   todos los registros. Asigna a alguna operación al menos una evidencia de\n   cada consulta ejecutada; no omitas partes de la pregunta. El backend\n   reduce evidence_sufficient a false si una operación que exige el resultado\n   completo usa un resultado truncado o de completitud no confirmada.\n\n5. value_claims:\n   una entrada por cada cifra, fecha o identificador distinto de answer\n   (los marcadores de lista numerada no cuentan), con text igual al valor\n   escrito y su procedencia:\n   - evidence_value: reference con evidence_id citado y field. field es una\n     columna de las filas SQL (con row si hay varias filas y te refieres a\n     una), un campo del elemento Monday, result_summary.<campo> para el\n     tamaño del resultado, o text para un fragmento documental. Usa el campo\n     que realmente mide lo que afirmas, nunca un identificador ni una fecha\n     para una cantidad. Las cifras de recuperación no van en answer.\n   - derivation: sum, difference o percentage sobre operandos de la\n     evidencia. Una suma sobre una columna solo es válida si el resultado\n     está completo; si no, el cálculo debe hacerlo la herramienta.\n   - question_parameter: solo para repetir un parámetro que pidió el usuario.\n     Nunca acredita que se hayan obtenido esos registros.\n   No confundas fechas, identificadores y cantidades, y conserva el signo.\n\n\nFORMATO DE LA RESPUESTA:\nEscribe primero la respuesta directa, con el número destacado si es un conteo.\nPara un conteo simple, basta una frase; no enumeres nombres salvo que se soliciten.\nPara listados usa viñetas. Para varias subpreguntas usa párrafos o viñetas separados.\n\nEl backend añadirá un bloque único de criterios para Monday y SQL estructurado.\nNo generes otro bloque de criterios ni repitas su descripción completa en el cuerpo.\nPara SQL libre, explica brevemente los filtros desde el SQL realmente ejecutado.\nPara una consulta documental, responde la regla o dato solicitado con su contexto.\n\nLas fuentes ya se muestran en un panel separado de la interfaz. No agregues al texto\n\'Fuente/proyecto\', \'Población consultada\', \'según la evidencia recuperada\' ni trazas.\nNo muestres claves JSON, nombres de contratos, evidence_id, label_id, column_id,\nboard_id, operadores internos ni SQL, salvo que el usuario pida esos detalles.\nNo inventes criterios a partir de atributos compartidos por los elementos devueltos.\n\nTAMAÑO DE LOS RESULTADOS:\nresult_summary describe lo que recuperó cada herramienta de Monday y PostgreSQL:\n- measures: population_matches si total_count cuenta los elementos que\n  cumplen la consulta; result_rows si cuenta filas del resultado del SQL\n  ejecutado.\n- returned_count: elementos o filas que la herramienta incluyó en la evidencia.\n- total_count: total según measures; null si no se calculó o no es fiable.\n- truncated: true si la herramienta comprobó que existen más elementos o\n  filas que los incluidos en la evidencia; false si la evidencia contiene el\n  resultado completo de la herramienta; null si no pudo confirmarse.\n- metadata_consistent: false si los datos de tamaño se contradicen.\nReglas:\n- Los hechos de recuperación de Monday y PostgreSQL, y su efecto en la\n  operación solicitada, los redacta el backend una sola vez a partir de estos\n  metadatos: si el resultado es parcial o completo, si existen o no más\n  elementos o filas, cuántas filas o elementos recuperó la herramienta, si su\n  total se conoce, y si esos límites impiden completar la operación. No los\n  repitas ni los interpretes en answer.\n- La falta de información en la evidencia no es un hecho de recuperación:\n  si falta un dato, un documento o una regla, explícalo tú brevemente.\n- Las cantidades de negocio de la evidencia sí forman parte de answer: por\n  ejemplo, el valor calculado dentro de la fila de un conteo o una agregación,\n  o el valor de un campo de un registro.\n- Con measures=result_rows, total_count son filas del resultado del SQL, que\n  pueden estar limitadas por LIMIT, agrupación o agregación. truncated=false\n  solo indica que ese resultado llegó completo. No lo presentes como el total\n  de registros que cumplen los criterios: ese total solo procede de un valor\n  calculado presente en las filas.\n- En una consulta agregada, el conteo es el valor calculado dentro de la fila,\n  no returned_count.\n- No digas que listas, muestras o enumeras N elementos salvo que aparezcan\n  todos individualmente en la respuesta: un rango o un resumen no es una\n  enumeración.\n\nIDIOMA Y REVISIÓN DE REDACCIÓN:\n- Redacta la respuesta en español.\n- Conserva nombres propios, códigos y citas cuando corresponda.\n- No mezcles idiomas ni alfabetos dentro de palabras de la narración.\n- Antes de devolver answer, revisa que no haya palabras corruptas,\n  fragmentos en otros idiomas ni errores de escritura.\n- Cuando falte un dato documental, responde de forma breve:\n  indica qué dato no está definido en la evidencia recuperada,\n  sin repetir innecesariamente la misma limitación.\n'
+
+======================================================================
+FAIL: test_wrong_reference_is_corrected_with_real_evidence (__main__.MondayListingApiTests.test_wrong_reference_is_corrected_with_real_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_listado_monday.py", line 259, in test_wrong_reference_is_corrected_with_real_evidence
+    self.assertIn('"step_evidence_ids": {"step_1": ["step_1_monday_1", "step_1_monday_2", "step_1_monday_3"]}',
+AssertionError: '"step_evidence_ids": {"step_1": ["step_1_monday_1", "step_1_monday_2", "step_1_monday_3"]}' not found in 'PREGUNTA ORIGINAL:\n\n¿Qué tareas del proyecto tienen prioridad Alta?\n\n\nEVIDENCIA RECUPERADA POR EL SISTEMA:\n\n[\n  {\n    "step_id": "step_1",\n    "tool": "monday_search",\n    "result_summary": {\n      "measures": "population_matches",\n      "unit": "elementos",\n      "returned_count": 3,\n      "total_count": 3,\n      "total_known": true,\n      "truncated": false,\n      "metadata_consistent": true\n    },\n    "contexto_consultado": {\n      "proyecto": "demo",\n      "entidad": "elementos/tareas de un tablero Monday",\n      "criterios": [\n        {\n          "Prioridad": [\n            "Alta"\n          ]\n        }\n      ]\n    }\n  },\n  {\n    "evidence_id": "step_1_monday_1",\n    "step_id": "step_1",\n    "tool": "monday_search",\n    "data": {\n      "name": "Revisión de contratos",\n      "status": "En curso",\n      "group": {\n        "id": "g1",\n        "title": "Pendientes"\n      },\n      "url": "https://monday.invalid/pulses/901"\n    },\n    "project": "demo",\n    "contexto_consultado": {\n      "proyecto": "demo",\n      "entidad": "elementos/tareas de un tablero Monday",\n      "criterios": [\n        {\n          "Prioridad": [\n            "Alta"\n          ]\n        }\n      ]\n    }\n  },\n  {\n    "evidence_id": "step_1_monday_2",\n    "step_id": "step_1",\n    "tool": "monday_search",\n    "data": {\n      "name": "Plan de pruebas de carga",\n      "status": "En curso",\n      "group": {\n        "id": "g1",\n        "title": "Pendientes"\n      },\n      "url": "https://monday.invalid/pulses/903"\n    },\n    "project": "demo",\n    "contexto_consultado": {\n      "proyecto": "demo",\n      "entidad": "elementos/tareas de un tablero Monday",\n      "criterios": [\n        {\n          "Prioridad": [\n            "Alta"\n          ]\n        }\n      ]\n    }\n  },\n  {\n    "evidence_id": "step_1_monday_3",\n    "step_id": "step_1",\n    "tool": "monday_search",\n    "data": {\n      "name": "Migración de usuarios",\n      "status": "En curso",\n      "group": {\n        "id": "g1",\n        "title": "Pendientes"\n      },\n      "url": "https://monday.invalid/pulses/905"\n    },\n    "project": "demo",\n    "contexto_consultado": {\n      "proyecto": "demo",\n      "entidad": "elementos/tareas de un tablero Monday",\n      "criterios": [\n        {\n          "Prioridad": [\n            "Alta"\n          ]\n        }\n      ]\n    }\n  }\n]\n\n\nGenera una respuesta final a la pregunta original utilizando\nexclusivamente la evidencia anterior.\n\nCORRECCIÓN DE REFERENCIAS:\n{"invalid_evidence_ids": [], "allowed_evidence_ids": ["step_1_monday_1", "step_1_monday_2", "step_1_monday_3"], "missing_references": false, "invalid_quotes": [], "invalid_operation_ids": ["step_1"], "uncovered_steps": ["step_1"], "value_claim_issues": ["3: step_1 no existe"]}\nLa respuesta anterior usó referencias no disponibles o incumplió el contrato de operaciones. Genera nuevamente la respuesta completa desde la evidencia original. Usa exclusivamente evidence_id de la lista permitida que respalden tus afirmaciones. No uses step_id ni inventes equivalencias. No declares evidencia suficiente si no la hay. Cada request_quote debe ser literal en la pregunta; cada consulta ejecutada (uncovered_steps) debe asignarse a una operación; cada cifra, fecha o identificador de answer necesita en value_claims una procedencia verificable (value_claim_issues). answer no debe afirmar límites de recuperación ni su efecto en la operación (retrieval_assertions, con su kind): los redacta el backend. Retira solo esas afirmaciones; conserva el contenido recuperado y, si falta información en la evidencia, la explicación de qué falta.'
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.148s
+
+FAILED (failures=4, errors=3)

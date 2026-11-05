@@ -1,0 +1,206 @@
+test_accepted_forms (__main__.IdentityLabelAcceptedTests.test_accepted_forms) ... ok
+test_else_null_is_still_accepted_by_the_general_rule (__main__.IdentityLabelAcceptedTests.test_else_null_is_still_accepted_by_the_general_rule) ... ok
+test_recorded_label_with_documentary_formula (__main__.IdentityLabelAcceptedTests.test_recorded_label_with_documentary_formula) ... ok
+test_identity_label_does_not_shelter_a_nullity_rule (__main__.NullityRuleAdversarialTests.test_identity_label_does_not_shelter_a_nullity_rule) ... FAIL
+test_nullity_classifications_are_rejected (__main__.NullityRuleAdversarialTests.test_nullity_classifications_are_rejected) ... 
+  test_nullity_classifications_are_rejected (__main__.NullityRuleAdversarialTests.test_nullity_classifications_are_rejected) [complemento_literal] ... FAIL
+  test_nullity_classifications_are_rejected (__main__.NullityRuleAdversarialTests.test_nullity_classifications_are_rejected) [is_not_null] ... FAIL
+  test_nullity_classifications_are_rejected (__main__.NullityRuleAdversarialTests.test_nullity_classifications_are_rejected) [objetivo_por_nulidad] ... FAIL
+  test_nullity_classifications_are_rejected (__main__.NullityRuleAdversarialTests.test_nullity_classifications_are_rejected) [residuo_otra_columna] ... FAIL
+  test_nullity_classifications_are_rejected (__main__.NullityRuleAdversarialTests.test_nullity_classifications_are_rejected) [varias_ramas] ... FAIL
+  test_nullity_classifications_are_rejected (__main__.NullityRuleAdversarialTests.test_nullity_classifications_are_rejected) [etiqueta_columna] ... FAIL
+test_previous_guarantees_are_kept (__main__.ResultReuseAdversarialTests.test_previous_guarantees_are_kept) ... ok
+test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) ... 
+  test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) [order_by_alias] ... FAIL
+  test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) [group_by_alias] ... FAIL
+  test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) [group_by_posicion] ... FAIL
+  test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) [order_by_posicion] ... FAIL
+  test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) [sin_alias_posicion] ... FAIL
+  test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) [distinct] ... FAIL
+  test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) [alias_igual_a_columna] ... FAIL
+  test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) [alias_citado] ... FAIL
+  test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) [having_alias] ... FAIL
+test_same_path_blocks_a_nullity_rule_before_the_database (__main__.FullPathTests.test_same_path_blocks_a_nullity_rule_before_the_database) ... FAIL
+test_same_path_blocks_label_reuse_before_the_database (__main__.FullPathTests.test_same_path_blocks_label_reuse_before_the_database) ... FAIL
+test_valid_query_with_label_is_accepted_and_executed (__main__.FullPathTests.test_valid_query_with_label_is_accepted_and_executed) ... ok
+
+======================================================================
+FAIL: test_identity_label_does_not_shelter_a_nullity_rule (__main__.NullityRuleAdversarialTests.test_identity_label_does_not_shelter_a_nullity_rule)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 91, in test_identity_label_does_not_shelter_a_nullity_rule
+    rejected(self, f"SELECT {LABEL} AS r, CASE WHEN c.closed_at IS NULL THEN 'Abierto' ELSE 'Cerrado' END AS e "
+  File "verificar_etiquetas_salida.py", line 45, in rejected
+    with test.assertRaisesRegex(ValueError, 'Cobertura estructural'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_nullity_classifications_are_rejected (__main__.NullityRuleAdversarialTests.test_nullity_classifications_are_rejected) [complemento_literal]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 88, in test_nullity_classifications_are_rejected
+    rejected(self, sql)
+  File "verificar_etiquetas_salida.py", line 45, in rejected
+    with test.assertRaisesRegex(ValueError, 'Cobertura estructural'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_nullity_classifications_are_rejected (__main__.NullityRuleAdversarialTests.test_nullity_classifications_are_rejected) [is_not_null]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 88, in test_nullity_classifications_are_rejected
+    rejected(self, sql)
+  File "verificar_etiquetas_salida.py", line 45, in rejected
+    with test.assertRaisesRegex(ValueError, 'Cobertura estructural'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_nullity_classifications_are_rejected (__main__.NullityRuleAdversarialTests.test_nullity_classifications_are_rejected) [objetivo_por_nulidad]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 88, in test_nullity_classifications_are_rejected
+    rejected(self, sql)
+  File "verificar_etiquetas_salida.py", line 45, in rejected
+    with test.assertRaisesRegex(ValueError, 'Cobertura estructural'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_nullity_classifications_are_rejected (__main__.NullityRuleAdversarialTests.test_nullity_classifications_are_rejected) [residuo_otra_columna]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 88, in test_nullity_classifications_are_rejected
+    rejected(self, sql)
+  File "verificar_etiquetas_salida.py", line 45, in rejected
+    with test.assertRaisesRegex(ValueError, 'Cobertura estructural'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_nullity_classifications_are_rejected (__main__.NullityRuleAdversarialTests.test_nullity_classifications_are_rejected) [varias_ramas]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 88, in test_nullity_classifications_are_rejected
+    rejected(self, sql)
+  File "verificar_etiquetas_salida.py", line 45, in rejected
+    with test.assertRaisesRegex(ValueError, 'Cobertura estructural'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_nullity_classifications_are_rejected (__main__.NullityRuleAdversarialTests.test_nullity_classifications_are_rejected) [etiqueta_columna]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 88, in test_nullity_classifications_are_rejected
+    rejected(self, sql)
+  File "verificar_etiquetas_salida.py", line 45, in rejected
+    with test.assertRaisesRegex(ValueError, 'Cobertura estructural'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) [order_by_alias]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 122, in test_reuse_is_rejected
+    rejected(self, sql)
+  File "verificar_etiquetas_salida.py", line 45, in rejected
+    with test.assertRaisesRegex(ValueError, 'Cobertura estructural'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) [group_by_alias]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 122, in test_reuse_is_rejected
+    rejected(self, sql)
+  File "verificar_etiquetas_salida.py", line 45, in rejected
+    with test.assertRaisesRegex(ValueError, 'Cobertura estructural'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) [group_by_posicion]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 122, in test_reuse_is_rejected
+    rejected(self, sql)
+  File "verificar_etiquetas_salida.py", line 45, in rejected
+    with test.assertRaisesRegex(ValueError, 'Cobertura estructural'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) [order_by_posicion]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 122, in test_reuse_is_rejected
+    rejected(self, sql)
+  File "verificar_etiquetas_salida.py", line 45, in rejected
+    with test.assertRaisesRegex(ValueError, 'Cobertura estructural'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) [sin_alias_posicion]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 122, in test_reuse_is_rejected
+    rejected(self, sql)
+  File "verificar_etiquetas_salida.py", line 45, in rejected
+    with test.assertRaisesRegex(ValueError, 'Cobertura estructural'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) [distinct]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 122, in test_reuse_is_rejected
+    rejected(self, sql)
+  File "verificar_etiquetas_salida.py", line 45, in rejected
+    with test.assertRaisesRegex(ValueError, 'Cobertura estructural'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) [alias_igual_a_columna]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 122, in test_reuse_is_rejected
+    rejected(self, sql)
+  File "verificar_etiquetas_salida.py", line 45, in rejected
+    with test.assertRaisesRegex(ValueError, 'Cobertura estructural'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) [alias_citado]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 122, in test_reuse_is_rejected
+    rejected(self, sql)
+  File "verificar_etiquetas_salida.py", line 45, in rejected
+    with test.assertRaisesRegex(ValueError, 'Cobertura estructural'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) [having_alias]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 122, in test_reuse_is_rejected
+    rejected(self, sql)
+  File "verificar_etiquetas_salida.py", line 45, in rejected
+    with test.assertRaisesRegex(ValueError, 'Cobertura estructural'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_same_path_blocks_a_nullity_rule_before_the_database (__main__.FullPathTests.test_same_path_blocks_a_nullity_rule_before_the_database)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 207, in test_same_path_blocks_a_nullity_rule_before_the_database
+    self.assertIsInstance(result, ValueError)
+AssertionError: {'columns': ['id', 'responsable'], 'rows': [{'id': 1, 'responsable': 'Sin asignar'}, {'id': 2, 'responsable': 'Ana'}], 'row_count': 2, 'returned_row_count': 2, 'total_row_count': 2, 'truncated': False, 'generated_sql': "SELECT r.id, CASE WHEN r.owner IS NULL THEN 'Sin asignar' ELSE r.owner END AS responsable FROM ops.records r WHERE r.elapsed > CASE WHEN r.band = 'A' THEN 5 WHEN r.band = 'B' THEN 20 ELSE NULL END"} is not an instance of <class 'ValueError'>
+
+======================================================================
+FAIL: test_same_path_blocks_label_reuse_before_the_database (__main__.FullPathTests.test_same_path_blocks_label_reuse_before_the_database)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 213, in test_same_path_blocks_label_reuse_before_the_database
+    self.assertIsInstance(result, ValueError)
+AssertionError: {'columns': ['id', 'responsable'], 'rows': [{'id': 1, 'responsable': 'Sin asignar'}, {'id': 2, 'responsable': 'Ana'}], 'row_count': 2, 'returned_row_count': 2, 'total_row_count': 2, 'truncated': False, 'generated_sql': "SELECT r.id, CASE WHEN r.owner IS NULL THEN 'Sin asignar' ELSE r.owner END AS responsable FROM ops.records r WHERE r.elapsed > CASE WHEN r.band = 'A' THEN 5 WHEN r.band = 'B' THEN 20 ELSE NULL END"} is not an instance of <class 'ValueError'>
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.068s
+
+FAILED (failures=18)

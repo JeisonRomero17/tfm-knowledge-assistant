@@ -1,0 +1,65 @@
+Cargando modelo de embeddings: BAAI/bge-m3
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Modelo de embeddings cargado.
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=3.46s, Status=200
+[CATALOG] Monday: 3.47s, proyectos=5
+[CATALOG] Confluence: 4.08s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 4.08s, dominios=5
+[ORCH] Catálogo obtenido en 4.08s. Proyectos=5
+[PERF] {"trace": "7c0b0f0c404f", "stage": "conversation.load", "ms": 131.86, "outcome": "returned"}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 4.37s
+[ORCH] Planner terminó en 4.50s. Status=ready
+[ORCH] Plan generado: {"reasoning":"La pregunta solicita un conteo y desglose por estado de casos del proyecto Cobalto, que corresponde a la entidad operativa SQL support.cases en PostgreSQL. No se requiere documentación ni Monday. Se conserva el filtro explícito de prioridad HIGH y el proyecto Cobalto; el desglose por estado implica una agregación agrupada por la columna de estado de casos.","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":"¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?","preparation_error":null,"tool":"sql_query","domain":"cobalto","query":"Contar los casos del proyecto Cobalto con prioridad HIGH, agrupando el resultado por estado de caso.","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]}]}
+[CONTEXT] Fragmento SQL validado: step=step_1 source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"cobalto.support.cases","domain":"cobalto","entity":"support.cases","changes":[{"action":"set","key":"population","statement":"Casos de soporte de Cobalto.","origin":"user","evidence_quote":"¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?","kind":"membership"},{"action":"set","key":"priority","statement":"Casos con prioridad HIGH.","origin":"user","evidence_quote":"¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?","kind":"membership"}]}],"execute_scope_ids":["cobalto.support.cases"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "7c0b0f0c404f", "stage": "state.review", "ms": 1484.53, "outcome": "returned"}
+[PERF] {"trace": "7c0b0f0c404f", "stage": "state.resolve_total", "ms": 3278.08, "outcome": "returned"}
+[PERF] {"trace": "7c0b0f0c404f", "stage": "state.prepare_total", "ms": 3278.85, "outcome": "returned"}
+[ANALYSIS STATE] {"request_mode": "new", "scopes": [{"scope_id": "cobalto.support.cases", "domain": "cobalto", "entity": "support.cases", "criteria": {"population": {"statement": "Casos de soporte de Cobalto.", "origin": "user", "evidence_quote": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?"}, "priority": {"statement": "Casos con prioridad HIGH.", "origin": "user", "evidence_quote": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?"}}}], "execute_scope_ids": ["cobalto.support.cases"]}
+[ORCH] Validator terminó en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=sql_query, domain=cobalto
+[SQL ENTRADA] step=step_1 domain=cobalto question=¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?
+
+CRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:
+Aplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.
+{"scope_id": "cobalto.support.cases", "domain": "cobalto", "entity": "support.cases", "criteria": {"population": {"statement": "Casos de soporte de Cobalto.", "origin": "user", "evidence_quote": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?"}, "priority": {"statement": "Casos con prioridad HIGH.", "origin": "user", "evidence_quote": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?"}}}
+[SQL SCHEMA CACHE] miss domain=cobalto
+[PERF] {"trace": "7c0b0f0c404f", "stage": "sql.schema_total", "ms": 3196.52, "outcome": "returned"}
+[SQL CONTEXTO DEPENDENCIAS] None
+[SQL SCHEMA CACHE] hit domain=cobalto
+[PERF] {"trace": "7c0b0f0c404f", "stage": "sql.schema_total", "ms": 0.42, "outcome": "returned"}
+[PERF] {"trace": "7c0b0f0c404f", "stage": "sql.predicate_review", "ms": 0.02, "outcome": "returned"}
+[SQL OUTPUT PLAN] {"count_target":"rows","operation":"count","fields":[{"request_quote":"¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?","columns":["support.cases.status"],"resolved":true,"derivation":"none"}],"unsupported_features":["group_by"],"explanation":"Se pide contar casos de prioridad HIGH y desglosarlos por estado. La métrica es un conteo de filas de casos; el campo de salida es el estado del caso. El desglose por estado implica agrupación.","ordering":{"kind":"none_by_interpretation","evidence":[],"rationale":"No se solicita un orden de presentación; solo un desglose por estado."}}
+[PERF] {"trace": "7c0b0f0c404f", "stage": "sql.output_plan", "ms": 2256.39, "outcome": "returned"}
+[SQL ORDERING DECISION] {"declared": "none_by_interpretation", "effective": "none_by_interpretation", "basis": "llm_interpretation", "evidence": [], "consistency_checks": {"ordering_terms_in_question": [], "ordering_terms_in_current_output": [], "previous_request_output": false, "context_available": true}, "demoted_reason": null}
+[SQL GENERATION MODE] sql
+[PERF] {"trace": "7c0b0f0c404f", "stage": "sql.generate", "ms": 8032.77, "outcome": "returned"}
+[SQL SCHEMA CACHE] hit domain=cobalto
+[PERF] {"trace": "7c0b0f0c404f", "stage": "sql.schema_total", "ms": 0.3, "outcome": "returned"}
+[SQL CANDIDATE] {"domain": "cobalto", "sql": "SELECT c.status, COUNT(*) AS total_casos\nFROM support.cases AS c\nWHERE c.priority = 'HIGH'\nGROUP BY c.status;"}
+[SQL SEMANTIC REVIEW] {"checks": [{"key": "population", "covered": true, "sql_lines": [{"candidate_id": "sql-53ce68b2bec555b1", "line_from": 2, "line_to": 2, "code": "FROM support.cases AS c"}], "reason": "La consulta toma como fuente support.cases, que corresponde a los casos de soporte de Cobalto. No hay filtros adicionales que restrinjan la población más allá de los criterios obligatorios.", "sql_fragments": ["FROM support.cases AS c"]}, {"key": "priority", "covered": true, "sql_lines": [{"candidate_id": "sql-53ce68b2bec555b1", "line_from": 3, "line_to": 3, "code": "WHERE c.priority = 'HIGH'"}], "reason": "El predicado filtra explícitamente los casos con prioridad HIGH, que es exactamente el criterio requerido.", "sql_fragments": ["WHERE c.priority = 'HIGH'"]}], "errors": [], "structural_rejection": false}
+[SQL SCHEMA CACHE] hit domain=cobalto
+[PERF] {"trace": "7c0b0f0c404f", "stage": "sql.schema_total", "ms": 0.32, "outcome": "returned"}
+[SQL OPERATION REVIEW] {"valid":true,"errors":[],"issues":[],"grouping_kind":"category","entity_grouping_checks":[]}
+[PERF] {"trace": "7c0b0f0c404f", "stage": "sql.operation_review", "ms": 1593.46, "outcome": "returned"}
+[PERF] {"trace": "7c0b0f0c404f", "stage": "sql.semantic_review_total", "ms": 3296.35, "outcome": "returned"}
+[PERF] {"trace": "7c0b0f0c404f", "stage": "sql.database_total", "ms": 86.88, "outcome": "returned"}
+[PERF] {"trace": "7c0b0f0c404f", "stage": "sql.checked_attempt", "ms": 3386.18, "outcome": "returned"}
+[SQL DIAGNOSTICO] {"step_id": "step_1", "domain": "cobalto", "generated_sql": "SELECT c.status, COUNT(*) AS total_casos\nFROM support.cases AS c\nWHERE c.priority = 'HIGH'\nGROUP BY c.status;", "sql_repaired": false, "explanation": "Cuenta los casos de prioridad HIGH del dominio Cobalto, agrupados por su estado actual. Incluye todos los estados, sin restricciones temporales.", "columns": ["status", "total_casos"], "rows": [{"status": "CLOSED", "total_casos": 2}, {"status": "IN_PROGRESS", "total_casos": 4}, {"status": "OPEN", "total_casos": 4}]}
+[ORCH] Step=step_1, tool=sql_query terminó en 11.42s. Status=success
+[ORCH] Iniciando Synthesis...
+[RESULT SIZE] {"step_id": "step_1", "tool": "sql_query", "domain": "cobalto", "result_summary": {"measures": "result_rows", "unit": "filas del resultado", "returned_count": 3, "total_count": 3, "total_known": true, "truncated": false, "metadata_consistent": true}}
+[SYNTHESIS DIAG] {"evidence": [{"evidence_id": "step_1_sql", "tool": "sql_query", "empty_result": false, "chunk_id": null}]}
+[SYNTHESIS DIAG] {"evidence_sufficient": true, "used_evidence_ids": ["step_1_sql"]}
+[SYNTHESIS] Referencias o contrato inválidos; un intento de corrección.
+[SYNTHESIS CORRECTION] {"attempt": 1, "outcome": "retry", "defects": [{"code": "reference_invalid", "refs": ["value_claims[1]", "step_1_sql.rows[0]"]}, {"code": "reference_invalid", "refs": ["value_claims[2]", "step_1_sql.rows[1]"]}, {"code": "reference_invalid", "refs": ["value_claims[3]", "step_1_sql.rows[2]"]}]}
+[SYNTHESIS DIAG] {"attempt": 2, "evidence_sufficient": true, "used_evidence_ids": ["step_1_sql"]}
+[SYNTHESIS CORRECTION] {"attempt": 2, "outcome": "rejected", "defects": [{"code": "reference_invalid", "refs": ["value_claims[1]", "step_1_sql.rows[0]"]}, {"code": "reference_invalid", "refs": ["value_claims[2]", "step_1_sql.rows[1]"]}, {"code": "reference_invalid", "refs": ["value_claims[3]", "step_1_sql.rows[2]"]}]}
+[ORCH] Síntesis rechazada tras corregir referencias.
+[PERF] {"trace": "7c0b0f0c404f", "stage": "conversation.save_total", "ms": 0.09, "outcome": "returned"}
+[PERF] {"trace": "7c0b0f0c404f", "stage": "request.total", "ms": 28362.22, "outcome": "returned"}

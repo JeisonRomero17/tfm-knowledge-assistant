@@ -1,0 +1,589 @@
+--- a/backend/app/services/text_to_sql_service.py
++++ b/backend/app/services/text_to_sql_service.py
+@@ -690,6 +690,72 @@
+     return decision
+ 
+ 
++def _question_positions(quote, question):
++    """Posiciones (inicio, fin) del tramo literal único de la cita en la pregunta, o None
++    si no es literal, es ambigua o aparece varias veces."""
++    from backend.app.services.literal_quote_service import USER_TEXT, find_literal
++    span = find_literal(quote, question, USER_TEXT) if isinstance(quote, str) else None
++    if not span:
++        return None
++    starts = [match.start() for match in re.finditer(re.escape(span), question)]
++    return (starts[0], starts[0] + len(span)) if len(starts) == 1 else None
++
++
++def grouping_dimensions(output_plan, scope, question):
++    """Campos de salida que una agregación tendría que agrupar.
++
++    Capacidad del modo estructurado: un conteo solo proyecta COUNT(*), sin
++    columnas ni agrupación. Si el plan agrega (operation=count, count_target
++    distinto de none o un campo aggregate), es dimensión todo campo resuelto con
++    columnas físicas que no sea la métrica (derivation=aggregate) y no sea solo un
++    filtro. Un campo sin columnas (constante o etiqueta) no es dimensión. Es solo
++    filtro cuando su cita es un tramo único de la pregunta, se solapa con el tramo
++    único de algún criterio de pertenencia que no sea la población (la población
++    identifica la entidad) y cada carácter alfanumérico de la cita está dentro de
++    tramos de criterios del contrato (población incluida): la cita no añade nada
++    a la selección. Ante la duda es dimensión: el SQL completo conserva todas sus
++    revisiones. Determinista; no usa palabras de la pregunta ni reglas de dominio.
++    """
++    if output_plan is None:
++        return []
++    aggregated = (output_plan.operation == "count" or output_plan.count_target != "none"
++                  or any(field.derivation == "aggregate" for field in output_plan.fields))
++    if not aggregated:
++        return []
++    spans = []  # (posición, es filtro de pertenencia distinto de la población)
++    for key, criterion in ((scope or {}).get("criteria") or {}).items():
++        if key == "output" or not isinstance(criterion, dict) \
++                or criterion.get("kind", "membership") != "membership":
++            continue
++        position = _question_positions(criterion.get("evidence_quote"), question)
++        if position is not None:
++            spans.append((position, key != "population"))
++
++    def only_filter(field):
++        own = _question_positions(field.request_quote, question)
++        if own is None or not any(start < own[1] and own[0] < end
++                                  for (start, end), is_filter in spans if is_filter):
++            return False
++        return all(any(start <= index < end for (start, end), _ in spans)
++                   for index in range(*own) if question[index].isalnum())
++
++    return [field for field in output_plan.fields
++            if field.resolved and field.columns and field.derivation != "aggregate"
++            and not only_filter(field)]
++
++
++def full_sql_generation_format():
++    """Formato de SQL completo (structured_query debe ser null) que la generación elige cuando la estructura simple
++    no admite la salida pedida, y que la reparación conserva (generation_mode='sql')."""
++    return create_model(
++        "RelatedSQLGenerationResult", __base__=SQLGenerationResult,
++        structured_query=(type(None), Field(..., description=(
++            "Debe ser null: la salida requiere SQL completo. Conserva todos "
++            "los campos identificados y los criterios de selección."
++        ))),
++    )
++
++
+ def initial_generation_format(payload, schema, output_plan=None):
+     """Restringir la proyección simple a columnas físicas de la entidad base.
+ 
+@@ -721,21 +787,22 @@
+             or output_plan.count_target == "rows"
+         )
+     )
++    # Capacidades del modo estructurado frente al plan, aunque el modelo no haya
++    # declarado group_by: una agregación con dimensiones de agrupación exige SQL completo.
++    dimensions = grouping_dimensions(output_plan, scope, payload.get("current_question") or "")
++    if dimensions:
++        print("[SQL STRUCTURED CAPABILITY] agrupación requerida por columnas:",
++              json.dumps(sorted({column for field in dimensions for column in field.columns}),
++                         ensure_ascii=False))
+     if output_plan is not None and (
+-        output_plan.unsupported_features or output_plan.operation == "other"
++        dimensions or output_plan.unsupported_features or output_plan.operation == "other"
+         or output_plan.count_target in ("non_null_values", "distinct_values", "other")
+         or (not simple_count_metric
+             and any(field.derivation != "none" for field in output_plan.fields))
+         or any(column.rsplit(".", 1)[0] != scope["entity"]
+                for field in output_plan.fields for column in field.columns)
+     ):
+-        return create_model(
+-            "RelatedSQLGenerationResult", __base__=SQLGenerationResult,
+-            structured_query=(type(None), Field(..., description=(
+-                "Debe ser null: la salida requiere SQL completo. Conserva todos "
+-                "los campos identificados y los criterios de selección."
+-            ))),
+-        )
++        return full_sql_generation_format()
+     column_type = Literal[tuple(sorted({column["name"] for column in table["columns"]}))]
+     from backend.app.models.sql_models import SQLOrderItem
+     order_item = create_model(
+@@ -1002,6 +1069,8 @@
+             object.__setattr__(result, "_requires_full_sql", requires_full_sql)
+             object.__setattr__(result, "_documentary_predicate_reviews", predicate_reviews)
+             object.__setattr__(result, "_ordering_decision", ordering)
++            # Vía exigida por las capacidades ('sql' o 'structured'; None sin ámbito): la reparación la conserva.
++            object.__setattr__(result, "_generation_mode", payload.get("generation_mode"))
+         return result
+ 
+     @measure_stage("sql.repair")
+@@ -1015,6 +1084,7 @@
+         failed_structured_query: dict | None = None,
+         requires_full_sql: bool = False,
+         documentary_predicate_reviews: list[dict] | None = None,
++        generation_mode: str | None = None,
+     ) -> SQLGenerationResult:
+         """
+         Intenta corregir una consulta SQL generada previamente
+@@ -1063,7 +1133,18 @@
+ 
+         payload["documentary_predicate_reviews"] = documentary_predicate_reviews or []
+         repair_format = SQLGenerationResult
+-        if payload.get("analysis_scope") and not requires_full_sql:
++        if payload.get("analysis_scope") and not requires_full_sql and generation_mode == "sql":
++            # La generación exigió SQL completo porque la estructura simple no admite la
++            # salida pedida (capacidades frente al plan): la reparación conserva esa vía.
++            repair_format = full_sql_generation_format()
++            payload["generation_mode"] = "sql"
++            payload["repair_instruction"] += (
++                " La generación usó SQL completo porque la estructura simple no "
++                "admite la salida solicitada: la reparación debe seguir en SQL "
++                "completo con structured_query=null. Conserva los filtros, los "
++                "campos, las agrupaciones, la ordenación y el límite solicitados."
++            )
++        elif payload.get("analysis_scope") and not requires_full_sql:
+             # La reparación usa el mismo contrato que la generación: columnas
+             # autorizadas y dirección explícita, o structured_query=null para
+             # cambiar a SQL completo. Un nombre no puede llevar fragmentos SQL.
+@@ -1136,6 +1217,7 @@
+                 result = compile_explicit_case_repair(result)
+             object.__setattr__(result, "_requires_full_sql", requires_full_sql)
+             object.__setattr__(result, "_documentary_predicate_reviews", documentary_predicate_reviews or [])
++            object.__setattr__(result, "_generation_mode", generation_mode)
+         return result
+ 
+ 
+--- a/backend/app/services/sql_service.py
++++ b/backend/app/services/sql_service.py
+@@ -256,8 +256,19 @@
+                 requires_full_sql=(isinstance(exc, ConditionalRuleRequired)
+                                    or getattr(generation, "_requires_full_sql", False)),
+                 documentary_predicate_reviews=getattr(generation, "_documentary_predicate_reviews", []),
++                generation_mode=getattr(generation, "_generation_mode", None),
+             )
+ 
++            # La vía exigida por las capacidades se conserva: una reparación de una generación
++            # en SQL completo no puede volver a la estructura simple (perdería la salida pedida).
++            if (getattr(generation, "_generation_mode", None) == "sql"
++                    and repaired_generation is not None
++                    and repaired_generation.structured_query is not None):
++                raise ValueError(
++                    "La reparación volvió a la vía estructurada; no se ejecutará. "
++                    "La salida pedida requiere SQL completo."
++                )
++
+             if (
+                 isinstance(exc, StructuredCountRequired)
+                 and (
+--- a/verificar_reglas_automaticas.py
++++ b/verificar_reglas_automaticas.py
+@@ -1016,6 +1016,364 @@
+             self.assertEqual(by_format[name], ('gpt-6.1-sol', {'effort': 'medium'}))
+ 
+ 
++E3_RUN = Path('docs/revisiones/ETIQUETAS_SALIDA/revision_18/e3/ejecucion_2/salida')
++COBALTO_SCHEMA = Path('docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/esquema_dominio_cobalto.json')
++
++
++def _e3_recorded(case):
++    """Entradas, salidas y pregunta del paso SQL grabadas en la 2.ª E3 (ejecución real, sin claves)."""
++    def read(name):
++        return {r['index']: r for r in map(json.loads, (E3_RUN / case / name).read_text(
++            encoding='utf-8').splitlines())}
++    log = (E3_RUN / case / 'log.txt').read_text(encoding='utf-8').splitlines()
++    start = next(i for i, line in enumerate(log) if line.startswith('[SQL ENTRADA] '))
++    end = next(i for i in range(start + 1, len(log)) if log[i].startswith('['))
++    question = '\n'.join([log[start]] + log[start + 1:end]).split(' question=', 1)[1]
++    return read('entradas.jsonl'), read('llamadas.jsonl'), question
++
++
++class ReglasCapacidadEstructuradaTests(unittest.TestCase):
++    """Opción 1 tras E3b: el backend contrasta las capacidades del modo estructurado (un conteo solo proyecta
++    COUNT(*), sin columnas ni agrupación) con el plan de salida. Una agregación con dimensiones de agrupación exige
++    SQL completo aunque el modelo no declare group_by. Las métricas, las constantes y los campos que solo repiten
++    un criterio de pertenencia no son dimensiones. Determinista: tramos de la pregunta, sin palabras clave."""
++
++    QUESTION = '¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?'
++    SCOPE = {'scope_id': 'cobalto_support_cases', 'domain': 'cobalto', 'entity': 'support.cases', 'criteria': {
++        'population': {'statement': 'Casos de soporte de Cobalto.', 'origin': 'user',
++                       'evidence_quote': 'casos de prioridad HIGH hay en Cobalto'},
++        'priority': {'statement': 'Casos con prioridad HIGH.', 'origin': 'user', 'evidence_quote': 'prioridad HIGH'}}}
++
++    def setUp(self):
++        import backend.app.services.text_to_sql_service as tsm
++        self.tsm = tsm
++        self.schema = json.loads(COBALTO_SCHEMA.read_text(encoding='utf-8'))
++
++    def field(self, quote, columns=(), derivation='none'):
++        return self.tsm.RequestedOutputField(request_quote=quote, columns=list(columns), resolved=True,
++                                             derivation=derivation)
++
++    def plan(self, fields, operation='count', count_target='rows', unsupported=()):
++        return self.tsm.RequestedOutputPlan(count_target=count_target, operation=operation, fields=fields,
++                                            unsupported_features=list(unsupported), explanation='prueba')
++
++    def fmt(self, plan, question=None, scope=None):
++        payload = {'current_question': self.QUESTION if question is None else question,
++                   'analysis_scope': copy.deepcopy(scope or self.SCOPE)}
++        with contextlib.redirect_stdout(io.StringIO()):
++            return self.tsm.initial_generation_format(payload, self.schema, plan)
++
++    def mode(self, plan, question=None, scope=None):
++        fmt = self.fmt(plan, question, scope)
++        return 'sql' if fmt.model_fields['structured_query'].annotation is type(None) else 'structured'
++
++    def e3b_plan(self):
++        _, outs, _ = _e3_recorded('e3b')
++        record = next(r for r in outs.values() if r['format'] == 'AuthorizedOutputPlan')
++        return self.tsm.RequestedOutputPlan.model_validate(record['output_parsed'])
++
++    def test_recorded_e3b_request_now_selects_full_sql(self):
++        """Reproduce E3b con el código de producción: la petición del plan sale igual que la grabada y, con la
++        respuesta grabada de mini, el generador recibe RelatedSQLGenerationResult (antes: structured, según el log)."""
++        ins, outs, question = _e3_recorded('e3b')
++        self.assertIn('[SQL GENERATION MODE] structured', (E3_RUN / 'e3b' / 'log.txt').read_text(encoding='utf-8'))
++        replies = {r['format']: r for r in outs.values()}
++        sent = []
++
++        def parse(**kwargs):
++            name = kwargs['text_format'].__name__
++            sent.append((name, kwargs))
++            if name == 'AuthorizedOutputPlan':
++                return SimpleNamespace(output_parsed=kwargs['text_format'].model_validate(
++                    replies[name]['output_parsed']))
++            return SimpleNamespace(output_parsed=None)
++        service = self.tsm.TextToSQLService.__new__(self.tsm.TextToSQLService)
++        service.client, service.model = SimpleNamespace(responses=SimpleNamespace(parse=parse)), 'gpt-5.4-mini'
++        plan_input = next(r for r in ins.values() if r['format'] == 'AuthorizedOutputPlan')['input']
++        schema_text = json.loads(plan_input[-1]['content'])['authorized_schema']
++        out = io.StringIO()
++        with contextlib.redirect_stdout(out), patch.object(self.tsm, 'build_sql_context', lambda domain: schema_text), \
++                patch.object(self.tsm, 'get_domain_schema', lambda domain: copy.deepcopy(self.schema)):
++            service.generate(question=question, domain='cobalto', dependency_context=None)
++        self.assertEqual([name for name, _ in sent], ['AuthorizedOutputPlan', 'RelatedSQLGenerationResult'])
++        self.assertEqual(sent[0][1]['input'], plan_input)
++        generation = json.loads(sent[1][1]['input'][-1]['content'])
++        self.assertEqual(generation['generation_mode'], 'sql')
++        self.assertEqual(generation['requested_output'], replies['AuthorizedOutputPlan']['output_parsed'])
++        self.assertIn('[SQL STRUCTURED CAPABILITY] agrupación requerida por columnas: ["support.cases.status"]',
++                      out.getvalue())
++
++    def test_e3b_dimension_is_status_and_priority_is_only_a_filter(self):
++        plan = self.e3b_plan()
++        self.assertEqual(plan.unsupported_features, [])  # el modelo no declaró group_by
++        dims = self.tsm.grouping_dimensions(plan, self.SCOPE, self.QUESTION)
++        self.assertEqual([f.columns for f in dims], [['support.cases.status']])
++        self.assertEqual(self.mode(plan), 'sql')
++
++    def test_simple_count_stays_structured_and_compiles(self):
++        question = '¿Cuántos casos hay en Cobalto?'
++        scope = {**self.SCOPE, 'criteria': {'population': {
++            'statement': 'Casos de soporte de Cobalto.', 'origin': 'user', 'evidence_quote': 'casos hay en Cobalto'}}}
++        for plan in (self.plan([]), self.plan([self.field('Cuántos casos', derivation='aggregate')]),
++                     self.plan([self.field('Cuántos casos', ['support.cases.case_id'], 'aggregate')])):  # alias
++            with self.subTest(fields=plan.fields):
++                self.assertEqual(self.mode(plan, question, scope), 'structured')
++                self.assertEqual(self.tsm.grouping_dimensions(plan, scope, question), [])
++        query = self.fmt(self.plan([]), question, scope).model_validate({
++            'answerable': True, 'sql': '', 'tables_used': ['support.cases'], 'explanation': 'conteo',
++            'structured_query': {'operation': 'count', 'columns': [], 'order_by': [], 'limit': None,
++                                 'criteria': [{'key': 'population', 'conditions': []}]}}).structured_query
++        from backend.app.services.structured_sql_service import compile_structured_query
++        self.assertEqual(compile_structured_query(query, scope, self.schema)['sql'],
++                         'SELECT COUNT(*) AS count\nFROM support.cases;')
++
++    def test_filtered_count_stays_structured_and_compiles(self):
++        question = '¿Cuántos casos de prioridad HIGH hay en Cobalto?'
++        for fields in ([], [self.field('casos de prioridad HIGH', ['support.cases.priority'])],
++                       [self.field('prioridad HIGH', ['support.cases.priority'])],
++                       [self.field('HIGH', ['support.cases.priority'])]):  # contenido en el tramo del criterio
++            with self.subTest(fields=fields):
++                self.assertEqual(self.mode(self.plan(fields), question), 'structured')
++        # Sin cambios: métrica más campo de filtro ya iba a SQL completo antes de la opción 1 (la métrica simple
++        # exige un único campo); la comprobación no amplía ni reduce ese caso.
++        both = self.plan([self.field('Cuántos casos', derivation='aggregate'),
++                          self.field('prioridad HIGH', ['support.cases.priority'])])
++        self.assertEqual(self.tsm.grouping_dimensions(both, self.SCOPE, question), [])
++        self.assertEqual(self.mode(both, question), 'sql')
++        condition = {'kind': 'column', 'column': 'priority', 'duration': None, 'operator': 'eq', 'values': ['HIGH'],
++                     'value_quote': 'HIGH', 'value_source': 'literal', 'derivation': None}
++        query = self.fmt(self.plan([]), question).model_validate({
++            'answerable': True, 'sql': '', 'tables_used': ['support.cases'], 'explanation': 'conteo filtrado',
++            'structured_query': {'operation': 'count', 'columns': [], 'order_by': [], 'limit': None, 'criteria': [
++                {'key': 'population', 'conditions': []},
++                {'key': 'priority', 'conditions': [condition]}]}}).structured_query
++        from backend.app.services.structured_sql_service import compile_structured_query
++        sql = compile_structured_query(query, self.SCOPE, self.schema)['sql']
++        self.assertTrue(sql.startswith('SELECT COUNT(*) AS count\nFROM support.cases\nWHERE '), sql)
++        self.assertIn('priority', sql)
++        self.assertNotIn('GROUP BY', sql)
++
++    def test_count_by_one_dimension_requires_full_sql(self):
++        for field in (self.field('por estado', ['support.cases.status']),
++                      self.field('por estado', ['support.cases.status'], 'null_label')):
++            with self.subTest(derivation=field.derivation):
++                self.assertEqual(self.mode(self.plan([field])), 'sql')
++                self.assertEqual(self.mode(self.plan([self.field('Cuántos casos', derivation='aggregate'), field])),
++                                 'sql')
++        # La agregación también se reconoce por count_target o por una métrica, no solo por operation=count.
++        for plan in (self.plan([self.field('por estado', ['support.cases.status'])], operation='list'),
++                     self.plan([self.field('Cuántos casos', derivation='aggregate'),
++                                self.field('por estado', ['support.cases.status'])],
++                               operation='list', count_target='none')):
++            with self.subTest(operation=plan.operation, count_target=plan.count_target):
++                self.assertTrue(self.tsm.grouping_dimensions(plan, self.SCOPE, self.QUESTION))
++
++    def test_doubtful_filter_counts_as_dimension(self):
++        """Ante la duda, dimensión (SQL completo): cita que añade texto a los criterios, solo la población, cita
++        repetida o no literal, criterio de salida, pregunta ausente."""
++        broad = self.field('casos de prioridad HIGH hay en Cobalto por estado', ['support.cases.status'])
++        self.assertEqual(self.tsm.grouping_dimensions(self.plan([broad]), self.SCOPE, self.QUESTION), [broad])
++        self.assertEqual(self.mode(self.plan([broad])), 'sql')
++        covered = self.field('casos de prioridad HIGH hay en Cobalto', ['support.cases.priority'])
++        self.assertEqual(self.tsm.grouping_dimensions(self.plan([covered]), self.SCOPE, self.QUESTION), [])
++        population_only = 'Por estado, ¿cuántos casos hay en Cobalto?'
++        scope = {**self.SCOPE, 'criteria': {'population': {'statement': 'x', 'origin': 'user',
++                                                           'evidence_quote': 'casos hay en Cobalto'}}}
++        status = self.field('casos hay en Cobalto', ['support.cases.status'])
++        self.assertEqual(self.tsm.grouping_dimensions(self.plan([status]), scope, population_only), [status])
++        # Tramos idénticos repetidos: sin la repetición la cita estaría cubierta por el criterio (sería filtro).
++        repeated = 'Por estado, ¿cuántos casos de prioridad HIGH hay? Solo prioridad HIGH.'
++        scope = {**self.SCOPE, 'criteria': {'priority': {'statement': 'x', 'origin': 'user',
++                                                         'evidence_quote': 'prioridad HIGH'}}}
++        field = self.field('prioridad HIGH', ['support.cases.priority'])
++        self.assertEqual(self.tsm.grouping_dimensions(
++            self.plan([field]), scope, 'Por estado, ¿cuántos casos de prioridad HIGH hay?'), [])
++        self.assertEqual(self.tsm.grouping_dimensions(self.plan([field]), scope, repeated), [field])
++        invented = self.field('prioridad alta', ['support.cases.priority'])
++        self.assertEqual(self.tsm.grouping_dimensions(self.plan([invented]), self.SCOPE, self.QUESTION), [invented])
++        output = {**self.SCOPE, 'criteria': {'priority': {**self.SCOPE['criteria']['priority'], 'kind': 'output'}}}
++        filt = self.field('prioridad HIGH', ['support.cases.priority'])
++        self.assertEqual(self.tsm.grouping_dimensions(self.plan([filt]), output, self.QUESTION), [filt])
++        self.assertEqual(self.tsm.grouping_dimensions(self.plan([filt]), self.SCOPE, ''), [filt])
++
++    def test_constants_metrics_and_plain_lists_are_not_dimensions(self):
++        constant = self.field('por estado', [], 'expression')
++        metric = self.field('Cuántos casos', ['support.cases.case_id'], 'aggregate')
++        self.assertEqual(self.tsm.grouping_dimensions(self.plan([constant, metric]), self.SCOPE, self.QUESTION), [])
++        listing = self.plan([self.field('por estado', ['support.cases.status'])], operation='list', count_target='none')
++        self.assertEqual(self.tsm.grouping_dimensions(listing, self.SCOPE, self.QUESTION), [])
++        self.assertEqual(self.mode(listing), 'structured')  # listado simple de columnas de la entidad: soportado
++        self.assertEqual(self.tsm.grouping_dimensions(None, self.SCOPE, self.QUESTION), [])
++
++    def test_e3a_mode_does_not_change(self):
++        """E3a: su plan ya declaraba group_by; con y sin la comprobación se elige SQL completo."""
++        ins, outs, _ = _e3_recorded('e3a')
++        index = next(i for i, r in outs.items() if r['format'] == 'AuthorizedOutputPlan')
++        plan = self.tsm.RequestedOutputPlan.model_validate(outs[index]['output_parsed'])
++        payload = json.loads(ins[index]['input'][-1]['content'])
++        self.assertEqual(plan.unsupported_features, ['group_by'])
++        self.assertTrue(self.tsm.grouping_dimensions(plan, payload['analysis_scope'], payload['current_question']))
++        for patched in (None, lambda *args: []):
++            with self.subTest(sin_comprobacion=patched is not None), contextlib.ExitStack() as stack:
++                if patched:
++                    stack.enter_context(patch.object(self.tsm, 'grouping_dimensions', patched))
++                self.assertEqual(self.mode(plan, payload['current_question'], payload['analysis_scope']), 'sql')
++
++    def test_e3a_generation_request_is_byte_identical(self):
++        """Con el código nuevo, la generación de E3a (respuestas grabadas de las llamadas previas) envía la misma
++        petición que la ejecución validada: mismo formato y mismas entradas."""
++        ins, outs, question = _e3_recorded('e3a')
++        log = (E3_RUN / 'e3a' / 'log.txt').read_text(encoding='utf-8').splitlines()
++        start = next(i for i, line in enumerate(log) if line.startswith('[SQL CONTEXTO DEPENDENCIAS] '))
++        end = next(i for i in range(start + 1, len(log)) if log[i].startswith('['))
++        context = '\n'.join([log[start][len('[SQL CONTEXTO DEPENDENCIAS] '):]] + log[start + 1:end])
++        replies = {r['format']: r for r in outs.values() if r['format'] in ('DocumentaryPredicates', 'AuthorizedOutputPlan')}
++        recorded = next(r for r in ins.values() if r['format'] == 'RelatedSQLGenerationResult')
++        sent = []
++
++        def parse(**kwargs):
++            name = kwargs['text_format'].__name__
++            if name in replies:
++                return SimpleNamespace(output_parsed=kwargs['text_format'].model_validate(replies[name]['output_parsed']))
++            sent.append((name, kwargs))
++            return SimpleNamespace(output_parsed=None)
++        service = self.tsm.TextToSQLService.__new__(self.tsm.TextToSQLService)
++        service.client, service.model = SimpleNamespace(responses=SimpleNamespace(parse=parse)), 'gpt-5.4-mini'
++        plan_input = next(r for r in ins.values() if r['format'] == 'AuthorizedOutputPlan')['input']
++        schema_text = json.loads(plan_input[-1]['content'])['authorized_schema']
++        with contextlib.redirect_stdout(io.StringIO()), \
++                patch.object(self.tsm, 'build_sql_context', lambda domain: schema_text), \
++                patch.object(self.tsm, 'get_domain_schema', lambda domain: copy.deepcopy(self.schema)):
++            service.generate(question=question, domain='cobalto', dependency_context=context)
++        self.assertEqual([name for name, _ in sent], ['RelatedSQLGenerationResult'])
++        self.assertEqual(sent[0][1]['input'], recorded['input'])
++
++
++_spec_rep = importlib.util.spec_from_file_location(
++    'reproducir_reparacion', 'docs/revisiones/ETIQUETAS_SALIDA/revision_18/e3/opcion1/reparacion/reproducir_reparacion.py')
++REPARACION = importlib.util.module_from_spec(_spec_rep)
++_spec_rep.loader.exec_module(REPARACION)
++
++
++class ReglasReparacionCapacidadTests(unittest.TestCase):
++    """La vía exigida por las capacidades se conserva al reparar: una generación en SQL completo (p. ej., porque la
++    estructura simple no admite la agrupación) recibe una reparación en SQL completo y, si aun así volviera a la
++    estructura, el backend no la ejecuta. La vía estructurada y la reparación documental no cambian."""
++
++    def setUp(self):
++        import backend.app.services.text_to_sql_service as tsm
++        self.tsm = tsm
++
++    def test_e3b_repair_keeps_full_sql_and_grouping(self):
++        structured = REPARACION.run('structured')
++        self.assertEqual(structured['formats'], ['AuthorizedOutputPlan', 'RelatedSQLGenerationResult',
++                                                 'RelatedSQLGenerationResult'])
++        self.assertEqual(structured['status'], 'rejected')  # el contrato no admite structured_query
++        self.assertIn('contrato RelatedSQLGenerationResult rechaza', structured['error'])
++        full = REPARACION.run('sql')
++        self.assertEqual(full['status'], 'executed')
++        self.assertIn('GROUP BY c.status', full['executed_sql'])
++        self.assertTrue(full['repaired'])
++
++    def repair_request(self, **kwargs):
++        sent = []
++
++        def parse(**call):
++            sent.append(call)
++            return SimpleNamespace(output_parsed=None)
++        service = self.tsm.TextToSQLService.__new__(self.tsm.TextToSQLService)
++        service.client, service.model = SimpleNamespace(responses=SimpleNamespace(parse=parse)), 'gpt-5.4-mini'
++        question, _, schema_text = REPARACION.recorded()
++        with contextlib.redirect_stdout(io.StringIO()), \
++                patch.object(self.tsm, 'build_sql_context', lambda domain: schema_text), \
++                patch.object(self.tsm, 'get_domain_schema', lambda domain: copy.deepcopy(REPARACION.SCHEMA)):
++            service.repair(question=question, domain='cobalto', failed_sql=REPARACION.GROUPED_SQL,
++                           database_error='Revisión simulada.', dependency_context=None, **kwargs)
++        return sent[0]
++
++    def test_repair_contract_follows_the_generation_mode(self):
++        sql = self.repair_request(generation_mode='sql')
++        payload = json.loads(sql['input'][-1]['content'])
++        self.assertEqual(sql['text_format'].__name__, 'RelatedSQLGenerationResult')
++        self.assertEqual(payload['generation_mode'], 'sql')
++        self.assertIn('debe seguir en SQL completo', payload['repair_instruction'])
++        self.assertNotIn('puede cambiar de representación', payload['repair_instruction'])
++        # Vía estructurada (conteos simples) o sin modo: el contrato y la petición anteriores, sin cambios.
++        legacy = self.repair_request()
++        for mode in ('structured', None):
++            with self.subTest(mode=mode):
++                request = self.repair_request(generation_mode=mode)
++                self.assertEqual(request['text_format'].__name__, 'EntitySQLGenerationResult')
++                self.assertEqual(request['input'], legacy['input'])
++        self.assertIn('puede cambiar de representación', json.loads(legacy['input'][-1]['content'])['repair_instruction'])
++
++    def test_generation_records_its_mode(self):
++        question, plan, schema_text = REPARACION.recorded()
++        modes = {}
++        for name, data in (('sql', plan), ('structured', {**plan, 'fields': plan['fields'][:1]})):
++            def parse(**kwargs):
++                fmt = kwargs['text_format']
++                if fmt.__name__ == 'AuthorizedOutputPlan':
++                    return SimpleNamespace(output_parsed=fmt.model_validate(data))
++                return SimpleNamespace(output_parsed=fmt.model_validate({
++                    'answerable': True, 'structured_query': None, 'sql': 'SELECT 1', 'tables_used': [],
++                    'explanation': 'x'}))
++            service = self.tsm.TextToSQLService.__new__(self.tsm.TextToSQLService)
++            service.client, service.model = SimpleNamespace(responses=SimpleNamespace(parse=parse)), 'm'
++            with contextlib.redirect_stdout(io.StringIO()), \
++                    patch.object(self.tsm, 'build_sql_context', lambda domain: schema_text), \
++                    patch.object(self.tsm, 'get_domain_schema', lambda domain: copy.deepcopy(REPARACION.SCHEMA)):
++                modes[name] = service.generate(question=question, domain='cobalto', dependency_context=None)._generation_mode
++        self.assertEqual(modes, {'sql': 'sql', 'structured': 'structured'})
++
++    def test_backend_refuses_a_structured_repair_of_a_full_sql_generation(self):
++        """Aunque el contrato lo impide, si una reparación estructurada llegara, no se compila ni se ejecuta."""
++        from backend.app.models.sql_models import SQLGenerationResult, SQLStructuredQuery
++        generation = SQLGenerationResult(answerable=True, structured_query=None, sql=REPARACION.GROUPED_SQL,
++                                            tables_used=['support.cases'], explanation='x')
++        object.__setattr__(generation, '_generation_mode', 'sql')
++        repaired = SQLGenerationResult(answerable=True, sql='', tables_used=['support.cases'], explanation='r',
++                                          structured_query=SQLStructuredQuery.model_validate(REPARACION.STRUCTURED_REPAIR))
++        text_to_sql = SimpleNamespace(generate=lambda **kwargs: generation, repair=Mock(return_value=repaired))
++        service = sm.SQLService.__new__(sm.SQLService)
++        service.text_to_sql = text_to_sql
++        executed = []
++        with contextlib.redirect_stdout(io.StringIO()), \
++                patch.object(service, '_execute_checked', side_effect=[ValueError('rechazo'), executed.append]), \
++                self.assertRaisesRegex(ValueError, 'volvió a la vía estructurada'):
++            service.ask(question='q', domain='cobalto', dependency_context=None)
++        self.assertEqual(text_to_sql.repair.call_args.kwargs['generation_mode'], 'sql')
++        self.assertEqual(executed, [])
++
++    def test_e3a_repair_request_is_byte_identical(self):
++        """E3a (reparación documental explícita, requires_full_sql): con el modo registrado, la misma petición."""
++        ins, outs, question = _e3_recorded('e3a')
++        log = (E3_RUN / 'e3a' / 'log.txt').read_text(encoding='utf-8').splitlines()
++        start = next(i for i, line in enumerate(log) if line.startswith('[SQL CONTEXTO DEPENDENCIAS] '))
++        end = next(i for i in range(start + 1, len(log)) if log[i].startswith('['))
++        context = '\n'.join([log[start][len('[SQL CONTEXTO DEPENDENCIAS] '):]] + log[start + 1:end])
++        recorded = next(r for r in ins.values() if r['format'] == 'ExplicitDocumentarySQLRepair')
++        payload = json.loads(recorded['input'][-1]['content'])
++        schema_text = payload['authorized_schema']
++        sent = []
++
++        def parse(**kwargs):
++            sent.append(kwargs)
++            return SimpleNamespace(output_parsed=None)
++        service = self.tsm.TextToSQLService.__new__(self.tsm.TextToSQLService)
++        service.client, service.model = SimpleNamespace(responses=SimpleNamespace(parse=parse)), 'gpt-5.4-mini'
++        with contextlib.redirect_stdout(io.StringIO()), \
++                patch.object(self.tsm, 'build_sql_context', lambda domain: schema_text), \
++                patch.object(self.tsm, 'get_domain_schema', lambda domain: copy.deepcopy(REPARACION.SCHEMA)):
++            service.repair(question=question, domain='cobalto', failed_sql=payload['failed_sql'],
++                           failed_structured_query=payload.get('failed_structured_query'),
++                           database_error=payload['validation_error'], dependency_context=context,
++                           requires_full_sql=True, documentary_predicate_reviews=payload['documentary_predicate_reviews'],
++                           generation_mode='sql')
++        self.assertEqual(sent[0]['text_format'].__name__, 'ExplicitDocumentarySQLRepair')
++        self.assertEqual(sent[0]['input'], recorded['input'])
++
++
+ class ReglasPriorApplicabilityTests(unittest.TestCase):
+     """Se conserva: la aplicabilidad de la revisión de predicados se comprueba contra el SQL actual."""
+     SCHEMA = {'tables': [{'qualified_name': 'ops.records', 'columns': [{'name': 'band'}, {'name': 'elapsed'}]}]}
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/herramientas/mutantes18.py
++++ b/docs/revisiones/ETIQUETAS_SALIDA/revision_18/herramientas/mutantes18.py
+@@ -19,6 +19,7 @@
+ RS = 'backend/app/services/documentary_rule_service.py'
+ CS = 'backend/app/services/documentary_rule_check_service.py'
+ SV = 'backend/app/services/sql_semantic_validator_service.py'
++TS = 'backend/app/services/text_to_sql_service.py'
+ EV = 'docs/revisiones/ETIQUETAS_SALIDA/revision_18/evaluacion/evaluar_extraccion.py'
+ MUTANTS = {
+     'listas_aplanadas': (ST, "            elif name in LISTS:\n", "            elif False:\n", 'ReglasStructureTests'),
+@@ -128,6 +129,38 @@
+                                             'ReglasInstanteConvertidoTests'),
+     'criterio_retirado_del_contrato': (RS, '    "al bloque o a las reglas del conjunto. Excepción frente a obligación condicional: compara la regla con "\n',
+                                        '    "al bloque o a las reglas del conjunto. Compara la regla con "\n', 'ReglasEvaluadorCorregidoTests'),
++    # Opción 1 tras E3b: capacidades del modo estructurado contrastadas con el plan de salida.
++    'sin_comprobacion_de_capacidad': (TS, '        dimensions or output_plan.unsupported_features or output_plan.operation == "other"\n',
++                                      '        output_plan.unsupported_features or output_plan.operation == "other"\n',
++                                      'ReglasCapacidadEstructuradaTests'),
++    'metrica_como_dimension': (TS, '            if field.resolved and field.columns and field.derivation != "aggregate"\n',
++                               '            if field.resolved and field.columns\n', 'ReglasCapacidadEstructuradaTests'),
++    'constante_como_dimension': (TS, '            if field.resolved and field.columns and field.derivation != "aggregate"\n',
++                                 '            if field.resolved and field.derivation != "aggregate"\n',
++                                 'ReglasCapacidadEstructuradaTests'),
++    'filtro_como_dimension': (TS, '            and not only_filter(field)]\n', '            ]\n', 'ReglasCapacidadEstructuradaTests'),
++    'poblacion_como_filtro': (TS, '            spans.append((position, key != "population"))\n',
++                              '            spans.append((position, True))\n', 'ReglasCapacidadEstructuradaTests'),
++    'cobertura_parcial_aceptada': (TS, '        return all(any(start <= index < end for (start, end), _ in spans)\n',
++                                   '        return any(any(start <= index < end for (start, end), _ in spans)\n',
++                                   'ReglasCapacidadEstructuradaTests'),
++    'agregacion_solo_por_operacion': (TS, '    aggregated = (output_plan.operation == "count" or output_plan.count_target != "none"\n'
++                                          '                  or any(field.derivation == "aggregate" for field in output_plan.fields))\n',
++                                      '    aggregated = output_plan.operation == "count"\n', 'ReglasCapacidadEstructuradaTests'),
++    'cita_repetida_aceptada': (TS, '    return (starts[0], starts[0] + len(span)) if len(starts) == 1 else None\n',
++                               '    return (starts[0], starts[0] + len(span)) if starts else None\n',
++                               'ReglasCapacidadEstructuradaTests'),
++    # La reparación conserva la vía exigida por las capacidades.
++    'reparacion_sin_modo_exigido': (TS, '        if payload.get("analysis_scope") and not requires_full_sql and generation_mode == "sql":\n',
++                                    '        if False:\n', 'ReglasReparacionCapacidadTests'),
++    'modo_sin_registrar': (TS, '            object.__setattr__(result, "_generation_mode", payload.get("generation_mode"))\n',
++                           '            object.__setattr__(result, "_generation_mode", None)\n', 'ReglasReparacionCapacidadTests'),
++    'modo_sin_transmitir': ('backend/app/services/sql_service.py',
++                            '                generation_mode=getattr(generation, "_generation_mode", None),\n', '',
++                            'ReglasReparacionCapacidadTests'),
++    'reparacion_estructurada_ejecutada': ('backend/app/services/sql_service.py',
++                                          '            if (getattr(generation, "_generation_mode", None) == "sql"\n',
++                                          '            if (False\n', 'ReglasReparacionCapacidadTests'),
+ }
+ 
+ 

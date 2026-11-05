@@ -41,7 +41,7 @@ INSERT INTO support.cases VALUES(1,1),(2,1),(3,2),(4,NULL),(5,3);""")
         self.assertNotEqual(counts,sorted(counts,reverse=True))
     def test_model_receives_partition_and_tie_rules(self):
         from verificar_identidad_agrupacion import vm, GROUP_Q, SCOPE, RS
-        decision=identity_review(True,['GROUP BY c.assigned_agent_id, a.agent_name'])
+        decision=identity_review(True,['GROUP BY c.assigned_agent_id, a.agent_name'],sql=LOG_SQL)
         client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(return_value=SimpleNamespace(output_parsed=decision))))
         obj=SimpleNamespace(client=client,model='mock')
         vm.validate_sql_operation(obj,GROUP_Q,SCOPE,RS,LOG_SQL,[],'cobalto')
@@ -56,7 +56,7 @@ INSERT INTO support.cases VALUES(1,1),(2,1),(3,2),(4,NULL),(5,3);""")
         obj,execute,_=helper.fixture(candidate,candidate)
         obj.text_to_sql.model='mock'
         obj.text_to_sql.client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(
-            return_value=SimpleNamespace(output_parsed=identity_review(True,['GROUP BY c.assigned_agent_id, a.agent_name'])))))
+            return_value=SimpleNamespace(output_parsed=identity_review(True,['GROUP BY c.assigned_agent_id, a.agent_name'],sql=LOG_SQL)))))
         with patch.object(sm,'validate_sql_semantics',side_effect=lambda **kw:vm.validate_sql_operation(
                 kw['generator'],GROUP_Q,SCOPE,RS,kw['sql'],[],'cobalto')):
             result=obj.ask(GROUP_Q+MARKER+json.dumps(SCOPE),'cobalto')

@@ -1,0 +1,18 @@
+Cadena (hoja verificar_ausencia_relacion.py, run_offline):
+Ran 939 tests in 5.848s
+OK
+
+Todas las clases una vez (run_all_verificar.py, run_offline):
+Ran 939 tests in 5.258s
+OK
+
+Semántica con datos (AbsenceLabelSemanticsTests):
+AbsenceLabelSemanticsTests.test_listing_marks_only_the_null_key) ... 
+AbsenceLabelSemanticsTests.test_recorded_grouping_keeps_the_four_cases_apart) ... 
+AbsenceLabelSemanticsTests.test_repaired_query_result) ... 
+AbsenceLabelSemanticsTests.test_validated_query_result) ... 
+... ok
+... ok
+... ok
+... ok
+... ok

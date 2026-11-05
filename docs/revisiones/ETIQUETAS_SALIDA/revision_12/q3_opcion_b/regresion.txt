@@ -1,0 +1,9 @@
+﻿Cadena (hoja verificar_orden_interpretacion.py, run_offline):
+Ran 1049 tests - OK
+
+Todas las clases una vez (run_all_verificar.py, run_offline):
+Ran 1049 tests - OK
+
+Nombres de TestCase duplicados entre suites: ninguno
+
+Control negativo (_ordering_policy_basis forzado a None), clases OrderingPolicyResolutionTests (2 pruebas) y OrderingPolicyBlockingTests (5 pruebas): 3 fallos, todos de resolución (los 2 subtests de test_resolved_and_recorded_as_interpretation_policy y test_typed_real_run_shape); las 5 pruebas de bloqueo siguen pasando.

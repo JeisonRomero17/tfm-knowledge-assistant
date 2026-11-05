@@ -1,0 +1,14 @@
+test_compiled_repair_keeps_template_text (__main__.RepairKeepsPresentationTests.test_compiled_repair_keeps_template_text) ... ok
+test_repair_keeps_coalesce_label (__main__.RepairKeepsPresentationTests.test_repair_keeps_coalesce_label) ... ok
+test_repair_keeps_identity_label (__main__.RepairKeepsPresentationTests.test_repair_keeps_identity_label) ... ok
+test_conditionals_in_branches_are_rejected (__main__.RepairStillRestrictedTests.test_conditionals_in_branches_are_rejected) ... ok
+test_free_conditionals_in_template_are_rejected (__main__.RepairStillRestrictedTests.test_free_conditionals_in_template_are_rejected) ... ok
+test_rejected_template_never_reaches_the_database (__main__.RepairStillRestrictedTests.test_rejected_template_never_reaches_the_database) ... ok
+test_coalesce_fallback_of_a_case_is_rejected (__main__.CoalesceResidualTests.test_coalesce_fallback_of_a_case_is_rejected) ... ok
+test_coalesce_without_case_or_with_null_fallback_is_unchanged (__main__.CoalesceResidualTests.test_coalesce_without_case_or_with_null_fallback_is_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.085s
+
+OK
+[SQL EXPLICIT REPAIR] {'expression_count': 1}

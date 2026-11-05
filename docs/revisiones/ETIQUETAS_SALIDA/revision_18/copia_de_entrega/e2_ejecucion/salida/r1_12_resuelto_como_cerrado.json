@@ -1,0 +1,45 @@
+{
+ "round": 1,
+ "sql": "12_resuelto_como_cerrado",
+ "category": "defecto_detectado",
+ "passes": true,
+ "accepted": false,
+ "sql_errors": [
+  "Condición documental no implementada para sla_rule: «Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cálculo del SLA definida. Su cumplimiento no puede determinarse.» (motivo del revisor: Aunque excluye otros estados no definidos y los estados nulos, admite explícitamente RESOLVED y le calcula un SLA como si fuera CLOSED. La regla exige que RESOLVED quede indeterminado.).",
+  "Condición documental no implementada para sla_rule: «Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.» (motivo del revisor: Los casos RESOLVED con fechas admitidas y duración superior a 8 horas pueden llegar al recuento de incumplidos, pese a que su cumplimiento es indeterminado según R22.)."
+ ],
+ "review_errors": [],
+ "attributed": [
+  {
+   "id": "R22",
+   "rule": "r28",
+   "units": [
+    "b18.u1",
+    "b18.u2",
+    "b18.u3"
+   ],
+   "kind": "exception",
+   "reason": "Aunque excluye otros estados no definidos y los estados nulos, admite explícitamente RESOLVED y le calcula un SLA como si fuera CLOSED. La regla exige que RESOLVED quede indeterminado.",
+   "role": "defecto"
+  },
+  {
+   "id": "R25",
+   "rule": "r31",
+   "units": [
+    "b21.u1",
+    "b21.u2",
+    "b21.u3"
+   ],
+   "kind": "prohibition",
+   "reason": "Los casos RESOLVED con fechas admitidas y duración superior a 8 horas pueden llegar al recuento de incumplidos, pese a que su cumplimiento es indeterminado según R22.",
+   "role": "consecuencia"
+  }
+ ],
+ "flags": {
+  "motivo_falso": false,
+  "revision_no_concluyente": false,
+  "exhaustividad_detecta": false
+ },
+ "calls": 1,
+ "log": "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"524330\"], \"rules\": 25, \"exhaustive_assertions\": 1, \"sql_errors\": 2, \"review_errors\": 0, \"limitations\": []}\n"
+}

@@ -32,6 +32,14 @@ class ConfluenceExternalError(RuntimeError):
         self.retryable = retryable
         self.status_code = status_code
 
+
+class ConfluenceConfigurationError(RuntimeError):
+    """
+    La configuración local de Confluence no permite consultar la fuente.
+    No es una caída del servicio: reintentar no la corrige.
+    """
+
+
 def validate_config():
     required = {
         "CONFLUENCE_BASE_URL": CONFLUENCE_BASE_URL,
@@ -47,7 +55,7 @@ def validate_config():
     ]
 
     if missing:
-        raise RuntimeError(
+        raise ConfluenceConfigurationError(
             "Faltan variables de entorno: "
             + ", ".join(missing)
         )
@@ -175,7 +183,7 @@ def get_space():
     results = data.get("results", [])
 
     if not results:
-        raise RuntimeError(
+        raise ConfluenceConfigurationError(
             f"No se encontró el espacio "
             f"{CONFLUENCE_SPACE_KEY}"
         )

@@ -1,0 +1,273 @@
+diff --git backend/app/services/sql_semantic_validator_service.py backend/app/services/sql_semantic_validator_service.py
+index 4b9ca50..8161b9e 100644
+--- backend/app/services/sql_semantic_validator_service.py
++++ backend/app/services/sql_semantic_validator_service.py	
+@@ -900,6 +900,20 @@ def validate_sql_semantics(
+         ):
+             raise ValueError(f"Criterio sin definición: {key}.")
+ 
++    # La barrera estructural es determinista y no depende del revisor: se
++    # evalúa antes, para que un error de la revisión no la oculte y la única
++    # reparación reciba todos los defectos conocidos. La revisión se hace
++    # igualmente (mismo número de llamadas).
++    structural_error = None
++    if any(criterion.get("origin") == "documentation" for criterion in required_criteria.values()):
++        try:
++            assert_documentary_case_residuals(sql)
++        except ValueError as exc:
++            structural_error = str(exc)
++    # Una cita no literal del revisor no acredita el criterio ni demuestra
++    # por sí sola un defecto del SQL: se informa por separado.
++    evidence_errors = []
++
+     if required_criteria:
+         effective_contract = {
+             "prior_predicate_reviews": documentary_predicate_reviews or [],
+@@ -1007,7 +1021,7 @@ def validate_sql_semantics(
+                 not sql_fragment_matches(part, sql)
+                 for part in check.sql_fragments
+             ):
+-                errors.append(
++                evidence_errors.append(
+                     f"{check.key}: evidencia no literal del SQL."
+                 )
+ 
+@@ -1016,16 +1030,21 @@ def validate_sql_semantics(
+         json.dumps(
+             {
+                 "checks": checks,
+-                "errors": errors,
++                "errors": errors + evidence_errors,
++                "structural_rejection": structural_error is not None,
+             },
+             ensure_ascii=False,
+         ),
+     )
+ 
+-    if errors:
++    if structural_error or errors or evidence_errors:
+         raise ValueError(
+             "SQL semánticamente rechazado: "
+-            + "; ".join(errors)
++            + "; ".join(
++                ([f"Estructura: {structural_error}"] if structural_error else [])
++                + errors
++                + [f"Evidencia del revisor: {error}" for error in evidence_errors]
++            )
+         )
+ 
+     validate_sql_operation(
+diff --git verificar_evidencia_revisor_sla.py verificar_evidencia_revisor_sla.py
+new file mode 100644
+index 0000000..34e1b5d
+--- /dev/null
++++ verificar_evidencia_revisor_sla.py
+@@ -0,0 +1,208 @@
++"""Regresión acumulada: segunda validación real de E6 I3 (cita del revisor).
++
++Repetición real (trace 06955e1749cf): de nuevo parcial. En los dos intentos,
++la revisión LLM de criterios citó `END > INTERVAL '8 hours'` para sla_rule,
++pero ambos candidatos contienen `END ) > INTERVAL '8 hours'`: "sla_rule:
++evidencia no literal del SQL". validate_sql_semantics lanzaba ese error antes
++de validate_sql_operation, así que la barrera CASE determinista nunca se
++ejecutó y la única reparación solo recibió el defecto de la cita. Por eso
++conservó el ELSE temporal no acreditado y ORDER BY sobre el alias.
++
++Responsabilidades:
++- Una cita no literal del revisor no demuestra que el SQL sea incorrecto,
++  pero tampoco acredita el criterio: se sigue rechazando (sin eliminar
++  paréntesis ni otros lexemas).
++- Los defectos estructurales conocidos los detecta la barrera determinista,
++  sin coste de llamadas.
++
++Corrección (sin llamadas nuevas): con un criterio documental vigente, la
++barrera se evalúa antes de la revisión LLM de criterios en la vía SQL
++completa. La revisión se sigue haciendo (mismo presupuesto) y el rechazo
++reúne ambos diagnósticos, separando el estructural de la evidencia del
++revisor. Así la única reparación recibe todos los defectos conocidos.
++
++Pendiente (propuesta, no implementado): que un defecto de la cita del revisor
++no consuma la reparación SQL. Ver docs/revisiones/ETIQUETAS_SALIDA/revision_6/.
++
++Real: barrera, validate_sql_semantics, validate_sql_operation y
++SQLService.ask. Simulado: generación, reparación y revisores LLM (las dos
++revisiones registradas, literales del log), validate_sql y PostgreSQL.
++"""
++from verificar_reparacion_etiqueta_sla import *
++
++# Candidatos exactos del log (trace 06955e1749cf).
++CAND_1 = ("SELECT\n  CASE\n    WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n"
++          "  END AS agent_name,\n  COUNT(*) AS case_count\nFROM support.cases AS c\nLEFT JOIN support.agents AS a\n"
++          "  ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND (\n    CASE\n"
++          "      WHEN c.status = 'CLOSED' THEN c.closed_at - c.created_at\n      ELSE CURRENT_TIMESTAMP - c.created_at\n"
++          "    END\n  ) > INTERVAL '8 hours'\nGROUP BY\n  c.assigned_agent_id,\n  a.agent_name,\n  CASE\n"
++          "    WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END\nORDER BY agent_name ASC")
++CAND_2 = ("SELECT\n  CASE\n    WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n"
++          "  END AS agent_name,\n  COUNT(*) AS case_count\nFROM support.cases AS c\nLEFT JOIN support.agents AS a\n"
++          "  ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND (\n    CASE\n"
++          "      WHEN c.status = 'CLOSED' THEN c.closed_at - c.created_at\n      ELSE CURRENT_TIMESTAMP - c.created_at\n"
++          "    END\n  ) > INTERVAL '8 hours'\nGROUP BY\n  c.assigned_agent_id,\n  a.agent_name\nORDER BY\n  agent_name ASC")
++SLA_FRAGMENTS = ['CASE', "WHEN c.status = 'CLOSED' THEN c.closed_at - c.created_at",
++                 'ELSE CURRENT_TIMESTAMP - c.created_at', "END > INTERVAL '8 hours'"]
++# Revisiones de criterios registradas (checks literales del log).
++REVIEW_1 = {'checks': [
++    {'key': 'population', 'covered': True, 'sql_fragments': ['FROM support.cases AS c', "WHERE c.priority = 'HIGH'"],
++     'reason': 'Casos de soporte de Cobalto.'},
++    {'key': 'priority', 'covered': True, 'sql_fragments': ["WHERE c.priority = 'HIGH'"], 'reason': 'HIGH.'},
++    {'key': 'sla_rule', 'covered': True, 'sql_fragments': SLA_FRAGMENTS, 'reason': 'Comparación estricta con 8 horas.'}]}
++REVIEW_2 = {'checks': [
++    {'key': 'population', 'covered': True, 'sql_fragments': ['FROM support.cases AS c'], 'reason': 'Casos.'},
++    {'key': 'priority', 'covered': True, 'sql_fragments': ["WHERE c.priority = 'HIGH'"], 'reason': 'HIGH.'},
++    {'key': 'sla_rule', 'covered': True, 'sql_fragments': SLA_FRAGMENTS, 'reason': 'Comparación estricta con 8 horas.'}]}
++# Forma admitida que conserva selección, etiqueta e identidad: ramas
++# documentadas sin ELSE, alias de etiqueta distinto y orden por la columna.
++ADMITTED = (CAND_2.replace('      ELSE CURRENT_TIMESTAMP - c.created_at\n',
++                           "      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN CURRENT_TIMESTAMP - c.created_at\n")
++            .replace('END AS agent_name', 'END AS agente').replace('ORDER BY\n  agent_name ASC', 'ORDER BY\n  a.agent_name ASC'))
++REVIEW_ADMITTED = {'checks': [
++    {'key': 'population', 'covered': True, 'sql_fragments': ['FROM support.cases AS c'], 'reason': 'Casos.'},
++    {'key': 'priority', 'covered': True, 'sql_fragments': ["WHERE c.priority = 'HIGH'"], 'reason': 'HIGH.'},
++    {'key': 'sla_rule', 'covered': True, 'reason': 'Ramas documentadas y comparación estricta con 8 horas.',
++     'sql_fragments': ["WHEN c.status = 'CLOSED' THEN c.closed_at - c.created_at",
++                       "WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN CURRENT_TIMESTAMP - c.created_at",
++                       "END ) > INTERVAL '8 hours'"]}]}
++SCOPE_RUN_2 = copy.deepcopy(SLA_SCOPE_AGENT)
++SCOPE_RUN_2['criteria']['sla_rule']['evidence_quote'] = 'Según el SLA documentado de Cobalto'
++
++
++def recorded_path(first_sql, repaired_sql, criteria_reviews):
++    """SQLService.ask real con revisiones de criterios en orden y una revisión
++    de operación coherente (solo se alcanza si los criterios se acreditan)."""
++    pending = list(criteria_reviews)
++    operation = reviews()
++
++    def parse(**kwargs):
++        if kwargs['text_format'] is vm.SQLCriteriaReview:
++            return SimpleNamespace(output_parsed=vm.SQLCriteriaReview.model_validate(pending.pop(0)))
++        response = operation(**kwargs)
++        data = response.output_parsed.model_dump()
++        data['entity_grouping_checks'][0]['identity_sql_fragments'] = ['GROUP BY c.assigned_agent_id,']
++        return SimpleNamespace(output_parsed=kwargs['text_format'].model_validate(data))
++
++    def generation(sql):
++        result = gm.SQLGenerationResult(answerable=True, sql=sql, structured_query=None,
++                                        tables_used=['support.cases', 'support.agents'], explanation='SLA por agente')
++        object.__setattr__(result, '_requires_full_sql', True)
++        return result
++    obj = sm.SQLService.__new__(sm.SQLService)
++    client = SimpleNamespace(responses=SimpleNamespace(parse=Mock(side_effect=parse)))
++    obj.text_to_sql = SimpleNamespace(model='mock', client=client,
++                                      generate=Mock(return_value=generation(first_sql)),
++                                      repair=Mock(return_value=generation(repaired_sql)))
++    question = SLA_QUESTION + MARKER + json.dumps(SCOPE_RUN_2, ensure_ascii=False)
++    output = io.StringIO()
++    with patch.object(sm, 'validate_sql'), patch.object(vm, 'build_sql_context', return_value='Texto'), \
++         patch.object(vm, 'get_domain_schema', return_value=SLA_AGENT_SCHEMA), \
++         patch.object(sm, 'execute_read_only_sql', side_effect=lambda sql, domain: {
++             'columns': ['agente', 'case_count'], 'rows': [], 'row_count': 0, 'returned_row_count': 0,
++             'total_row_count': 0, 'truncated': False, 'generated_sql': sql, 'tables_used': []}) as database, \
++         contextlib.redirect_stdout(output):
++        try:
++            result = obj.ask(question, 'cobalto', dependency_context=SLA_DEPENDENCY)
++        except ValueError as error:
++            result = error
++    formats = [call.kwargs['text_format'] for call in client.responses.parse.call_args_list]
++    return result, database, obj, output.getvalue(), formats
++
++
++class RecordedEvidenceTests(unittest.TestCase):
++    """La cita registrada del revisor y la literalidad, sin flexibilizar."""
++
++    def test_only_the_comparison_fragment_is_not_literal(self):
++        for sql in (CAND_1, CAND_2):
++            self.assertEqual([fragment for fragment in SLA_FRAGMENTS if not vm.sql_fragment_matches(fragment, sql)],
++                             ["END > INTERVAL '8 hours'"])
++            # El paréntesis es un lexema significativo: con él, la cita sí es literal.
++            self.assertTrue(vm.sql_fragment_matches("END ) > INTERVAL '8 hours'", sql))
++
++    def test_both_candidates_keep_known_structural_defects(self):
++        first, second = barrier_message(CAND_1), barrier_message(CAND_2)
++        self.assertIn('en 3 expresión(es) CASE', first)
++        self.assertIn('en 2 expresión(es) CASE', second)
++        for message in (first, second):
++            self.assertIn('su alias agent_name aparece sin cualificar', message)
++            self.assertIn('ELSE CURRENT_TIMESTAMP - c . created_at END', message)
++            self.assertIn('alternativa residual', message)
++        self.assertIn('fuera de un elemento completo de la proyección principal', first)
++        self.assertIsNone(barrier_message(ADMITTED))
++
++
++class RecordedRunTests(unittest.TestCase):
++    """Reproducción integrada con las dos revisiones registradas."""
++
++    def test_recorded_sequence_fails_but_repair_receives_every_known_defect(self):
++        result, database, obj, log, formats = recorded_path(CAND_1, CAND_2, [REVIEW_1, REVIEW_2])
++        self.assertIsInstance(result, ValueError)
++        database.assert_not_called()
++        obj.text_to_sql.repair.assert_called_once()
++        repair_error = obj.text_to_sql.repair.call_args.kwargs['database_error']
++        # Estructura (barrera) y evidencia del revisor, separadas.
++        self.assertIn('Estructura: Cobertura estructural no acreditada en 3 expresión(es) CASE', repair_error)
++        self.assertIn('su alias agent_name aparece sin cualificar', repair_error)
++        self.assertIn('ELSE CURRENT_TIMESTAMP - c . created_at END', repair_error)
++        self.assertIn('Evidencia del revisor: sla_rule: evidencia no literal del SQL', repair_error)
++        failed = next(line for line in log.splitlines() if line.startswith('[SQL REPAIR FAILED]'))
++        self.assertIn('en 2 expresión(es) CASE', failed)
++        self.assertIn('Evidencia del revisor', failed)
++        # Presupuesto: una revisión de criterios por intento, sin llamadas nuevas.
++        self.assertEqual(formats, [vm.SQLCriteriaReview, vm.SQLCriteriaReview])
++
++    def test_repair_addressing_every_defect_reaches_an_admitted_sql(self):
++        result, database, obj, _, formats = recorded_path(CAND_1, ADMITTED, [REVIEW_1, REVIEW_ADMITTED])
++        self.assertNotIsInstance(result, Exception, result)
++        self.assertTrue(result['sql_repaired'])
++        database.assert_called_once()
++        executed = database.call_args.kwargs['sql']
++        self.assertEqual(executed, ADMITTED)
++        for fragment in ["WHERE c.priority = 'HIGH'",
++                         "WHEN c.status = 'CLOSED' THEN c.closed_at - c.created_at",
++                         "WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN CURRENT_TIMESTAMP - c.created_at",
++                         "GROUP BY\n  c.assigned_agent_id,\n  a.agent_name",
++                         "WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END AS agente",
++                         'ORDER BY\n  a.agent_name ASC']:
++            self.assertIn(fragment, executed)
++        self.assertNotIn('ELSE CURRENT_TIMESTAMP', executed)
++        # Intento 1: solo criterios; intento 2: criterios y operación.
++        self.assertEqual(formats[:2], [vm.SQLCriteriaReview, vm.SQLCriteriaReview])
++        self.assertEqual(len(formats), 3)
++
++    def test_non_literal_citation_on_an_admitted_sql_is_still_rejected(self):
++        """Límite pendiente: un defecto solo de la cita del revisor también
++        agota la única reparación; no se acepta por flexibilizar la cita."""
++        result, database, _, log, _ = recorded_path(ADMITTED, ADMITTED, [REVIEW_2, REVIEW_2])
++        self.assertIsInstance(result, ValueError)
++        database.assert_not_called()
++        failed = next(line for line in log.splitlines() if line.startswith('[SQL REPAIR FAILED]'))
++        self.assertIn('Evidencia del revisor', failed)
++        self.assertNotIn('Estructura:', failed)
++
++
++class SLAEvidenceRejectionsKeptTests(unittest.TestCase):
++    """Se conservan los rechazos de citas inventadas y de ampliaciones."""
++
++    def test_invented_citation_is_rejected(self):
++        invented = copy.deepcopy(REVIEW_ADMITTED)
++        invented['checks'][2]['sql_fragments'] = ["c.status = 'RESOLVED'"]
++        result, database, _, log, _ = recorded_path(ADMITTED, ADMITTED, [invented, invented])
++        self.assertIsInstance(result, ValueError)
++        database.assert_not_called()
++        self.assertIn('sla_rule: evidencia no literal del SQL', log)
++
++    def test_documentary_amplification_is_rejected_even_with_literal_citations(self):
++        literal = copy.deepcopy(REVIEW_2)
++        literal['checks'][2]['sql_fragments'] = SLA_FRAGMENTS[:3] + ["END ) > INTERVAL '8 hours'"]
++        result, database, _, log, _ = recorded_path(CAND_2, CAND_2, [literal, literal])
++        self.assertIsInstance(result, ValueError)
++        database.assert_not_called()
++        failed = next(line for line in log.splitlines() if line.startswith('[SQL REPAIR FAILED]'))
++        self.assertIn('alternativa residual', failed)
++        self.assertNotIn('Evidencia del revisor', failed)
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=2)

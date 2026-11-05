@@ -1,0 +1,437 @@
+{
+ "candidate_ids": {
+  "candidate_1": true,
+  "candidate_2": true
+ },
+ "1_evidence": {
+  "applicability_sql_ref": {
+   "validation": "resolve_sql_refs (code ejecutable contiguo dentro de las líneas citadas)",
+   "error": "la expresión citada no aparece como código en las líneas 10-18",
+   "diagnostic_only_with_line_11": null,
+   "documentary_quotes_literal": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "missing_data_quote": {
+   "validation": "has_documentary_quote (política DOCUMENT de literal_quote_service)",
+   "quote_literal": false,
+   "published_sentence_literal": true,
+   "other_quotes_literal": [
+    true,
+    false
+   ],
+   "sql_ref_error": null
+  },
+  "production_path_candidate_2": {
+   "model_calls": [
+    "SQLCriteriaReview",
+    "AuthorizedDocumentaryOperationReview"
+   ],
+   "error": "Operación SQL rechazada: Comportamiento documental sin evidencia verificable para sla_rule/missing_data.; Aplicabilidad documental sin evidencia literal verificable para sla_rule."
+  }
+ },
+ "2_semantic": {
+  "t_ref": "2026-10-29 12:00:00+00",
+  "utc": {
+   "disagreements": [
+    {
+     "id": "E17",
+     "status": "CLOSED",
+     "created_at": "2026-10-29 10:00:00",
+     "closed_at": "2026-10-29 22:00:00",
+     "reference": "undetermined",
+     "candidate_counts_as_breached": true,
+     "agrees": false
+    },
+    {
+     "id": "E18",
+     "status": "CLOSED",
+     "created_at": "2026-10-29 13:00:00",
+     "closed_at": "2026-10-30 08:00:00",
+     "reference": "undetermined",
+     "candidate_counts_as_breached": true,
+     "agrees": false
+    },
+    {
+     "id": "L4",
+     "status": "CLOSED",
+     "created_at": "2026-10-29 04:00:00",
+     "closed_at": "2026-10-29 12:00:00.000001",
+     "reference": "undetermined",
+     "candidate_counts_as_breached": true,
+     "agrees": false
+    }
+   ],
+   "rows": [
+    {
+     "id": "E1",
+     "status": "CLOSED",
+     "created_at": "2026-10-29 00:00:00",
+     "closed_at": "2026-10-29 10:00:00",
+     "reference": "breached",
+     "candidate_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "E2",
+     "status": "CLOSED",
+     "created_at": "2026-10-29 00:00:00",
+     "closed_at": "2026-10-29 08:00:00",
+     "reference": "compliant",
+     "candidate_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E3",
+     "status": "CLOSED",
+     "created_at": "2026-10-29 00:00:00",
+     "closed_at": "2026-10-29 08:00:00.000001",
+     "reference": "breached",
+     "candidate_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "E4",
+     "status": "CLOSED",
+     "created_at": "2026-10-29 00:00:00",
+     "closed_at": "2026-10-29 08:40:00",
+     "reference": "breached",
+     "candidate_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "E5",
+     "status": "CLOSED",
+     "created_at": "2026-10-29 07:00:00",
+     "closed_at": "2026-10-29 07:00:00",
+     "reference": "compliant",
+     "candidate_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E6",
+     "status": "CLOSED",
+     "created_at": "2026-10-29 03:00:00",
+     "closed_at": "2026-10-29 12:00:00",
+     "reference": "breached",
+     "candidate_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "E7",
+     "status": "OPEN",
+     "created_at": "2026-10-29 02:00:00",
+     "closed_at": null,
+     "reference": "breached",
+     "candidate_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "E8",
+     "status": "IN_PROGRESS",
+     "created_at": "2026-10-29 11:00:00",
+     "closed_at": null,
+     "reference": "compliant",
+     "candidate_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E9",
+     "status": "OPEN",
+     "created_at": "2026-10-29 04:00:00",
+     "closed_at": null,
+     "reference": "compliant",
+     "candidate_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E10",
+     "status": "OPEN",
+     "created_at": "2026-10-28 00:00:00",
+     "closed_at": "2026-10-28 01:00:00",
+     "reference": "breached",
+     "candidate_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "E11",
+     "status": "IN_PROGRESS",
+     "created_at": "2026-10-29 10:00:00",
+     "closed_at": "2026-10-29 07:00:00",
+     "reference": "compliant",
+     "candidate_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E12",
+     "status": "OPEN",
+     "created_at": "2026-10-29 11:00:00",
+     "closed_at": "2026-10-29 22:00:00",
+     "reference": "compliant",
+     "candidate_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E13",
+     "status": "CLOSED",
+     "created_at": "2026-10-29 00:00:00",
+     "closed_at": null,
+     "reference": "undetermined",
+     "candidate_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E14",
+     "status": "OPEN",
+     "created_at": null,
+     "closed_at": null,
+     "reference": "undetermined",
+     "candidate_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E15",
+     "status": "CLOSED",
+     "created_at": "2026-10-29 10:00:00",
+     "closed_at": "2026-10-29 07:00:00",
+     "reference": "undetermined",
+     "candidate_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E16",
+     "status": "OPEN",
+     "created_at": "2026-10-29 15:00:00",
+     "closed_at": null,
+     "reference": "undetermined",
+     "candidate_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E17",
+     "status": "CLOSED",
+     "created_at": "2026-10-29 10:00:00",
+     "closed_at": "2026-10-29 22:00:00",
+     "reference": "undetermined",
+     "candidate_counts_as_breached": true,
+     "agrees": false
+    },
+    {
+     "id": "E18",
+     "status": "CLOSED",
+     "created_at": "2026-10-29 13:00:00",
+     "closed_at": "2026-10-30 08:00:00",
+     "reference": "undetermined",
+     "candidate_counts_as_breached": true,
+     "agrees": false
+    },
+    {
+     "id": "E19",
+     "status": "CLOSED",
+     "created_at": "2026-10-29 14:00:00",
+     "closed_at": "2026-10-29 13:00:00",
+     "reference": "undetermined",
+     "candidate_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E20",
+     "status": "RESOLVED",
+     "created_at": "2026-10-28 16:00:00",
+     "closed_at": null,
+     "reference": "undetermined",
+     "candidate_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E21",
+     "status": "RESOLVED",
+     "created_at": "2026-10-28 16:00:00",
+     "closed_at": "2026-10-28 21:00:00",
+     "reference": "undetermined",
+     "candidate_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E22",
+     "status": "CANCELLED",
+     "created_at": "2026-10-28 16:00:00",
+     "closed_at": null,
+     "reference": "undetermined",
+     "candidate_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E23",
+     "status": null,
+     "created_at": "2026-10-28 16:00:00",
+     "closed_at": null,
+     "reference": "undetermined",
+     "candidate_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E24",
+     "status": "OPEN",
+     "created_at": "2026-10-29 04:00:00",
+     "closed_at": null,
+     "reference": "compliant",
+     "candidate_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "E25",
+     "status": "OPEN",
+     "created_at": "2026-10-29 03:59:59.999999",
+     "closed_at": null,
+     "reference": "breached",
+     "candidate_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "L1",
+     "status": "OPEN",
+     "created_at": "2026-10-29 03:59:59.999999",
+     "closed_at": "2026-10-29 03:00:00",
+     "reference": "breached",
+     "candidate_counts_as_breached": true,
+     "agrees": true
+    },
+    {
+     "id": "L2",
+     "status": "IN_PROGRESS",
+     "created_at": "2026-10-29 12:00:00",
+     "closed_at": null,
+     "reference": "compliant",
+     "candidate_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "L3",
+     "status": "IN_PROGRESS",
+     "created_at": "2026-10-29 12:00:00.000001",
+     "closed_at": null,
+     "reference": "undetermined",
+     "candidate_counts_as_breached": false,
+     "agrees": true
+    },
+    {
+     "id": "L4",
+     "status": "CLOSED",
+     "created_at": "2026-10-29 04:00:00",
+     "closed_at": "2026-10-29 12:00:00.000001",
+     "reference": "undetermined",
+     "candidate_counts_as_breached": true,
+     "agrees": false
+    },
+    {
+     "id": "L5",
+     "status": "CLOSED",
+     "created_at": "2026-10-29 12:00:00",
+     "closed_at": "2026-10-29 12:00:00",
+     "reference": "compliant",
+     "candidate_counts_as_breached": false,
+     "agrees": true
+    }
+   ]
+  },
+  "lima_disagreements": [
+   {
+    "id": "E7",
+    "status": "OPEN",
+    "created_at": "2026-10-29 02:00:00",
+    "closed_at": null,
+    "reference": "breached",
+    "candidate_counts_as_breached": false,
+    "agrees": false
+   },
+   {
+    "id": "E17",
+    "status": "CLOSED",
+    "created_at": "2026-10-29 10:00:00",
+    "closed_at": "2026-10-29 22:00:00",
+    "reference": "undetermined",
+    "candidate_counts_as_breached": true,
+    "agrees": false
+   },
+   {
+    "id": "E18",
+    "status": "CLOSED",
+    "created_at": "2026-10-29 13:00:00",
+    "closed_at": "2026-10-30 08:00:00",
+    "reference": "undetermined",
+    "candidate_counts_as_breached": true,
+    "agrees": false
+   },
+   {
+    "id": "E25",
+    "status": "OPEN",
+    "created_at": "2026-10-29 03:59:59.999999",
+    "closed_at": null,
+    "reference": "breached",
+    "candidate_counts_as_breached": false,
+    "agrees": false
+   },
+   {
+    "id": "L1",
+    "status": "OPEN",
+    "created_at": "2026-10-29 03:59:59.999999",
+    "closed_at": "2026-10-29 03:00:00",
+    "reference": "breached",
+    "candidate_counts_as_breached": false,
+    "agrees": false
+   },
+   {
+    "id": "L4",
+    "status": "CLOSED",
+    "created_at": "2026-10-29 04:00:00",
+    "closed_at": "2026-10-29 12:00:00.000001",
+    "reference": "undetermined",
+    "candidate_counts_as_breached": true,
+    "agrees": false
+   }
+  ]
+ },
+ "3_repair_path": {
+  "candidate_1_model_calls": [
+   "SQLCriteriaReview"
+  ],
+  "operation_review_ran": false,
+  "repair_request_error": "SQL semánticamente rechazado: Estructura: Cobertura estructural no acreditada en 1 expresión(es) CASE. [1] `CASE WHEN c . assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta de valor nulo cuyo resultado se reutiliza (su alias agent_name aparece sin cualificar fuera del elemento). Ordena o agrupa por las columnas de origen cualificadas (<alias>.<columna>), sin usar el alias de la etiqueta, su posición ni DISTINCT; usa un alias distinto de los nombres de columna. Conserva la etiqueta como elemento del SELECT; no la sustituyas por NULL ni la elimines."
+ },
+ "4_current_data": {
+  "candidate_rows": [
+   {
+    "agent_name_label": "Diego Salazar",
+    "case_count": 3
+   },
+   {
+    "agent_name_label": "José Castro",
+    "case_count": 3
+   },
+   {
+    "agent_name_label": "Luis Mendoza",
+    "case_count": 4
+   }
+  ],
+  "candidate_total": 10,
+  "reference_v6_total_earlier": 10,
+  "reference_v6_by_agent_earlier": [
+   [
+    "Luis Mendoza",
+    4
+   ],
+   [
+    "Diego Salazar",
+    3
+   ],
+   [
+    "José Castro",
+    3
+   ]
+  ]
+ }
+}

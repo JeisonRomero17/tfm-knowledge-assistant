@@ -1,0 +1,13 @@
+{
+ "rules_sha256": "9f525bc7df358427c5ef2cc3014f777923eebe1320cf7b00f3988931a1988ddf",
+ "criteria_sha256": "7403668a49b692b0e31a276e5143af7792676adf373b4c6695df6f23a149cecb",
+ "aprobado_por": "usuario (mensaje de aprobación en la sesión)",
+ "fecha_utc": "2026-10-31T20:35:02Z",
+ "alcance": "solo el experimento del brazo B (insumo experimental); no autoriza su incorporación a producción, el brazo A, la fase 2 ni valida E6",
+ "limites": {
+  "max_llamadas": 15,
+  "max_output_tokens": 32000,
+  "presupuesto_usd": 1.6,
+  "reintentos": 0
+ }
+}

@@ -1,0 +1,6 @@
+intento 1: [('claim_not_single_value', 'value_claims[2]'), ('claim_not_single_value', 'value_claims[4]'), ('claim_not_single_value', 'value_claims[6]'), ('claim_not_single_value', 'value_claims[8]'), ('claim_not_single_value', 'value_claims[10]')]
+intento 2: [('claim_not_single_value', 'value_claims[1]'), ('claim_not_single_value', 'value_claims[3]'), ('claim_not_single_value', 'value_claims[5]'), ('claim_not_single_value', 'value_claims[7]'), ('claim_not_single_value', 'value_claims[9]')]
+RESULTADO SynthesisEvidenceError
+correcciones: ['retry', 'rejected'] llamadas: 2
+value_claim_issues: ['PENDING: text debe contener un único valor', 'PROCESSED: text debe contener un único valor']
+granularity: [{'claim': 'value_claims[2]', 'text': 'PROCESSED', 'values_found': 0}, {'claim': 'value_claims[4]', 'text': 'PROCESSED', 'values_found': 0}, {'claim': 'value_claims[6]', 'text': 'PENDING', 'values_found': 0}, {'claim': 'value_claims[8]', 'text': 'PROCESSED', 'values_found': 0}, {'claim': 'value_claims[10]', 'text': 'PROCESSED', 'values_found': 0}]

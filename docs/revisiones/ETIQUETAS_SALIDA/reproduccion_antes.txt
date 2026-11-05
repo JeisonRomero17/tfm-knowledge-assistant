@@ -1,0 +1,111 @@
+test_label_variants (__main__.OutputLabelAcceptedTests.test_label_variants) ... 
+  test_label_variants (__main__.OutputLabelAcceptedTests.test_label_variants) (sql="SELECT CASE WHEN c.assignee IS NULL THEN 'Sin asignar' ELSE c.assignee END AS responsable FROM support.cases c") ... ERROR
+  test_label_variants (__main__.OutputLabelAcceptedTests.test_label_variants) (sql="SELECT CASE WHEN c.assignee IS NULL THEN 'Sin asignar' ELSE c.assignee END responsable, c.id FROM support.cases c") ... ERROR
+  test_label_variants (__main__.OutputLabelAcceptedTests.test_label_variants) (sql="SELECT c.id, CASE WHEN c.assignee IS NULL THEN 'Sin asignar' ELSE c.assignee END FROM support.cases c") ... ERROR
+  test_label_variants (__main__.OutputLabelAcceptedTests.test_label_variants) (sql="SELECT CASE WHEN c.closed_at IS NOT NULL THEN c.closed_at ELSE NULL END AS cierre, CASE WHEN c.team IS NULL THEN 'Sin equipo' WHEN c.assignee IS NULL THEN 'Sin asignar' ELSE c.assignee END AS responsable FROM support.cases c") ... ERROR
+  test_label_variants (__main__.OutputLabelAcceptedTests.test_label_variants) (sql="SELECT DISTINCT CASE WHEN c.assignee IS NULL THEN 'Sin asignar' ELSE c.assignee END AS responsable FROM support.cases c ORDER BY responsable") ... ERROR
+  test_label_variants (__main__.OutputLabelAcceptedTests.test_label_variants) (sql="WITH base AS (SELECT * FROM support.cases) SELECT CASE WHEN c.assignee IS NULL THEN 'Sin asignar' ELSE c.assignee END AS responsable FROM base c") ... ERROR
+test_recorded_label_with_documentary_formula (__main__.OutputLabelAcceptedTests.test_recorded_label_with_documentary_formula) ... ERROR
+test_label_does_not_shelter_another_case (__main__.BarrierStillAppliesTests.test_label_does_not_shelter_another_case) ... ok
+test_rejected_forms (__main__.BarrierStillAppliesTests.test_rejected_forms) ... ok
+test_label_reaches_the_operation_review (__main__.OperationReviewTests.test_label_reaches_the_operation_review) ... [PERF] {"trace": "900a30709764", "stage": "sql.operation_review", "ms": 0.17, "outcome": "raised"}
+FAIL
+test_residual_formula_still_blocks_before_the_review (__main__.OperationReviewTests.test_residual_formula_still_blocks_before_the_review) ... [PERF] {"trace": "7f9f614db0ca", "stage": "sql.operation_review", "ms": 0.14, "outcome": "raised"}
+ok
+
+======================================================================
+ERROR: test_label_variants (__main__.OutputLabelAcceptedTests.test_label_variants) (sql="SELECT CASE WHEN c.assignee IS NULL THEN 'Sin asignar' ELSE c.assignee END AS responsable FROM support.cases c")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 44, in test_label_variants
+    guard(sql)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\sql_semantic_validator_service.py", line 266, in assert_documentary_case_residuals
+    raise ValueError(
+ValueError: Cobertura estructural no acreditada: CASE tiene una alternativa residual que asigna un valor o fórmula sin demostrar que sea inalcanzable. Conserva las condiciones documentadas mediante ramas explícitas; no amplíes una rama a su complemento ni añadas filtros para ocultar casos. Usa un resultado indeterminado para condiciones sin regla respaldada. Si la equivalencia requiere construcciones no admitidas, no se autoriza por una afirmación del revisor.
+
+======================================================================
+ERROR: test_label_variants (__main__.OutputLabelAcceptedTests.test_label_variants) (sql="SELECT CASE WHEN c.assignee IS NULL THEN 'Sin asignar' ELSE c.assignee END responsable, c.id FROM support.cases c")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 44, in test_label_variants
+    guard(sql)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\sql_semantic_validator_service.py", line 266, in assert_documentary_case_residuals
+    raise ValueError(
+ValueError: Cobertura estructural no acreditada: CASE tiene una alternativa residual que asigna un valor o fórmula sin demostrar que sea inalcanzable. Conserva las condiciones documentadas mediante ramas explícitas; no amplíes una rama a su complemento ni añadas filtros para ocultar casos. Usa un resultado indeterminado para condiciones sin regla respaldada. Si la equivalencia requiere construcciones no admitidas, no se autoriza por una afirmación del revisor.
+
+======================================================================
+ERROR: test_label_variants (__main__.OutputLabelAcceptedTests.test_label_variants) (sql="SELECT c.id, CASE WHEN c.assignee IS NULL THEN 'Sin asignar' ELSE c.assignee END FROM support.cases c")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 44, in test_label_variants
+    guard(sql)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\sql_semantic_validator_service.py", line 266, in assert_documentary_case_residuals
+    raise ValueError(
+ValueError: Cobertura estructural no acreditada: CASE tiene una alternativa residual que asigna un valor o fórmula sin demostrar que sea inalcanzable. Conserva las condiciones documentadas mediante ramas explícitas; no amplíes una rama a su complemento ni añadas filtros para ocultar casos. Usa un resultado indeterminado para condiciones sin regla respaldada. Si la equivalencia requiere construcciones no admitidas, no se autoriza por una afirmación del revisor.
+
+======================================================================
+ERROR: test_label_variants (__main__.OutputLabelAcceptedTests.test_label_variants) (sql="SELECT CASE WHEN c.closed_at IS NOT NULL THEN c.closed_at ELSE NULL END AS cierre, CASE WHEN c.team IS NULL THEN 'Sin equipo' WHEN c.assignee IS NULL THEN 'Sin asignar' ELSE c.assignee END AS responsable FROM support.cases c")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 44, in test_label_variants
+    guard(sql)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\sql_semantic_validator_service.py", line 266, in assert_documentary_case_residuals
+    raise ValueError(
+ValueError: Cobertura estructural no acreditada: CASE tiene una alternativa residual que asigna un valor o fórmula sin demostrar que sea inalcanzable. Conserva las condiciones documentadas mediante ramas explícitas; no amplíes una rama a su complemento ni añadas filtros para ocultar casos. Usa un resultado indeterminado para condiciones sin regla respaldada. Si la equivalencia requiere construcciones no admitidas, no se autoriza por una afirmación del revisor.
+
+======================================================================
+ERROR: test_label_variants (__main__.OutputLabelAcceptedTests.test_label_variants) (sql="SELECT DISTINCT CASE WHEN c.assignee IS NULL THEN 'Sin asignar' ELSE c.assignee END AS responsable FROM support.cases c ORDER BY responsable")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 44, in test_label_variants
+    guard(sql)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\sql_semantic_validator_service.py", line 266, in assert_documentary_case_residuals
+    raise ValueError(
+ValueError: Cobertura estructural no acreditada: CASE tiene una alternativa residual que asigna un valor o fórmula sin demostrar que sea inalcanzable. Conserva las condiciones documentadas mediante ramas explícitas; no amplíes una rama a su complemento ni añadas filtros para ocultar casos. Usa un resultado indeterminado para condiciones sin regla respaldada. Si la equivalencia requiere construcciones no admitidas, no se autoriza por una afirmación del revisor.
+
+======================================================================
+ERROR: test_label_variants (__main__.OutputLabelAcceptedTests.test_label_variants) (sql="WITH base AS (SELECT * FROM support.cases) SELECT CASE WHEN c.assignee IS NULL THEN 'Sin asignar' ELSE c.assignee END AS responsable FROM base c")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 44, in test_label_variants
+    guard(sql)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\sql_semantic_validator_service.py", line 266, in assert_documentary_case_residuals
+    raise ValueError(
+ValueError: Cobertura estructural no acreditada: CASE tiene una alternativa residual que asigna un valor o fórmula sin demostrar que sea inalcanzable. Conserva las condiciones documentadas mediante ramas explícitas; no amplíes una rama a su complemento ni añadas filtros para ocultar casos. Usa un resultado indeterminado para condiciones sin regla respaldada. Si la equivalencia requiere construcciones no admitidas, no se autoriza por una afirmación del revisor.
+
+======================================================================
+ERROR: test_recorded_label_with_documentary_formula (__main__.OutputLabelAcceptedTests.test_recorded_label_with_documentary_formula)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 29, in test_recorded_label_with_documentary_formula
+    guard(f"SELECT c.id, {LABEL} AS responsable, {FORMULA} AS horas "
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\sql_semantic_validator_service.py", line 266, in assert_documentary_case_residuals
+    raise ValueError(
+ValueError: Cobertura estructural no acreditada: CASE tiene una alternativa residual que asigna un valor o fórmula sin demostrar que sea inalcanzable. Conserva las condiciones documentadas mediante ramas explícitas; no amplíes una rama a su complemento ni añadas filtros para ocultar casos. Usa un resultado indeterminado para condiciones sin regla respaldada. Si la equivalencia requiere construcciones no admitidas, no se autoriza por una afirmación del revisor.
+
+======================================================================
+FAIL: test_label_reaches_the_operation_review (__main__.OperationReviewTests.test_label_reaches_the_operation_review)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 85, in test_label_reaches_the_operation_review
+    vm.validate_sql_operation(obj, 'Cuenta.', SCOPE_RULE, SCHEMA_RULE, sql, [], 'test')
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\sql_semantic_validator_service.py", line 649, in validate_sql_operation
+    assert_documentary_case_residuals(sql)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\sql_semantic_validator_service.py", line 266, in assert_documentary_case_residuals
+    raise ValueError(
+ValueError: Cobertura estructural no acreditada: CASE tiene una alternativa residual que asigna un valor o fórmula sin demostrar que sea inalcanzable. Conserva las condiciones documentadas mediante ramas explícitas; no amplíes una rama a su complemento ni añadas filtros para ocultar casos. Usa un resultado indeterminado para condiciones sin regla respaldada. Si la equivalencia requiere construcciones no admitidas, no se autoriza por una afirmación del revisor.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "verificar_etiquetas_salida.py", line 87, in test_label_reaches_the_operation_review
+    self.assertNotIn('Cobertura estructural', str(error))
+AssertionError: 'Cobertura estructural' unexpectedly found in 'Cobertura estructural no acreditada: CASE tiene una alternativa residual que asigna un valor o fórmula sin demostrar que sea inalcanzable. Conserva las condiciones documentadas mediante ramas explícitas; no amplíes una rama a su complemento ni añadas filtros para ocultar casos. Usa un resultado indeterminado para condiciones sin regla respaldada. Si la equivalencia requiere construcciones no admitidas, no se autoriza por una afirmación del revisor.'
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.012s
+
+FAILED (failures=1, errors=7)

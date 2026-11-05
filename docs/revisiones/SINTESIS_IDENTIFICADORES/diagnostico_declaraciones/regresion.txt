@@ -1,0 +1,21 @@
+﻿Cadena (hoja verificar_diagnostico_declaraciones.py, run_offline):
+Ran 912 tests in 5.326s
+OK
+
+Todas las clases una vez (run_all_verificar.py, run_offline):
+Ran 912 tests in 5.227s
+OK
+
+Pruebas nuevas (12):
+ClaimsDiagnosticTests.test_accepted_correction_is_recorded_with_its_outcome: ok
+ClaimsDiagnosticTests.test_no_prompts_evidence_or_history: ok
+ClaimsDiagnosticTests.test_no_record_without_correction: ok
+ClaimsDiagnosticTests.test_off_by_default: ok
+ClaimsDiagnosticTests.test_records_each_attempt: ok
+ClaimsDiagnosticTests.test_write_failure_does_not_change_the_outcome: ok
+CorrectionInputTests.test_correction_does_not_carry_the_previous_body_or_claims: ok
+SignatureAmbiguityTests.test_both_hypotheses_reproduce_the_observed_signature: ok
+SignatureAmbiguityTests.test_first_attempt_signature_is_still_reproduced: ok
+SignatureAmbiguityTests.test_unstripped_numbering_produces_another_signature: ok
+UndeclaredNumberAfterCorrectionTests.test_diagnostic_distinguishes_the_hypotheses: ok
+UndeclaredNumberAfterCorrectionTests.test_omitted_number_is_rejected: ok

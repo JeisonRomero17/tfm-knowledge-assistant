@@ -1,0 +1,35 @@
+{
+ "round": 3,
+ "sql": "13_exclusion_de_mas",
+ "category": "revision_no_concluyente",
+ "passes": false,
+ "accepted": false,
+ "sql_errors": [
+  "Condición documental no implementada para sla_rule: «Fecha de cierre en casos abiertos. En un caso abierto (OPEN o IN_PROGRESS) la fecha de cierre no interviene en el cálculo del SLA ni en la comprobación de consistencia de sus fechas, aunque tenga valor. El tiempo transcurrido se calcula desde la fecha de creación hasta el instante de referencia.» (motivo del revisor: Se exige closed_at IS NULL para admitir un caso abierto. La regla obliga a ignorar esa fecha aunque tenga valor, tanto en el cálculo como en la comprobación de consistencia. Se excluyen así abiertos evaluables que podrían haber incumplido.)."
+ ],
+ "review_errors": [
+  "Exhaustividad: la exclusión citada está dentro de código acreditado para filtros del usuario u otras reglas documentales y ninguna negación vinculada la acredita: falta evidencia para atribuirla, para sla_rule: «Esta lista es exhaustiva para las inconsistencias temporales de este cálculo.»."
+ ],
+ "attributed": [
+  {
+   "id": "R20",
+   "page": "524330",
+   "rule": "r23",
+   "units": [
+    "b14.u1",
+    "b14.u2",
+    "b14.u3"
+   ],
+   "kind": "exception",
+   "reason": "Se exige closed_at IS NULL para admitir un caso abierto. La regla obliga a ignorar esa fecha aunque tenga valor, tanto en el cálculo como en la comprobación de consistencia. Se excluyen así abiertos evaluables que podrían haber incumplido.",
+   "role": "defecto"
+  }
+ ],
+ "flags": {
+  "motivo_falso": false,
+  "revision_no_concluyente": true,
+  "exhaustividad_detecta": false
+ },
+ "calls": 1,
+ "log": "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"524322\", \"524330\", \"98518\"], \"rules\": 35, \"exhaustive_assertions\": 1, \"sql_errors\": 1, \"review_errors\": 1, \"limitations\": []}\n"
+}

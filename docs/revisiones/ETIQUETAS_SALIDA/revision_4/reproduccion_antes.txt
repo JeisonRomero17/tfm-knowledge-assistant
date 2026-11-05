@@ -1,0 +1,21 @@
+Suite verificar_ausencia_relacion.py contra el código anterior a la revisión 4 (run_offline):
+ERROR: test_listing_variants (__main__.AbsenceLabelAcceptedTests.test_listing_variants) [base]
+ERROR: test_listing_variants (__main__.AbsenceLabelAcceptedTests.test_listing_variants) [on_invertido]
+ERROR: test_listing_variants (__main__.AbsenceLabelAcceptedTests.test_listing_variants) [left_outer]
+ERROR: test_listing_variants (__main__.AbsenceLabelAcceptedTests.test_listing_variants) [alias_con_as]
+ERROR: test_listing_variants (__main__.AbsenceLabelAcceptedTests.test_listing_variants) [on_con_parentesis]
+ERROR: test_listing_variants (__main__.AbsenceLabelAcceptedTests.test_listing_variants) [otra_union_despues]
+ERROR: test_listing_variants (__main__.AbsenceLabelAcceptedTests.test_listing_variants) [where_y_orden]
+ERROR: test_listing_variants (__main__.AbsenceLabelAcceptedTests.test_listing_variants) [parentesis]
+ERROR: test_listing_variants (__main__.AbsenceLabelAcceptedTests.test_listing_variants) [tras_with]
+ERROR: test_recorded_grouping_query (__main__.AbsenceLabelAcceptedTests.test_recorded_grouping_query)
+ERROR: test_qualified_column_with_the_alias_name (__main__.QualifiedNameIsNotReuseTests.test_qualified_column_with_the_alias_name)
+FAIL: test_presentation_starts_include_the_absence_label (__main__.AbsenceLabelAcceptedTests.test_presentation_starts_include_the_absence_label)
+FAIL: test_full_validation_executes_the_query (__main__.AbsenceLabelPathTests.test_full_validation_executes_the_query)
+FAIL: test_generation_guidance_matches_the_barrier (__main__.AbsenceLabelPathTests.test_generation_guidance_matches_the_barrier)
+FAIL: test_repair_keeps_the_absence_label (__main__.AbsenceLabelPathTests.test_repair_keeps_the_absence_label)
+Ran 935 tests in 5.623s
+FAILED (failures=4, errors=11)
+
+Mensaje de rechazo (forma registrada):
+ValueError: Cobertura estructural no acreditada: CASE tiene una alternativa residual que asigna un valor o f�rmula sin demostrar que sea inalcanzable. Conserva 

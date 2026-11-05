@@ -1,0 +1,10 @@
+{
+ "repetition": 2,
+ "sql": "1_correcta",
+ "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+ "evaluation": {
+  "ran": false,
+  "passes": false,
+  "false_acceptance": false
+ }
+}

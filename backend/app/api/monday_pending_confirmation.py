@@ -27,6 +27,28 @@ router = APIRouter(
     tags=["Monday Confirmations"],
 )
 
+
+def source_error_http(error: Exception) -> HTTPException | None:
+    """
+    503 tipado para un fallo esperado de una fuente externa (no disponible
+    o configuración inválida). Devuelve None para cualquier otro error,
+    que debe propagarse. La solicitud pendiente no se modifica.
+    """
+    from backend.app.services.project_catalog_service import (
+        classify_source_error,
+        source_failure,
+    )
+
+    failure = classify_source_error(error)
+
+    if failure is None:
+        return None
+
+    return HTTPException(
+        status_code=503,
+        detail=source_failure(failure),
+    )
+
 class ColumnSelection(BaseModel):
     step_id: str | None = Field(default=None, min_length=1)
     column_id: str = Field(min_length=1)
@@ -53,14 +75,20 @@ def confirm_pending_request(
     No ejecuta todavía la consulta original.
     """
 
-    result = confirm_pending_monday_query(
-        request_id=request_id,
-        conversation_id=body.conversation_id,
-        selections=[
-            item.model_dump()
-            for item in body.selections
-        ],
-    )
+    try:
+        result = confirm_pending_monday_query(
+            request_id=request_id,
+            conversation_id=body.conversation_id,
+            selections=[
+                item.model_dump()
+                for item in body.selections
+            ],
+        )
+    except Exception as error:
+        http_error = source_error_http(error)
+        if http_error is None:
+            raise
+        raise http_error from error
 
     if result["status"] == "not_found_or_unavailable":
         raise HTTPException(
@@ -119,10 +147,16 @@ def get_pending_request(
         project = scope["project"]
 
         if project not in contexts:
-            contexts[project] = (
-                MondaySemanticContextService()
-                .get_project_context(project)
-            )
+            try:
+                contexts[project] = (
+                    MondaySemanticContextService()
+                    .get_project_context(project)
+                )
+            except Exception as error:
+                http_error = source_error_http(error)
+                if http_error is None:
+                    raise
+                raise http_error from error
 
         context = contexts[project]
 
@@ -237,7 +271,14 @@ def execute_pending_request(
             conversation_id=body.conversation_id,
         )
 
-    except ValueError as error:
+    except Exception as error:
+        # Los errores de configuración de una fuente son ValueError: se
+        # clasifican antes que los conflictos del plan guardado.
+        http_error = source_error_http(error)
+        if http_error is not None:
+            raise http_error from error
+        if not isinstance(error, ValueError):
+            raise
         raise HTTPException(
             status_code=409,
             detail=str(error),

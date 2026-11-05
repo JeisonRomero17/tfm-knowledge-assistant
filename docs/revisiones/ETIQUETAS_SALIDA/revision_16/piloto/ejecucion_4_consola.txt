@@ -1,0 +1,17 @@
+﻿{
+ "phase": "fase1",
+ "passed": false,
+ "calls": 2,
+ "cost_usd": 0.031569,
+ "results": [
+  {
+   "sql": "1_correcta",
+   "expected": "accept",
+   "observed": "reject",
+   "verdict_ok": false,
+   "correct_reason": null,
+   "correct_reason_rule": null,
+   "stop": true
+  }
+ ]
+}

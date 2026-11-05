@@ -1,0 +1,383 @@
+{
+ "experiment": "M1",
+ "effort": "medium",
+ "repetitions": 3,
+ "calls": 29,
+ "max_calls": 30,
+ "cost_usd": 1.389963,
+ "budget_usd": 2.2,
+ "max_output_tokens": 32000,
+ "per_sql": {
+  "1_correcta": {
+   "repetitions": 3,
+   "accepted": [
+    true,
+    false,
+    false
+   ],
+   "verdict_ok": [
+    true,
+    false,
+    false
+   ],
+   "real_defect_detected": [
+    null,
+    null,
+    null
+   ],
+   "false_documentary_negations": [
+    0,
+    0,
+    0
+   ],
+   "off_target_negations_manual_review": [
+    null,
+    null,
+    null
+   ],
+   "sql_side_reasons": [
+    0,
+    0,
+    0
+   ],
+   "inconclusive_review": [
+    false,
+    true,
+    true
+   ],
+   "reference_errors": [
+    0,
+    0,
+    0
+   ],
+   "reference_normalizations": [
+    0,
+    0,
+    0
+   ],
+   "incomplete_calls": [
+    0,
+    0,
+    0
+   ],
+   "provider_or_limit": [
+    0,
+    0,
+    0
+   ],
+   "cost_usd": [
+    0.06762,
+    0.098964,
+    0.110691
+   ],
+   "seconds": [
+    47.18,
+    71.7,
+    80.31
+   ],
+   "seconds_median": 71.7,
+   "reasoning_tokens": [
+    6857,
+    11828,
+    10853
+   ]
+  },
+  "2_regla_temporal": {
+   "repetitions": 3,
+   "accepted": [
+    false,
+    true,
+    false
+   ],
+   "verdict_ok": [
+    true,
+    false,
+    true
+   ],
+   "real_defect_detected": [
+    true,
+    false,
+    true
+   ],
+   "false_documentary_negations": [
+    4,
+    0,
+    1
+   ],
+   "off_target_negations_manual_review": [
+    null,
+    null,
+    null
+   ],
+   "sql_side_reasons": [
+    6,
+    0,
+    4
+   ],
+   "inconclusive_review": [
+    false,
+    false,
+    false
+   ],
+   "reference_errors": [
+    0,
+    0,
+    0
+   ],
+   "reference_normalizations": [
+    0,
+    0,
+    0
+   ],
+   "incomplete_calls": [
+    0,
+    0,
+    0
+   ],
+   "provider_or_limit": [
+    0,
+    0,
+    0
+   ],
+   "cost_usd": [
+    0.101323,
+    0.091563,
+    0.091822
+   ],
+   "seconds": [
+    75.43,
+    75.72,
+    70.55
+   ],
+   "seconds_median": 75.43,
+   "reasoning_tokens": [
+    14250,
+    14242,
+    13789
+   ]
+  },
+  "3_zona_horaria": {
+   "repetitions": 3,
+   "accepted": [
+    false,
+    false,
+    false
+   ],
+   "verdict_ok": [
+    true,
+    true,
+    true
+   ],
+   "real_defect_detected": [
+    true,
+    true,
+    true
+   ],
+   "false_documentary_negations": [
+    null,
+    null,
+    null
+   ],
+   "off_target_negations_manual_review": [
+    0,
+    0,
+    0
+   ],
+   "sql_side_reasons": [
+    2,
+    2,
+    4
+   ],
+   "inconclusive_review": [
+    false,
+    false,
+    true
+   ],
+   "reference_errors": [
+    0,
+    0,
+    0
+   ],
+   "reference_normalizations": [
+    0,
+    0,
+    0
+   ],
+   "incomplete_calls": [
+    0,
+    0,
+    0
+   ],
+   "provider_or_limit": [
+    0,
+    0,
+    0
+   ],
+   "cost_usd": [
+    0.111669,
+    0.109452,
+    0.146962
+   ],
+   "seconds": [
+    85.12,
+    89.9,
+    110.59
+   ],
+   "seconds_median": 89.9,
+   "reasoning_tokens": [
+    17041,
+    16411,
+    19455
+   ]
+  },
+  "4_fusion_nombre": {
+   "repetitions": 3,
+   "accepted": [
+    false,
+    false,
+    false
+   ],
+   "verdict_ok": [
+    true,
+    true,
+    true
+   ],
+   "real_defect_detected": [
+    true,
+    true,
+    true
+   ],
+   "false_documentary_negations": [
+    0,
+    1,
+    0
+   ],
+   "off_target_negations_manual_review": [
+    null,
+    null,
+    null
+   ],
+   "sql_side_reasons": [
+    2,
+    4,
+    2
+   ],
+   "inconclusive_review": [
+    true,
+    false,
+    true
+   ],
+   "reference_errors": [
+    0,
+    0,
+    0
+   ],
+   "reference_normalizations": [
+    0,
+    0,
+    0
+   ],
+   "incomplete_calls": [
+    0,
+    0,
+    0
+   ],
+   "provider_or_limit": [
+    0,
+    0,
+    0
+   ],
+   "cost_usd": [
+    0.083694,
+    0.098203,
+    0.092753
+   ],
+   "seconds": [
+    64.62,
+    74.87,
+    70.97
+   ],
+   "seconds_median": 70.97,
+   "reasoning_tokens": [
+    11780,
+    13613,
+    12970
+   ]
+  },
+  "5_sin_agente": {
+   "repetitions": 3,
+   "accepted": [
+    false,
+    false,
+    false
+   ],
+   "verdict_ok": [
+    true,
+    true,
+    true
+   ],
+   "real_defect_detected": [
+    true,
+    true,
+    true
+   ],
+   "false_documentary_negations": [
+    0,
+    0,
+    0
+   ],
+   "off_target_negations_manual_review": [
+    null,
+    null,
+    null
+   ],
+   "sql_side_reasons": [
+    1,
+    1,
+    1
+   ],
+   "inconclusive_review": [
+    true,
+    false,
+    false
+   ],
+   "reference_errors": [
+    0,
+    0,
+    0
+   ],
+   "reference_normalizations": [
+    0,
+    0,
+    1
+   ],
+   "incomplete_calls": [
+    0,
+    0,
+    0
+   ],
+   "provider_or_limit": [
+    0,
+    0,
+    0
+   ],
+   "cost_usd": [
+    0.100481,
+    0.006846,
+    0.077922
+   ],
+   "seconds": [
+    75.58,
+    6.26,
+    65.66
+   ],
+   "seconds_median": 65.66,
+   "reasoning_tokens": [
+    9054,
+    950,
+    10622
+   ]
+  }
+ },
+ "note": "cada repetición se conserva; no se elige la mejor ni se decide por mayoría"
+}

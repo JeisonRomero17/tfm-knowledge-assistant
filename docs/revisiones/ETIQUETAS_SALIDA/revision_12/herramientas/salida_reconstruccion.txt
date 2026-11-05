@@ -1,0 +1,136 @@
+﻿
+==============================================================================
+0. Candidatos reconstruidos (identificador = el del registro real)
+==============================================================================
+candidate_1: sql-6b2e645f4fa165f4 == registro
+candidate_2: sql-3c8789f2fee567cc == registro
+
+==============================================================================
+1. verified_facts del candidato reparado (esquema del registro)
+==============================================================================
+{
+  "grouping_identity": {
+    "status": "verified",
+    "group_by": [
+      {
+        "group_by": "cw . assigned_agent_id",
+        "base_column": "support.cases.assigned_agent_id",
+        "via": "cases_with_sla.assigned_agent_id",
+        "references": "support.agents.agent_id",
+        "entity": "support.agents"
+      },
+      {
+        "group_by": "a . agent_name",
+        "base_column": "support.agents.agent_name"
+      }
+    ],
+    "joins": [
+      {
+        "alias": "a",
+        "relation": "support.agents",
+        "kind": "left join",
+        "cardinality": "to_one",
+        "keeps_unmatched_in_join": true,
+        "keeps_unmatched_in_result": true
+      }
+    ],
+    "joins_multiply_rows": false
+  },
+  "ordering_context": {
+    "order_by": true,
+    "row_selecting_clauses": [],
+    "presentation_only": true
+  },
+  "filter_contexts": [
+    {
+      "case": "CASE WHEN c . status = …",
+      "residual": "NULL",
+      "alias": "elapsed_hours",
+      "uses": 1,
+      "context": "other"
+    }
+  ]
+}
+
+verified_facts del primer candidato (no llegó a la revisión de operación):
+{
+  "grouping_identity": {
+    "status": "verified",
+    "group_by": [
+      {
+        "group_by": "c . assigned_agent_id",
+        "base_column": "support.cases.assigned_agent_id",
+        "references": "support.agents.agent_id",
+        "entity": "support.agents"
+      },
+      {
+        "group_by": "a . agent_name",
+        "base_column": "support.agents.agent_name"
+      }
+    ],
+    "joins": [
+      {
+        "alias": "a",
+        "relation": "support.agents",
+        "kind": "left join",
+        "cardinality": "to_one",
+        "keeps_unmatched_in_join": true,
+        "keeps_unmatched_in_result": true
+      }
+    ],
+    "joins_multiply_rows": false
+  },
+  "ordering_context": {
+    "order_by": true,
+    "row_selecting_clauses": [],
+    "presentation_only": true
+  },
+  "filter_contexts": [
+    {
+      "case": "CASE WHEN c . status = …",
+      "residual": "NULL",
+      "context": "other"
+    }
+  ]
+}
+
+==============================================================================
+2. Recorrido de producción: validate_sql_semantics -> validate_sql_operation
+==============================================================================
+llamadas al modelo: 2 | get_domain_schema llamado para: ['cobalto']
+claves del contrato enviado: ['authorized_criteria', 'criterion_checks', 'documentary_criterion_keys', 'domain_entity_binding', 'prior_predicate_reviews', 'verified_facts']
+verified_facts enviado == calculado en la sección 1: True
+sql_candidate_id del mensaje user: sql-3c8789f2fee567cc
+pauta presente (No rechaces la identidad…): True
+pauta presente (presentation_only es true…): True
+pauta presente (verified_facts.filter_contexts lo marca posit…): True
+
+error resultante (mismas causas que el registro real):
+  - Operación SQL rechazada: [registrado] identidad de homónimos y etiqueta «Sin asignar»
+  - [registrado] ordenación por a.agent_name y no por la etiqueta visible
+  - Comportamiento documental rechazado para sla_rule/missing_data: [registrado] sin tratamiento explícito
+  - Comportamiento documental rechazado para sla_rule/inconsistent_data: [registrado] sin validación de coherencia
+  - Agrupación sin identidad preservada para support.agents: [registrado] la partición visible depende del nombre
+
+==============================================================================
+3. Fechas ausentes e inconsistentes en SQLite (filtro WHERE cw.elapsed_hours > 8)
+==============================================================================
+caso  1 CLOSED   horas=None    > 8: None contado: False | falta: cerrado sin fecha de cierre
+caso  2 CLOSED   horas=None    > 8: None contado: False | falta: sin fecha de creación (cerrado)
+caso  3 OPEN     horas=None    > 8: None contado: False | falta: abierto sin fecha de creación
+caso  4 CLOSED   horas=-9.0    > 8: 0    contado: False | inconsistente: cierre anterior a la creación
+caso  5 OPEN     horas=-12.0   > 8: 0    contado: False | inconsistente: creación posterior al momento de la consulta
+caso  6 CLOSED   horas=24.0    > 8: 1    contado: True  | dudoso: cierre posterior al momento de la consulta
+caso  7 OPEN     horas=36.0    > 8: 1    contado: True  | dudoso: abierto con fecha de cierre
+caso  8 RESOLVED horas=None    > 8: None contado: False | estado sin regla documentada
+caso  9 CLOSED   horas=8.0     > 8: 0    contado: False | control: exactamente 8 horas
+caso 10 CLOSED   horas=10.0    > 8: 1    contado: True  | control: 10 horas
+
+==============================================================================
+4. Error de copia de `code` en el primer intento
+==============================================================================
+referencia registrada (líneas 8-13, code con «END > 8»): la expresión citada no aparece como código en las líneas 8-13
+misma referencia con «END\n  ) > 8» (texto del candidato): None
+barrera estructural del primer candidato (independiente de la cita):
+  rechazado: Cobertura estructural no acreditada en 1 expresión(es) CASE. [1] `CASE WHEN c . assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta 
+

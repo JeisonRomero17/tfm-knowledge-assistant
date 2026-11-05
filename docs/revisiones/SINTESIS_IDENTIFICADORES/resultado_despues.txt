@@ -1,0 +1,17 @@
+test_declarations_reproduce_the_logged_signature (__main__.DiagnosisTests.test_declarations_reproduce_the_logged_signature) ... ok
+test_extraction_and_comparison_hypotheses_produce_other_signatures (__main__.DiagnosisTests.test_extraction_and_comparison_hypotheses_produce_other_signatures) ... ok
+test_correction_lists_the_values_to_declare (__main__.CorrectionPathTests.test_correction_lists_the_values_to_declare) ... ok
+test_first_attempt_without_identifier_claims_needs_the_correction (__main__.CorrectionPathTests.test_first_attempt_without_identifier_claims_needs_the_correction) ... ok
+test_logged_second_attempt_is_still_rejected (__main__.CorrectionPathTests.test_logged_second_attempt_is_still_rejected) ... ok
+test_complete_identifiers (__main__.IdentifierExtractionTests.test_complete_identifiers) ... ok
+test_numbers_dates_and_times_are_unchanged (__main__.IdentifierExtractionTests.test_numbers_dates_and_times_are_unchanged) ... ok
+test_typographic_hyphen_matches_the_ascii_evidence (__main__.IdentifierExtractionTests.test_typographic_hyphen_matches_the_ascii_evidence) ... ok
+test_grouped_and_word_claims (__main__.RejectionsKeptTests.test_grouped_and_word_claims) ... ok
+test_invented_digit_first_identifier_no_longer_matches_by_its_number (__main__.RejectionsKeptTests.test_invented_digit_first_identifier_no_longer_matches_by_its_number) ... ok
+test_invented_identifier (__main__.RejectionsKeptTests.test_invented_identifier) ... ok
+test_unsupported_values (__main__.RejectionsKeptTests.test_unsupported_values) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.020s
+
+OK

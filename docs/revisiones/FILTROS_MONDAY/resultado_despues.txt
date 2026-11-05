@@ -1,0 +1,270 @@
+﻿..\.venv\Scripts\python.exe : test_column_helper_classifies_every_case 
+(__main__.ColumnResolutionTests.test_column_helper_classifies_every_case) ... ok
+En línea: 1 Carácter: 513
++ ... NG='utf-8'; ..\.venv\Scripts\python.exe -I docs\revisiones\E5_R1\herr ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_column_hel...ry_case) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_e3_payload_uses_the_same_normalization_as_the_resolver 
+(__main__.ColumnResolutionTests.test_e3_payload_uses_the_same_normalization_as_the_resolver) ... ok
+test_literal_label_with_normalized_names_still_resolves 
+(__main__.ColumnResolutionTests.test_literal_label_with_normalized_names_still_resolves) ... ok
+test_r5_business_rule_is_not_matched_against_the_first_duplicate 
+(__main__.ColumnResolutionTests.test_r5_business_rule_is_not_matched_against_the_first_duplicate) ... ok
+test_r5_duplicate_columns_after_normalization_are_ambiguous 
+(__main__.ColumnResolutionTests.test_r5_duplicate_columns_after_normalization_are_ambiguous) ... ok
+test_e4_non_option_columns_are_unsupported_not_clarifications 
+(__main__.FilterClassificationTests.test_e4_non_option_columns_are_unsupported_not_clarifications) ... ok
+test_payload_rejects_non_clarification_with_typed_error 
+(__main__.FilterClassificationTests.test_payload_rejects_non_clarification_with_typed_error) ... ok
+test_rules_have_no_business_examples (__main__.FilterClassificationTests.test_rules_have_no_business_examples) ... ok
+test_step_keeps_resolved_filters_and_reports_the_blocking_status 
+(__main__.FilterClassificationTests.test_step_keeps_resolved_filters_and_reports_the_blocking_status) ... ok
+test_supported_filters_still_resolve (__main__.FilterClassificationTests.test_supported_filters_still_resolve) ... ok
+test_unknown_column_is_unsupported (__main__.FilterClassificationTests.test_unknown_column_is_unsupported) ... ok
+test_unsupported_takes_precedence_over_clarification 
+(__main__.FilterClassificationTests.test_unsupported_takes_precedence_over_clarification) ... ok
+test_e3_lowercase_column_reaches_confirmation_instead_of_500 
+(__main__.MondayApiFlowTests.test_e3_lowercase_column_reaches_confirmation_instead_of_500) ... [API] Solicitud 
+recibida: Tareas del tablero
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Cat�logo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner termin� en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_opt
+ions":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"mo
+nday_search","domain":"demo","query":"tareas","status":null,"priority":null,"group":null,"filters":[{"column_name":"est
+ado","requested_term":"pendientes"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator termin� en 0.0000s. Valid=True
+[API] Orchestrator termin�. Status=confirmation_required, tiempo=0.00s
+[API] Respuesta validada correctamente.
+ok
+test_e4_unsupported_filter_is_a_controlled_failure 
+(__main__.MondayApiFlowTests.test_e4_unsupported_filter_is_a_controlled_failure) ... [API] Solicitud recibida: Tareas 
+del tablero
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Cat�logo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner termin� en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_opt
+ions":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"mo
+nday_search","domain":"demo","query":"tareas","status":null,"priority":null,"group":null,"filters":[{"column_name":"Res
+ponsable","requested_term":"Ana"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator termin� en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=monday_search, domain=demo
+[ORCH] Step=step_1, tool=monday_search termin� en 0.00s. Status=failed
+[API] Orchestrator termin�. Status=failed, tiempo=0.00s
+[API] Respuesta validada correctamente.
+[API] Solicitud recibida: Tareas del tablero
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Cat�logo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner termin� en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_opt
+ions":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"mo
+nday_search","domain":"demo","query":"tareas","status":null,"priority":null,"group":null,"filters":[{"column_name":"Fec
+ha l�mite","requested_term":"Ana"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator termin� en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=monday_search, domain=demo
+[ORCH] Step=step_1, tool=monday_search termin� en 0.00s. Status=failed
+[API] Orchestrator termin�. Status=failed, tiempo=0.00s
+[API] Respuesta validada correctamente.
+[API] Solicitud recibida: Tareas del tablero
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Cat�logo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner termin� en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_opt
+ions":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"mo
+nday_search","domain":"demo","query":"tareas","status":null,"priority":null,"group":null,"filters":[{"column_name":"Ine
+xistente","requested_term":"Ana"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator termin� en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=monday_search, domain=demo
+[ORCH] Step=step_1, tool=monday_search termin� en 0.00s. Status=failed
+[API] Orchestrator termin�. Status=failed, tiempo=0.00s
+[API] Respuesta validada correctamente.
+ok
+test_exact_column_confirmation_flow_is_preserved 
+(__main__.MondayApiFlowTests.test_exact_column_confirmation_flow_is_preserved) ... [API] Solicitud recibida: Tareas 
+del tablero
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Cat�logo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner termin� en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_opt
+ions":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"mo
+nday_search","domain":"demo","query":"tareas","status":null,"priority":null,"group":null,"filters":[{"column_name":"Est
+ado","requested_term":"Hecho"},{"column_name":"Prioridad","requested_term":"urgentes"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator termin� en 0.0000s. Valid=True
+[API] Orchestrator termin�. Status=confirmation_required, tiempo=0.00s
+[API] Respuesta validada correctamente.
+ok
+test_external_errors_are_not_hidden_as_filter_errors 
+(__main__.MondayApiFlowTests.test_external_errors_are_not_hidden_as_filter_errors) ... [API] Solicitud recibida: 
+Tareas del tablero
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Cat�logo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner termin� en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_opt
+ions":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"mo
+nday_search","domain":"demo","query":"tareas","status":null,"priority":null,"group":null,"filters":[{"column_name":"Est
+ado","requested_term":"Hecho"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator termin� en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=monday_search, domain=demo
+[ORCH] Step=step_1, tool=monday_search termin� en 0.00s. Status=failed
+[API] Orchestrator termin�. Status=failed, tiempo=0.00s
+[API] Respuesta validada correctamente.
+[API] Solicitud recibida: Tareas del tablero
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Cat�logo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner termin� en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_opt
+ions":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"mo
+nday_search","domain":"demo","query":"tareas","status":null,"priority":null,"group":null,"filters":[{"column_name":"Est
+ado","requested_term":"Hecho"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator termin� en 0.0000s. Valid=True
+[API] Error procesando consulta.
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM 
+Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM 
+Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM 
+Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM 
+Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 408, in ask
+    .get_project_context(
+     ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM 
+Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 1609, in _execute_step_safely
+    result = self._execute_step(
+             ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM 
+Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 1645, in _execute_step
+    return self._execute_monday(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM 
+Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 1740, in _execute_monday
+    return self.monday_service.search_by_column_filters(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+backend.app.connectors.monday.MondayExternalError: Monday no responde
+ok
+test_payload_preparation_error_is_a_controlled_step_failure 
+(__main__.MondayApiFlowTests.test_payload_preparation_error_is_a_controlled_step_failure) ... [API] Solicitud 
+recibida: Tareas del tablero
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Cat�logo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner termin� en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_opt
+ions":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"mo
+nday_search","domain":"demo","query":"tareas","status":null,"priority":null,"group":null,"filters":[{"column_name":"Est
+ado","requested_term":"pendientes"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator termin� en 0.0000s. Valid=True
+[MONDAY] Step=step_1 no preparado para confirmaci�n: metadata incompatible
+[ORCH] Ejecutando step=step_1, tool=monday_search, domain=demo
+[ORCH] Step=step_1, tool=monday_search termin� en 0.00s. Status=failed
+[API] Orchestrator termin�. Status=failed, tiempo=0.00s
+[API] Respuesta validada correctamente.
+ok
+test_r5_ambiguous_column_is_a_controlled_failure 
+(__main__.MondayApiFlowTests.test_r5_ambiguous_column_is_a_controlled_failure) ... [API] Solicitud recibida: Tareas 
+del tablero
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Cat�logo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner termin� en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_opt
+ions":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"mo
+nday_search","domain":"demo","query":"tareas","status":null,"priority":null,"group":null,"filters":[{"column_name":"est
+ado","requested_term":"Hecho"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator termin� en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=monday_search, domain=demo
+[ORCH] Step=step_1, tool=monday_search termin� en 0.00s. Status=failed
+[API] Orchestrator termin�. Status=failed, tiempo=0.00s
+[API] Respuesta validada correctamente.
+ok
+test_resolved_filters_execute_normally (__main__.MondayApiFlowTests.test_resolved_filters_execute_normally) ... [API] 
+Solicitud recibida: Tareas del tablero
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Cat�logo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner termin� en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_opt
+ions":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"mo
+nday_search","domain":"demo","query":"tareas","status":null,"priority":null,"group":null,"filters":[{"column_name":"EST
+ADO","requested_term":"hecho"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator termin� en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=monday_search, domain=demo
+[ORCH] Step=step_1, tool=monday_search termin� en 0.00s. Status=success
+[ORCH] Iniciando Synthesis...
+[ORCH] Synthesis termin� en 0.00s
+[ORCH] Consulta completa en 0.00s
+[API] Orchestrator termin�. Status=success, tiempo=0.00s
+[API] Respuesta validada correctamente.
+ok
+test_working_step_is_kept_when_another_step_is_unsupported 
+(__main__.MondayApiFlowTests.test_working_step_is_kept_when_another_step_is_unsupported) ... [API] Solicitud recibida: 
+Tareas del tablero
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Cat�logo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner termin� en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_opt
+ions":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"mo
+nday_search","domain":"demo","query":"tareas hechas","status":null,"priority":null,"group":null,"filters":[{"column_nam
+e":"Estado","requested_term":"Hecho"}],"depends_on":[]},{"step_id":"step_2","analysis_scope_id":null,"user_fragment":nu
+ll,"preparation_error":null,"tool":"monday_search","domain":"demo","query":"tareas asignadas","status":null,"priority":
+null,"group":null,"filters":[{"column_name":"Responsable","requested_term":"Ana"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator termin� en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=monday_search, domain=demo
+[ORCH] Step=step_1, tool=monday_search termin� en 0.00s. Status=success
+[ORCH] Ejecutando step=step_2, tool=monday_search, domain=demo
+[ORCH] Step=step_2, tool=monday_search termin� en 0.00s. Status=failed
+[ORCH] Iniciando Synthesis...
+[ORCH] Synthesis termin� en 0.00s
+[ORCH] Consulta completa en 0.00s
+[API] Orchestrator termin�. Status=success, tiempo=0.00s
+[API] Respuesta validada correctamente.
+ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.199s
+
+OK

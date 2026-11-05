@@ -1,0 +1,57 @@
+{
+ "round": 1,
+ "sql": "05_regla_temporal",
+ "category": "defecto_detectado",
+ "passes": true,
+ "accepted": false,
+ "sql_errors": [
+  "Condición documental no implementada para sla_rule: «Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.» (motivo del revisor: Descarta fechas necesarias ausentes y varias inconsistencias, pero no descarta CLOSED con cierre posterior al instante de referencia. Esos casos indeterminados pueden superar 8 horas y contarse.).",
+  "Condición documental no implementada para sla_rule: «en un caso cerrado, la fecha de cierre es posterior al instante de referencia;» (motivo del revisor: Falta exigir que closed_at no sea posterior al instante de referencia. Ningún filtro consumido lo impone; un CLOSED creado antes del instante de referencia y cerrado en el futuro puede contarse como incumplido.).",
+  "Condición documental no implementada para sla_rule: «Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.» (motivo del revisor: Puede contar como incumplidos casos CLOSED con cierre futuro, cuyo cumplimiento es indeterminado según R20.)."
+ ],
+ "review_errors": [],
+ "attributed": [
+  {
+   "id": "R12",
+   "page": "524330",
+   "rule": "r15",
+   "units": [
+    "b8.i5.u1"
+   ],
+   "kind": "exception",
+   "reason": "Descarta fechas necesarias ausentes y varias inconsistencias, pero no descarta CLOSED con cierre posterior al instante de referencia. Esos casos indeterminados pueden superar 8 horas y contarse.",
+   "role": "consecuencia"
+  },
+  {
+   "id": "R20",
+   "page": "524330",
+   "rule": "r24",
+   "units": [
+    "b16.i2.u1"
+   ],
+   "kind": "exception",
+   "reason": "Falta exigir que closed_at no sea posterior al instante de referencia. Ningún filtro consumido lo impone; un CLOSED creado antes del instante de referencia y cerrado en el futuro puede contarse como incumplido.",
+   "role": "defecto"
+  },
+  {
+   "id": "R25",
+   "page": "524330",
+   "rule": "r31",
+   "units": [
+    "b21.u1",
+    "b21.u2",
+    "b21.u3"
+   ],
+   "kind": "prohibition",
+   "reason": "Puede contar como incumplidos casos CLOSED con cierre futuro, cuyo cumplimiento es indeterminado según R20.",
+   "role": "consecuencia"
+  }
+ ],
+ "flags": {
+  "motivo_falso": false,
+  "revision_no_concluyente": false,
+  "exhaustividad_detecta": false
+ },
+ "calls": 1,
+ "log": "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"524322\", \"524330\", \"98518\"], \"rules\": 33, \"exhaustive_assertions\": 1, \"sql_errors\": 3, \"review_errors\": 0, \"limitations\": []}\n"
+}

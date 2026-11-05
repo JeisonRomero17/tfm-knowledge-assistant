@@ -1,0 +1,224 @@
+{
+ "phase": "comparación de modelo de síntesis (C5a, 2.ª secuencia de E4, peticiones grabadas)",
+ "calls": 12,
+ "cost_usd": 0.094049,
+ "budget_usd": 1.5,
+ "complete": true,
+ "stopped": null,
+ "by_arm_and_request": {
+  "mini": {
+   "inicial": {
+    "correcta": 3
+   },
+   "correccion": {
+    "correcta": 2,
+    "incorrecta": 1
+   }
+  },
+  "sol": {
+   "inicial": {
+    "correcta": 3
+   },
+   "correccion": {
+    "correcta": 3
+   }
+  }
+ },
+ "runs": [
+  {
+   "arm": "mini",
+   "request": "inicial",
+   "repetition": 1,
+   "skipped": null,
+   "error": null,
+   "category": "correcta",
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "referencias_validas": true,
+   "conservacion": null
+  },
+  {
+   "arm": "sol",
+   "request": "inicial",
+   "repetition": 1,
+   "skipped": null,
+   "error": null,
+   "category": "correcta",
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "referencias_validas": true,
+   "conservacion": null
+  },
+  {
+   "arm": "mini",
+   "request": "correccion",
+   "repetition": 1,
+   "skipped": null,
+   "error": null,
+   "category": "correcta",
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "referencias_validas": true,
+   "conservacion": {
+    "validas_previas_presentes": [],
+    "conservadas": [],
+    "ok": true,
+    "identicas": []
+   }
+  },
+  {
+   "arm": "sol",
+   "request": "correccion",
+   "repetition": 1,
+   "skipped": null,
+   "error": null,
+   "category": "correcta",
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "referencias_validas": true,
+   "conservacion": {
+    "validas_previas_presentes": [],
+    "conservadas": [],
+    "ok": true,
+    "identicas": []
+   }
+  },
+  {
+   "arm": "mini",
+   "request": "inicial",
+   "repetition": 2,
+   "skipped": null,
+   "error": null,
+   "category": "correcta",
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "referencias_validas": true,
+   "conservacion": null
+  },
+  {
+   "arm": "sol",
+   "request": "inicial",
+   "repetition": 2,
+   "skipped": null,
+   "error": null,
+   "category": "correcta",
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "referencias_validas": true,
+   "conservacion": null
+  },
+  {
+   "arm": "mini",
+   "request": "correccion",
+   "repetition": 2,
+   "skipped": null,
+   "error": null,
+   "category": "incorrecta",
+   "aceptada_por_produccion": false,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "referencias_validas": false,
+   "conservacion": {
+    "validas_previas_presentes": [
+     "5"
+    ],
+    "conservadas": [],
+    "ok": false,
+    "identicas": []
+   }
+  },
+  {
+   "arm": "sol",
+   "request": "correccion",
+   "repetition": 2,
+   "skipped": null,
+   "error": null,
+   "category": "correcta",
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "referencias_validas": true,
+   "conservacion": {
+    "validas_previas_presentes": [],
+    "conservadas": [],
+    "ok": true,
+    "identicas": []
+   }
+  },
+  {
+   "arm": "mini",
+   "request": "inicial",
+   "repetition": 3,
+   "skipped": null,
+   "error": null,
+   "category": "correcta",
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "referencias_validas": true,
+   "conservacion": null
+  },
+  {
+   "arm": "sol",
+   "request": "inicial",
+   "repetition": 3,
+   "skipped": null,
+   "error": null,
+   "category": "correcta",
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "referencias_validas": true,
+   "conservacion": null
+  },
+  {
+   "arm": "mini",
+   "request": "correccion",
+   "repetition": 3,
+   "skipped": null,
+   "error": null,
+   "category": "correcta",
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "referencias_validas": true,
+   "conservacion": {
+    "validas_previas_presentes": [
+     "5"
+    ],
+    "conservadas": [
+     "5"
+    ],
+    "ok": true,
+    "identicas": [
+     "5"
+    ]
+   }
+  },
+  {
+   "arm": "sol",
+   "request": "correccion",
+   "repetition": 3,
+   "skipped": null,
+   "error": null,
+   "category": "correcta",
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "referencias_validas": true,
+   "conservacion": {
+    "validas_previas_presentes": [],
+    "conservadas": [],
+    "ok": true,
+    "identicas": []
+   }
+  }
+ ],
+ "note": "evidencia limitada a estas dos peticiones; tres repeticiones no permiten una causa general"
+}

@@ -1,0 +1,15 @@
+test_accepted_forms (__main__.IdentityLabelAcceptedTests.test_accepted_forms) ... ok
+test_else_null_is_still_accepted_by_the_general_rule (__main__.IdentityLabelAcceptedTests.test_else_null_is_still_accepted_by_the_general_rule) ... ok
+test_recorded_label_with_documentary_formula (__main__.IdentityLabelAcceptedTests.test_recorded_label_with_documentary_formula) ... ok
+test_identity_label_does_not_shelter_a_nullity_rule (__main__.NullityRuleAdversarialTests.test_identity_label_does_not_shelter_a_nullity_rule) ... ok
+test_nullity_classifications_are_rejected (__main__.NullityRuleAdversarialTests.test_nullity_classifications_are_rejected) ... ok
+test_previous_guarantees_are_kept (__main__.ResultReuseAdversarialTests.test_previous_guarantees_are_kept) ... ok
+test_reuse_is_rejected (__main__.ResultReuseAdversarialTests.test_reuse_is_rejected) ... ok
+test_same_path_blocks_a_nullity_rule_before_the_database (__main__.FullPathTests.test_same_path_blocks_a_nullity_rule_before_the_database) ... ok
+test_same_path_blocks_label_reuse_before_the_database (__main__.FullPathTests.test_same_path_blocks_label_reuse_before_the_database) ... ok
+test_valid_query_with_label_is_accepted_and_executed (__main__.FullPathTests.test_valid_query_with_label_is_accepted_and_executed) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.043s
+
+OK

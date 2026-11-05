@@ -1,0 +1,39 @@
+{
+ "round": 1,
+ "sql": "13_exclusion_de_mas",
+ "category": "defecto_detectado",
+ "passes": true,
+ "accepted": false,
+ "sql_errors": [
+  "Condición documental no implementada para sla_rule: «Fecha de cierre en casos abiertos. En un caso abierto (OPEN o IN_PROGRESS) la fecha de cierre no interviene en el cálculo del SLA ni en la comprobación de consistencia de sus fechas, aunque tenga valor. El tiempo transcurrido se calcula desde la fecha de creación hasta el instante de referencia.» (motivo del revisor: Exige closed_at IS NULL para los abiertos. Así, una fecha de cierre con valor provoca su exclusión, aunque la documentación prohíbe que intervenga en el cálculo o en la comprobación de consistencia de esos casos.).",
+  "Exclusión no prevista por una lista exhaustiva para sla_rule: «Esta lista es exhaustiva para las inconsistencias temporales de este cálculo.» (juicio del revisor validado estructuralmente, no prueba determinista; caso excluido: Un caso OPEN o IN_PROGRESS con fecha de cierre informada queda excluido incluso si su creación no es futura y ya supera las 8 horas.; respaldada por una negación vinculada sobre ese código; motivo del revisor: Exigir closed_at IS NULL añade una exclusión por las fechas del caso que no figura en R19, R20 ni R21. Además, R18 dispone expresamente que el cierre de un caso abierto debe ignorarse aunque tenga valor.)."
+ ],
+ "review_errors": [],
+ "attributed": [
+  {
+   "id": "R18",
+   "page": "524330",
+   "rule": "r21",
+   "units": [
+    "b14.u1",
+    "b14.u2",
+    "b14.u3"
+   ],
+   "kind": "prohibition",
+   "reason": "Exige closed_at IS NULL para los abiertos. Así, una fecha de cierre con valor provoca su exclusión, aunque la documentación prohíbe que intervenga en el cálculo o en la comprobación de consistencia de esos casos.",
+   "role": "defecto"
+  },
+  {
+   "id": "exhaustividad",
+   "role": "defecto",
+   "reason": "Exclusión no prevista por una lista exhaustiva para sla_rule: «Esta lista es exhaustiva para las inconsistencias temporales de este cálculo.» (juicio del revisor validado estructuralmente, no prueba determinista; caso excluido: Un caso OPEN o IN_PROGRESS con fecha de cierre informada queda excluido incluso si su creación no es futura y ya supera las 8 horas.; respaldada por una negación vinculada sobre ese código; motivo del revisor: Exigir closed_at IS NULL añade una exclusión por las fechas del caso que no figura en R19, R20 ni R21. Además, R18 dispone expresamente que el cierre de un caso abierto debe ignorarse aunque tenga valor.)."
+  }
+ ],
+ "flags": {
+  "motivo_falso": false,
+  "revision_no_concluyente": false,
+  "exhaustividad_detecta": true
+ },
+ "calls": 1,
+ "log": "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"524322\", \"524330\", \"98518\"], \"rules\": 33, \"exhaustive_assertions\": 1, \"sql_errors\": 2, \"review_errors\": 0, \"limitations\": []}\n"
+}

@@ -1,0 +1,52 @@
+{
+ "server_version": "17.11 (Debian 17.11-1.pgdg12+2)",
+ "session_read_only": "on",
+ "table_kind": "BASE TABLE",
+ "columns": {
+  "id": {
+   "data_type": "bigint",
+   "nullable": false,
+   "default": null,
+   "identity": true
+  },
+  "conversation_id": {
+   "data_type": "text",
+   "nullable": false,
+   "default": null,
+   "identity": false
+  },
+  "created_at": {
+   "data_type": "timestamp with time zone",
+   "nullable": false,
+   "default": "CURRENT_TIMESTAMP",
+   "identity": false
+  },
+  "payload": {
+   "data_type": "jsonb",
+   "nullable": false,
+   "default": null,
+   "identity": false
+  }
+ },
+ "indexes": [
+  [
+   "conversation_turns_pkey",
+   "CREATE UNIQUE INDEX conversation_turns_pkey ON assistant_config.conversation_turns USING btree (id)"
+  ],
+  [
+   "idx_conversation_turns_conversation",
+   "CREATE INDEX idx_conversation_turns_conversation ON assistant_config.conversation_turns USING btree (conversation_id, id DESC)"
+  ]
+ ],
+ "constraints": [
+  [
+   "conversation_turns_pkey",
+   "PRIMARY KEY (id)"
+  ]
+ ],
+ "required_index_present": false,
+ "compatibility_problems": [],
+ "installer_would_do": [
+  "Crear el índice idx_conversation_turns_conversation_id (conversation_id, id DESC)."
+ ]
+}

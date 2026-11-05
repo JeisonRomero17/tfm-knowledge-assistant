@@ -1,0 +1,60 @@
+{
+ "documentacion": {
+  "regla_utc_en_dependency_context_generacion": true,
+  "regla_utc_en_dependency_context_reparacion": true,
+  "documentation_evidence": [
+   [],
+   []
+  ],
+  "esquema_declara_timestamp_without_time_zone": true,
+  "documentary_predicate_reviews_citas": [
+   "El SLA depende de la prioridad asignada al caso.",
+   "Prioridad: HIGH",
+   "SLA objetivo: 8 horas",
+   "Un caso incumple el SLA cuando el tiempo transcurrido es estrictamente mayor al SLA objetivo de su prioridad."
+  ],
+  "regla_utc_en_documentary_predicate_reviews": false,
+  "revision_de_predicados_recibio_la_regla_utc": true
+ },
+ "defecto_utc_en_la_reparacion": {
+  "en_validation_error": true,
+  "defectos_documentales_en_orden": [
+   "Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimient",
+   "Zona horaria. La fecha de creación y la fecha de cierre registradas se interpretan en UTC.",
+   "en un caso cerrado, la fecha de cierre es posterior al instante de referencia;",
+   "en un caso cerrado, la fecha de creación es posterior al instante de referencia.",
+   "Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como in"
+  ],
+  "repair_instruction": "Corrige el defecto concreto de validation_error. Si failed_structured_query no es null, revisa primero si puede representar TODOS los campos y operaciones solicitados. Si requiere JOIN, subconsultas, expresiones u otra operación no soportada por la vía estructurada, devuelve structured_query=null y SQL completo usando únicamente tablas, columnas y relaciones autorizadas. No elimines campos solicitados ni filtros para adaptar la pregunta a la estructura. Si la operación sí cabe en esa vía, devuelve structured_query corregida con todos sus bindings. failed_sql puede estar vacío porque la compilación todavía no terminó. Conserva las claves y los criterios vigentes de analysis_scope, incluidos sus valores y unidades. Si validation_error exige structured_query, devuelve esa estructura aunque failed_structured_query sea null. En los demás casos sin estructura, corrige failed_sql como una consulta SQL. No elimines condiciones ni cambies el estado para evitar el error. La reparación puede cambiar de representación: si la operación requerida no cabe en structured_query, devuelve structured_query=null y SQL completo. En ambos casos conserva los filtros, los campos, la ordenación (columna y dirección corregida si procede) y el límite solicitados."
+ },
+ "instrucciones": {
+  "prompt_de_sistema_identico_en_ambas": true,
+  "menciones_de_zona_en_el_prompt_de_sistema": 0,
+  "menciones_de_zona_en_el_mensaje_developer": 0,
+  "repair_instruction_habla_de_un_defecto_en_singular": true,
+  "alguna_instruccion_contra_aplicar_zona": null
+ },
+ "candidatos": {
+  "generacion": {
+   "references": 2,
+   "with_zone": 0,
+   "computation_references_without_zone": 4
+  },
+  "reparacion": {
+   "references": 2,
+   "with_zone": 0,
+   "computation_references_without_zone": 16
+  },
+  "reparacion_corrige": {
+   "etiqueta_sin_asignar_reutilizada": true,
+   "cierre_posterior_al_instante": true,
+   "creacion_posterior_al_instante_en_cerrados": true,
+   "aplica_utc": false
+  }
+ },
+ "modelos": {
+  "4": "gpt-5.4-mini",
+  "6": "gpt-5.4-mini",
+  "12": "gpt-5.4-mini"
+ }
+}

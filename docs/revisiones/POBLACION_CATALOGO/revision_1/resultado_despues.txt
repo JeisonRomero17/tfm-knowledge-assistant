@@ -1,0 +1,44 @@
+test_persisting_catalog_population_fails_without_saving (__main__.ReproductionTests.test_persisting_catalog_population_fails_without_saving) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[ANALYSIS STATE] Step=sql no preparado: population debe describir la población solo con palabras de la solicitud del usuario, en su orden, sin añadir ninguna. La descripción del catálogo identifica la entidad mediante entity; no la copies a population ni la conviertas en restricciones. Las condiciones que el usuario pide van en keys propias con su cita.
+ok
+test_recorded_catalog_population_is_rejected_and_corrected (__main__.ReproductionTests.test_recorded_catalog_population_is_rejected_and_corrected) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+ok
+test_registry_description_reaches_the_interpreter (__main__.ReproductionTests.test_registry_description_reaches_the_interpreter) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+ok
+test_changing_the_description_does_not_change_the_selection (__main__.CatalogDescriptionTests.test_changing_the_description_does_not_change_the_selection) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[PERF] {"trace": "ddfdb1004e36", "stage": "sql.compile", "ms": 0.98, "outcome": "returned"}
+[CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[PERF] {"trace": "181c016540fb", "stage": "sql.compile", "ms": 0.22, "outcome": "returned"}
+ok
+test_normalization_can_only_remove_words_from_the_current_population (__main__.CatalogDescriptionTests.test_normalization_can_only_remove_words_from_the_current_population) ... ok
+test_rule_rejects_added_words_and_accepts_user_words (__main__.CatalogDescriptionTests.test_rule_rejects_added_words_and_accepts_user_words) ... ok
+test_documentary_rules_keep_their_wording_and_origin (__main__.SelectionPreservedTests.test_documentary_rules_keep_their_wording_and_origin) ... ok
+test_explicit_filters_are_kept (__main__.SelectionPreservedTests.test_explicit_filters_are_kept) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[PERF] {"trace": "bd3187a9baaa", "stage": "sql.compile", "ms": 0.22, "outcome": "returned"}
+ok
+test_follow_up_keeps_the_current_selection (__main__.SelectionPreservedTests.test_follow_up_keeps_the_current_selection) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"follow_up","message":null,"scopes":[{"scope_id":"invoices","domain":"atlas","entity":"public.invoices","changes":[]}],"execute_scope_ids":["invoices"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "a751eec89d41", "stage": "state.review", "ms": 0.17, "outcome": "returned"}
+[PERF] {"trace": "a751eec89d41", "stage": "state.resolve_total", "ms": 0.49, "outcome": "returned"}
+[PERF] {"trace": "3b86abdbe7b4", "stage": "sql.compile", "ms": 0.77, "outcome": "returned"}
+ok
+test_unchanged_inherited_population_is_not_revalidated (__main__.SelectionPreservedTests.test_unchanged_inherited_population_is_not_revalidated) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"invoices","domain":"atlas","entity":"public.invoices","changes":[{"action":"set","key":"population","statement":"Facturas de Atlas.","origin":"user","evidence_quote":"facturas de Atlas","kind":"membership"},{"action":"set","key":"issue_date_order","statement":"Ordenar por fecha de emisión descendente.","origin":"user","evidence_quote":"con la fecha de emisión más reciente","kind":"output"},{"action":"set","key":"result_limit","statement":"Mostrar 3 facturas.","origin":"user","evidence_quote":"las 3 facturas","kind":"output"}]}],"execute_scope_ids":["invoices"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "7f2704acc5bc", "stage": "state.review", "ms": 0.19, "outcome": "returned"}
+[PERF] {"trace": "7f2704acc5bc", "stage": "state.resolve_total", "ms": 0.97, "outcome": "returned"}
+[CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"follow_up","message":null,"scopes":[{"scope_id":"invoices","domain":"atlas","entity":"public.invoices","changes":[{"action":"set","key":"population","statement":"Facturas de Atlas.","origin":"user","evidence_quote":"¿Y cuántas hay en total?","kind":"membership"}]}],"execute_scope_ids":["invoices"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "a4c7b087171d", "stage": "state.review", "ms": 0.16, "outcome": "returned"}
+[PERF] {"trace": "a4c7b087171d", "stage": "state.resolve_total", "ms": 0.57, "outcome": "returned"}
+ok
+test_structured_explanation_and_applied_criteria (__main__.ExplanationTests.test_structured_explanation_and_applied_criteria) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.031s
+
+OK

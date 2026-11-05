@@ -1,0 +1,15 @@
+{
+ "connection_autocommit": false,
+ "transaction_status_after_get_connection": "IDLE",
+ "probe": {
+  "current_ts": "2026-10-29 21:09:24.680992+00",
+  "transaction_ts": "2026-10-29 21:09:24.680992+00",
+  "statement_ts": "2026-10-29 21:09:24.682831+00",
+  "clock_ts": "2026-10-29 21:09:24.683724+00",
+  "current_equals_transaction": true,
+  "current_not_after_statement": true,
+  "current_type": "timestamp with time zone",
+  "session_timezone": "Etc/UTC",
+  "read_only": "on"
+ }
+}

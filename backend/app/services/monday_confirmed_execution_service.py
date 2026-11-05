@@ -114,6 +114,8 @@ def execute_confirmed_monday_query(
             "original_question"
         ),
         "count": result["count"],
+        "returned_count": result.get("returned_count"),
+        "truncated": result.get("truncated"),
         "items": result["items"],
         "filters": filters,
         "applied_criteria": result.get("applied_criteria", []),

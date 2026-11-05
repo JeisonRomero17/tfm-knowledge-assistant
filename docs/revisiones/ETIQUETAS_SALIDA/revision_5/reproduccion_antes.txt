@@ -1,0 +1,22 @@
+Barrera anterior (copia reconstruida), mensaje de los dos SQL del log:
+SQL_1 rechaza: Cobertura estructural no acreditada: CASE tiene una alternativa residual qu
+SQL_2 rechaza: Cobertura estructural no acreditada: CASE tiene una alternativa residual qu
+
+Análisis por CASE con las funciones de la barrera (exención sin cambios):
+== SQL_1
+0 | else= a . agent_name | exento= False | proyeccion= True | reutilizado= True
+    CASE WHEN c . assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END
+1 | else= CURRENT_TIMESTAMP - c . created_at | exento= False | proyeccion= False | reutilizado= None
+    CASE WHEN c . status = 'CLOSED' THEN c . closed_at - c . created_at ELSE CURRENT_TIMESTAMP - c . created_at EN
+2 | else= a . agent_name | exento= False | proyeccion= False | reutilizado= None
+    CASE WHEN c . assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END
+== SQL_2
+0 | else= None | exento= False | proyeccion= False | reutilizado= None
+    CASE WHEN c . status = 'CLOSED' THEN c . closed_at - c . created_at WHEN c . status IN ( 'OPEN' , 'IN_PROGRESS
+1 | else= a . agent_name | exento= False | proyeccion= True | reutilizado= True
+    CASE WHEN sbc . assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END
+
+Variantes mínimas de SQL_2:
+SQL_2 sin ORDER BY -> acepta
+SQL_2 ORDER BY a.agent_name -> acepta
+SQL_2 alias agente -> acepta

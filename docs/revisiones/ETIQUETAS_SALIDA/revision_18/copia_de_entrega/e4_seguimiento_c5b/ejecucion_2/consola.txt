@@ -1,0 +1,43 @@
+credenciales: cargadas desde prototype/.env
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 8104.80it/s]
+{
+ "phase": "E4 secuencia C5a → C5b",
+ "conversation_id": "a27c9192-5f94-43ef-bdec-24aed55ee4a4",
+ "code_sha256": "3be709fe2a6bc6279ba26c760fe99e41992f8737b71ae392128b4d251877bbb7",
+ "cases": {
+  "C5a_seguimiento_listado": {
+   "passes": false,
+   "checks": {
+    "sin_error": true,
+    "estado_success": false,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": false,
+    "filas_pedidas": true,
+    "filas_de_la_referencia": true,
+    "sin_estado_excluido": true,
+    "respuesta_contiene_cada_fila": false
+   },
+   "calls": 8,
+   "cost_usd": 0.064185,
+   "skipped": null,
+   "state_review_inconclusive": []
+  },
+  "C5b_seguimiento_total": {
+   "passes": null,
+   "checks": null,
+   "calls": null,
+   "cost_usd": null,
+   "skipped": "no ejecutado: C5a_seguimiento_listado no pasa",
+   "state_review_inconclusive": null
+  }
+ },
+ "calls": 8,
+ "cost_usd": 0.064185,
+ "history_rows_in_memory": 1,
+ "passes": false,
+ "stopped": null
+}

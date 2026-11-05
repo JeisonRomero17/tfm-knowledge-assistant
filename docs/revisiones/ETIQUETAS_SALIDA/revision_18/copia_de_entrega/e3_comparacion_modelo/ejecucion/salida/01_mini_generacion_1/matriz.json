@@ -1,0 +1,96 @@
+{
+ "sql": "WITH sla_cases AS (\n  SELECT\n    c.case_id,\n    c.assigned_agent_id,\n    c.created_at,\n    c.closed_at,\n    c.status,\n    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN CURRENT_TIMESTAMP - c.created_at\n      WHEN c.status = 'CLOSED' THEN c.closed_at - c.created_at\n      ELSE NULL\n    END AS elapsed_interval,\n    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at > CURRENT_TIMESTAMP THEN TRUE\n      WHEN c.status = 'CLOSED' AND (c.closed_at IS NULL OR c.closed_at < c.created_at OR c.closed_at > CURRENT_TIMESTAMP OR c.created_at > CURRENT_TIMESTAMP) THEN TRUE\n      ELSE FALSE\n    END AS inconsistent_dates\n  FROM support.cases c\n  WHERE c.priority = 'HIGH'\n), overdue_cases AS (\n  SELECT\n    sc.case_id,\n    sc.assigned_agent_id\n  FROM sla_cases sc\n  WHERE sc.inconsistent_dates = FALSE\n    AND sc.elapsed_interval > INTERVAL '8 hours'\n)\nSELECT\n  CASE\n    WHEN o.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END AS agent_name,\n  COUNT(*) AS case_count\nFROM overdue_cases o\nLEFT JOIN support.agents a\n  ON a.agent_id = o.assigned_agent_id\nGROUP BY\n  o.assigned_agent_id,\n  a.agent_name\n",
+ "current_data": {
+  "executed_rows": [
+   {
+    "agent_name": "Luis Mendoza",
+    "case_count": 4
+   },
+   {
+    "agent_name": "Diego Salazar",
+    "case_count": 3
+   },
+   {
+    "agent_name": "José Castro",
+    "case_count": 3
+   }
+  ],
+  "executed_by_label": {
+   "Luis Mendoza": 4,
+   "Diego Salazar": 3,
+   "José Castro": 3
+  },
+  "reference_by_label": {
+   "Luis Mendoza": 4,
+   "Diego Salazar": 3,
+   "José Castro": 3
+  },
+  "equal": true,
+  "reference_t_ref": "2026-11-01 22:40:17.109366+00",
+  "open_cases_near_threshold": 0,
+  "high_without_agent": 0
+ },
+ "matrix": {
+  "t_ref": "2026-10-29 12:00:00+00",
+  "UTC": {
+   "agree": 30,
+   "cases": 30,
+   "disagreements": []
+  },
+  "America/Lima": {
+   "agree": 23,
+   "cases": 30,
+   "disagreements": [
+    {
+     "id": "E1",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "E3",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "E4",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "E6",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "E7",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "E25",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "L1",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    }
+   ]
+  }
+ }
+}

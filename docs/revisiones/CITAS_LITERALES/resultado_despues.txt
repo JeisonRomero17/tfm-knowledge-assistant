@@ -1,0 +1,23 @@
+test_ambiguous_case_is_not_chosen (__main__.PolicyTests.test_ambiguous_case_is_not_chosen) ... ok
+test_document_policy_keeps_case_and_decodes_presentation (__main__.PolicyTests.test_document_policy_keeps_case_and_decodes_presentation) ... ok
+test_kept_value_is_the_exact_source_span (__main__.PolicyTests.test_kept_value_is_the_exact_source_span) ... ok
+test_model_text_policy_only_tolerates_whitespace (__main__.PolicyTests.test_model_text_policy_only_tolerates_whitespace) ... ok
+test_numeric_boundaries (__main__.PolicyTests.test_numeric_boundaries) ... ok
+test_user_text_accepts_presentation_and_rejects_paraphrase (__main__.PolicyTests.test_user_text_accepts_presentation_and_rejects_paraphrase) ... ok
+test_derived_constant_quote (__main__.UserTextConsistencyTests.test_derived_constant_quote) ... ok
+test_output_quote_reaches_the_step_query (__main__.UserTextConsistencyTests.test_output_quote_reaches_the_step_query) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"invoices","domain":"atlas","entity":"public.invoices","changes":[{"action":"set","key":"population","statement":"Facturas de Atlas.","origin":"user","evidence_quote":"facturas de Atlas","kind":"membership"},{"action":"set","key":"issue_date_order","statement":"Ordenar por fecha de emisión descendente.","origin":"user","evidence_quote":"con la fecha de emisión más reciente","kind":"output"},{"action":"set","key":"result_limit","statement":"Mostrar 3 facturas.","origin":"user","evidence_quote":"las 3 facturas","kind":"output"}]}],"execute_scope_ids":["invoices"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "9386928516e6", "stage": "state.review", "ms": 0.19, "outcome": "returned"}
+[PERF] {"trace": "9386928516e6", "stage": "state.resolve_total", "ms": 1.2, "outcome": "returned"}
+ok
+test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) ... ok
+test_value_bearing_checks_keep_the_source_span (__main__.UserTextConsistencyTests.test_value_bearing_checks_keep_the_source_span) ... ok
+test_documentary_quotes (__main__.OtherPoliciesTests.test_documentary_quotes) ... ok
+test_retrieval_reviewer_quotes_stay_case_sensitive (__main__.OtherPoliciesTests.test_retrieval_reviewer_quotes_stay_case_sensitive) ... ok
+test_sql_fragments_keep_exact_lexemes (__main__.OtherPoliciesTests.test_sql_fragments_keep_exact_lexemes) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.078s
+
+OK

@@ -1,0 +1,32 @@
+{
+ "descripcion": "Variante local «excepcion» de la v6: subsección final «Excepciones.» cuya excepción remite a la regla de estados sin regla de cálculo, en otra subsección. Datos de evaluación.",
+ "base": "referencia_e1_v6.json",
+ "add_normative_texts": [
+  "Los casos RESOLVED con fecha de cierre se evalúan como los casos cerrados"
+ ],
+ "add_exceptions": [
+  {
+   "text_contains": "Los casos RESOLVED con fecha de cierre",
+   "exception_of_contains": "no tienen una regla de cálculo"
+  }
+ ],
+ "add_applicability": [
+  {
+   "text_contains": "Los casos RESOLVED con fecha de cierre",
+   "applies_when_contains": "RESOLVED"
+  }
+ ],
+ "add_informative_if_alone": [
+  "Excepciones."
+ ],
+ "variant": "excepcion",
+ "add_exception_targets": [
+  {
+   "text_contains": "Los casos RESOLVED con fecha de cierre",
+   "targets_contain": [
+    "no tienen una regla de cálculo"
+   ],
+   "criterion_kind": "exception"
+  }
+ ]
+}

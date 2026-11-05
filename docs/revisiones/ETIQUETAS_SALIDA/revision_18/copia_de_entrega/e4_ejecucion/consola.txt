@@ -1,0 +1,127 @@
+credenciales: cargadas desde prototype/.env
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 8144.81it/s]
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 10567.45it/s]
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 6919.19it/s]
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 5676.22it/s]
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 5666.74it/s]
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 7109.11it/s]
+[MONDAY HTTP] Duración=1.69s, Status=200
+[MONDAY HTTP] Duración=2.03s, Status=200
+{
+ "phase": "E4",
+ "code_sha256": "69e198bfee6cc4afc482700d23cb590dd47d8d1e7b3bd29ebe1bb430a24239bf",
+ "cases": {
+  "C1_sql_atlas": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": true,
+    "resultado_igual_referencia": true,
+    "respuesta_contiene_el_valor": true
+   },
+   "calls": 7,
+   "cost_usd": 0.061606,
+   "skipped": null
+  },
+  "C2_sql_boreal": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": true,
+    "resultado_igual_referencia": true,
+    "respuesta_contiene_el_valor": true
+   },
+   "calls": 8,
+   "cost_usd": 0.048151,
+   "skipped": null
+  },
+  "C3_monday_filtro": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": true,
+    "filtro_por_columna": true,
+    "tareas_iguales_a_referencia": true
+   },
+   "calls": 3,
+   "cost_usd": 0.008301,
+   "skipped": null
+  },
+  "C4_rag_general": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": true,
+    "pagina_recuperada": true,
+    "pagina_citada_como_fuente": true,
+    "respuesta_contiene_cada_categoria": true
+   },
+   "calls": 2,
+   "cost_usd": 0.005056,
+   "skipped": null
+  },
+  "C5a_seguimiento_listado": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": true,
+    "filas_pedidas": true,
+    "filas_de_la_referencia": true,
+    "sin_estado_excluido": true,
+    "respuesta_contiene_cada_fila": true
+   },
+   "calls": 8,
+   "cost_usd": 0.056478,
+   "skipped": null
+  },
+  "C5b_seguimiento_total": {
+   "passes": false,
+   "checks": {
+    "sin_error": true,
+    "estado_success": false,
+    "sin_paso_fallido": false,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": false,
+    "resultado_igual_referencia": false,
+    "respuesta_contiene_el_valor": false,
+    "historial_del_turno_anterior_cargado": true
+   },
+   "calls": 5,
+   "cost_usd": 0.010211,
+   "skipped": null
+  }
+ },
+ "calls": 33,
+ "cost_usd": 0.189803,
+ "history_rows_in_memory": 6,
+ "passes": false,
+ "stopped": null
+}

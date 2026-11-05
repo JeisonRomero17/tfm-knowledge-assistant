@@ -1,0 +1,94 @@
+test_persisting_catalog_population_fails_without_saving (__main__.ReproductionTests.test_persisting_catalog_population_fails_without_saving) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+FAIL
+test_recorded_catalog_population_is_rejected_and_corrected (__main__.ReproductionTests.test_recorded_catalog_population_is_rejected_and_corrected) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+FAIL
+test_registry_description_reaches_the_interpreter (__main__.ReproductionTests.test_registry_description_reaches_the_interpreter) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+ok
+test_changing_the_description_does_not_change_the_selection (__main__.CatalogDescriptionTests.test_changing_the_description_does_not_change_the_selection) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[PERF] {"trace": "cc37be10164e", "stage": "sql.compile", "ms": 0.96, "outcome": "returned"}
+FAIL
+test_normalization_can_only_remove_words_from_the_current_population (__main__.CatalogDescriptionTests.test_normalization_can_only_remove_words_from_the_current_population) ... ERROR
+test_rule_rejects_added_words_and_accepts_user_words (__main__.CatalogDescriptionTests.test_rule_rejects_added_words_and_accepts_user_words) ... ERROR
+test_documentary_rules_keep_their_wording_and_origin (__main__.SelectionPreservedTests.test_documentary_rules_keep_their_wording_and_origin) ... ok
+test_explicit_filters_are_kept (__main__.SelectionPreservedTests.test_explicit_filters_are_kept) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[PERF] {"trace": "cd9c26f4ad05", "stage": "sql.compile", "ms": 0.21, "outcome": "returned"}
+ok
+test_follow_up_keeps_the_current_selection (__main__.SelectionPreservedTests.test_follow_up_keeps_the_current_selection) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"follow_up","message":null,"scopes":[{"scope_id":"invoices","domain":"atlas","entity":"public.invoices","changes":[]}],"execute_scope_ids":["invoices"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "95cdfbfa65f4", "stage": "state.review", "ms": 0.15, "outcome": "returned"}
+[PERF] {"trace": "95cdfbfa65f4", "stage": "state.resolve_total", "ms": 0.38, "outcome": "returned"}
+[PERF] {"trace": "59eb47b1f414", "stage": "sql.compile", "ms": 0.17, "outcome": "returned"}
+ok
+test_unchanged_inherited_population_is_not_revalidated (__main__.SelectionPreservedTests.test_unchanged_inherited_population_is_not_revalidated) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"invoices","domain":"atlas","entity":"public.invoices","changes":[{"action":"set","key":"population","statement":"Facturas de Atlas.","origin":"user","evidence_quote":"facturas de Atlas","kind":"membership"},{"action":"set","key":"issue_date_order","statement":"Ordenar por fecha de emisión descendente.","origin":"user","evidence_quote":"con la fecha de emisión más reciente","kind":"output"},{"action":"set","key":"result_limit","statement":"Mostrar 3 facturas.","origin":"user","evidence_quote":"las 3 facturas","kind":"output"}]}],"execute_scope_ids":["invoices"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "faefc5248156", "stage": "state.review", "ms": 0.14, "outcome": "returned"}
+[PERF] {"trace": "faefc5248156", "stage": "state.resolve_total", "ms": 0.73, "outcome": "returned"}
+[CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"follow_up","message":null,"scopes":[{"scope_id":"invoices","domain":"atlas","entity":"public.invoices","changes":[{"action":"set","key":"population","statement":"Facturas de Atlas.","origin":"user","evidence_quote":"¿Y cuántas hay en total?","kind":"membership"}]}],"execute_scope_ids":["invoices"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "4cbbd10f0f68", "stage": "state.review", "ms": 0.13, "outcome": "returned"}
+[PERF] {"trace": "4cbbd10f0f68", "stage": "state.resolve_total", "ms": 0.53, "outcome": "returned"}
+ok
+test_structured_explanation_and_applied_criteria (__main__.ExplanationTests.test_structured_explanation_and_applied_criteria) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+FAIL
+
+======================================================================
+ERROR: test_normalization_can_only_remove_words_from_the_current_population (__main__.CatalogDescriptionTests.test_normalization_can_only_remove_words_from_the_current_population)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_poblacion_catalogo.py", line 119, in test_normalization_can_only_remove_words_from_the_current_population
+    from backend.app.services.analysis_state_service import literal_population
+ImportError: cannot import name 'literal_population' from 'backend.app.services.analysis_state_service' (C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\analysis_state_service.py)
+
+======================================================================
+ERROR: test_rule_rejects_added_words_and_accepts_user_words (__main__.CatalogDescriptionTests.test_rule_rejects_added_words_and_accepts_user_words)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_poblacion_catalogo.py", line 99, in test_rule_rejects_added_words_and_accepts_user_words
+    from backend.app.services.analysis_state_service import literal_population
+ImportError: cannot import name 'literal_population' from 'backend.app.services.analysis_state_service' (C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\analysis_state_service.py)
+
+======================================================================
+FAIL: test_persisting_catalog_population_fails_without_saving (__main__.ReproductionTests.test_persisting_catalog_population_fails_without_saving)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_poblacion_catalogo.py", line 78, in test_persisting_catalog_population_fails_without_saving
+    self.assertIsNotNone(step.preparation_error)
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_recorded_catalog_population_is_rejected_and_corrected (__main__.ReproductionTests.test_recorded_catalog_population_is_rejected_and_corrected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_poblacion_catalogo.py", line 71, in test_recorded_catalog_population_is_rejected_and_corrected
+    self.assertEqual(len(first), 2)
+AssertionError: 1 != 2
+
+======================================================================
+FAIL: test_changing_the_description_does_not_change_the_selection (__main__.CatalogDescriptionTests.test_changing_the_description_does_not_change_the_selection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_poblacion_catalogo.py", line 95, in test_changing_the_description_does_not_change_the_selection
+    self.assertNotIn(word, step.query)
+AssertionError: 'electrónicas' unexpectedly found in 'Muéstrame las 3 facturas rechazadas de Atlas con la fecha de emisión más reciente.\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{"scope_id": "invoices", "domain": "atlas", "entity": "public.invoices", "criteria": {"population": {"statement": "Facturas electrónicas procesadas por Atlas.", "origin": "user", "evidence_quote": "de Atlas"}, "status": {"statement": "Estado REJECTED.", "origin": "user", "evidence_quote": "facturas rechazadas"}}}'
+
+======================================================================
+FAIL: test_structured_explanation_and_applied_criteria (__main__.ExplanationTests.test_structured_explanation_and_applied_criteria)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_poblacion_catalogo.py", line 188, in test_structured_explanation_and_applied_criteria
+    self.assertEqual(generation.explanation,
+AssertionError: 'Oper[55 chars] Facturas electrónicas procesadas por Atlas.; Estado REJECTED.' != 'Oper[55 chars] Facturas de Atlas.; Estado REJECTED.'
+- Operación count sobre public.invoices. Criterios aplicados: Facturas electrónicas procesadas por Atlas.; Estado REJECTED.
+?                                                                       --------------------------
++ Operación count sobre public.invoices. Criterios aplicados: Facturas de Atlas.; Estado REJECTED.
+?                                                                      +
+
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.021s
+
+FAILED (failures=4, errors=2)

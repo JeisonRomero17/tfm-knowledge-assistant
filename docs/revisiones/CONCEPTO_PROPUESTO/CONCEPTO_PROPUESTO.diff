@@ -1,0 +1,232 @@
+--- a/backend/app/services/monday_hybrid_resolver.py
++++ b/backend/app/services/monday_hybrid_resolver.py
+@@ -44,33 +44,6 @@
+     }
+ 
+ 
+-def _get_labels(metadata: dict, column_id: str, label_ids: list[str]) -> list[dict]:
+-    """
+-    Recupera los nombres actuales de las etiquetas
+-    usando sus IDs técnicos.
+-    """
+-
+-    for column in metadata.get("columns", []):
+-        if column.get("id") != column_id:
+-            continue
+-
+-        labels_by_id = {
+-            str(label["id"]): label
+-            for label in column.get("labels", [])
+-        }
+-
+-        return [
+-            {
+-                "id": label_id,
+-                "name": labels_by_id[label_id]["name"],
+-            }
+-            for label_id in label_ids
+-            if label_id in labels_by_id
+-        ]
+-
+-    return []
+-
+-
+ def _matches_requested_column(
+     metadata: dict,
+     column_name: str | None,
+@@ -99,17 +72,15 @@
+     context: dict,
+     requested_term: str,
+     column_name: str | None = None,
+-    proposed_concept: str | None = None,
+ ) -> dict:
+     """
+     Resuelve una expresión utilizando:
+ 
+     1. Metadata técnica de Monday.
+     2. Reglas empresariales registradas.
+-    3. Propuestas semánticas del LLM.
+ 
+-    Una propuesta del LLM nunca se considera
+-    confirmada automáticamente.
++    Sin una interpretación confiable, pide aclaración al usuario; nunca
++    sustituye el término por una interpretación no confirmada.
+     """
+ 
+     metadata = context["technical_metadata"]
+@@ -189,64 +160,7 @@
+             "reason": "ambiguous_business_concept",
+         }
+ 
+-    # 4. El LLM puede proponer utilizar otro
+-    # concepto empresarial ya registrado.
+-    #
+-    # IMPORTANTE:
+-    # proposed_concept es una propuesta, no una
+-    # autorización para ejecutar la consulta.
+-    if proposed_concept:
+-        candidate = resolve_business_concept(
+-            context,
+-            proposed_concept,
+-        )
+-
+-        if candidate["status"] == "resolved":
+-            
+-            if not _matches_requested_column(
+-                metadata,
+-                column_name,
+-                candidate["column_id"],
+-            ):
+-                return {
+-                    "status": "clarification_required",
+-                    "requested_term": requested_term,
+-                    "reason": "proposed_concept_column_mismatch",
+-                }
+-
+-            labels = _get_labels(
+-                metadata,
+-                candidate["column_id"],
+-                candidate["label_ids"],
+-            )
+-
+-            # Defensa adicional: no proponemos
+-            # etiquetas que ya no existan.
+-            if len(labels) != len(candidate["label_ids"]):
+-                return {
+-                    "status": "invalid_configuration",
+-                    "requested_term": requested_term,
+-                    "validation_errors": [
+-                        "La propuesta contiene etiquetas inexistentes."
+-                    ],
+-                }
+-
+-            return {
+-                "status": "confirmation_required",
+-                "source": "llm_proposal",
+-                "requested_term": requested_term,
+-                "proposed_concept": candidate["concept"],
+-                "column_id": candidate["column_id"],
+-                "label_ids": candidate["label_ids"],
+-                "labels": labels,
+-                "question": (
+-                    f"Para interpretar '{requested_term}', "
+-                    f"¿quieres utilizar los valores "
+-                    f"{', '.join(label['name'] for label in labels)}?"
+-                ),
+-            }
+-
+-    # 5. Sin una interpretación confiable,
++    # 4. Sin una interpretación confiable,
+     # solicitamos aclaración al usuario.
+     
+     available_columns = []
+--- a/backend/app/services/monday_plan_filter_service.py
++++ b/backend/app/services/monday_plan_filter_service.py
+@@ -119,8 +119,6 @@
+         if status is None:
+             if "clarification_required" in statuses:
+                 status = "clarification_required"
+-            elif "confirmation_required" in statuses:
+-                status = "confirmation_required"
+             else:
+                 status = "unresolved"
+ 
+--- /dev/null
++++ b/verificar_concepto_propuesto.py
+@@ -0,0 +1,96 @@
++"""Regresión acumulada: retirada de proposed_concept (E7).
++
++resolve_hybrid_concept aceptaba proposed_concept y, con él, devolvía
++status=confirmation_required, source=llm_proposal. Ningún consumidor lo pasa:
++- el único llamador de producción, resolve_monday_plan_filters, usa context,
++  requested_term y column_name;
++- MondayFilter, el modelo del Planner, no tiene ese campo.
++Esa rama, su auxiliar _get_labels y la agregación
++`confirmation_required` del paso eran inalcanzables.
++
++El flujo real de confirmación no depende de ellos: clarification_required →
++payload pendiente → respuesta confirmation_required → /confirm → /execute.
++
++Real: análisis estático del código, resolutor, agregación de filtros,
++payload pendiente y orquestador hasta /api/query. Simulado: catálogo,
++planner, contexto semántico, repositorio de pendientes y LLM.
++"""
++from verificar_presentacion_reparacion import *
++import ast
++import inspect
++from backend.app.models.planner_models import MondayFilter
++from backend.app.services import monday_hybrid_resolver as hybrid_module
++from backend.app.services import monday_plan_filter_service as filter_module
++
++PRODUCTION = [path for path in Path('backend/app').rglob('*.py')
++              if ' OLD' not in path.name and 'OLD.' not in path.name and 'backup' not in path.name]
++
++
++class NoConsumersTests(unittest.TestCase):
++    """Evidencia de que no hay consumidores reales."""
++
++    def test_no_production_code_passes_or_reads_a_proposal(self):
++        for path in PRODUCTION:
++            source = path.read_text(encoding='utf-8')
++            with self.subTest(path=str(path)):
++                self.assertNotIn('proposed_concept', source)
++                self.assertNotIn('llm_proposal', source)
++
++    def test_every_resolver_call_uses_only_term_and_column(self):
++        calls = []
++        for path in PRODUCTION + [Path(p) for p in Path('.').glob('verificar_*.py')]:
++            tree = ast.parse(path.read_text(encoding='utf-8'))
++            for node in ast.walk(tree):
++                if isinstance(node, ast.Call) and getattr(node.func, 'id', getattr(node.func, 'attr', None)) == 'resolve_hybrid_concept':
++                    calls.append((str(path), len(node.args), sorted(k.arg for k in node.keywords)))
++        self.assertTrue(calls)
++        for path, positional, keywords in calls:
++            with self.subTest(path=path):
++                self.assertLessEqual(positional, 3)
++                self.assertTrue(set(keywords) <= {'context', 'requested_term', 'column_name'}, keywords)
++
++    def test_planner_filter_model_has_no_proposal_field(self):
++        self.assertEqual(set(MondayFilter.model_fields), {'column_name', 'requested_term'})
++
++
++class DeadCodeRemovedTests(unittest.TestCase):
++
++    def test_resolver_signature(self):
++        self.assertEqual(list(inspect.signature(hybrid_module.resolve_hybrid_concept).parameters),
++                         ['context', 'requested_term', 'column_name'])
++        self.assertFalse(hasattr(hybrid_module, '_get_labels'))
++
++    def test_no_unreachable_filter_status(self):
++        for module in (hybrid_module, filter_module):
++            with self.subTest(module=module.__name__):
++                self.assertNotIn('confirmation_required', inspect.getsource(module))
++
++
++class ConfirmationFlowPreservedTests(unittest.TestCase):
++    """El flujo real de confirmación sigue intacto."""
++
++    def test_unresolved_term_still_reaches_confirmation(self):
++        response, pending, obj = api(plan_with(monday_step('step_1', flt('Estado', 'pendientes de cierre'))), context())
++        body = response.json()
++        self.assertEqual((response.status_code, body['status']), (200, 'confirmation_required'), response.text)
++        pending.assert_called_once()
++        obj.monday_service.search_by_column_filters.assert_not_called()
++        scope = pending.call_args.kwargs['proposed_selection']['query_plan']['confirmation_steps'][0]
++        self.assertEqual(scope['unresolved_filters'][0]['column_id'], 'estado')
++
++    def test_resolver_outcomes_are_unchanged(self):
++        rules = {'cerradas': {'column_id': 'estado', 'label_ids': ['1']}}
++        cases = [
++            (context(), 'Hecho', 'Estado', 'resolved'),
++            (context(), 'pendientes de cierre', 'Estado', 'clarification_required'),
++            (context(rules=rules), 'cerradas', 'Estado', 'resolved'),
++            (context(), 'Ana', 'Responsable', 'unsupported_filter'),
++            (context(columns=(STATUS, DUPLICATE)), 'Hecho', 'estado', 'ambiguous_column'),
++        ]
++        for ctx, term, column, expected in cases:
++            with self.subTest(term=term, column=column):
++                self.assertEqual(resolve_hybrid_concept(ctx, term, column)['status'], expected)
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=2)

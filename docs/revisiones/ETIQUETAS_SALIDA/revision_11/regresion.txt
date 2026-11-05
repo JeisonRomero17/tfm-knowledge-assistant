@@ -1,0 +1,10 @@
+Cadena (hoja verificar_hechos_operacion.py, run_offline):
+Ran 1002 tests in 9.735s
+OK
+
+Todas las clases una vez (run_all_verificar.py, run_offline):
+Ran 1002 tests in 8.671s
+OK
+
+Nombres de TestCase duplicados entre suites:
+(ninguno si no hay líneas entre esta y la anterior)

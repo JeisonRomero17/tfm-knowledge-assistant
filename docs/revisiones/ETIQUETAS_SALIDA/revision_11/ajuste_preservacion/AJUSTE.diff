@@ -1,0 +1,218 @@
+diff --git backend/app/services/sql_operation_facts_service.py backend/app/services/sql_operation_facts_service.py
+index c947a70..34a07bb 100644
+--- backend/app/services/sql_operation_facts_service.py
++++ backend/app/services/sql_operation_facts_service.py	
+@@ -205,6 +205,84 @@ def _resolve(reference, aliases, lineages):
+     return relation + '.' + reference[1]
+ 
+ 
++_COMPARISONS = {'=', '<>', '!=', '<', '>', '<=', '>=', 'like', 'ilike', 'in', 'between'}
++
++
++def _references(tokens, alias):
++    return any(tokens[i] == '.' and _name(tokens[i - 1]) == alias for i in range(1, len(tokens)))
++
++
++def _conjunct_on_unmatched(conjunct, alias):
++    """Efecto de una conjunción del WHERE sobre las filas sin relación (todas
++    las columnas de `alias` NULL): True las conserva, False las elimina, None
++    no demostrado. Solo formas simples; el resto es None."""
++    conjunct = _strip_parentheses(conjunct)
++    if not _references(conjunct, alias):
++        return True
++    words = _words(conjunct)
++    disjuncts = [_strip_parentheses(part) for part in _split_words(conjunct, words, 'or')]
++    for part in disjuncts:
++        part_words = _words(part)
++        if len(part) == 5 and part_words[3:] == ['is', 'null'] and _column(part[:3]) \
++                and _column(part[:3])[0] == alias:
++            return True  # `alias.col IS NULL` es TRUE en las filas sin relación
++    if len(disjuncts) == 1 and len(conjunct) >= 4 and _column(conjunct[:3]) \
++            and _column(conjunct[:3])[0] == alias:
++        rest = words[3:]
++        if rest[:3] == ['is', 'not', 'null'] and len(rest) == 3:
++            return False
++        if rest and rest[0] in _COMPARISONS and not any(w in ('is', 'or', 'coalesce', 'case') for w in rest[1:]):
++            return False  # una comparación con NULL nunca es TRUE
++    return None
++
++
++def _split_words(tokens, words, separator):
++    parts, current, depth = [], [], 0
++    for token, word in zip(tokens, words):
++        if token == '(':
++            depth += 1
++        elif token == ')':
++            depth -= 1
++        if word == separator and depth == 0:
++            parts.append(current)
++            current = []
++        else:
++            current.append(token)
++    parts.append(current)
++    return parts
++
++
++def _unmatched_in_result(tokens, depths, end, alias, relations):
++    """Si las filas sin relación de un LEFT JOIN llegan al resultado final.
++
++    True solo si se demuestra: ninguna unión posterior interna las descarta y
++    cada conjunción del WHERE principal que menciona el alias las conserva.
++    False si alguna las elimina con seguridad. None (no demostrado) con
++    HAVING, LIMIT, OFFSET, FETCH, OR al nivel del WHERE, subconsultas sobre el
++    alias o cualquier forma no soportada.
++    """
++    position = [name for name, _, _, _ in relations].index(alias)
++    for _, _, kind, condition in relations[position + 1:]:
++        if condition and _references(condition, alias) and not kind.startswith('left'):
++            return False
++    words = _words(tokens)
++    main = {words[i] for i in range(end, len(tokens)) if depths[i] == 0}
++    if main & {'having', 'limit', 'offset', 'fetch', 'union', 'intersect', 'except'}:
++        return None
++    if end >= len(tokens) or words[end] != 'where':
++        return True
++    clause_end = next((i for i in range(end + 1, len(tokens))
++                       if depths[i] == 0 and words[i] in _CLAUSE_END - {'where'}), len(tokens))
++    clause = tokens[end + 1:clause_end]
++    clause_words = _words(clause)
++    if 'or' in [w for w, d in zip(clause_words, _depths(clause)) if d == 0]:
++        return None if _references(clause, alias) else True
++    results = [_conjunct_on_unmatched(part, alias) for part in _split_words(clause, clause_words, 'and')]
++    if False in results:
++        return False
++    return None if None in results else True
++
++
+ def _grouping_identity(tokens, depths, schema):
+     tables = {table['qualified_name'] for table in (schema or {}).get('tables', [])}
+     fks = _foreign_keys(schema)
+@@ -237,9 +315,13 @@ def _grouping_identity(tokens, depths, schema):
+                         cardinality = 'to_one'
+                     elif fks.get(joined_base) == other_base:
+                         cardinality = 'to_many'
++        left = kind.startswith('left')
+         joins.append({'alias': alias, 'relation': relation, 'kind': kind, 'cardinality': cardinality,
+-                      # Un JOIN interno descarta las filas sin relación (p. ej. sin agente).
+-                      'keeps_unmatched_rows': kind.startswith('left')})
++                      # En la operación JOIN: un LEFT conserva las filas sin relación.
++                      'keeps_unmatched_in_join': left,
++                      # En el resultado final: solo si nada posterior las elimina.
++                      'keeps_unmatched_in_result': (
++                          _unmatched_in_result(tokens, depths, end, alias, relations) if left else False)})
+ 
+     group_index = next((i for i in range(end, len(tokens) - 1)
+                         if depths[i] == 0 and words[i] == 'group' and words[i + 1] == 'by'), None)
+diff --git backend/app/services/sql_semantic_validator_service.py backend/app/services/sql_semantic_validator_service.py
+index 0211f5d..80d9922 100644
+--- backend/app/services/sql_semantic_validator_service.py
++++ backend/app/services/sql_semantic_validator_service.py	
+@@ -881,8 +881,11 @@ un nombre nulo de un agente existente no demuestra falta de asignación.
+ verified_facts.grouping_identity lo calcula el backend: el linaje de cada
+ columna de GROUP BY hasta su columna base (solo proyecciones directas, también
+ a través de un CTE: via), la FK autorizada que la hace clave de una entidad y
+-la cardinalidad de cada JOIN (to_one no multiplica filas; keeps_unmatched_rows
+-indica si conserva las filas sin relación). Con status=verified es un dato
++la cardinalidad de cada JOIN (to_one no multiplica filas). keeps_unmatched_in_join
++indica solo que la operación JOIN (LEFT) conserva las filas sin relación;
++keeps_unmatched_in_result, que siguen en el resultado final tras WHERE, uniones
++posteriores, HAVING y LIMIT: true demostrado, false eliminadas, null no
++demostrado (compruébalo tú). Con status=verified es un dato
+ comprobado: no afirmes que esa clave no forma la partición. Con status=unknown,
+ cardinalidad unknown o to_many, compruébalo tú.
+ 
+diff --git verificar_hechos_operacion.py verificar_hechos_operacion.py
+index 80362e6..42d4677 100644
+--- verificar_hechos_operacion.py
++++ verificar_hechos_operacion.py	
+@@ -101,7 +101,8 @@ class GroupingIdentityFactsTests(unittest.TestCase):
+                          ('overdue_cases.assigned_agent_id', 'support.cases.assigned_agent_id',
+                           'support.agents.agent_id', 'support.agents'))
+         self.assertEqual(identity['joins'], [{'alias': 'a', 'relation': 'support.agents', 'kind': 'left join',
+-                                              'cardinality': 'to_one', 'keeps_unmatched_rows': True}])
++                                              'cardinality': 'to_one', 'keeps_unmatched_in_join': True,
++                                              'keeps_unmatched_in_result': True}])
+         self.assertIs(identity['joins_multiply_rows'], False)
+ 
+     def test_direct_key(self):
+@@ -161,7 +162,8 @@ class GroupingIdentityFactsTests(unittest.TestCase):
+ 
+     def test_inner_join_drops_cases_without_agent(self):
+         inner = CAND_B.replace('LEFT JOIN support.agents a', 'JOIN support.agents a')
+-        self.assertIs(facts(inner)['grouping_identity']['joins'][0]['keeps_unmatched_rows'], False)
++        join = facts(inner)['grouping_identity']['joins'][0]
++        self.assertEqual((join['keeps_unmatched_in_join'], join['keeps_unmatched_in_result']), (False, False))
+         self.assertNotIn(None, by_key(self, inner, 'oc.assigned_agent_id'))
+         self.assertIn(None, by_key(self, CAND_B, 'oc.assigned_agent_id'))
+ 
+@@ -190,6 +192,70 @@ class GroupingIdentityFactsTests(unittest.TestCase):
+         self.assertEqual(contract['verified_facts']['grouping_identity']['status'], 'verified')
+ 
+ 
++UNMATCHED = ("SELECT c.assigned_agent_id, COUNT(*) FROM support.cases c "
++             "LEFT JOIN support.agents a ON a.agent_id = c.assigned_agent_id{where} GROUP BY c.assigned_agent_id")
++
++
++class UnmatchedRowsFactsTests(unittest.TestCase):
++    """Preservación de las filas sin relación: en el JOIN y en el resultado.
++
++    El hecho del resultado se contrasta con SQLite: el caso sin agente
++    (assigned_agent_id NULL) debe llegar, o no, al resultado.
++    """
++
++    def check(self, sql, in_result, sqlite_sql=None):
++        join = facts(sql)['grouping_identity']['joins'][0]
++        self.assertTrue(join['keeps_unmatched_in_join'])
++        self.assertIs(join['keeps_unmatched_in_result'], in_result)
++        if in_result is not None:
++            keys = {row[0] for row in sqlite_db(self).execute(to_sqlite(sqlite_sql or sql)).fetchall()}
++            self.assertEqual(None in keys, in_result)
++
++    def test_left_join_without_later_filter_keeps_them(self):
++        self.check(UNMATCHED.format(where=''), True)
++
++    def test_where_on_the_right_table_removes_them(self):
++        for where in (" WHERE a.agent_name <> 'x'", ' WHERE a.agent_id IS NOT NULL',
++                      " WHERE c.priority = 'HIGH' AND a.agent_name = 'Ana'"):
++            with self.subTest(where=where):
++                self.check(UNMATCHED.format(where=where), False)
++
++    def test_null_permitting_condition_keeps_them(self):
++        for where in (" WHERE (a.agent_name <> 'x' OR a.agent_id IS NULL)",
++                      " WHERE c.priority = 'HIGH' AND (a.agent_name = 'Ana' OR a.agent_id IS NULL)",
++                      " WHERE c.priority = 'HIGH'"):
++            with self.subTest(where=where):
++                self.check(UNMATCHED.format(where=where), True)
++
++    def test_recorded_repaired_candidate_filter_on_is_overdue(self):
++        # El filtro solo usa oc.is_overdue (lado izquierdo): no elimina las filas sin agente.
++        self.check(CAND_B, True, CAND_B.replace('SELECT\n  CASE', 'SELECT\n  oc.assigned_agent_id,\n  CASE', 1))
++
++    def test_unsupported_forms_are_unknown(self):
++        for name, sql in {
++            'coalesce': UNMATCHED.format(where=" WHERE COALESCE(a.agent_name, '') <> 'x'"),
++            'or_al_nivel_del_where': UNMATCHED.format(where=" WHERE c.priority = 'HIGH' OR a.agent_name = 'x'"),
++            'subconsulta': UNMATCHED.format(where=' WHERE EXISTS (SELECT 1 FROM support.audit u '
++                                                  'WHERE u.assigned_agent_id = a.agent_id)'),
++            'limit': UNMATCHED.format(where='') + ' LIMIT 3',
++            'having': UNMATCHED.format(where='') + ' HAVING COUNT(*) > 1',
++        }.items():
++            with self.subTest(name):
++                self.check(sql, None)
++
++    def test_later_inner_join_on_the_alias_removes_them(self):
++        sql = UNMATCHED.format(where='').replace(
++            ' GROUP BY', ' JOIN support.audit u ON u.assigned_agent_id = a.agent_id GROUP BY')
++        join = facts(sql)['grouping_identity']['joins'][0]
++        self.assertEqual((join['keeps_unmatched_in_join'], join['keeps_unmatched_in_result']), (True, False))
++
++    def test_reviewer_description_separates_both_guarantees(self):
++        prompt = vm.OPERATION_REVIEW_PROMPT
++        self.assertIn('keeps_unmatched_in_join\nindica solo que la operación JOIN (LEFT)', prompt)
++        self.assertIn('keeps_unmatched_in_result, que siguen en el resultado final', prompt)
++        self.assertNotIn('keeps_unmatched_rows', prompt)
++
++
+ ORDERED = BASE_GROUP + ' GROUP BY c.assigned_agent_id, a.agent_name ORDER BY a.agent_name'
+ 
+ 

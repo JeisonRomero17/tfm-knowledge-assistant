@@ -1,0 +1,323 @@
+{
+ "phase": "E4",
+ "code_sha256": "69e198bfee6cc4afc482700d23cb590dd47d8d1e7b3bd29ebe1bb430a24239bf",
+ "cases": {
+  "C1_sql_atlas": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": true,
+    "resultado_igual_referencia": true,
+    "respuesta_contiene_el_valor": true
+   },
+   "calls": 7,
+   "cost_usd": 0.061606,
+   "seconds": 34.0,
+   "error": null,
+   "pending_in_memory": [],
+   "history_loads": [
+    {
+     "conversation_id": "b3d78c1f-b6c9-4da7-9bb1-35edbb58af2e",
+     "turns": 0
+    }
+   ],
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisStateReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AuthorizedOutputPlan"
+    ],
+    [
+     "gpt-6.1-sol",
+     "EntitySQLGenerationResult"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLOperationReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SynthesisGeneration"
+    ]
+   ],
+   "executed_sql": [
+    "SELECT COUNT(*) AS count\nFROM public.invoices\nWHERE (\"status\" = 'REJECTED');"
+   ]
+  },
+  "C2_sql_boreal": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": true,
+    "resultado_igual_referencia": true,
+    "respuesta_contiene_el_valor": true
+   },
+   "calls": 8,
+   "cost_usd": 0.048151,
+   "seconds": 28.0,
+   "error": null,
+   "pending_in_memory": [],
+   "history_loads": [
+    {
+     "conversation_id": "6ae694f5-2ded-41f9-9bdc-118707de031f",
+     "turns": 0
+    }
+   ],
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisStateReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AuthorizedOutputPlan"
+    ],
+    [
+     "gpt-6.1-sol",
+     "EntitySQLGenerationResult"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLOperationReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SynthesisGeneration"
+    ]
+   ],
+   "executed_sql": [
+    "SELECT COUNT(*) AS count\nFROM public.movement_attempts;"
+   ]
+  },
+  "C3_monday_filtro": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": true,
+    "filtro_por_columna": true,
+    "tareas_iguales_a_referencia": true
+   },
+   "calls": 3,
+   "cost_usd": 0.008301,
+   "seconds": 20.3,
+   "error": null,
+   "pending_in_memory": [],
+   "history_loads": [
+    {
+     "conversation_id": "031aeb5e-226c-4800-93a8-c26ebdfb7c2e",
+     "turns": 0
+    }
+   ],
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SynthesisGeneration"
+    ]
+   ],
+   "executed_sql": []
+  },
+  "C4_rag_general": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": true,
+    "pagina_recuperada": true,
+    "pagina_citada_como_fuente": true,
+    "respuesta_contiene_cada_categoria": true
+   },
+   "calls": 2,
+   "cost_usd": 0.005056,
+   "seconds": 18.3,
+   "error": null,
+   "pending_in_memory": [],
+   "history_loads": [
+    {
+     "conversation_id": "4b7bc0aa-399b-4180-8937-709ba7946572",
+     "turns": 0
+    }
+   ],
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SynthesisGeneration"
+    ]
+   ],
+   "executed_sql": []
+  },
+  "C5a_seguimiento_listado": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": true,
+    "filas_pedidas": true,
+    "filas_de_la_referencia": true,
+    "sin_estado_excluido": true,
+    "respuesta_contiene_cada_fila": true
+   },
+   "calls": 8,
+   "cost_usd": 0.056478,
+   "seconds": 35.8,
+   "error": null,
+   "pending_in_memory": [],
+   "history_loads": [
+    {
+     "conversation_id": "3001264a-a84b-47c4-a853-ec7633c904ea",
+     "turns": 0
+    }
+   ],
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisStateReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AuthorizedOutputPlan"
+    ],
+    [
+     "gpt-6.1-sol",
+     "EntitySQLGenerationResult"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLOperationReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SynthesisGeneration"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SynthesisGeneration"
+    ]
+   ],
+   "executed_sql": [
+    "SELECT \"invoice_number\", \"status\"\nFROM public.invoices\nWHERE (\"status\" <> 'REJECTED')\nLIMIT 5;"
+   ]
+  },
+  "C5b_seguimiento_total": {
+   "passes": false,
+   "checks": {
+    "sin_error": true,
+    "estado_success": false,
+    "sin_paso_fallido": false,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": false,
+    "resultado_igual_referencia": false,
+    "respuesta_contiene_el_valor": false,
+    "historial_del_turno_anterior_cargado": true
+   },
+   "calls": 5,
+   "cost_usd": 0.010211,
+   "seconds": 20.5,
+   "error": null,
+   "pending_in_memory": [],
+   "history_loads": [
+    {
+     "conversation_id": "3001264a-a84b-47c4-a853-ec7633c904ea",
+     "turns": 1
+    }
+   ],
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "ScopeReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisStateReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ]
+   ],
+   "executed_sql": [
+    null
+   ]
+  }
+ },
+ "calls": 33,
+ "cost_usd": 0.189803,
+ "history_rows_in_memory": 6,
+ "passes": false,
+ "stopped": null
+}

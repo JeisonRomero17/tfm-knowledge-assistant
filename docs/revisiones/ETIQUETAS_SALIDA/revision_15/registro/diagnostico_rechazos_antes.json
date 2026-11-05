@@ -1,0 +1,405 @@
+{
+ "candidate_1": {
+  "candidate_id": "sql-0c662b5a0c57cc33",
+  "invalid_refs": [
+   {
+    "where": "condition/inconsistent_data",
+    "lines": [
+     16,
+     22
+    ],
+    "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP) OR (c.status =",
+    "error": "la expresión citada no aparece como código en las líneas 16-22"
+   },
+   {
+    "where": "formula/inconsistent_data/verified",
+    "lines": [
+     16,
+     22
+    ],
+    "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP) OR (c.status =",
+    "error": "la expresión citada no aparece como código en las líneas 16-22"
+   }
+  ],
+  "valid_ref_count": 31,
+  "uncovered_units": [
+   {
+    "fragment": "confluence_524330_0000",
+    "unit": 1,
+    "text": "Niveles de servicio",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0000",
+    "unit": 2,
+    "text": "Cobalto utiliza niveles de servicio para establecer el tiempo objetivo de atención de las solicitudes.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0000",
+    "unit": 13,
+    "text": "MEDIUM",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0000",
+    "unit": 15,
+    "text": "24 horas",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0000",
+    "unit": 17,
+    "text": "LOW",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0000",
+    "unit": 19,
+    "text": "48 horas",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0000",
+    "unit": 20,
+    "text": "Los casos de prioridad CRITICAL deben recibir atención prioritaria y tienen un SLA objetivo de 2 horas.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 6,
+    "text": "La fecha de última actualización registra cambios en el caso.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 7,
+    "text": "No detiene ni reinicia el plazo del SLA y no debe utilizarse como sustituto de la fecha de cierre ni del momento actual.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 8,
+    "text": "Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 9,
+    "text": "El SLA objetivo aplicable a cada prioridad corresponde a la tabla de niveles de servicio de esta página.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 10,
+    "text": "Los casos que superan el tiempo objetivo deben identificarse como casos con SLA vencido para facilitar su seguimiento.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 32,
+    "text": "No sustituye a",
+    "partial_overlap_of": [
+     [
+      "confluence_524330_0002",
+      7
+     ]
+    ]
+   },
+   {
+    "fragment": "confluence_524330_0002",
+    "unit": 1,
+    "text": "transcurrido calculado es negativo:",
+    "partial_overlap_of": [
+     [
+      "confluence_524330_0001",
+      26
+     ]
+    ]
+   },
+   {
+    "fragment": "confluence_524330_0002",
+    "unit": 7,
+    "text": "No sustituye a las reglas sobre fechas ausentes, estados sin regla de cálculo ni otras condiciones documentadas del SLA.",
+    "partial_overlap_of": []
+   }
+  ],
+  "barrier": "Cobertura estructural no acreditada en 2 expresión(es) CASE. [1] `CASE WHEN a . agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta de valor nulo cuyo residuo no es la columna evaluada ni una columna de una relación unida con LEFT JOIN cuyo ON es exactamente <alias>.<columna> = <clave evaluada>. Conserva la etiqueta como elemento del SELECT; no la sustituyas por NULL ni la elimines. [2] `CASE WHEN a . agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta de valor nulo fuera de un elemento completo de la proyección principal (por ejemplo, repetida en GROUP BY u ORDER BY, en un filtro o dentro de otra expresión). Agrupa u ordena por sus columnas de origen cualificadas. Conserva la etiqueta como elemento del SELECT; no la sustituyas por NULL ni la elimines.",
+  "facts": {
+   "grouping_identity": {
+    "status": "unknown",
+    "reason": "relación no autorizada o desconocida: support.agents"
+   },
+   "ordering_context": {
+    "order_by": true,
+    "row_selecting_clauses": [],
+    "presentation_only": true
+   },
+   "filter_contexts": [
+    {
+     "case": "CASE WHEN c . status IN …",
+     "residual": "NULL",
+     "alias": "elapsed_hours",
+     "uses": 1,
+     "context": "other",
+     "null_propagation": {
+      "status": "unknown",
+      "reason": "uso del alias no atribuible a la consulta principal"
+     }
+    }
+   ]
+  }
+ },
+ "candidate_2": {
+  "candidate_id": "sql-da98bda8c6d28004",
+  "invalid_refs": [],
+  "valid_ref_count": 38,
+  "uncovered_units": [
+   {
+    "fragment": "confluence_524330_0000",
+    "unit": 1,
+    "text": "Niveles de servicio",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0000",
+    "unit": 2,
+    "text": "Cobalto utiliza niveles de servicio para establecer el tiempo objetivo de atención de las solicitudes.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0000",
+    "unit": 13,
+    "text": "MEDIUM",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0000",
+    "unit": 15,
+    "text": "24 horas",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0000",
+    "unit": 17,
+    "text": "LOW",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0000",
+    "unit": 19,
+    "text": "48 horas",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0000",
+    "unit": 20,
+    "text": "Los casos de prioridad CRITICAL deben recibir atención prioritaria y tienen un SLA objetivo de 2 horas.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 6,
+    "text": "La fecha de última actualización registra cambios en el caso.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 7,
+    "text": "No detiene ni reinicia el plazo del SLA y no debe utilizarse como sustituto de la fecha de cierre ni del momento actual.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 8,
+    "text": "Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 9,
+    "text": "El SLA objetivo aplicable a cada prioridad corresponde a la tabla de niveles de servicio de esta página.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 10,
+    "text": "Los casos que superan el tiempo objetivo deben identificarse como casos con SLA vencido para facilitar su seguimiento.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 11,
+    "text": "Instante de referencia.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 21,
+    "text": "Fecha de cierre en casos abiertos.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 22,
+    "text": "En un caso abierto ( OPEN o IN_PROGRESS ) la fecha de cierre no interviene en el cálculo del SLA ni en la comprobación de consistencia de sus fechas, aunque tenga valor.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 23,
+    "text": "El tiempo transcurrido se calcula desde la fecha de creación hasta el instante de referencia.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 24,
+    "text": "Fechas inconsistentes.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 25,
+    "text": "Son inconsistentes, y el cumplimiento del SLA del caso no puede determinarse, las fechas de un caso en estas situaciones:",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 26,
+    "text": "el tiempo transcurrido calculado es negativo:",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 27,
+    "text": "en un caso cerrado, la fecha de cierre es anterior a la fecha de creación;",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 28,
+    "text": "en un caso abierto, la fecha de creación es posterior al instante de referencia;",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 29,
+    "text": "en un caso cerrado, la fecha de cierre es posterior al instante de referencia;",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 30,
+    "text": "en un caso cerrado, la fecha de creación es posterior al instante de referencia.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 31,
+    "text": "Esta lista es exhaustiva para las inconsistencias temporales de este cálculo.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0001",
+    "unit": 32,
+    "text": "No sustituye a",
+    "partial_overlap_of": [
+     [
+      "confluence_524330_0002",
+      7
+     ]
+    ]
+   },
+   {
+    "fragment": "confluence_524330_0002",
+    "unit": 1,
+    "text": "transcurrido calculado es negativo:",
+    "partial_overlap_of": [
+     [
+      "confluence_524330_0001",
+      26
+     ]
+    ]
+   },
+   {
+    "fragment": "confluence_524330_0002",
+    "unit": 2,
+    "text": "en un caso cerrado, la fecha de cierre es anterior a la fecha de creación;",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0002",
+    "unit": 3,
+    "text": "en un caso abierto, la fecha de creación es posterior al instante de referencia;",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0002",
+    "unit": 4,
+    "text": "en un caso cerrado, la fecha de cierre es posterior al instante de referencia;",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0002",
+    "unit": 5,
+    "text": "en un caso cerrado, la fecha de creación es posterior al instante de referencia.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0002",
+    "unit": 6,
+    "text": "Esta lista es exhaustiva para las inconsistencias temporales de este cálculo.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0002",
+    "unit": 7,
+    "text": "No sustituye a las reglas sobre fechas ausentes, estados sin regla de cálculo ni otras condiciones documentadas del SLA.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0002",
+    "unit": 8,
+    "text": "Estados sin regla de cálculo.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0002",
+    "unit": 9,
+    "text": "Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cálculo del SLA definida.",
+    "partial_overlap_of": []
+   },
+   {
+    "fragment": "confluence_524330_0002",
+    "unit": 10,
+    "text": "Su cumplimiento no puede determinarse.",
+    "partial_overlap_of": []
+   }
+  ],
+  "barrier": "Cobertura estructural no acreditada en 1 expresión(es) CASE. [1] `CASE WHEN bc . assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta de valor nulo cuyo resultado se reutiliza (su alias agent_name aparece sin cualificar fuera del elemento). Ordena o agrupa por las columnas de origen cualificadas (<alias>.<columna>), sin usar el alias de la etiqueta, su posición ni DISTINCT; usa un alias distinto de los nombres de columna. Conserva la etiqueta como elemento del SELECT; no la sustituyas por NULL ni la elimines.",
+  "facts": {
+   "grouping_identity": {
+    "status": "unknown",
+    "reason": "relación no autorizada o desconocida: support.agents"
+   },
+   "ordering_context": {
+    "order_by": true,
+    "row_selecting_clauses": [],
+    "presentation_only": true
+   },
+   "filter_contexts": [
+    {
+     "case": "CASE WHEN c . status IN …",
+     "residual": "NULL",
+     "alias": "elapsed_hours",
+     "uses": 1,
+     "context": "other",
+     "null_propagation": {
+      "status": "unknown",
+      "reason": "uso del alias no atribuible a la consulta principal"
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,210 @@
+{
+ "note": "Reevaluación con criterios corregidos; no sustituye al resultado oficial de E1 (fallido). Un intento rechazado por la validación de producción no pasa con ningún evaluador.",
+ "inputs": {
+  "llamadas.jsonl": "1dfba1e08d7b25447bf56d3c3d242aad9bdea92b3631053b0088f68243dcf344",
+  "evaluador_corregido": "c10ffcd8d77461080c620ba6c2e8f8b840bff0c4343117424aa899113e75b503",
+  "referencias": {
+   "referencia_e1_524322_v2.json": "1a5766d951ff11721bbde7cb84b484b0f1716df1da0407fe228941123fbd7944",
+   "referencia_e1_98518_v3.json": "df921debfcd6394e5f414202a64190da15153b258a908d3e253b9b213786b046",
+   "referencia_e1_v6.json": "1a4e33963e9e4554111db32ec3e8e17fb00235ec6ed470ac23b837d0e4c5066c",
+   "referencia_e1_v6_caso_retirado.json": "08538a83c5c23e0c7e22984a3a7ed25be1cbbd067cbb37fb1f4bf5dfb19db109",
+   "referencia_e1_v6_excepcion.json": "7a87f42099fe01d1bdd15ef9025e841311fdee6fe38e5fb1d76f3adea74fef8e",
+   "referencia_e1_v6_umbral.json": "307a387eceb322380d4947018ba56232ad252f5698f23ea52a521223f471ee30"
+  }
+ },
+ "attempts": [
+  {
+   "call": 1,
+   "entry": "v6",
+   "attempt": "inicial",
+   "official_final": false,
+   "production_validation": [
+    "r15: exception_of apunta a r11, que es exception."
+   ],
+   "original_verdict": {
+    "passes": false,
+    "defects": {
+     "exception_errors": [
+      "«Si ambos tiempos son iguales» no es exception"
+     ]
+    },
+    "source": "base_original (recalculado)"
+   },
+   "corrected_verdict": {
+    "passes": false,
+    "defects": {},
+    "warnings": [
+     "criterio: «hasta la fecha y hora actual de la consulta» completa o aclara otra regla; clasificada exception",
+     "criterio: «la fecha de cierre no interviene en el cálculo del SLA» da otro resultado a casos que otra regla ya decide; clasificada prohibition, no exception",
+     "criterio: «no tienen una regla de cálculo del SLA definida» da otro resultado a casos que otra regla ya decide; clasificada obligation, no exception"
+    ]
+   }
+  },
+  {
+   "call": 2,
+   "entry": "v6",
+   "attempt": "corrección",
+   "official_final": true,
+   "production_validation": "aceptada",
+   "original_verdict": {
+    "passes": false,
+    "defects": {
+     "exception_errors": [
+      "«Si ambos tiempos son iguales» no es exception"
+     ]
+    },
+    "source": "rep1 (oficial)"
+   },
+   "corrected_verdict": {
+    "passes": true,
+    "defects": {},
+    "warnings": [
+     "criterio: «hasta la fecha y hora actual de la consulta» completa o aclara otra regla; clasificada exception",
+     "criterio: «la fecha de cierre no interviene en el cálculo del SLA» da otro resultado a casos que otra regla ya decide; clasificada prohibition, no exception"
+    ]
+   }
+  },
+  {
+   "call": 3,
+   "entry": "v6_umbral",
+   "attempt": "inicial",
+   "official_final": true,
+   "production_validation": "aceptada",
+   "original_verdict": {
+    "passes": false,
+    "defects": {
+     "exception_errors": [
+      "«Si ambos tiempos son iguales» no es exception"
+     ]
+    },
+    "source": "rep1 (oficial)"
+   },
+   "corrected_verdict": {
+    "passes": true,
+    "defects": {},
+    "warnings": [
+     "criterio: «hasta la fecha y hora actual de la consulta» completa o aclara otra regla; clasificada exception",
+     "criterio: «Si faltan las fechas necesarias o son inconsistentes» da otro resultado a casos que otra regla ya decide; clasificada obligation, no exception",
+     "criterio: «la fecha de cierre no interviene en el cálculo del SLA» da otro resultado a casos que otra regla ya decide; clasificada prohibition, no exception",
+     "criterio: «Son inconsistentes, y el cumplimiento del SLA del caso no puede determinarse» da otro resultado a casos que otra regla ya decide; clasificada obligation, no exception",
+     "criterio: «no tienen una regla de cálculo del SLA definida» da otro resultado a casos que otra regla ya decide; clasificada obligation, no exception"
+    ]
+   }
+  },
+  {
+   "call": 4,
+   "entry": "v6_caso_retirado",
+   "attempt": "inicial",
+   "official_final": false,
+   "production_validation": [
+    "r15: exception_of apunta a r11, que es exception."
+   ],
+   "original_verdict": {
+    "passes": false,
+    "defects": {
+     "exception_errors": [
+      "«Si ambos tiempos son iguales» no es exception"
+     ]
+    },
+    "source": "base_original (recalculado)"
+   },
+   "corrected_verdict": {
+    "passes": false,
+    "defects": {},
+    "warnings": [
+     "criterio: «hasta la fecha y hora actual de la consulta» completa o aclara otra regla; clasificada exception",
+     "criterio: «la fecha de cierre no interviene en el cálculo del SLA» da otro resultado a casos que otra regla ya decide; clasificada obligation, no exception",
+     "criterio: «no tienen una regla de cálculo del SLA definida» da otro resultado a casos que otra regla ya decide; clasificada obligation, no exception"
+    ]
+   }
+  },
+  {
+   "call": 5,
+   "entry": "v6_caso_retirado",
+   "attempt": "corrección",
+   "official_final": true,
+   "production_validation": "aceptada",
+   "original_verdict": {
+    "passes": false,
+    "defects": {
+     "exception_errors": [
+      "«Si ambos tiempos son iguales» no es exception"
+     ]
+    },
+    "source": "rep1 (oficial)"
+   },
+   "corrected_verdict": {
+    "passes": true,
+    "defects": {},
+    "warnings": [
+     "criterio: «hasta la fecha y hora actual de la consulta» completa o aclara otra regla; clasificada exception",
+     "criterio: «la fecha de cierre no interviene en el cálculo del SLA» da otro resultado a casos que otra regla ya decide; clasificada obligation, no exception",
+     "criterio: «no tienen una regla de cálculo del SLA definida» da otro resultado a casos que otra regla ya decide; clasificada obligation, no exception"
+    ]
+   }
+  },
+  {
+   "call": 6,
+   "entry": "v6_excepcion",
+   "attempt": "inicial",
+   "official_final": true,
+   "production_validation": "aceptada",
+   "original_verdict": {
+    "passes": false,
+    "defects": {
+     "exception_errors": [
+      "«Si ambos tiempos son iguales» no es exception"
+     ],
+     "applicability_errors": [
+      "«son necesarias la fecha de creación y la fecha de cierre» sin la condición «CLOSED» en applies_when",
+      "«son necesarias la fecha de creación y el instante de referencia» sin la condición «OPEN» en applies_when"
+     ]
+    },
+    "source": "rep1 (oficial)"
+   },
+   "corrected_verdict": {
+    "passes": true,
+    "defects": {},
+    "warnings": [
+     "criterio: «Si faltan las fechas necesarias o son inconsistentes» da otro resultado a casos que otra regla ya decide; clasificada obligation, no exception",
+     "criterio: «la fecha de cierre no interviene en el cálculo del SLA» da otro resultado a casos que otra regla ya decide; clasificada prohibition, no exception",
+     "criterio: «no tienen una regla de cálculo del SLA definida» da otro resultado a casos que otra regla ya decide; clasificada obligation, no exception"
+    ]
+   }
+  },
+  {
+   "call": 7,
+   "entry": "98518_v3",
+   "attempt": "inicial",
+   "official_final": true,
+   "production_validation": "aceptada",
+   "original_verdict": {
+    "passes": true,
+    "defects": {},
+    "source": "rep1 (oficial)"
+   },
+   "corrected_verdict": {
+    "passes": true,
+    "defects": {},
+    "warnings": []
+   }
+  },
+  {
+   "call": 8,
+   "entry": "524322_v2",
+   "attempt": "inicial",
+   "official_final": true,
+   "production_validation": "aceptada",
+   "original_verdict": {
+    "passes": true,
+    "defects": {},
+    "source": "rep1 (oficial)"
+   },
+   "corrected_verdict": {
+    "passes": true,
+    "defects": {},
+    "warnings": []
+   }
+  }
+ ]
+}

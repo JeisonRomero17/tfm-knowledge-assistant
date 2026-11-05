@@ -35,6 +35,29 @@ class MondayExternalError(RuntimeError):
         self.status_code = status_code
         self.error_type = error_type
 
+
+class MondayResourceNotFoundError(RuntimeError):
+    """
+    Monday respondió, pero el recurso pedido no existe o el token no tiene
+    acceso (por ejemplo, un tablero eliminado). No es una caída ni se
+    corrige reintentando.
+    """
+
+    def __init__(self, message: str, resource_id: str | None = None):
+        super().__init__(message)
+        self.resource_id = resource_id
+
+
+class MondayProjectNotFoundError(MondayResourceNotFoundError, ValueError):
+    """Ningún tablero declara el proyecto. Conserva el contrato ValueError."""
+
+
+class MondayConfigurationError(ValueError):
+    """
+    La configuración local de Monday no permite consultar la fuente.
+    No es una caída del servicio: reintentar no la corrige.
+    """
+
 # ============================================================
 # Cliente GraphQL
 # ============================================================
@@ -49,7 +72,7 @@ def _execute_monday_query_once(
     """
 
     if not MONDAY_API_TOKEN:
-        raise ValueError(
+        raise MondayConfigurationError(
             "No se encontró MONDAY_API_TOKEN "
             "en el archivo .env"
         )
@@ -398,9 +421,10 @@ def get_board(board_id: str) -> dict:
     )
 
     if not boards:
-        raise RuntimeError(
+        raise MondayResourceNotFoundError(
             f"No se encontró el board "
-            f"{board_id}"
+            f"{board_id}",
+            resource_id=str(board_id),
         )
 
     board = boards[0]
@@ -536,8 +560,9 @@ def get_board_metadata_only(board_id: str) -> dict:
     boards = data.get("boards", [])
 
     if not boards:
-        raise RuntimeError(
-            f"No se encontró el tablero {board_id}"
+        raise MondayResourceNotFoundError(
+            f"No se encontró el tablero {board_id}",
+            resource_id=str(board_id),
         )
 
     return boards[0]

@@ -1,0 +1,4 @@
+e6b_chain.log:Ran 833 tests in 4.802s
+e6b_chain.log:OK
+e6b_all.log:Ran 833 tests in 4.177s
+e6b_all.log:OK

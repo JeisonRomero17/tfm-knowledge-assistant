@@ -1,0 +1,7 @@
+﻿Cadena (hoja verificar_contradicciones_operacion.py, run_offline):
+Ran 1031 tests - OK
+
+Todas las clases una vez (run_all_verificar.py, run_offline):
+Ran 1031 tests - OK
+
+Nombres de TestCase duplicados entre suites: ninguno

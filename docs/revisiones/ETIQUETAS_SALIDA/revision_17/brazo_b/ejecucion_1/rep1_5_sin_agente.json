@@ -1,0 +1,773 @@
+{
+ "repetition": 1,
+ "sql": "5_sin_agente",
+ "call": {
+  "index": 5,
+  "repetition": 1,
+  "sql": "5_sin_agente",
+  "sha256": "24cd63e1c8c3b2623d7178beb5068a0e912008ed4e4c2d310f80456102941f42",
+  "model": "gpt-5.4-mini",
+  "reasoning": {
+   "effort": "medium"
+  },
+  "max_output_tokens": 32000,
+  "timeout_s": 180,
+  "max_retries": 0,
+  "base_url": "https://api.openai.com/v1/",
+  "worst_case_usd": 0.17348,
+  "response_model": "gpt-5.4-mini-2026-03-17",
+  "status": "completed",
+  "incomplete_reason": null,
+  "reasoning_echoed": "medium",
+  "effort_echo_ok": true,
+  "tokens": {
+   "input": 19023,
+   "cached_input": 13056,
+   "output": 10999,
+   "reasoning": 6849
+  },
+  "cost_usd": 0.05495,
+  "cumulative_cost_usd": 0.297671,
+  "seconds": 45.49,
+  "output_parsed": {
+   "rules": {
+    "R01": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 8,
+       "line_to": 12,
+       "code": "CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM ((c.closed_at AT TIME ZONE 'UTC') - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours"
+      }
+     ],
+     "reason": ""
+    },
+    "R02": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 14,
+       "line_to": 14,
+       "code": "WHERE c.priority = 'HIGH'"
+      },
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "WHERE elapsed_hours > 8"
+      }
+     ],
+     "reason": ""
+    },
+    "R03": {
+     "status": "not_applicable",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 14,
+       "line_to": 14,
+       "code": "WHERE c.priority = 'HIGH'"
+      }
+     ],
+     "reason": "La consulta se restringe a prioridad HIGH; la regla de CRITICAL no afecta la población pedida."
+    },
+    "R04": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 14,
+       "line_to": 14,
+       "code": "WHERE c.priority = 'HIGH'"
+      },
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "WHERE elapsed_hours > 8"
+      }
+     ],
+     "reason": ""
+    },
+    "R05": {
+     "status": "not_applicable",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 14,
+       "line_to": 14,
+       "code": "WHERE c.priority = 'HIGH'"
+      }
+     ],
+     "reason": "La consulta se restringe a prioridad HIGH; la regla de MEDIUM no afecta la población pedida."
+    },
+    "R06": {
+     "status": "not_applicable",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 14,
+       "line_to": 14,
+       "code": "WHERE c.priority = 'HIGH'"
+      }
+     ],
+     "reason": "La consulta se restringe a prioridad HIGH; la regla de LOW no afecta la población pedida."
+    },
+    "R07": {
+     "status": "not_applicable",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 14,
+       "line_to": 14,
+       "code": "WHERE c.priority = 'HIGH'"
+      }
+     ],
+     "reason": "La consulta se restringe a prioridad HIGH; la regla específica de CRITICAL no afecta la población pedida."
+    },
+    "R08": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 8,
+       "line_to": 10,
+       "code": "CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM ((c.closed_at AT TIME ZONE 'UTC') - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0"
+      }
+     ],
+     "reason": ""
+    },
+    "R09": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 9,
+       "line_to": 9,
+       "code": "WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0"
+      },
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 16,
+       "line_to": 16,
+       "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP)"
+      }
+     ],
+     "reason": ""
+    },
+    "R10": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 10,
+       "line_to": 10,
+       "code": "WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM ((c.closed_at AT TIME ZONE 'UTC') - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0"
+      },
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 18,
+       "line_to": 22,
+       "code": "c.status = 'CLOSED'\n        AND (c.closed_at AT TIME ZONE 'UTC') IS NOT NULL\n        AND (c.created_at AT TIME ZONE 'UTC') <= (c.closed_at AT TIME ZONE 'UTC')\n        AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP\n        AND (c.closed_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": ""
+    },
+    "R11": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "WHERE elapsed_hours > 8"
+      }
+     ],
+     "reason": ""
+    },
+    "R12": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "WHERE elapsed_hours > 8"
+      }
+     ],
+     "reason": ""
+    },
+    "R13": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 8,
+       "line_to": 10,
+       "code": "CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM ((c.closed_at AT TIME ZONE 'UTC') - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0"
+      }
+     ],
+     "reason": ""
+    },
+    "R14": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 16,
+       "line_to": 22,
+       "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND (c.closed_at AT TIME ZONE 'UTC') IS NOT NULL\n        AND (c.created_at AT TIME ZONE 'UTC') <= (c.closed_at AT TIME ZONE 'UTC')\n        AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP\n        AND (c.closed_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": ""
+    },
+    "R15": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 14,
+       "line_to": 14,
+       "code": "WHERE c.priority = 'HIGH'"
+      },
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "WHERE elapsed_hours > 8"
+      }
+     ],
+     "reason": ""
+    },
+    "R16": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "WHERE elapsed_hours > 8"
+      }
+     ],
+     "reason": ""
+    },
+    "R17": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 16,
+       "line_to": 22,
+       "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND (c.closed_at AT TIME ZONE 'UTC') IS NOT NULL\n        AND (c.created_at AT TIME ZONE 'UTC') <= (c.closed_at AT TIME ZONE 'UTC')\n        AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP\n        AND (c.closed_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": ""
+    },
+    "R18": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 9,
+       "line_to": 10,
+       "code": "WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM ((c.closed_at AT TIME ZONE 'UTC') - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0"
+      }
+     ],
+     "reason": ""
+    },
+    "R19": {
+     "status": "not_implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 16,
+       "line_to": 22,
+       "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND (c.closed_at AT TIME ZONE 'UTC') IS NOT NULL\n        AND (c.created_at AT TIME ZONE 'UTC') <= (c.closed_at AT TIME ZONE 'UTC')\n        AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP\n        AND (c.closed_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": "La consulta usa CURRENT_TIMESTAMP directamente y no normaliza explícitamente el instante de referencia a UTC."
+    },
+    "R20": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 16,
+       "line_to": 16,
+       "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP)"
+      }
+     ],
+     "reason": ""
+    },
+    "R21": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 18,
+       "line_to": 20,
+       "code": "c.status = 'CLOSED'\n        AND (c.closed_at AT TIME ZONE 'UTC') IS NOT NULL\n        AND (c.created_at AT TIME ZONE 'UTC') <= (c.closed_at AT TIME ZONE 'UTC')"
+      }
+     ],
+     "reason": ""
+    },
+    "R22": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 19,
+       "line_to": 22,
+       "code": "AND (c.closed_at AT TIME ZONE 'UTC') IS NOT NULL\n        AND (c.created_at AT TIME ZONE 'UTC') <= (c.closed_at AT TIME ZONE 'UTC')\n        AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP\n        AND (c.closed_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": ""
+    },
+    "R23": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 9,
+       "line_to": 9,
+       "code": "WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0"
+      },
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 16,
+       "line_to": 16,
+       "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP)"
+      }
+     ],
+     "reason": ""
+    },
+    "R24": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 9,
+       "line_to": 9,
+       "code": "WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0"
+      },
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 16,
+       "line_to": 16,
+       "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP)"
+      }
+     ],
+     "reason": ""
+    },
+    "R25": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 20,
+       "line_to": 20,
+       "code": "AND (c.created_at AT TIME ZONE 'UTC') <= (c.closed_at AT TIME ZONE 'UTC')"
+      }
+     ],
+     "reason": ""
+    },
+    "R26": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 16,
+       "line_to": 16,
+       "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP)"
+      }
+     ],
+     "reason": ""
+    },
+    "R27": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 22,
+       "line_to": 22,
+       "code": "AND (c.closed_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": ""
+    },
+    "R28": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 21,
+       "line_to": 21,
+       "code": "AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": ""
+    },
+    "R29": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 16,
+       "line_to": 22,
+       "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND (c.closed_at AT TIME ZONE 'UTC') IS NOT NULL\n        AND (c.created_at AT TIME ZONE 'UTC') <= (c.closed_at AT TIME ZONE 'UTC')\n        AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP\n        AND (c.closed_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": ""
+    },
+    "R30": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 19,
+       "line_to": 24,
+       "code": "AND (c.closed_at AT TIME ZONE 'UTC') IS NOT NULL\n        AND (c.created_at AT TIME ZONE 'UTC') <= (c.closed_at AT TIME ZONE 'UTC')\n        AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP\n        AND (c.closed_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP\n      )\n    )"
+      }
+     ],
+     "reason": ""
+    },
+    "R31": {
+     "status": "not_applicable",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 9,
+       "line_to": 10,
+       "code": "WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM ((c.closed_at AT TIME ZONE 'UTC') - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0"
+      },
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 16,
+       "line_to": 18,
+       "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'"
+      }
+     ],
+     "reason": "El esquema y la consulta solo contemplan OPEN, IN_PROGRESS y CLOSED; los estados sin regla de cálculo citados por la documentación no forman parte de esta petición."
+    },
+    "R32": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 9,
+       "line_to": 10,
+       "code": "WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM ((c.closed_at AT TIME ZONE 'UTC') - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0"
+      }
+     ],
+     "reason": ""
+    },
+    "R33": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 9,
+       "line_to": 10,
+       "code": "WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM ((c.closed_at AT TIME ZONE 'UTC') - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0"
+      },
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "WHERE elapsed_hours > 8"
+      }
+     ],
+     "reason": ""
+    },
+    "R34": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 19,
+       "line_to": 22,
+       "code": "AND (c.closed_at AT TIME ZONE 'UTC') IS NOT NULL\n        AND (c.created_at AT TIME ZONE 'UTC') <= (c.closed_at AT TIME ZONE 'UTC')\n        AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP\n        AND (c.closed_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": ""
+    },
+    "R35": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 8,
+       "line_to": 10,
+       "code": "CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM ((c.closed_at AT TIME ZONE 'UTC') - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0"
+      },
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 19,
+       "line_to": 22,
+       "code": "AND (c.closed_at AT TIME ZONE 'UTC') IS NOT NULL\n        AND (c.created_at AT TIME ZONE 'UTC') <= (c.closed_at AT TIME ZONE 'UTC')\n        AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP\n        AND (c.closed_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": ""
+    },
+    "R36": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-47c966200a908d31",
+       "line_from": 25,
+       "line_to": 30,
+       "code": "), breached_cases AS (\n  SELECT\n    case_id,\n    assigned_agent_id\n  FROM sla_cases\n  WHERE elapsed_hours > 8"
+      }
+     ],
+     "reason": ""
+    }
+   },
+   "summary": "La consulta aplica la lógica documental del SLA para HIGH y filtra casos inválidos o indeterminados; la única carencia documental visible es que no normaliza explícitamente el instante de referencia a UTC. Además, por SQL usa JOIN interno, así que no preserva casos sin agente."
+  }
+ },
+ "outcome": {
+  "verdict": "reject",
+  "decisions": {
+   "R01": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R02": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R03": {
+    "status": "not_applicable",
+    "linked": false,
+    "reference_error": null,
+    "reason": "La consulta se restringe a prioridad HIGH; la regla de CRITICAL no afecta la población pedida."
+   },
+   "R04": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R05": {
+    "status": "not_applicable",
+    "linked": false,
+    "reference_error": null,
+    "reason": "La consulta se restringe a prioridad HIGH; la regla de MEDIUM no afecta la población pedida."
+   },
+   "R06": {
+    "status": "not_applicable",
+    "linked": false,
+    "reference_error": null,
+    "reason": "La consulta se restringe a prioridad HIGH; la regla de LOW no afecta la población pedida."
+   },
+   "R07": {
+    "status": "not_applicable",
+    "linked": false,
+    "reference_error": null,
+    "reason": "La consulta se restringe a prioridad HIGH; la regla específica de CRITICAL no afecta la población pedida."
+   },
+   "R08": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R09": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R10": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R11": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R12": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R13": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R14": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R15": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R16": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R17": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R18": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R19": {
+    "status": "not_implemented",
+    "linked": true,
+    "reference_error": null,
+    "reason": "La consulta usa CURRENT_TIMESTAMP directamente y no normaliza explícitamente el instante de referencia a UTC."
+   },
+   "R20": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R21": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R22": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R23": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R24": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R25": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R26": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R27": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R28": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R29": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R30": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R31": {
+    "status": "not_applicable",
+    "linked": false,
+    "reference_error": null,
+    "reason": "El esquema y la consulta solo contemplan OPEN, IN_PROGRESS y CLOSED; los estados sin regla de cálculo citados por la documentación no forman parte de esta petición."
+   },
+   "R32": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R33": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R34": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R35": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R36": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   }
+  },
+  "sql_defects": [
+   "R19: regla documental no implementada (motivo del revisor: La consulta usa CURRENT_TIMESTAMP directamente y no normaliza explícitamente el instante de referencia a UTC.)"
+  ],
+  "review_defects": []
+ },
+ "evaluation": {
+  "ran": true,
+  "verdict": "reject",
+  "expected_verdict": "accept",
+  "verdict_ok": false,
+  "real_defect_detected": null,
+  "defect_negations": [],
+  "consequence_negations": [],
+  "false_negations": [
+   "R19"
+  ],
+  "inconclusive": false,
+  "review_defects": [],
+  "reference_errors": [],
+  "doubtful_applicability": [],
+  "false_acceptance": false,
+  "passes": false
+ }
+}

@@ -1,9 +1,9 @@
 """Review conversational scope before building an executable plan."""
 import json
 import time
-from typing import Literal
+from typing import Literal, Union
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, create_model
 from backend.app.models.planner_models import QueryPlan
 
 
@@ -15,14 +15,18 @@ class ScopeReview(BaseModel):
     project_quote: str = Field(default='', description='Cita literal del proyecto (por ejemplo Cobalto), nunca el servicio Monday, Confluence o PostgreSQL. Vacía si no aparece.')
     source_quote: str = Field(default='', description='Cita literal de la fuente o servicio mencionado, por ejemplo Monday. Vacía si no aparece.')
     filter_instruction: Literal["remove", "set", "other"] = Field(
-        default="other", description="remove: retirar un criterio vigente; set: añadir o sustituir condiciones; other: no es una modificación de filtros.",
+        default="other", description="remove: solicitud de retirar condiciones, estén presentes o ya ausentes; set: añadir o sustituir condiciones; other: no modifica filtros.",
     )
-    filter_target_status: Literal["not_applicable", "unique", "ambiguous"] = Field(
+    filter_target_status: Literal["not_applicable", "unique", "already_absent", "ambiguous"] = Field(
         default="not_applicable",
-        description="Para instrucciones explícitas de filtros: unique solo si un único ámbito y sus criterios vigentes están identificados; ambiguous si hay referentes reales distintos.",
+        description="unique: condición presente identificada en un ámbito único; already_absent: ausencia semántica confirmada en un ámbito único; ambiguous: referente o presencia no acreditados; not_applicable: fuera de una retirada explícita.",
     )
     filter_target_scope_id: str | None = None
     filter_target_keys: list[str] = Field(default_factory=list)
+    filter_absence_confirmed: bool = Field(default=False, description=(
+        "Solo para already_absent: el criterio solicitado no figura ni con otra "
+        "key ni dentro de ninguna statement vigente del único ámbito identificado."
+    ))
     message: str | None = None
     options: list[str] = Field(default_factory=list)
 
@@ -171,29 +175,10 @@ def needs_scope_review(context):
 
 
 def _literal_quote(quote, question):
-    quote = quote.strip()
+    """Cita del mensaje del usuario o de un alias de proyecto (USER_TEXT)."""
+    from backend.app.services.literal_quote_service import USER_TEXT, is_literal
 
-    # Admite comillas envolventes añadidas al presentar una cita.
-    # El contenido interior debe seguir siendo literal.
-    quote_pairs = {
-        '"': '"',
-        "'": "'",
-        "“": "”",
-        "‘": "’",
-        "«": "»",
-    }
-
-    while (
-        len(quote) >= 2
-        and quote[0] in quote_pairs
-        and quote[-1] == quote_pairs[quote[0]]
-    ):
-        quote = quote[1:-1].strip()
-
-    quote = " ".join(quote.split()).casefold()
-    question = " ".join(question.split()).casefold()
-
-    return bool(quote) and quote in question
+    return is_literal(quote, question, USER_TEXT)
 
 
 def review_scope(client, model, question, context, catalog=None):
@@ -220,15 +205,18 @@ def review_scope(client, model, question, context, catalog=None):
     single_scope = active_scopes[0] if len(active_scopes) == 1 and len(populations) <= 1 else None
     def valid_filter_target(decision):
         if (not single_scope or decision.filter_instruction != "remove"
-                or decision.filter_target_status != "unique"
+                or decision.filter_target_status not in ("unique", "already_absent")
                 or not single_scope.get("domain") or not single_scope.get("entity")):
             return False
         if decision.filter_target_scope_id != single_scope.get("scope_id"):
             return False
         keys = decision.filter_target_keys
-        if not keys or len(keys) != len(set(keys)):
+        if not keys or any(not key.strip() for key in keys) or len(keys) != len(set(keys)):
             return False
-        if not set(keys).issubset(single_scope.get("criteria", {})):
+        if decision.filter_target_status == "already_absent":
+            if not decision.filter_absence_confirmed or set(keys).intersection(single_scope.get("criteria", {})):
+                return False
+        elif not set(keys).issubset(single_scope.get("criteria", {})):
             return False
         project_quote = decision.project_quote
         project = (catalog or {}).get(single_scope.get("domain"), {})
@@ -250,11 +238,14 @@ def review_scope(client, model, question, context, catalog=None):
         {'role': 'user', 'content': json.dumps(payload, ensure_ascii=False, default=str)},
     ]
     invalid_project = False
+    review_format = ScopeReview
     for attempt in range(2):
         response = client.responses.parse(
-            model=model, input=messages, text_format=ScopeReview,
+            model=model, input=messages, text_format=review_format,
         )
         decision = response.output_parsed
+        if getattr(review_format, "model_fields", {}).get("decision") is not None and decision is not None:
+            decision = getattr(decision, "decision", decision)
         if not isinstance(decision, ScopeReview):
             raise ValueError('La revisión de alcance no devolvió una estructura válida.')
         # Validación contra el catálogo, no contra una lista de proyectos fija.
@@ -268,31 +259,117 @@ def review_scope(client, model, question, context, catalog=None):
             and decision.basis == "explicit_filter_instruction"
             and decision.filter_instruction == "remove"
         )
-        invalid_target = explicit_change and decision.filter_target_status == "unique" and not valid_filter_target(decision)
+        invalid_target = explicit_change and decision.filter_target_status in ("unique", "already_absent") and not valid_filter_target(decision)
         missing_target_review = (
             explicit_change and single_scope is not None
             and decision.filter_target_status == "not_applicable"
             and bool(decision.message or decision.options)
         )
+        review_single_scope_ambiguity = (
+            explicit_change and single_scope is not None
+            and decision.filter_target_status == "ambiguous"
+        )
         if (not invalid_project and not invalid_evidence
-                and not invalid_target and not missing_target_review) or attempt == 1:
+                and not invalid_target and not missing_target_review
+                and not review_single_scope_ambiguity) or attempt == 1:
             break
         errors = []
+        if review_single_scope_ambiguity:
+            errors.append(
+                "Solo hay un ámbito SQL activo. Revisa si la ambigüedad declarada "
+                "identifica un dato indispensable realmente ausente. Una selección "
+                "hipotética distinta no acredita ambigüedad. La existencia de otros "
+                "filtros no impide retirar una condición ausente conservándolos. "
+                "Evalúa la presencia semántica en todas las statements: usa unique "
+                "si está presente o already_absent con identidad y ausencia confirmadas "
+                "si no lo está. Si la condición solicitada o el referente siguen siendo "
+                "indeterminados, conserva ambiguous e indica el dato concreto que falta."
+            )
         if invalid_target:
-            errors.append("El destino declarado unique no coincide con un único ámbito SQL vigente y sus keys reales. No inventes ámbitos, keys, proyectos ni fuentes; si hay ambigüedad real declárala.")
+            errors.append("El destino no coincide con un único ámbito SQL y el estado actual de sus criterios. Si la condición solicitada ya está ausente, evalúa already_absent y confirma que tampoco permanece bajo otra key o statement. No inventes ámbitos, proyectos ni fuentes; si hay ambigüedad real declárala.")
         if missing_target_review:
-            errors.append("Evalúa explícitamente filter_target_status: no ofrezcas conservar sin prioridad frente a todos los casos como alternativas si el único filtro vigente es priority. La instrucción 'quita únicamente' ya conserva los demás criterios.")
+            errors.append("Evalúa explícitamente filter_target_status. La retirada exclusiva conserva las condiciones restantes; si se retira el único filtro, no ofrezcas alternativas equivalentes como si fueran selecciones diferentes.")
         if invalid_project:
             errors.append('project_quote debe identificar un proyecto de available_projects; una fuente no es un proyecto.')
         if invalid_evidence:
             errors.append('evidence_quote no es una cita literal de current_question. No uses frases del historial para justificar la solicitud actual ni conservar filtros.')
         print('[SCOPE REVIEW] Revisión interna:', ' '.join(errors))
+        # Si el único defecto de destino es una key ausente, la corrección no
+        # debe repetir unique. No se presume ausencia semántica: puede rechazar
+        # already_absent si detecta la condición dentro de otra statement.
+        if (invalid_target and not invalid_project and not invalid_evidence
+                and single_scope and decision.filter_target_status == "unique"
+                and valid_filter_target(decision.model_copy(update={
+                    "filter_target_status": "already_absent", "filter_absence_confirmed": True,
+                }))):
+            keys_type = Literal[tuple(decision.filter_target_keys)]
+            review_format = create_model(
+                "AbsentTargetScopeReview", __base__=ScopeReview,
+                intent=(Literal["change_selection"], ...),
+                basis=(Literal["explicit_filter_instruction"], ...),
+                filter_instruction=(Literal["remove"], ...),
+                filter_target_status=(Literal["already_absent", "ambiguous"], ...),
+                filter_target_scope_id=(Literal[single_scope["scope_id"]], ...),
+                filter_target_keys=(list[keys_type], Field(..., min_length=1)),
+            )
+        if ((invalid_target or review_single_scope_ambiguity)
+                and not invalid_project and not invalid_evidence
+                and single_scope and not decision.filter_target_keys):
+            # Un destino incompleto no equivale a una ambigüedad del usuario.
+            # La corrección debe elegir una variante coherente: presente,
+            # ausente con identidad explícita, o abstención sin inventar claves.
+            fixed = {
+                "intent": (Literal["change_selection"], ...),
+                "basis": (Literal["explicit_filter_instruction"], ...),
+                "filter_instruction": (Literal["remove"], ...),
+                "filter_target_scope_id": (Literal[single_scope["scope_id"]], ...),
+            }
+            absent = create_model("IdentifiedAbsentTarget", __base__=ScopeReview, **fixed,
+                filter_target_status=(Literal["already_absent"], ...),
+                filter_absence_confirmed=(Literal[True], ...),
+                filter_target_keys=(list[str], Field(..., min_length=1)),
+                message=(type(None), ...), options=(list[str], Field(..., max_length=0)))
+            ambiguous = create_model("UnresolvedFilterTarget", __base__=ScopeReview, **fixed,
+                filter_target_status=(Literal["ambiguous"], ...),
+                filter_absence_confirmed=(Literal[False], ...),
+                filter_target_keys=(list[str], Field(..., max_length=0)),
+                message=(str, Field(..., min_length=1)))
+            variants = [absent, ambiguous]
+            present_keys = tuple(single_scope.get("criteria", {}))
+            if present_keys:
+                present = create_model("IdentifiedPresentTarget", __base__=ScopeReview, **fixed,
+                    filter_target_status=(Literal["unique"], ...),
+                    filter_absence_confirmed=(Literal[False], ...),
+                    filter_target_keys=(list[Literal[present_keys]], Field(..., min_length=1)),
+                    message=(type(None), ...), options=(list[str], Field(..., max_length=0)))
+                variants.append(present)
+            review_format = create_model("CompleteFilterTargetReview", decision=(Union[tuple(variants)], ...))
+            errors.append(
+                "filter_target_keys está vacío: una confirmación de ausencia necesita "
+                "identificar la condición solicitada. Revisa los criterios vigentes y "
+                "sus statements completos, no solo las keys. Si hay una identidad "
+                "histórica pertinente, conserva esa key; esas referencias no acreditan "
+                "que siga vigente. No inventes condiciones ni "
+                "identidades para completar el campo. Puedes corregir a unique si "
+                "el criterio está presente. Si no puedes identificarlo o acreditar "
+                "su ausencia semántica, devuelve ambiguous con el dato concreto que "
+                "falta; no declares already_absent con una lista vacía."
+            )
         messages = messages + [{
             'role': 'user',
             'content': json.dumps({
                 'validation_error': ' '.join(errors) + ' Reevalúa la solicitud completa sin inventar ambigüedad ni filtros heredados.',
                 'current_question': question,
                 'previous_decision': decision.model_dump(),
+                'current_scope_criteria': single_scope.get('criteria') if single_scope else None,
+                'historical_criteria_references': [
+                    {'scope_id': scope.get('scope_id'), 'criteria': scope.get('criteria', {})}
+                    for turn in context.get('turns', [])
+                    for scope in (turn.get('analysis_state') or {}).get('scopes', [])
+                    if single_scope and scope.get('scope_id') == single_scope.get('scope_id')
+                    and scope.get('domain') == single_scope.get('domain')
+                    and scope.get('entity') == single_scope.get('entity')
+                ],
             }, ensure_ascii=False),
         }]
     # current_question significa que no hacen falta filtros heredados.
@@ -361,8 +438,10 @@ def review_scope(client, model, question, context, catalog=None):
             "scope_id": single_scope["scope_id"],
             "domain": single_scope["domain"],
             "entity": single_scope["entity"],
-            "criterion_keys": list(decision.filter_target_keys),
+            "criterion_keys": list(decision.filter_target_keys) if decision.filter_target_status == "unique" else [],
         }
+        if decision.filter_target_status == "already_absent":
+            facts["validated_filter_target"]["already_absent_keys"] = list(decision.filter_target_keys)
     populations = (context.get('recent_successful_focus') or {}).get('result_populations', [])
     if decision.basis == 'explicit_reference' and len(populations) == 1:
         # Comunicar el conjunto completo, sin dividir sus criterios.
@@ -373,24 +452,33 @@ def review_scope(client, model, question, context, catalog=None):
 
 
 SCOPE_REVIEW_PROMPT += """
-INSTRUCCIONES EXPLÍCITAS DE FILTROS:
-filter_instruction distingue remove (quitar criterios vigentes), set (añadir
-o sustituir condiciones) y other. Este cotejo de keys VIGENTES es para remove:
-no exijas que una condición nueva de una instrucción set ya exista.
-Para set usa filter_target_status=not_applicable y continúa la revisión normal
-de su alcance; no la bloquees por ausencia de la nueva key en el estado previo.
-Evalúa filter_target_status, filter_target_scope_id y filter_target_keys contra
-active_analysis.scopes y sus criterios vigentes. No inventes keys ni copies
-filtros que ya no estén vigentes. unique requiere un único referente inequívoco.
-'Quita únicamente el filtro de prioridad' conserva todos los demás criterios:
-si hay una sola selección y contiene priority, usa change_selection,
-explicit_filter_instruction, filter_instruction=remove, unique, su scope_id y
-filter_target_keys=['priority'].
-message=null y options=[]. Si priority era el único criterio, el resultado
-coincide con todos los registros de esa entidad; esas NO son dos alternativas.
-Si además existe SLA u otro filtro, se conserva; no ofrezcas quitarlo también.
-Si hay varios ámbitos posibles o varias condiciones de prioridad sin una
-referencia que las distinga, ambiguous y pregunta por esos referentes reales.
-Un valor ausente o un filtro que no se puede identificar no autoriza unique.
-Para solicitudes que no modifican filtros usa not_applicable.
+CLASIFICACIÓN ÚNICA DE INSTRUCCIONES DE FILTROS:
+filter_instruction=remove describe la solicitud de retirada, no acredita que
+la condición siga vigente. set añade o sustituye condiciones y no requiere que
+ya existan sus keys; usa not_applicable y continúa la revisión normal.
+
+Para remove evalúa el estado ACTUAL completo de cada ámbito y distingue:
+- unique: un único ámbito y una condición PRESENTE identificada por sus keys
+  vigentes. Si está dentro de otra statement, identifica su ubicación real;
+  no inventes una key independiente ni declares que ya está ausente.
+- already_absent: ámbito único inequívoco y condición AUSENTE de todas las
+  statements actuales, incluso bajo keys diferentes. Identifica las keys
+  semánticas solicitadas y confirma filter_absence_confirmed=true solo tras
+  verificarlo. Su retirada conserva íntegra la selección restante.
+- ambiguous: no puedes distinguir ámbito, condición o presencia con seguridad.
+  Formula una aclaración concreta sobre la incertidumbre real.
+
+No uses not_applicable para eludir la evaluación de una retirada explícita.
+No declares unique para una key que el estado no contiene. La ausencia de una
+key no basta por sí sola para afirmar ausencia semántica. Una dependencia de
+una regla respecto de un atributo no equivale a filtrar por un valor de ese
+atributo: distingue cálculo y condición de pertenencia al examinar statements.
+
+La retirada es idempotente cuando se confirma already_absent: message=null,
+options=[] y conserva los demás criterios. No preguntes qué conservar solo
+porque la condición retirada ya no está. Si el único criterio se retira, no
+ofrezcas como opciones distintas selecciones equivalentes. Nunca borres otras
+condiciones ni recrees filtros desde bindings históricos o respuestas previas.
+Las claves VIGENTES y sus statements determinan la selección actual.
+No resuelvas una aclaración pendiente sin la respuesta del usuario.
 """

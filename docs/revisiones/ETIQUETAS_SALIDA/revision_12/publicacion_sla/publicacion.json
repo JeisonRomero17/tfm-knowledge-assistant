@@ -1,0 +1,25 @@
+{
+ "mode": "publish",
+ "local_checks": {
+  "section_heading_present_once": true,
+  "section_is_last_heading": true,
+  "fragment_normalizes_to_approved_text": true,
+  "previous_text_unchanged": true,
+  "no_history_markers": true
+ },
+ "fragment_chars": 2874,
+ "new_storage_chars": 6584,
+ "remote_before": {
+  "version": 5,
+  "storage_equals_backup": true
+ },
+ "put_status": 200,
+ "remote_after": {
+  "version": 6,
+  "version_message": "Precisión de las reglas de cálculo del cumplimiento del SLA",
+  "previous_text_preserved_as_prefix": true,
+  "published_text_equals_approved": true,
+  "normalized_equals_expected": true
+ },
+ "result": "published"
+}

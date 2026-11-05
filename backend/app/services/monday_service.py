@@ -302,7 +302,9 @@ class MondayService:
 
             return metadata
 
-        raise ValueError(
+        from backend.app.connectors.monday import MondayProjectNotFoundError
+
+        raise MondayProjectNotFoundError(
             f"No se encontró un tablero de Monday "
             f"asociado al proyecto '{project}'."
         )
@@ -387,6 +389,17 @@ class MondayService:
         - group: grupo de Monday.
         - top_k: máximo de resultados.
         """
+
+        # top_k=0 vaciaría el resultado y un valor negativo descartaría
+        # elementos del final. Se rechaza antes de consultar Monday.
+        if (
+            not isinstance(top_k, int)
+            or isinstance(top_k, bool)
+            or top_k < 1
+        ):
+            raise ValueError(
+                "top_k debe ser un entero positivo."
+            )
 
         items = self.get_all_items(
             project=project,
@@ -510,6 +523,9 @@ class MondayService:
             "query": query,
             "project": project,
             "board_id": board_id,
+            # count es el total de coincidencias; items puede estar limitado.
+            "count": matching_count,
+            "returned_count": len(ranked_items),
             "truncated": len(ranked_items) < matching_count,
             "text_search": query if text_search else None,
             "applied_criteria": [
@@ -751,5 +767,8 @@ class MondayService:
             "filters": filters,
             "applied_criteria": applied_criteria,
             "count": len(matching_items),
+            # El tablero se pagina completo: se devuelven todas las coincidencias.
+            "returned_count": len(matching_items),
+            "truncated": False,
             "items": matching_items,
         }

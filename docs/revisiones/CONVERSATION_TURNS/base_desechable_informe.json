@@ -1,0 +1,137 @@
+{
+ "servidor": "127.0.0.1:55439 (desechable)",
+ "version": "17.11 (Debian 17.11-1.pgdg12+2)",
+ "base_vacia": {
+  "primera_ejecucion": {
+   "status": "created",
+   "actions": [
+    "Esquema assistant_config verificado.",
+    "Tabla assistant_config.conversation_turns creada.",
+    "Índice idx_conversation_turns_conversation_id creado."
+   ],
+   "problems": []
+  },
+  "estructura_tras_primera": {
+   "columns": [
+    [
+     "id",
+     "bigint",
+     "NO",
+     null,
+     "YES"
+    ],
+    [
+     "conversation_id",
+     "text",
+     "NO",
+     null,
+     "NO"
+    ],
+    [
+     "payload",
+     "jsonb",
+     "NO",
+     null,
+     "NO"
+    ],
+    [
+     "created_at",
+     "timestamp with time zone",
+     "NO",
+     "now()",
+     "NO"
+    ]
+   ],
+   "indexes": [
+    [
+     "conversation_turns_pkey",
+     "CREATE UNIQUE INDEX conversation_turns_pkey ON assistant_config.conversation_turns USING btree (id)"
+    ],
+    [
+     "idx_conversation_turns_conversation_id",
+     "CREATE INDEX idx_conversation_turns_conversation_id ON assistant_config.conversation_turns USING btree (conversation_id, id DESC)"
+    ]
+   ],
+   "constraints": [
+    [
+     "conversation_turns_conversation_id_check",
+     "CHECK ((conversation_id <> ''::text))"
+    ],
+    [
+     "conversation_turns_payload_object_check",
+     "CHECK ((jsonb_typeof(payload) = 'object'::text))"
+    ],
+    [
+     "conversation_turns_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "rows": 0
+  },
+  "segunda_ejecucion": {
+   "status": "verified",
+   "actions": [],
+   "problems": []
+  },
+  "estructura_identica_tras_segunda": true,
+  "servicio": {
+   "turnos_leidos": 4,
+   "preguntas_en_orden": [
+    "pregunta 2",
+    "pregunta 3",
+    "pregunta 4",
+    "pregunta 5"
+   ],
+   "recorded_at_presente": true,
+   "estado": "available"
+  },
+  "restricciones": {
+   "payload_no_objeto": "rechazado: CheckViolation",
+   "conversation_id_vacio": "rechazado: CheckViolation",
+   "id_manual": "rechazado: GeneratedAlways"
+  },
+  "plan_lectura": [
+   "Limit  (cost=12.68..12.69 rows=4 width=48)",
+   "  ->  Sort  (cost=12.68..12.69 rows=4 width=48)",
+   "        Sort Key: id DESC",
+   "        ->  Bitmap Heap Scan on conversation_turns  (cost=4.18..12.64 rows=4 width=48)",
+   "              Recheck Cond: (conversation_id = 'conv-e2'::text)",
+   "              ->  Bitmap Index Scan on idx_conversation_turns_conversation_id  (cost=0.00..4.18 rows=4 width=0)",
+   "                    Index Cond: (conversation_id = 'conv-e2'::text)"
+  ]
+ },
+ "tabla_incompatible": {
+  "resultado": {
+   "status": "incompatible",
+   "actions": [],
+   "problems": [
+    "La columna payload es text; se esperaba jsonb.",
+    "Falta la columna created_at."
+   ]
+  },
+  "estructura_sin_cambios": true,
+  "datos_conservados": true
+ },
+ "tabla_compatible_sin_indice": {
+  "resultado": {
+   "status": "verified",
+   "actions": [
+    "Índice idx_conversation_turns_conversation_id creado sobre la tabla existente."
+   ],
+   "problems": []
+  },
+  "indices_antes": [
+   "conversation_turns_pkey"
+  ],
+  "indices_despues": [
+   "conversation_turns_pkey",
+   "idx_conversation_turns_conversation_id"
+  ],
+  "columnas_sin_cambios": true,
+  "restricciones_sin_cambios": true,
+  "filas": [
+   1,
+   1
+  ]
+ }
+}

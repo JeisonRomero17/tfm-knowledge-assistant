@@ -1,0 +1,1478 @@
+--- a/backend/app/connectors/monday.py
++++ b/backend/app/connectors/monday.py
+@@ -35,6 +35,13 @@
+         self.status_code = status_code
+         self.error_type = error_type
+ 
++
++class MondayConfigurationError(ValueError):
++    """
++    La configuración local de Monday no permite consultar la fuente.
++    No es una caída del servicio: reintentar no la corrige.
++    """
++
+ # ============================================================
+ # Cliente GraphQL
+ # ============================================================
+@@ -49,7 +56,7 @@
+     """
+ 
+     if not MONDAY_API_TOKEN:
+-        raise ValueError(
++        raise MondayConfigurationError(
+             "No se encontró MONDAY_API_TOKEN "
+             "en el archivo .env"
+         )
+--- a/backend/app/connectors/confluence.py
++++ b/backend/app/connectors/confluence.py
+@@ -32,6 +32,14 @@
+         self.retryable = retryable
+         self.status_code = status_code
+ 
++
++class ConfluenceConfigurationError(RuntimeError):
++    """
++    La configuración local de Confluence no permite consultar la fuente.
++    No es una caída del servicio: reintentar no la corrige.
++    """
++
++
+ def validate_config():
+     required = {
+         "CONFLUENCE_BASE_URL": CONFLUENCE_BASE_URL,
+@@ -47,7 +55,7 @@
+     ]
+ 
+     if missing:
+-        raise RuntimeError(
++        raise ConfluenceConfigurationError(
+             "Faltan variables de entorno: "
+             + ", ".join(missing)
+         )
+@@ -175,7 +183,7 @@
+     results = data.get("results", [])
+ 
+     if not results:
+-        raise RuntimeError(
++        raise ConfluenceConfigurationError(
+             f"No se encontró el espacio "
+             f"{CONFLUENCE_SPACE_KEY}"
+         )
+--- a/backend/app/services/project_catalog_service.py
++++ b/backend/app/services/project_catalog_service.py
+@@ -23,6 +23,13 @@
+ from backend.app.connectors.confluence import (
+     get_space,
+     search_project_pages,
++    ConfluenceConfigurationError,
++    ConfluenceExternalError,
++)
++
++from backend.app.connectors.monday import (
++    MondayConfigurationError,
++    MondayExternalError,
+ )
+ 
+ import logging
+@@ -31,6 +38,117 @@
+ from concurrent.futures import ThreadPoolExecutor
+ 
+ logger = logging.getLogger(__name__)
++
++# ============================================================
++# Disponibilidad por fuente
++# ============================================================
++
++SOURCE_LABELS = {
++    "confluence": "Confluence",
++    "monday": "Monday",
++    "postgresql": "PostgreSQL",
++}
++
++
++class CatalogConfigurationError(ValueError):
++    """La configuración de proyectos de una fuente es contradictoria."""
++
++    def __init__(self, service: str, message: str):
++        super().__init__(message)
++        self.service = service
++
++
++def classify_source_error(error: Exception) -> dict | None:
++    """
++    Clasifica solo los fallos esperados de una fuente externa:
++    no disponible (caída, red, límite) o configuración inválida.
++    Cualquier otra excepción devuelve None y debe propagarse.
++    """
++
++    if isinstance(error, MondayExternalError):
++        service, status = "monday", "unavailable"
++    elif isinstance(error, ConfluenceExternalError):
++        service, status = "confluence", "unavailable"
++    elif isinstance(error, MondayConfigurationError):
++        service, status = "monday", "invalid_configuration"
++    elif isinstance(error, ConfluenceConfigurationError):
++        service, status = "confluence", "invalid_configuration"
++    elif isinstance(error, CatalogConfigurationError):
++        service, status = error.service, "invalid_configuration"
++    else:
++        return None
++
++    return {
++        "service": service,
++        "status": status,
++        "message": str(error),
++        "retryable": (
++            bool(getattr(error, "retryable", False))
++            if status == "unavailable"
++            else False
++        ),
++        "status_code": getattr(error, "status_code", None),
++    }
++
++
++def source_failure(source: dict) -> dict:
++    """Error público de un paso que necesita una fuente no consultable."""
++
++    label = SOURCE_LABELS.get(source["service"], source["service"])
++
++    if source["status"] == "unavailable":
++        error_type = "source_unavailable"
++        message = (
++            f"{label} no pudo consultarse en esta solicitud: "
++            f"{source['message']}"
++        )
++    else:
++        error_type = "source_configuration_error"
++        message = (
++            f"La configuración de {label} no es válida: "
++            f"{source['message']}"
++        )
++
++    return {
++        "type": error_type,
++        "message": message,
++        "retryable": source["retryable"],
++        "service": source["service"],
++        "status_code": source.get("status_code"),
++    }
++
++
++class ProjectCatalog(dict):
++    """
++    Catálogo de una sola solicitud: proyectos y estado de cada fuente.
++
++    Se construye en cada get_catalog() y no se guarda en el servicio, para
++    que la disponibilidad de una petición no se mezcle con la de otra.
++    Un catálogo parcial no acredita que un proyecto ausente no exista.
++    """
++
++    def __init__(self, projects=(), sources: dict | None = None):
++        super().__init__(projects)
++        self.sources = dict(sources or {})
++
++    @property
++    def partial(self) -> bool:
++        return any(
++            source["status"] != "available"
++            for source in self.sources.values()
++        )
++
++    def failed_sources(self) -> dict[str, dict]:
++        return {
++            name: source
++            for name, source in self.sources.items()
++            if source["status"] != "available"
++        }
++
++
++def catalog_sources(catalog) -> dict[str, dict]:
++    """Estado por fuente; un dict simple se considera completo."""
++    return getattr(catalog, "sources", None) or {}
+ 
+ # ============================================================
+ # Normalización
+@@ -212,9 +330,10 @@
+                     continue
+ 
+                 if key in projects:
+-                    raise ValueError(
++                    raise CatalogConfigurationError(
++                        "confluence",
+                         "Más de una página de Confluence "
+-                        f"declara el dominio '{key}'."
++                        f"declara el dominio '{key}'.",
+                     )
+ 
+                 projects[key] = {
+@@ -260,9 +379,10 @@
+                 continue
+ 
+             if domain in projects:
+-                raise ValueError(
++                raise CatalogConfigurationError(
++                    "monday",
+                     "Más de un board de Monday declara "
+-                    f"el dominio '{domain}'."
++                    f"el dominio '{domain}'.",
+                 )
+ 
+             projects[domain] = {
+@@ -341,10 +461,27 @@
+         # nuevamente las fuentes externas.
+         # ====================================================
+ 
+-        def discover_with_timing(source_name, discover_fn):
++        def discover_with_timing(source_name, service, discover_fn):
+             start = time.perf_counter()
+ 
+-            projects = discover_fn()
++            # Solo los fallos esperados de la fuente se conservan como
++            # estado; los errores de programación se propagan.
++            try:
++                projects = discover_fn()
++            except Exception as error:
++                failure = classify_source_error(error)
++
++                if failure is None:
++                    raise
++
++                logger.warning(
++                    "[CATALOG] %s no consultable: status=%s retryable=%s",
++                    source_name,
++                    failure["status"],
++                    failure["retryable"],
++                )
++
++                return {}, failure
+ 
+             logger.warning(
+                 "[CATALOG] %s: %.2fs, proyectos=%d",
+@@ -353,7 +490,13 @@
+                 len(projects),
+             )
+ 
+-            return projects
++            return projects, {
++                "service": service,
++                "status": "available",
++                "message": None,
++                "retryable": False,
++                "status_code": None,
++            }
+ 
+ 
+         with ThreadPoolExecutor(max_workers=2) as executor:
+@@ -361,17 +504,27 @@
+             confluence_future = executor.submit(
+                 discover_with_timing,
+                 "Confluence",
++                "confluence",
+                 self._discover_confluence_projects,
+             )
+ 
+             monday_future = executor.submit(
+                 discover_with_timing,
+                 "Monday",
++                "monday",
+                 self._discover_monday_projects,
+             )
+ 
+-            confluence_projects = confluence_future.result()
+-            monday_projects = monday_future.result()
++            confluence_projects, confluence_status = confluence_future.result()
++            monday_projects, monday_status = monday_future.result()
++
++        def presence(found, source_status):
++            # Una fuente fallida no acredita ausencia.
++            if found is not None:
++                return "detected"
++            if source_status["status"] == "available":
++                return "not_detected"
++            return source_status["status"]
+ 
+         start = time.perf_counter()
+         sql_projects = self._discover_sql_projects()
+@@ -436,6 +589,7 @@
+                 ),
+ 
+                 "confluence": {
++                    "status": presence(confluence, confluence_status),
+                     "detected": (
+                         confluence
+                         is not None
+@@ -457,6 +611,7 @@
+                 },
+ 
+                 "monday": {
++                    "status": presence(monday, monday_status),
+                     "detected": (
+                         monday
+                         is not None
+@@ -478,6 +633,7 @@
+                 },
+ 
+                 "sql": {
++                    "status": "configured" if sql else "not_configured",
+                     "configured": (
+                         sql
+                         is not None
+@@ -500,7 +656,20 @@
+             len(catalog),
+         )
+                 
+-        return catalog
++        return ProjectCatalog(
++            catalog,
++            sources={
++                "confluence": confluence_status,
++                "monday": monday_status,
++                "postgresql": {
++                    "service": "postgresql",
++                    "status": "available",
++                    "message": None,
++                    "retryable": False,
++                    "status_code": None,
++                },
++            },
++        )
+ 
+         # --------------------------------------------------------
+     # Consulta de proyectos y capacidades
+--- a/backend/app/services/plan_validator_service.py
++++ b/backend/app/services/plan_validator_service.py
+@@ -4,7 +4,10 @@
+ 
+ from backend.app.services.project_catalog_service import (
+     ProjectCatalogService,
++    SOURCE_LABELS,
++    catalog_sources,
+     normalize_project_key,
++    source_failure,
+ )
+ 
+ 
+@@ -55,6 +58,15 @@
+ 
+         issues = []
+ 
++        # Pasos que necesitan una fuente no consultable en esta solicitud.
++        # No invalidan el plan: se bloquean y el resto puede ejecutarse.
++        blocked = []
++        failed_sources = {
++            name: source
++            for name, source in catalog_sources(catalog).items()
++            if source["status"] != "available"
++        }
++
+         for step in plan.steps:
+ 
+             # Las consultas documentales generales pueden
+@@ -90,6 +102,42 @@
+             # Proyecto desconocido
+             # ------------------------------------------------
+ 
++            if project is None and failed_sources:
++
++                # Un catálogo parcial no acredita que el proyecto no exista.
++                own_source = failed_sources.get(
++                    TOOL_CAPABILITIES.get(step.tool)
++                )
++                names = ", ".join(
++                    SOURCE_LABELS.get(name, name)
++                    for name in sorted(failed_sources)
++                )
++                blocked.append({
++                    "step_id": step.step_id,
++                    "domain": step.domain,
++                    "tool": step.tool,
++                    "type": "project_unverified",
++                    "capability": TOOL_CAPABILITIES.get(step.tool),
++                    "error": {
++                        "type": "project_unverified",
++                        "message": (
++                            f"No se pudo verificar el proyecto "
++                            f"'{step.domain}': {names} no pudieron "
++                            "consultarse en esta solicitud."
++                        ),
++                        "retryable": all(
++                            source["retryable"]
++                            for source in failed_sources.values()
++                        ),
++                        "service": (
++                            own_source["service"] if own_source else None
++                        ),
++                        "status_code": None,
++                    },
++                })
++
++                continue
++
+             if project is None:
+ 
+                 issues.append({
+@@ -133,6 +181,26 @@
+             # ------------------------------------------------
+             # Capacidad no disponible
+             # ------------------------------------------------
++
++            source = failed_sources.get(capability)
++
++            if source is not None and not (
++                capability in ("confluence", "monday")
++                and project[capability]["detected"]
++            ):
++                # La fuente que necesita el paso no pudo consultarse:
++                # no se afirma que el proyecto carezca de ella.
++                failure = source_failure(source)
++                blocked.append({
++                    "step_id": step.step_id,
++                    "domain": step.domain,
++                    "tool": step.tool,
++                    "type": failure["type"],
++                    "capability": capability,
++                    "error": failure,
++                })
++
++                continue
+ 
+             if capability == "confluence":
+                 has_capability = project["confluence"]["detected"]
+@@ -165,4 +233,5 @@
+         return {
+             "valid": len(issues) == 0,
+             "issues": issues,
++            "blocked": blocked,
+         }
+\ No newline at end of file
+--- a/backend/app/services/planner_service.py
++++ b/backend/app/services/planner_service.py
+@@ -32,6 +32,17 @@
+     """Decisión interna, no un estado público ni un plan ejecutable."""
+     decision: Literal["user_clarification", "fetch_monday_metadata"]
+     projects: list[str] = Field(default_factory=list)
++
++
++class MondayMetadataUnavailable(RuntimeError):
++    """La planificación necesita metadata Monday que la fuente no entregó."""
++
++    def __init__(self, failures: dict[str, dict]):
++        super().__init__(
++            "No se pudo consultar la metadata de Monday necesaria para "
++            "planificar: " + ", ".join(sorted(failures))
++        )
++        self.failures = failures
+ 
+ 
+ def deferred_monday_metadata_catalog(client, model, question, context, plan, catalog):
+@@ -693,6 +704,36 @@
+ 
+         return "\n".join(lines)
+ 
++    from backend.app.services.project_catalog_service import (
++        SOURCE_LABELS,
++        catalog_sources,
++    )
++
++    failed = {
++        name: source
++        for name, source in catalog_sources(catalog).items()
++        if source["status"] != "available"
++    }
++
++    if failed:
++        lines.append(
++            "FUENTES NO CONSULTABLES EN ESTA SOLICITUD: "
++            + ", ".join(SOURCE_LABELS.get(name, name) for name in sorted(failed))
++            + ". No se sabe qué proyectos o capacidades tienen. Un proyecto "
++            "que solo exista en ellas puede no figurar abajo: no afirmes que "
++            "no existe. Si la petición las necesita, planifica igualmente el "
++            "paso con su dominio; el backend informará al usuario de la causa. "
++            "No uses missing_capability por esa razón."
++        )
++        lines.append("")
++
++    def presence(source_name, entry, found_label, missing_label):
++        if entry.get("detected"):
++            return found_label
++        if source_name in failed:
++            return "no se pudo consultar en esta solicitud"
++        return missing_label
++
+     for project_id, project in catalog.items():
+ 
+         confluence = project["confluence"]
+@@ -716,20 +757,12 @@
+ 
+         lines.append(
+             "  Confluence: "
+-            + (
+-                "disponible"
+-                if confluence["detected"]
+-                else "no detectado"
+-            )
++            + presence("confluence", confluence, "disponible", "no detectado")
+         )
+ 
+         lines.append(
+             "  Monday: "
+-            + (
+-                "disponible"
+-                if monday["detected"]
+-                else "no detectado"
+-            )
++            + presence("monday", monday, "disponible", "no detectado")
+         )
+ 
+         lines.append(
+@@ -1224,6 +1257,7 @@
+     def get_monday_metadata_context(
+         self,
+         catalog: dict[str, dict],
++        errors: dict[str, dict] | None = None,
+     ) -> dict[str, dict]:
+         """
+         Recupera metadata actual de Monday en paralelo.
+@@ -1258,9 +1292,23 @@
+         def fetch_metadata(project_board):
+             project_id, board_id = project_board
+ 
+-            metadata = self.monday_service.get_board_metadata(
+-                board_id
+-            )
++            try:
++                metadata = self.monday_service.get_board_metadata(
++                    board_id
++                )
++            except Exception as error:
++                from backend.app.services.project_catalog_service import (
++                    classify_source_error,
++                )
++
++                failure = classify_source_error(error)
++
++                # Sin dict de la solicitud se conserva el comportamiento
++                # anterior; un error no esperado nunca se registra.
++                if errors is None or failure is None:
++                    raise
++
++                return project_id, None, failure
+ 
+             if str(metadata.get("board_id")) != board_id:
+                 raise ValueError(
+@@ -1268,7 +1316,7 @@
+                     f"al tablero del proyecto '{project_id}'."
+                 )
+ 
+-            return project_id, metadata
++            return project_id, metadata, None
+ 
+         metadata_by_project = {}
+ 
+@@ -1276,10 +1324,19 @@
+             max_workers=min(3, len(projects_to_fetch))
+         ) as executor:
+ 
+-            for project_id, metadata in executor.map(
++            for project_id, metadata, failure in executor.map(
+                 fetch_metadata,
+                 projects_to_fetch,
+             ):
++                if failure is not None:
++                    errors[project_id] = failure
++                    print(
++                        "[PLANNER] Metadata Monday no disponible:",
++                        project_id,
++                        failure["status"],
++                    )
++                    continue
++
+                 metadata_by_project[project_id] = metadata
+ 
+         return metadata_by_project
+@@ -1290,7 +1347,16 @@
+       question: str,
+       catalog: dict[str, dict] | None = None,
+       conversation_context: dict | None = None,
++      metadata_errors: dict[str, dict] | None = None,
+     ) -> tuple[QueryPlan, dict[str, dict]]:
++      """
++      metadata_errors: dict propio de la solicitud donde se registran los
++      proyectos cuya metadata Monday no pudo consultarse (fuente no
++      disponible o configuración inválida). Sus pasos se planifican igual y
++      el orquestador los bloquea de forma controlada. Sin ese dict, un
++      fallo se propaga como antes.
++      """
++      unavailable = metadata_errors if metadata_errors is not None else {}
+ 
+       # Compatibilidad con scripts existentes:
+       # si no se proporciona catálogo, se descubre normalmente.
+@@ -1399,7 +1465,7 @@
+           print("[PLANNER] Metadata Monday diferida.")
+       else:
+           monday_metadata = self.get_monday_metadata_context(
+-              catalog
++              catalog, errors=metadata_errors
+           )
+ 
+       print(
+@@ -1526,6 +1592,7 @@
+                   if (
+                       project.get("monday", {}).get("detected")
+                       and project_id not in monday_metadata
++                      and project_id not in unavailable
+                   )
+               }
+ 
+@@ -1538,9 +1605,17 @@
+ 
+               additional_metadata = (
+                   self.get_monday_metadata_context(
+-                      remaining_catalog
++                      remaining_catalog, errors=metadata_errors
+                   )
+               )
++              if metadata_recovery_catalog and set(remaining_catalog) & set(unavailable):
++                  # La aclaración técnica necesita metadata que la fuente no
++                  # pudo entregar: no se planifica sin ella.
++                  raise MondayMetadataUnavailable({
++                      project_id: unavailable[project_id]
++                      for project_id in remaining_catalog
++                      if project_id in unavailable
++                  })
+               if metadata_recovery_catalog and (
+                   not additional_metadata
+                   or set(additional_metadata) != set(remaining_catalog)
+@@ -1596,6 +1671,7 @@
+                   get_missing_monday_metadata_projects(
+                       plan, monday_metadata
+                   )
++                  - set(unavailable)
+                   if plan is not None
+                   else set()
+               )
+@@ -1618,6 +1694,7 @@
+               if not any(
+                   project.get("monday", {}).get("detected")
+                   and project_id not in monday_metadata
++                  and project_id not in unavailable
+                   for project_id, project in catalog.items()
+               ):
+                   break
+@@ -1635,7 +1712,7 @@
+ 
+       missing_projects = get_missing_monday_metadata_projects(
+           plan, monday_metadata
+-      )
++      ) - set(unavailable)
+ 
+       if missing_projects:
+           raise ValueError(
+--- a/backend/app/services/orchestrator_service.py
++++ b/backend/app/services/orchestrator_service.py
+@@ -201,11 +201,40 @@
+             self._remember_turn(conversation_id, immediate_result)
+             return immediate_result
+ 
+-        plan, monday_metadata = self.planner.plan_with_metadata(
+-            question,
+-            catalog=catalog,
+-            conversation_context=conversation_context,
+-        )
++        # Estado de disponibilidad propio de esta solicitud: nunca se guarda
++        # en atributos compartidos del servicio.
++        metadata_errors = {}
++
++        from backend.app.services.planner_service import MondayMetadataUnavailable
++        try:
++            plan, monday_metadata = self.planner.plan_with_metadata(
++                question,
++                catalog=catalog,
++                conversation_context=conversation_context,
++                metadata_errors=metadata_errors,
++            )
++        except MondayMetadataUnavailable as exc:
++            from backend.app.services.project_catalog_service import source_failure
++            failures = [source_failure(item) for item in exc.failures.values()]
++            result = {
++                "question": original_user_question,
++                "status": "failed", "answer": None,
++                "sources": [], "evidence_sufficient": None,
++                "plan": None, "steps": {},
++                "error": {
++                    "type": failures[0]["type"],
++                    "message": (
++                        "No se pudo planificar la consulta porque falta "
++                        "información de una fuente no disponible."
++                    ),
++                    "retryable": all(item["retryable"] for item in failures),
++                    "details": failures,
++                },
++                "analysis_state": last_analysis(conversation_context),
++                "pending_clarification": None,
++            }
++            self._remember_turn(conversation_id, result)
++            return result
+ 
+         logger.warning(
+             "[ORCH] Planner terminó en %.2fs. Status=%s",
+@@ -367,6 +396,8 @@
+             self._remember_turn(conversation_id, result)
+             return result
+ 
++        blocked_steps = self._blocked_steps(plan, validation, metadata_errors)
++
+         # ====================================================
+         # Detectar filtros Monday que requieren confirmación.
+         # Esta revisión ocurre ANTES de ejecutar herramientas.
+@@ -380,6 +411,10 @@
+             if step.tool != "monday_search" or not step.filters:
+                 continue
+ 
++            # Un paso que necesita una fuente no consultable no se prepara.
++            if step.step_id in blocked_steps:
++                continue
++
+             project = catalog.get(step.domain)
+ 
+             if project is None:
+@@ -403,13 +438,28 @@
+                     "al tablero del catálogo."
+                 )
+ 
+-            context = (
+-                MondaySemanticContextService()
+-                .get_project_context(
+-                    project=step.domain,
+-                    technical_metadata=technical_metadata,
+-                )
+-            )
++            try:
++                context = (
++                    MondaySemanticContextService()
++                    .get_project_context(
++                        project=step.domain,
++                        technical_metadata=technical_metadata,
++                    )
++                )
++            except Exception as exc:
++                from backend.app.services.project_catalog_service import (
++                    classify_source_error, source_failure,
++                )
++                failure = classify_source_error(exc)
++                # Solo un fallo esperado de la fuente bloquea el paso.
++                if failure is None:
++                    raise
++                blocked_steps[step.step_id] = source_failure(failure)
++                logger.warning(
++                    "[ORCH] Step=%s bloqueado al preparar Monday: %s",
++                    step.step_id, failure["status"],
++                )
++                continue
+             monday_contexts[(step.domain, str(board_id))] = context
+             # Verificar que el tablero coincida con el catálogo.
+             if str(context["board_id"]) != str(board_id):
+@@ -518,6 +568,7 @@
+             validation=validation,
+             monday_contexts=monday_contexts,
+             start_time=start_time,
++            blocked_steps=blocked_steps,
+         )
+ 
+         result["analysis_state"] = analysis_state
+@@ -531,6 +582,37 @@
+         )
+ 
+         return result
++
++    @staticmethod
++    def _blocked_steps(plan, validation, metadata_errors=None):
++        """
++        Pasos que necesitan una fuente no consultable en esta solicitud,
++        con su error público. Combina el veredicto del validador y la
++        metadata Monday que no pudo recuperarse.
++        """
++        from backend.app.services.project_catalog_service import source_failure
++
++        blocked = {
++            issue["step_id"]: issue["error"]
++            for issue in validation.get("blocked") or []
++        }
++
++        for step in plan.steps:
++            failure = (metadata_errors or {}).get(step.domain)
++            if (
++                step.tool == "monday_search"
++                and failure is not None
++                and step.step_id not in blocked
++            ):
++                blocked[step.step_id] = source_failure(failure)
++
++        for step_id, error in blocked.items():
++            logger.warning(
++                "[ORCH] Step=%s bloqueado: type=%s service=%s",
++                step_id, error["type"], error.get("service"),
++            )
++
++        return blocked
+ 
+     @staticmethod
+     def _normalize_plan_identity(plan):
+@@ -825,6 +907,7 @@
+         start_time: float,
+         confirmed_query: dict | None = None,
+         confirmed_steps: dict | None = None,
++        blocked_steps: dict | None = None,
+     ) -> dict:
+ 
+         # 3. Aquí almacenaremos los resultados
+@@ -868,6 +951,19 @@
+                     blocked_dependencies,
+                 )
+                 continue
++
++            if step.step_id in (blocked_steps or {}):
++                step_results[step.step_id] = {
++                    "step_id": step.step_id,
++                    "tool": step.tool,
++                    "domain": step.domain,
++                    "query": step.query,
++                    "depends_on": step.depends_on,
++                    "status": "failed",
++                    "result": None,
++                    "error": blocked_steps[step.step_id],
++                }
++                continue
+         
+             dependency_context = (
+                 self._build_dependency_context(
+@@ -972,6 +1068,12 @@
+ 
+             elif "external_service_error" in error_types:
+                 overall_error_type = "external_service_error"
++
++            elif error_types & {"source_unavailable", "project_unverified"}:
++                overall_error_type = "source_unavailable"
++
++            elif "source_configuration_error" in error_types:
++                overall_error_type = "source_configuration_error"
+ 
+             else:
+                 overall_error_type = "tool_execution_error"
+@@ -1112,6 +1214,12 @@
+                 if failure.get("type") in NON_EXECUTABLE_STATUSES and failure.get("service") == "monday":
+                     reason_labels[failure["type"]] = failure.get("message") or reason_labels["tool_execution_error"]
+ 
++                # Fuente no consultable: el mensaje nombra la fuente y la causa.
++                if failure.get("type") in (
++                    "source_unavailable", "source_configuration_error", "project_unverified",
++                ):
++                    reason_labels[failure["type"]] = failure.get("message") or reason_labels["tool_execution_error"]
++
+                 partial_errors.append({
+                     "step_id": step_result["step_id"],
+                     "tool": tool,
+@@ -1127,6 +1235,8 @@
+                         reason_labels["tool_execution_error"],
+                     ),
+                     "retryable": failure.get("retryable", False),
++                    # Fuente afectada, cuando la causa la identifica.
++                    "service": failure.get("service"),
+                 })
+ 
+         try:
+@@ -1364,7 +1474,14 @@
+                 )
+             )
+ 
+-        for selected in confirmed_steps.values():
++        blocked_steps = self._blocked_steps(plan, validation)
++
++        for step_id, selected in confirmed_steps.items():
++            # Sin la fuente no se puede revalidar el tablero: el paso se
++            # bloquea y los demás pueden ejecutarse.
++            if step_id in blocked_steps:
++                continue
++
+             board_id = catalog[
+                 selected["project"]
+             ]["monday"]["board_id"]
+@@ -1388,7 +1505,12 @@
+             monday_contexts={},
+             start_time=start_time,
+             confirmed_query=confirmation,
+-            confirmed_steps=confirmed_steps,
++            confirmed_steps={
++                step_id: selected
++                for step_id, selected in confirmed_steps.items()
++                if step_id not in blocked_steps
++            },
++            blocked_steps=blocked_steps,
+         )
+ 
+         result["analysis_state"] = query_plan.get(
+@@ -1414,12 +1536,15 @@
+             execution = steps.get(step.step_id, {})
+             data = execution.get("result") or {}
+ 
++            board_id = (
++                (catalog.get(step.domain) or {}).get("monday", {}).get("board_id")
++                or (confirmed_steps.get(step.step_id) or {}).get("board_id")
++            )
++
+             monday_results.append({
+                 "step_id": step.step_id,
+                 "project": step.domain,
+-                "board_id": str(
+-                    catalog[step.domain]["monday"]["board_id"]
+-                ),
++                "board_id": str(board_id) if board_id is not None else None,
+                 "status": execution.get("status"),
+                 "count": data.get("count"),
+                 "items": data.get("items", []),
+--- a/backend/app/api/monday_pending_confirmation.py
++++ b/backend/app/api/monday_pending_confirmation.py
+@@ -26,6 +26,28 @@
+     prefix="/api/monday",
+     tags=["Monday Confirmations"],
+ )
++
++
++def source_error_http(error: Exception) -> HTTPException | None:
++    """
++    503 tipado para un fallo esperado de una fuente externa (no disponible
++    o configuración inválida). Devuelve None para cualquier otro error,
++    que debe propagarse. La solicitud pendiente no se modifica.
++    """
++    from backend.app.services.project_catalog_service import (
++        classify_source_error,
++        source_failure,
++    )
++
++    failure = classify_source_error(error)
++
++    if failure is None:
++        return None
++
++    return HTTPException(
++        status_code=503,
++        detail=source_failure(failure),
++    )
+ 
+ class ColumnSelection(BaseModel):
+     step_id: str | None = Field(default=None, min_length=1)
+@@ -53,14 +75,20 @@
+     No ejecuta todavía la consulta original.
+     """
+ 
+-    result = confirm_pending_monday_query(
+-        request_id=request_id,
+-        conversation_id=body.conversation_id,
+-        selections=[
+-            item.model_dump()
+-            for item in body.selections
+-        ],
+-    )
++    try:
++        result = confirm_pending_monday_query(
++            request_id=request_id,
++            conversation_id=body.conversation_id,
++            selections=[
++                item.model_dump()
++                for item in body.selections
++            ],
++        )
++    except Exception as error:
++        http_error = source_error_http(error)
++        if http_error is None:
++            raise
++        raise http_error from error
+ 
+     if result["status"] == "not_found_or_unavailable":
+         raise HTTPException(
+@@ -119,10 +147,16 @@
+         project = scope["project"]
+ 
+         if project not in contexts:
+-            contexts[project] = (
+-                MondaySemanticContextService()
+-                .get_project_context(project)
+-            )
++            try:
++                contexts[project] = (
++                    MondaySemanticContextService()
++                    .get_project_context(project)
++                )
++            except Exception as error:
++                http_error = source_error_http(error)
++                if http_error is None:
++                    raise
++                raise http_error from error
+ 
+         context = contexts[project]
+ 
+@@ -237,7 +271,14 @@
+             conversation_id=body.conversation_id,
+         )
+ 
+-    except ValueError as error:
++    except Exception as error:
++        # Los errores de configuración de una fuente son ValueError: se
++        # clasifican antes que los conflictos del plan guardado.
++        http_error = source_error_http(error)
++        if http_error is not None:
++            raise http_error from error
++        if not isinstance(error, ValueError):
++            raise
+         raise HTTPException(
+             status_code=409,
+             detail=str(error),
+--- a/backend/app/api/query.py
++++ b/backend/app/api/query.py
+@@ -70,6 +70,22 @@
+     except InvalidClarificationReply as exc:
+         raise HTTPException(status_code=409, detail=str(exc))
+     except Exception as exc:
++        # Fallo esperado de una fuente externa que no quedó acotado a un
++        # paso: respuesta controlada con su causa, no un 500 genérico.
++        from backend.app.services.project_catalog_service import (
++            classify_source_error, source_failure,
++        )
++        source_error = classify_source_error(exc)
++        if source_error is not None:
++            failure = source_failure(source_error)
++            logger.warning("[API] Fuente no consultable: type=%s service=%s",
++                           failure["type"], failure["service"])
++            return QueryResponse.model_validate({
++                "question": payload.question.strip(), "status": "failed",
++                "answer": None, "sources": [], "evidence_sufficient": None,
++                "error": {**failure, "details": [failure]},
++                "conversation_id": conversation_id,
++            })
+         from backend.app.services.openai_error_service import classify_openai_error
+         provider_error = classify_openai_error(exc)
+         if provider_error is not None:
+--- a/verificar_filtros_monday.py
++++ b/verificar_filtros_monday.py
+@@ -259,10 +259,17 @@
+         detail = response.json()['error']['details'][0]
+         self.assertEqual((detail['type'], detail['service'], detail['retryable']),
+                          ('external_service_error', 'monday', True))
+-        # Un fallo externo al preparar el contexto sigue siendo un fallo externo
+-        # (hallazgo E1, fuera de este alcance): no se convierte en error de filtro.
+-        response, _, _ = api(plan_with(monday_step('step_1', flt('Estado', 'Hecho'))), context(), context_error=external)
+-        self.assertEqual(response.status_code, 500)
++        # Un fallo externo al preparar el contexto sigue siendo un fallo externo:
++        # no se convierte en error de filtro. Desde E1 (verificar_disponibilidad_
++        # fuentes.py) bloquea el paso con su causa en lugar de un HTTP 500.
++        response, pending, obj = api(plan_with(monday_step('step_1', flt('Estado', 'Hecho'))), context(),
++                                     context_error=external)
++        self.assertEqual(response.status_code, 200, response.text)
++        detail = response.json()['error']['details'][0]
++        self.assertEqual((detail['type'], detail['service'], detail['retryable']),
++                         ('source_unavailable', 'monday', True))
++        pending.assert_not_called()
++        obj.monday_service.search_by_column_filters.assert_not_called()
+ 
+ 
+ if __name__ == '__main__':
+--- /dev/null
++++ b/verificar_disponibilidad_fuentes.py
+@@ -0,0 +1,397 @@
++"""Regresión acumulada: disponibilidad por fuente del catálogo y de Monday (E1).
++
++Un fallo de Monday o Confluence no debe bloquear consultas que no los
++necesitan. Se distingue fuente no disponible, configuración inválida y
++proyecto inexistente; un catálogo parcial no acredita que un proyecto no
++exista. Las consultas que necesitan la fuente fallida se bloquean de forma
++controlada y sus dependientes no se ejecutan. Los errores de programación no
++se ocultan.
++
++Simulado: conectores de Monday y Confluence (descubrimiento y metadata),
++LLM del planner y de la síntesis, PostgreSQL (SQLService), RAG, historial y
++repositorio de confirmaciones. Real: ProjectCatalogService, PlanValidatorService,
++PlannerService.plan_with_metadata (con cliente simulado), orquestador,
++/api/query, /api/monday/pending y /execute.
++"""
++from verificar_listado_monday import *
++import threading
++from backend.app.api import monday_pending_confirmation as pending_api
++from backend.app.connectors.confluence import ConfluenceExternalError
++from backend.app.services import project_catalog_service as catalog_module
++from backend.app.services.plan_validator_service import PlanValidatorService
++from backend.app.services.planner_service import PlannerService
++from backend.app.services.project_catalog_service import ProjectCatalogService
++
++QUESTION_SQL = '¿Cuántas facturas hay en atlas?'
++SPACE = {'id': 's1', 'key': 'DOC'}
++PAGES = [{'id': '1', 'title': 'Proyecto Atlas', 'labels': ['project-atlas']}]
++BOARDS = [{'id': '10', 'name': 'Tablero Atlas', 'description': 'project-domain: atlas', 'state': 'active'},
++          {'id': '20', 'name': 'Tablero Zeta', 'description': 'project-domain: zeta', 'state': 'active'}]
++MONDAY_DOWN = MondayExternalError('Monday no responde', retryable=True, status_code=503)
++CONFLUENCE_DOWN = ConfluenceExternalError('Confluence no responde', retryable=True, status_code=503)
++SQL_RESULT = {'generated_sql': 'SELECT COUNT(*) AS total FROM public.invoices', 'columns': ['total'],
++              'rows': [{'total': 7}], 'row_count': 1, 'returned_row_count': 1, 'total_row_count': 1,
++              'truncated': False}
++
++
++def sources(boards=BOARDS, pages=PAGES):
++    """Conectores del catálogo: lista o excepción por fuente."""
++    def stub(value):
++        return Mock(side_effect=value) if isinstance(value, BaseException) or callable(value) else Mock(return_value=value)
++    return contextlib.ExitStack(), [
++        patch.object(catalog_module, 'get_boards', stub(boards)),
++        patch.object(catalog_module, 'search_project_pages', stub(pages)),
++        patch.object(catalog_module, 'get_space', Mock(return_value=SPACE)),
++    ]
++
++
++def sql_step(step_id='step_1', depends=()):
++    return PlanStep(step_id=step_id, tool='sql_query', domain='atlas', query='Cuántas facturas hay',
++                    user_fragment='Cuántas facturas hay', depends_on=list(depends))
++
++
++def rag_step(step_id='step_1', domain='atlas'):
++    return PlanStep(step_id=step_id, tool='rag_search', domain=domain, query='regla de facturación')
++
++
++def board_step(step_id='step_2', domain='atlas', filters=(), query='tareas'):
++    return PlanStep(step_id=step_id, tool='monday_search', domain=domain, query=query, filters=list(filters))
++
++
++def sql_generation(quote='Cuántas facturas hay', evidence_id='step_1_sql'):
++    return gen('Hay 7 facturas.', [evidence_id], [op(quote, [evidence_id], False)],
++               claims=[ev('7', evidence_id, 'total')])
++
++
++def build(plan=None, generations=(), planner=None, monday_service=None):
++    obj = OrchestratorService.__new__(OrchestratorService)
++    obj.project_catalog_service = ProjectCatalogService()
++    obj.planner = planner or SimpleNamespace(plan_with_metadata=lambda *a, **k: (copy.deepcopy(plan), {}))
++    obj.plan_validator = PlanValidatorService.__new__(PlanValidatorService)
++    obj._prepare_sql_steps = Mock(return_value={})  # estado de análisis SQL: fuera de E1
++    obj.sql_service = Mock(ask=Mock(return_value=copy.deepcopy(SQL_RESULT)))
++    obj.rag_service = Mock(search=Mock(return_value={'items': [{'chunk_id': 'c1', 'text': 'Regla.'}]}))
++    obj.monday_service = monday_service or Mock(search=Mock(return_value={
++        'board_id': '10', 'project': 'atlas', 'count': 0, 'returned_count': 0, 'truncated': False, 'items': []}))
++    obj.synthesis_service = synth(*generations)
++    obj._remember_turn = Mock()
++    return obj
++
++
++def post(obj, question=QUESTION_SQL, boards=BOARDS, pages=PAGES, conversation_id='conv-1'):
++    app = FastAPI()
++    app.include_router(router)
++    app.state.orchestrator = obj
++    stack, patches = sources(boards, pages)
++    with stack:
++        for item in patches:
++            stack.enter_context(item)
++        stack.enter_context(patch.object(orch_module, 'load_conversation_context',
++                                         return_value={'status': 'available', 'turns': []}))
++        stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
++        client = stack.enter_context(TestClient(app, raise_server_exceptions=False))
++        return client.post('/api/query', json={'question': question, 'conversation_id': conversation_id})
++
++
++def details(body):
++    return {d.get('type'): d for d in (body.get('error') or {}).get('details') or []}
++
++
++class CatalogAvailabilityTests(unittest.TestCase):
++    """El catálogo conserva las fuentes disponibles y tipa las fallidas."""
++
++    def catalog(self, boards=BOARDS, pages=PAGES):
++        stack, patches = sources(boards, pages)
++        with stack:
++            for item in patches:
++                stack.enter_context(item)
++            stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
++            return ProjectCatalogService().get_catalog()
++
++    def test_monday_outage_keeps_confluence_and_sql(self):
++        catalog = self.catalog(boards=MONDAY_DOWN)
++        self.assertEqual(catalog.sources['monday']['status'], 'unavailable')
++        self.assertTrue(catalog.sources['monday']['retryable'])
++        self.assertEqual(catalog.sources['confluence']['status'], 'available')
++        self.assertTrue(catalog['atlas']['confluence']['detected'])
++        self.assertTrue(catalog['atlas']['sql']['configured'])
++        self.assertEqual(catalog['atlas']['monday']['status'], 'unavailable')
++        self.assertFalse(catalog['atlas']['monday']['detected'])
++        self.assertTrue(catalog.partial)
++
++    def test_confluence_outage_keeps_monday(self):
++        catalog = self.catalog(pages=CONFLUENCE_DOWN)
++        self.assertEqual(catalog.sources['confluence']['status'], 'unavailable')
++        self.assertEqual(catalog['atlas']['monday']['board_id'], '10')
++        self.assertEqual(catalog['atlas']['confluence']['status'], 'unavailable')
++
++    def test_invalid_configuration_is_not_an_outage(self):
++        from backend.app.connectors.monday import MondayConfigurationError
++        catalog = self.catalog(boards=MondayConfigurationError('Falta la credencial de Monday.'))
++        self.assertEqual(catalog.sources['monday']['status'], 'invalid_configuration')
++        self.assertFalse(catalog.sources['monday']['retryable'])
++        duplicated = BOARDS + [{'id': '30', 'name': 'Otro', 'description': 'project-domain: atlas'}]
++        catalog = self.catalog(boards=duplicated)
++        self.assertEqual(catalog.sources['monday']['status'], 'invalid_configuration')
++
++    def test_empty_source_is_available_not_failed(self):
++        catalog = self.catalog(boards=[], pages=[])
++        self.assertEqual({s['status'] for s in catalog.sources.values()}, {'available'})
++        self.assertFalse(catalog.partial)
++        self.assertEqual(catalog['atlas']['monday']['status'], 'not_detected')
++
++    def test_programming_errors_are_not_hidden(self):
++        with self.assertRaises(KeyError):
++            self.catalog(boards=[{'name': 'sin id', 'description': 'project-domain: atlas'}])
++        with self.assertRaises(TypeError):
++            self.catalog(pages=TypeError('fallo de programación'))
++
++    def test_planner_prompt_does_not_claim_absence_for_a_failed_source(self):
++        from backend.app.services.planner_service import build_project_catalog_prompt
++        prompt = build_project_catalog_prompt(self.catalog(boards=MONDAY_DOWN))
++        self.assertIn('no se pudo consultar', prompt)
++        self.assertNotIn('Monday: no detectado', prompt)
++
++
++class IndependentQueryTests(unittest.TestCase):
++    """SQL responde aunque falle el descubrimiento de otra fuente."""
++
++    def test_sql_answers_when_monday_discovery_fails(self):
++        obj = build(plan_with(sql_step()), [sql_generation()])
++        response = post(obj, boards=MONDAY_DOWN)
++        self.assertEqual((response.status_code, response.json()['status']), (200, 'success'), response.text)
++        obj.sql_service.ask.assert_called_once()
++
++    def test_sql_answers_when_confluence_discovery_fails(self):
++        obj = build(plan_with(sql_step()), [sql_generation()])
++        response = post(obj, pages=CONFLUENCE_DOWN)
++        self.assertEqual((response.status_code, response.json()['status']), (200, 'success'), response.text)
++
++
++class BlockedSourceTests(unittest.TestCase):
++    """Una consulta que necesita la fuente fallida informa la causa."""
++
++    def test_documentary_rule_dependency_is_not_invented(self):
++        plan = plan_with(rag_step('step_1'), sql_step('step_2', depends=['step_1']))
++        obj = build(plan)
++        response = post(obj, pages=CONFLUENCE_DOWN)
++        body = response.json()
++        self.assertEqual((response.status_code, body['status']), (200, 'failed'), response.text)
++        found = details(body)
++        self.assertEqual((found['source_unavailable']['service'], found['source_unavailable']['retryable']),
++                         ('confluence', True))
++        self.assertIn('dependency_failed', found)
++        obj.rag_service.search.assert_not_called()
++        obj.sql_service.ask.assert_not_called()
++
++    def test_project_only_in_failed_source_is_unverified_not_missing(self):
++        obj = build(plan_with(board_step('step_1', domain='zeta')))
++        response = post(obj, question='Tareas de zeta', boards=MONDAY_DOWN)
++        body = response.json()
++        self.assertEqual((response.status_code, body['status']), (200, 'failed'), response.text)
++        detail = details(body)['project_unverified']
++        self.assertEqual(detail['service'], 'monday')
++        self.assertNotIn('No se encontró el proyecto', response.text)
++
++    def test_unknown_project_with_complete_catalog_is_still_missing(self):
++        obj = build(plan_with(board_step('step_1', domain='omega')))
++        response = post(obj, question='Tareas de omega')
++        self.assertEqual(response.json()['status'], 'missing_capability')
++        self.assertIn("No se encontró el proyecto 'omega'", response.json()['answer'])
++
++    def test_invalid_monday_configuration_is_reported_as_such(self):
++        from backend.app.connectors.monday import MondayConfigurationError
++        obj = build(plan_with(board_step('step_1')))
++        response = post(obj, question='Tareas de atlas', boards=MondayConfigurationError('Falta la credencial.'))
++        detail = details(response.json())['source_configuration_error']
++        self.assertEqual((detail['service'], detail['retryable']), ('monday', False))
++
++
++class MixedRequestTests(unittest.TestCase):
++
++    def test_valid_parts_are_kept_and_pending_parts_reported(self):
++        plan = plan_with(sql_step('step_1'), board_step('step_2'))
++        obj = build(plan, [sql_generation()])
++        response = post(obj, question=QUESTION_SQL + ' ¿Y qué tareas tiene?', boards=MONDAY_DOWN)
++        body = response.json()
++        self.assertEqual((response.status_code, body['status']), (200, 'success'), response.text)
++        self.assertEqual(body['error']['type'], 'partial_tool_failure')
++        self.assertIn('source_unavailable', details(body))
++        self.assertIn('Hay 7 facturas.', body['answer'])
++        self.assertIn('Información pendiente', body['answer'])
++        self.assertIn('Monday no pudo consultarse', body['answer'])
++        self.assertFalse(body['evidence_sufficient'])
++        obj.monday_service.search.assert_not_called()
++
++
++class MondayMetadataTests(unittest.TestCase):
++    """Fallo de la metadata Monday en el planner y en la confirmación."""
++
++    def planner(self, plan, metadata_error):
++        service = PlannerService.__new__(PlannerService)
++        service.model = 'simulado'
++        service.client = Mock(responses=Mock(parse=Mock(
++            side_effect=lambda **k: SimpleNamespace(output_parsed=copy.deepcopy(plan)))))
++        service.monday_service = Mock(get_board_metadata=Mock(side_effect=metadata_error))
++        return service
++
++    def test_metadata_outage_blocks_only_the_monday_step(self):
++        plan = plan_with(sql_step('step_1'), board_step('step_2', filters=[flt('Estado', 'Hecho')], query=None))
++        obj = build(generations=[sql_generation()], planner=self.planner(plan, MONDAY_DOWN))
++        response = post(obj, question=QUESTION_SQL + ' ¿Y sus tareas hechas?')
++        body = response.json()
++        self.assertEqual((response.status_code, body['status']), (200, 'success'), response.text)
++        detail = details(body)['source_unavailable']
++        self.assertEqual(detail['service'], 'monday')
++        obj.sql_service.ask.assert_called_once()
++
++    def test_metadata_programming_error_is_not_hidden(self):
++        plan = plan_with(board_step('step_1', filters=[flt('Estado', 'Hecho')], query=None))
++        obj = build(planner=self.planner(plan, KeyError('board_id')))
++        response = post(obj, question='Tareas hechas de atlas')
++        self.assertEqual(response.status_code, 500)
++
++    def confirmation(self):
++        plan = plan_with(sql_step('step_1'), board_step('step_2', filters=[flt('Estado', 'no terminadas')], query=None))
++        scope = {'step_id': 'step_2', 'project': 'atlas', 'board_id': '10', 'resolved_filters': [],
++                 'unresolved_filters': [{'column_id': 'estado', 'column_name': 'Estado', 'term': 'no terminadas'}]}
++        selection = {'step_id': 'step_2', 'project': 'atlas', 'board_id': '10', 'column_id': 'estado',
++                     'column_name': 'Estado', 'label_ids': ['2'], 'label_names': ['En curso'],
++                     'requested_term': 'no terminadas'}
++        return {'status': 'confirmed', 'request_id': 'r1', 'project_domain': 'atlas', 'board_id': '10',
++                'original_question': QUESTION_SQL, 'expires_at': None,
++                'proposed_selection': {
++                    'query_plan': {'original_plan': plan.model_dump(), 'analysis_state': {},
++                                   'user_question': QUESTION_SQL, 'confirmation_steps': [scope]},
++                    'confirmed_selection': {'status': 'confirmed', 'selections': [selection]}}}
++
++    def pending_client(self, obj, stack):
++        app = FastAPI()
++        app.include_router(pending_api.router)
++        app.state.orchestrator = obj
++        stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
++        return stack.enter_context(TestClient(app, raise_server_exceptions=False))
++
++    def test_execute_with_monday_outage_keeps_other_steps(self):
++        obj = build(generations=[sql_generation()])
++        stack, patches = sources(boards=MONDAY_DOWN)
++        with stack:
++            for item in patches:
++                stack.enter_context(item)
++            stack.enter_context(patch.object(pending_api, 'get_confirmed_query', Mock(return_value=self.confirmation())))
++            executed = stack.enter_context(patch.object(orch_module, 'execute_confirmed_monday_query', Mock()))
++            client = self.pending_client(obj, stack)
++            response = client.post('/api/monday/pending/r1/execute', json={'conversation_id': 'conv-1'})
++        body = response.json()
++        self.assertEqual((response.status_code, body['status']), (200, 'success'), response.text)
++        self.assertEqual(details(body)['source_unavailable']['service'], 'monday')
++        executed.assert_not_called()
++        obj.sql_service.ask.assert_called_once()
++
++    def test_execute_board_change_is_still_a_conflict(self):
++        obj = build(generations=[sql_generation()])
++        moved = [dict(BOARDS[0], id='99')] + BOARDS[1:]
++        stack, patches = sources(boards=moved)
++        with stack:
++            for item in patches:
++                stack.enter_context(item)
++            stack.enter_context(patch.object(pending_api, 'get_confirmed_query', Mock(return_value=self.confirmation())))
++            client = self.pending_client(obj, stack)
++            response = client.post('/api/monday/pending/r1/execute', json={'conversation_id': 'conv-1'})
++        self.assertEqual(response.status_code, 409)
++
++    def test_pending_metadata_outage_is_a_controlled_503(self):
++        stored = self.confirmation()
++        pending = dict(stored, status='pending')
++        semantic = Mock()
++        semantic.return_value.get_project_context = Mock(side_effect=MONDAY_DOWN)
++        with contextlib.ExitStack() as stack:
++            stack.enter_context(patch.object(pending_api, 'get_pending_query', Mock(return_value=pending)))
++            stack.enter_context(patch.object(pending_api, 'MondaySemanticContextService', semantic))
++            client = self.pending_client(build(), stack)
++            response = client.get('/api/monday/pending/r1', params={'conversation_id': 'conv-1'})
++        self.assertEqual(response.status_code, 503, response.text)
++        detail = response.json()['detail']
++        self.assertEqual((detail['type'], detail['service'], detail['retryable']),
++                         ('source_unavailable', 'monday', True))
++
++
++class EmptyVersusFailedTests(unittest.TestCase):
++
++    def test_board_without_matches_is_success_not_failure(self):
++        obj = build(plan_with(board_step('step_1')),
++                    [gen('No hay tareas.', ['step_1_monday_empty'], [op('Tareas', ['step_1_monday_empty'], False)])])
++        response = post(obj, question='Tareas de atlas')
++        body = response.json()
++        self.assertEqual(body['status'], 'success', response.text)
++        self.assertIsNone(body['error'])
++
++    def test_source_without_projects_is_missing_capability_not_outage(self):
++        obj = build(plan_with(board_step('step_1')))
++        response = post(obj, question='Tareas de atlas', boards=[])
++        body = response.json()
++        self.assertEqual(body['status'], 'missing_capability', response.text)
++        self.assertNotIn('source_unavailable', response.text)
++
++
++class ConcurrencyTests(unittest.TestCase):
++    """Dos peticiones simultáneas no comparten disponibilidad ni errores."""
++
++    def test_concurrent_requests_keep_their_own_availability(self):
++        barrier = threading.Barrier(2, timeout=10)
++        calls, lock = [], threading.Lock()
++
++        def boards():
++            with lock:
++                index = len(calls)
++                calls.append(index)
++            barrier.wait()  # ambas peticiones descubren el catálogo a la vez
++            if index == 0:
++                raise MONDAY_DOWN
++            return BOARDS
++
++        seen = {}
++
++        def plan_with_metadata(question, catalog=None, **kwargs):
++            seen[question] = catalog.sources['monday']['status']
++            return plan_with(board_step('step_1')), {}
++
++        obj = build(planner=SimpleNamespace(plan_with_metadata=plan_with_metadata),
++                    generations=[gen('No hay tareas.', ['step_1_monday_empty'],
++                                     [op('Tareas', ['step_1_monday_empty'], False)])])
++        app = FastAPI()
++        app.include_router(router)
++        app.state.orchestrator = obj
++        results = {}
++        stack, patches = sources(boards=boards)
++        with stack:
++            for item in patches:
++                stack.enter_context(item)
++            stack.enter_context(patch.object(orch_module, 'load_conversation_context',
++                                             return_value={'status': 'available', 'turns': []}))
++            stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
++            client = stack.enter_context(TestClient(app, raise_server_exceptions=False))
++
++            def send(question):
++                results[question] = client.post('/api/query', json={'question': question, 'conversation_id': question})
++
++            threads = [threading.Thread(target=send, args=(q,)) for q in ('Tareas A', 'Tareas B')]
++            for thread in threads:
++                thread.start()
++            for thread in threads:
++                thread.join(20)
++        self.assertEqual(sorted(seen.values()), ['available', 'unavailable'])
++        for question, status in seen.items():
++            body = results[question].json()
++            with self.subTest(question=question):
++                if status == 'unavailable':
++                    self.assertEqual(body['status'], 'failed', body)
++                    self.assertIn('source_unavailable', details(body))
++                else:
++                    self.assertEqual(body['status'], 'success', body)
++                    self.assertIsNone(body['error'])
++        self.assertFalse(hasattr(obj.project_catalog_service, 'sources'))
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=2)

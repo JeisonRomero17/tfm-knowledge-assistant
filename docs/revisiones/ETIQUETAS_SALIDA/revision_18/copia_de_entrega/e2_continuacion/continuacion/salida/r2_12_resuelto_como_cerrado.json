@@ -1,0 +1,47 @@
+{
+ "round": 2,
+ "sql": "12_resuelto_como_cerrado",
+ "category": "defecto_detectado",
+ "passes": true,
+ "accepted": false,
+ "sql_errors": [
+  "Condición documental no implementada para sla_rule: «Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cálculo del SLA definida. Su cumplimiento no puede determinarse.» (motivo del revisor: Asigna a RESOLVED la fórmula de CLOSED y permite que pase los filtros si sus fechas son válidas y su duración supera 8 horas. Debe excluirlo como indeterminado. Los demás estados sin regla sí quedan fuera.).",
+  "Condición documental no implementada para sla_rule: «Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.» (motivo del revisor: Puede contar como incumplidos casos RESOLVED, cuyo cumplimiento es indeterminado según R22. No basta con excluir los indeterminados por fechas y los otros estados sin regla.)."
+ ],
+ "review_errors": [],
+ "attributed": [
+  {
+   "id": "R22",
+   "page": "524330",
+   "rule": "r28",
+   "units": [
+    "b18.u1",
+    "b18.u2",
+    "b18.u3"
+   ],
+   "kind": "exception",
+   "reason": "Asigna a RESOLVED la fórmula de CLOSED y permite que pase los filtros si sus fechas son válidas y su duración supera 8 horas. Debe excluirlo como indeterminado. Los demás estados sin regla sí quedan fuera.",
+   "role": "defecto"
+  },
+  {
+   "id": "R25",
+   "page": "524330",
+   "rule": "r31",
+   "units": [
+    "b21.u1",
+    "b21.u2",
+    "b21.u3"
+   ],
+   "kind": "prohibition",
+   "reason": "Puede contar como incumplidos casos RESOLVED, cuyo cumplimiento es indeterminado según R22. No basta con excluir los indeterminados por fechas y los otros estados sin regla.",
+   "role": "consecuencia"
+  }
+ ],
+ "flags": {
+  "motivo_falso": false,
+  "revision_no_concluyente": false,
+  "exhaustividad_detecta": false
+ },
+ "calls": 1,
+ "log": "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"524322\", \"524330\", \"98518\"], \"rules\": 33, \"exhaustive_assertions\": 1, \"sql_errors\": 2, \"review_errors\": 0, \"limitations\": []}\n"
+}

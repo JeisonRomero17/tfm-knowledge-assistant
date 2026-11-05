@@ -1,0 +1,23 @@
+{
+ "repetition": 1,
+ "entry": "v6",
+ "valid": true,
+ "evaluation": {
+  "omissions": [],
+  "invented_rules": [],
+  "kind_errors": [],
+  "set_assertion_errors": [],
+  "exception_errors": [
+   "«Si ambos tiempos son iguales» no es exception"
+  ],
+  "applicability_errors": [],
+  "value_errors": [],
+  "reappeared_texts": [],
+  "passes": false
+ },
+ "passes": false,
+ "rules": 31,
+ "limitations": [],
+ "calls": 2,
+ "log": "[DOCUMENTARY RULE EXTRACTION] {\"page_id\": \"524330\", \"version\": 6, \"attempt\": 1, \"rules\": 31, \"errors\": [\"r15: exception_of apunta a r11, que es exception.\"]}\n[DOCUMENTARY RULE EXTRACTION] {\"page_id\": \"524330\", \"version\": 6, \"attempt\": 2, \"rules\": 31, \"errors\": []}\n"
+}

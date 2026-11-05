@@ -1,0 +1,493 @@
+diff --git a/backend/app/services/sql_validator.py b/backend/app/services/sql_validator.py
+index 0780be6..8babea6 100644
+--- a/backend/app/services/sql_validator.py
++++ b/backend/app/services/sql_validator.py
+@@ -22,23 +22,227 @@ FORBIDDEN_KEYWORDS = {
+ }
+ 
+ 
+-TABLE_PATTERN = re.compile(
+-    r"""
+-    \b(?:FROM|JOIN)\s+
+-    (?P<table>
+-        [a-zA-Z_][a-zA-Z0-9_]*
+-        \.
+-        [a-zA-Z_][a-zA-Z0-9_]*
+-    )
+-    """,
+-    re.IGNORECASE | re.VERBOSE,
+-)
+-
+-
+ class SQLValidationError(ValueError):
+     pass
+ 
+ 
++# ----------------------------------------------------------------------
++# Relaciones referenciadas (autorización de tablas)
++#
++# Se analiza por lexemas (literales, comentarios e identificadores entre
++# comillas son opacos), no por una expresión regular sobre el texto. Cada
++# posición donde PostgreSQL espera una relación (tras FROM, JOIN, una coma de
++# la lista FROM, TABLE o INTO) debe resolverse a:
++# - una tabla cualificada `esquema.tabla` (identificadores sin comillas en
++#   minúsculas; entre comillas, literales), que luego se coteja con el
++#   registro del dominio;
++# - un nombre sin esquema que sea un CTE visible en esa posición (alcance de
++#   su WITH; un CTE no recursivo no es visible en su propio cuerpo ni en los
++#   anteriores);
++# - una subconsulta entre paréntesis, solo si empieza por SELECT, WITH,
++#   VALUES o TABLE (su contenido se analiza igual). Otro '(' es un conjunto
++#   de relaciones entre paréntesis: se resuelve su primera relación, también
++#   en grupos anidados, y sus JOIN interiores como cualquier otro.
++# Cualquier otra forma (nombre sin esquema que no es un CTE visible, tres
++# partes, función en FROM, lexema que no es identificador) no se puede
++# acreditar y se bloquea. No depende del search_path.
++# ----------------------------------------------------------------------
++
++_UNQUOTED = re.compile(r'[^\W\d][\w$]*\Z', re.UNICODE)
++# Funciones con sintaxis especial cuyo FROM no introduce una relación.
++_FROM_FUNCTIONS = {'extract', 'substring', 'trim', 'overlay'}
++_SUBQUERY_STARTS = {'select', 'with', 'values', 'table'}
++_CLAUSE_END = {'where', 'group', 'having', 'window', 'order', 'limit', 'offset', 'fetch',
++               'union', 'intersect', 'except', 'for', 'returning', 'into', 'select'}
++
++
++def _tokens(sql):
++    from backend.app.services.sql_semantic_validator_service import _sql_evidence_tokens
++    raw = _sql_evidence_tokens(sql)
++    if raw is None:
++        return None
++    return [token for token in raw if not token.startswith(('--', '/*'))]
++
++
++def _identifier(token):
++    """Nombre normalizado de un identificador, o None si no lo es."""
++    if len(token) >= 2 and token[0] == '"' and token[-1] == '"':
++        return token[1:-1].replace('""', '"')
++    if _UNQUOTED.match(token):
++        return token.lower()
++    return None
++
++
++def _keyword(token):
++    return token.lower() if _UNQUOTED.match(token) else None
++
++
++def _depths(tokens):
++    depth, depths = 0, []
++    for token in tokens:
++        if token == ')':
++            depth -= 1
++        depths.append(depth)
++        if token == '(':
++            depth += 1
++    return depths
++
++
++def _closing(tokens, depths, start):
++    """Índice del ')' que cierra el '(' de tokens[start]."""
++    return next((index for index in range(start + 1, len(tokens))
++                 if tokens[index] == ')' and depths[index] == depths[start]), None)
++
++
++def _cte_scopes(tokens, depths):
++    """[(nombre, [(desde, hasta)])]: dónde es visible cada CTE."""
++    scopes = []
++    for index, token in enumerate(tokens):
++        if _keyword(token) != 'with':
++            continue
++        cursor = index + 1
++        recursive = cursor < len(tokens) and _keyword(tokens[cursor]) == 'recursive'
++        cursor += recursive
++        scope_end = next((k for k in range(index + 1, len(tokens)) if depths[k] < depths[index]), len(tokens))
++        ctes = []
++        while cursor < len(tokens):
++            name = _identifier(tokens[cursor])
++            if name is None:
++                break
++            cursor += 1
++            if cursor < len(tokens) and tokens[cursor] == '(':
++                close = _closing(tokens, depths, cursor)
++                if close is None:
++                    break
++                cursor = close + 1
++            if cursor >= len(tokens) or _keyword(tokens[cursor]) != 'as':
++                break
++            cursor += 1
++            if cursor < len(tokens) and _keyword(tokens[cursor]) == 'not':
++                cursor += 1
++            if cursor < len(tokens) and _keyword(tokens[cursor]) == 'materialized':
++                cursor += 1
++            if cursor >= len(tokens) or tokens[cursor] != '(':
++                break
++            close = _closing(tokens, depths, cursor)
++            if close is None:
++                break
++            ctes.append((name, cursor, close))
++            cursor = close + 1
++            if cursor < len(tokens) and tokens[cursor] == ',':
++                cursor += 1
++                continue
++            break
++        for position, (name, start, end) in enumerate(ctes):
++            ranges = [(later_start, later_end) for _, later_start, later_end in ctes[position + 1:]]
++            ranges.append((ctes[-1][2] + 1, scope_end))
++            if recursive:
++                ranges.append((start, end))
++            scopes.append((name, ranges))
++    return scopes
++
++
++def _relation_starts(tokens, depths):
++    """Índices donde empieza una referencia a una relación."""
++    starts, active, opened = [], {}, []
++    for index, token in enumerate(tokens):
++        word = _keyword(token)
++        depth = depths[index]
++        if token == '(':
++            opened.append(index)
++            continue
++        if token == ')':
++            if opened:
++                opened.pop()
++            for level in [level for level in active if level > depth]:
++                del active[level]
++            continue
++        if word == 'from':
++            previous = [_keyword(tokens[k]) for k in range(max(0, index - 2), index)]
++            if previous[-1:] == ['distinct'] and previous[:1] in (['is'], ['not']):
++                continue  # IS [NOT] DISTINCT FROM
++            if opened and opened[-1] > 0 and _keyword(tokens[opened[-1] - 1]) in _FROM_FUNCTIONS:
++                continue  # EXTRACT(… FROM …), SUBSTRING(… FROM …), etc.
++            active[depth] = True
++            starts.append(index + 1)
++        elif word == 'join':
++            active[depth] = True
++            starts.append(index + 1)
++        elif word in ('table', 'into'):
++            starts.append(index + 1)
++            if word == 'into':
++                active[depth] = False
++        elif token == ',' and active.get(depth):
++            starts.append(index + 1)
++        elif word in _CLAUSE_END:
++            active[depth] = False
++    return starts
++
++
++def relation_references(sql):
++    """Referencias a relaciones: [{'kind': 'table'|'cte'|'subquery'|'unresolved',
++    'name': ..., 'reason': ...}]. None si el SQL no se puede analizar."""
++    tokens = _tokens(sql)
++    if tokens is None:
++        return None
++    depths = _depths(tokens)
++    scopes = _cte_scopes(tokens, depths)
++    references = []
++    for start in _relation_starts(tokens, depths):
++        cursor, kind = start, None
++        # Un '(' en posición de relación es una subconsulta solo si empieza por
++        # SELECT, WITH, VALUES o TABLE. Si no, es un conjunto de relaciones
++        # entre paréntesis (p. ej. `(a JOIN b ON …)`, anidable): se desciende
++        # hasta su primera relación, que se resuelve como cualquier otra (los
++        # JOIN interiores ya son posiciones de relación). Un grupo con una
++        # coma a su propio nivel o sin cerrar no se analiza: se bloquea.
++        while True:
++            while cursor < len(tokens) and _keyword(tokens[cursor]) in ('lateral', 'only'):
++                cursor += 1
++            if cursor >= len(tokens) or tokens[cursor] != '(':
++                break
++            close = _closing(tokens, depths, cursor)
++            if cursor + 1 >= len(tokens) or close is None:
++                kind = ('unresolved', 'paréntesis sin cerrar')
++                break
++            if _keyword(tokens[cursor + 1]) in _SUBQUERY_STARTS:
++                kind = ('subquery', None)
++                break
++            if any(tokens[index] == ',' and depths[index] == depths[cursor] + 1
++                   for index in range(cursor + 1, close)):
++                kind = ('unresolved', 'lista de relaciones entre paréntesis no analizable')
++                break
++            cursor += 1
++        if kind is not None:
++            references.append({'kind': kind[0], 'name': None if kind[0] == 'subquery' else '(',
++                               'reason': kind[1]})
++            continue
++        if cursor >= len(tokens):
++            references.append({'kind': 'unresolved', 'name': '', 'reason': 'relación ausente'})
++            continue
++        parts = [_identifier(tokens[cursor])]
++        cursor += 1
++        while parts[-1] is not None and cursor + 1 < len(tokens) and tokens[cursor] == '.':
++            parts.append(_identifier(tokens[cursor + 1]))
++            cursor += 2
++        shown = '.'.join(part if part is not None else '?' for part in parts)
++        if None in parts:
++            references.append({'kind': 'unresolved', 'name': shown, 'reason': 'no es un identificador'})
++        elif cursor < len(tokens) and tokens[cursor] == '(':
++            references.append({'kind': 'unresolved', 'name': shown, 'reason': 'función en FROM'})
++        elif len(parts) == 2:
++            references.append({'kind': 'table', 'name': shown, 'reason': None})
++        elif len(parts) == 1 and any(name == parts[0] and any(low <= start <= high for low, high in ranges)
++                                     for name, ranges in scopes):
++            references.append({'kind': 'cte', 'name': shown, 'reason': None})
++        elif len(parts) == 1:
++            references.append({'kind': 'unresolved', 'name': shown,
++                               'reason': 'sin esquema y no es un CTE visible'})
++        else:
++            references.append({'kind': 'unresolved', 'name': shown, 'reason': 'nombre de más de dos partes'})
++    return references
++
++
+ def get_authorized_tables(
+     domain: str,
+ ) -> set[str]:
+@@ -65,10 +269,12 @@ def get_authorized_tables(
+ def extract_tables(
+     sql: str,
+ ) -> set[str]:
++    """Tablas cualificadas referenciadas (sin las no resolubles)."""
+ 
+     return {
+-        match.group("table").lower()
+-        for match in TABLE_PATTERN.finditer(sql)
++        reference["name"]
++        for reference in (relation_references(sql) or [])
++        if reference["kind"] == "table"
+     }
+ 
+ 
+@@ -154,10 +360,45 @@ def validate_sql(
+     # 4. Tablas utilizadas
+     # --------------------------------------------------
+ 
+-    tables_used = extract_tables(
++    references = relation_references(
+         normalized_sql
+     )
+ 
++    if references is None:
++
++        raise SQLValidationError(
++            "No se pudo analizar la consulta "
++            "para identificar sus tablas."
++        )
++
++    tables_used = {
++        reference["name"]
++        for reference in references
++        if reference["kind"] == "table"
++    }
++
++    # Una relación que no se puede resolver y acreditar no se autoriza; se
++    # informa junto con las tablas cualificadas no autorizadas.
++    unresolved = sorted({
++        f"{reference['name'] or '(vacía)'} ({reference['reason']})"
++        for reference in references
++        if reference["kind"] == "unresolved"
++    })
++
++    if unresolved:
++
++        authorized = {
++            table.lower()
++            for table in get_authorized_tables(domain)
++        }
++
++        raise SQLValidationError(
++            "La consulta utiliza tablas "
++            "no autorizadas para el dominio "
++            f"'{domain}': "
++            + ", ".join(sorted(tables_used - authorized) + unresolved)
++        )
++
+     if not tables_used:
+ 
+         raise SQLValidationError(
+diff --git a/verificar_autorizacion_tablas.py b/verificar_autorizacion_tablas.py
+new file mode 100644
+index 0000000..ced7411
+--- /dev/null
++++ b/verificar_autorizacion_tablas.py
+@@ -0,0 +1,180 @@
++"""Autorización de tablas en sql_validator (extracción general de relaciones).
++
++Antes, una expresión regular solo reconocía `FROM|JOIN esquema.tabla` sin
++comillas: `JOIN support."cases"` y `JOIN cases` pasaban sin detectarse. Ahora
++cada relación se resuelve por lexemas y una que no se acredite se bloquea.
++Las consultas no se ejecutan: solo se valida su texto.
++"""
++from verificar_condiciones_documentales import *  # noqa: F401,F403
++
++import unittest
++from pathlib import Path
++from unittest import mock
++
++from backend.app.services import sql_validator as sv
++
++REGISTRY = {'prueba': {'tables': {'public.invoices': {}}},
++            'cobalto': {'tables': {'support.cases': {}, 'support.agents': {}}}}
++BASE = "SELECT i.id FROM public.invoices i "
++
++
++def validate(sql, domain='prueba'):
++    with mock.patch.object(sv, 'SCHEMA_REGISTRY', REGISTRY):
++        return sv.validate_sql(sql, domain)
++
++
++class TableAuthorizationRejectionTests(unittest.TestCase):
++    """Relaciones no autorizadas o no acreditables: se bloquean."""
++
++    def test_reported_cases(self):
++        for name, sql in {
++            'cualificada': BASE + 'JOIN support.cases c ON c.case_id = i.id',
++            'entre_comillas': BASE + 'JOIN support."cases" c ON c.case_id = i.id',
++            'sin_esquema': BASE + 'JOIN cases c ON c.case_id = i.id',
++        }.items():
++            with self.subTest(name), self.assertRaisesRegex(sv.SQLValidationError, 'no autorizadas'):
++                validate(sql)
++
++    def test_other_forms_of_an_unauthorized_relation(self):
++        for name, sql in {
++            'esquema_y_tabla_entre_comillas': BASE + 'JOIN "support"."cases" c ON true',
++            'esquema_entre_comillas': BASE + 'JOIN "support".cases c ON true',
++            'mayusculas_sin_comillas': BASE + 'JOIN Support.Cases c ON true',
++            'mayusculas_entre_comillas': 'SELECT * FROM public."Invoices"',
++            'lista_con_coma': 'SELECT * FROM public.invoices i, support.cases c',
++            'coma_tras_join': BASE + 'JOIN public.invoices j ON j.id = i.id, support.cases c',
++            'comentario_entre_palabras': BASE + 'JOIN/**/support.cases c ON true',
++            'comentario_en_el_nombre': BASE + 'JOIN support/* x */.cases c ON true',
++            'espacios_en_el_nombre': BASE + 'JOIN support . cases c ON true',
++            'subconsulta_en_where': BASE + 'WHERE i.id IN (SELECT case_id FROM support.cases)',
++            'subconsulta_escalar': 'SELECT (SELECT COUNT(*) FROM support.cases) FROM public.invoices',
++            'tabla_derivada': 'SELECT * FROM (SELECT * FROM support.cases) x',
++            'lateral': BASE + 'JOIN LATERAL (SELECT * FROM support.cases) x ON true',
++            'comando_table': 'SELECT * FROM (TABLE support.cases) x',
++            'union': 'SELECT id FROM public.invoices UNION SELECT case_id FROM support.cases',
++            'cte_sobre_tabla_no_autorizada': 'WITH x AS (SELECT * FROM support.cases) SELECT * FROM x',
++            'sin_esquema_aunque_exista_autorizada': 'SELECT * FROM invoices',
++            'cte_no_recursivo_se_referencia_a_si_mismo':
++                'WITH invoices AS (SELECT * FROM invoices) SELECT * FROM invoices',
++            'cte_fuera_de_su_alcance':
++                'SELECT * FROM cases, (WITH cases AS (SELECT 1 AS a) SELECT a FROM cases) s',
++            'cte_posterior_no_visible_en_anterior':
++                'WITH a AS (SELECT * FROM b), b AS (SELECT * FROM public.invoices) SELECT * FROM a',
++            'tres_partes': 'SELECT * FROM db.public.invoices',
++            'funcion_en_from': 'SELECT * FROM generate_series(1, 3) g',
++            'funcion_lateral': BASE + "JOIN LATERAL pg_ls_dir('.') f ON true",
++            'rows_from': 'SELECT * FROM ROWS FROM (generate_series(1, 3)) g',
++            'select_into': 'SELECT * INTO nueva FROM public.invoices',
++        }.items():
++            with self.subTest(name), self.assertRaisesRegex(sv.SQLValidationError, 'no autorizadas'):
++                validate(sql)
++
++    def test_unparsable_sql_is_rejected(self):
++        with self.assertRaisesRegex(sv.SQLValidationError, 'No se pudo analizar'):
++            validate("SELECT * FROM public.invoices WHERE note = 'sin cerrar")
++
++    def test_reasons_are_reported(self):
++        with self.assertRaises(sv.SQLValidationError) as raised:
++            validate(BASE + 'JOIN cases c ON true JOIN support."cases" s ON true')
++        message = str(raised.exception)
++        self.assertIn('cases (sin esquema y no es un CTE visible)', message)
++        self.assertIn('support.cases', message)
++
++
++class ParenthesizedRelationTests(unittest.TestCase):
++    """Conjuntos de relaciones entre paréntesis: no son subconsultas."""
++
++    def test_unauthorized_relation_inside_parentheses_is_rejected(self):
++        for name, sql in {
++            'registrado': 'SELECT i.*\nFROM (\n  support.cases AS c\n  JOIN public.invoices AS i ON TRUE\n);',
++            'registrado_comillas': 'SELECT i.*\nFROM (\n  support."cases" AS c\n  JOIN public.invoices AS i ON TRUE\n);',
++            'no_autorizada_a_la_derecha': 'SELECT * FROM (public.invoices i JOIN support.cases c ON TRUE)',
++            'anidado_primera': 'SELECT * FROM ((support.cases c JOIN public.invoices i ON TRUE) '
++                               'JOIN public.invoices j ON TRUE)',
++            'anidado_profundo': 'SELECT * FROM (((support.cases c JOIN public.invoices i ON TRUE)))',
++            'grupo_tras_join': 'SELECT * FROM public.invoices i JOIN (support.cases c JOIN public.invoices j '
++                               'ON TRUE) ON TRUE',
++            'grupo_tras_coma': 'SELECT * FROM public.invoices i, (support.cases c JOIN public.invoices j ON TRUE)',
++            'grupo_lateral_sin_select': 'SELECT * FROM public.invoices i JOIN LATERAL (support.cases c '
++                                        'JOIN public.invoices j ON TRUE) ON TRUE',
++            'sin_esquema_en_grupo': 'SELECT * FROM (cases c JOIN public.invoices i ON TRUE)',
++            'subconsulta_dentro_de_grupo': 'SELECT * FROM ((SELECT * FROM support.cases) c '
++                                           'JOIN public.invoices i ON TRUE)',
++            'coma_dentro_de_grupo': 'SELECT * FROM (public.invoices i, public.invoices j)',
++        }.items():
++            with self.subTest(name), self.assertRaisesRegex(sv.SQLValidationError, 'no autorizadas'):
++                validate(sql)
++
++    def test_all_authorized_relations_inside_parentheses_are_accepted(self):
++        for name, (sql, domain, used) in {
++            'grupo': ('SELECT i.* FROM (public.invoices AS i JOIN public.invoices AS j ON TRUE)',
++                      'prueba', ['public.invoices']),
++            'anidado': ('SELECT * FROM ((public.invoices i JOIN public.invoices j ON TRUE) '
++                        'JOIN public.invoices k ON TRUE)', 'prueba', ['public.invoices']),
++            'subconsulta_doble_parentesis': ('SELECT * FROM ((SELECT * FROM public.invoices)) x',
++                                             'prueba', ['public.invoices']),
++            'grupo_con_subconsulta': ('SELECT * FROM ((SELECT * FROM public.invoices) x '
++                                      'JOIN public.invoices i ON TRUE)', 'prueba', ['public.invoices']),
++            'dos_tablas': ('SELECT * FROM (support.cases c JOIN "support"."agents" a '
++                           'ON a.agent_id = c.assigned_agent_id)', 'cobalto', ['support.agents', 'support.cases']),
++            'values': ('SELECT * FROM public.invoices i JOIN (VALUES (1), (2)) v (n) ON TRUE',
++                       'prueba', ['public.invoices']),
++            'using_con_coma': ('SELECT * FROM (public.invoices i JOIN public.invoices j USING (id, code))',
++                               'prueba', ['public.invoices']),
++        }.items():
++            with self.subTest(name):
++                self.assertEqual(validate(sql, domain)['tables_used'], used)
++
++    def test_the_first_inner_relation_is_resolved(self):
++        references = sv.relation_references('SELECT * FROM (support."cases" c JOIN public.invoices i ON TRUE)')
++        self.assertEqual([(item['kind'], item['name']) for item in references],
++                         [('table', 'support.cases'), ('table', 'public.invoices')])
++
++
++class TableAuthorizationAcceptanceTests(unittest.TestCase):
++    """Consultas legítimas que se conservan."""
++
++    def test_legitimate_queries(self):
++        for name, (sql, used) in {
++            'simple': ('SELECT COUNT(*) FROM public.invoices', ['public.invoices']),
++            'comillas': ('SELECT * FROM "public"."invoices" AS "i"', ['public.invoices']),
++            'alias': ('SELECT i.id FROM public.invoices AS i JOIN public.invoices j ON j.id = i.id',
++                      ['public.invoices']),
++            'only': ('SELECT * FROM ONLY public.invoices', ['public.invoices']),
++            'cte': ('WITH x AS (SELECT * FROM public.invoices) SELECT * FROM x', ['public.invoices']),
++            'cte_entre_comillas': ('WITH "x" AS (SELECT * FROM public.invoices) SELECT * FROM x',
++                                   ['public.invoices']),
++            'cte_encadenados': ('WITH a AS (SELECT * FROM public.invoices), b AS (SELECT * FROM a) '
++                                'SELECT * FROM b', ['public.invoices']),
++            'cte_con_columnas_y_materialized': ('WITH a (n) AS MATERIALIZED (SELECT id FROM public.invoices) '
++                                                'SELECT n FROM a', ['public.invoices']),
++            'recursivo': ('WITH RECURSIVE r AS (SELECT 1 AS n UNION ALL SELECT n + 1 FROM r WHERE n < 3) '
++                          'SELECT * FROM public.invoices, r', ['public.invoices']),
++            'subconsulta': ('SELECT * FROM public.invoices WHERE id IN (SELECT id FROM public.invoices)',
++                            ['public.invoices']),
++            'tabla_derivada': ('SELECT * FROM (SELECT * FROM public.invoices) x', ['public.invoices']),
++            'extract_substring_trim': ("SELECT EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - i.created_at)), "
++                                       "SUBSTRING(i.code FROM 2), TRIM(BOTH ' ' FROM i.code) FROM public.invoices i",
++                                       ['public.invoices']),
++            'is_distinct_from': ('SELECT * FROM public.invoices i WHERE i.a IS NOT DISTINCT FROM i.b',
++                                 ['public.invoices']),
++            'texto_y_comentario': ("SELECT 'FROM support.cases' AS t FROM public.invoices -- JOIN cases\n",
++                                   ['public.invoices']),
++            'fetch_only': ('SELECT * FROM public.invoices ORDER BY id FETCH FIRST 5 ROWS ONLY',
++                           ['public.invoices']),
++        }.items():
++            with self.subTest(name):
++                self.assertEqual(validate(sql)['tables_used'], used)
++
++    def test_recorded_and_corrected_sla_queries(self):
++        for sql in (CORRECTED, RECORDED_1, RECORDED_2):
++            with self.subTest(sql=sql[:40]):
++                self.assertEqual(validate(sql, 'cobalto')['tables_used'], ['support.agents', 'support.cases'])
++
++    def test_extract_tables_keeps_its_interface(self):
++        self.assertEqual(sv.extract_tables('SELECT * FROM public.invoices i JOIN support."cases" c ON true'),
++                         {'public.invoices', 'support.cases'})
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=2)

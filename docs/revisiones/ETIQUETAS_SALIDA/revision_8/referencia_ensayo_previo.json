@@ -1,0 +1,49 @@
+{
+ "session_read_only": "on",
+ "t_ref": "2026-10-29 17:01:18.170578+00",
+ "session_timezone": "Etc/UTC",
+ "rules": "CLOSED: closed_at - created_at; OPEN/IN_PROGRESS: t_ref - created_at; otros estados: sin regla; > 8 horas",
+ "breached_by_agent": [
+  {
+   "assigned_agent_id": 2,
+   "label": "Luis Mendoza",
+   "count": 4
+  },
+  {
+   "assigned_agent_id": 4,
+   "label": "Diego Salazar",
+   "count": 3
+  },
+  {
+   "assigned_agent_id": 6,
+   "label": "José Castro",
+   "count": 3
+  }
+ ],
+ "breached_total": 10,
+ "high_by_status": [
+  {
+   "status": "CLOSED",
+   "high_cases": 2,
+   "undetermined": 0,
+   "breached": 2
+  },
+  {
+   "status": "IN_PROGRESS",
+   "high_cases": 4,
+   "undetermined": 0,
+   "breached": 4
+  },
+  {
+   "status": "OPEN",
+   "high_cases": 4,
+   "undetermined": 0,
+   "breached": 4
+  }
+ ],
+ "high_without_agent": 0,
+ "closed_without_closed_at": 0,
+ "closed_before_created": 0,
+ "boundary_window_minutes": 120,
+ "open_cases_near_threshold": 0
+}

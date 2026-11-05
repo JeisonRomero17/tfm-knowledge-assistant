@@ -90,6 +90,9 @@ class DocumentedSLACountTests(unittest.TestCase):
         generator=gm.TextToSQLService.__new__(gm.TextToSQLService);generator.model='mock'
         def parse(**kwargs):
             data=sla_plan().model_dump() if issubclass(kwargs['text_format'],RequestedOutputPlan) else sla_generation().model_dump()
+            if 'reviews' in kwargs['text_format'].model_fields:
+                data={'reviews':[{'key':'sla_rule','mode':'selection','document_quotes':[THRESHOLD],
+                    'applicability_columns':['support.cases.priority'],'selection_criterion_keys':['priority'],'reason':'La selección conserva prioridad.'}]}
             return SimpleNamespace(output_parsed=kwargs['text_format'].model_validate(data))
         generator.client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(side_effect=parse)))
         generator.repair=Mock()
@@ -99,7 +102,7 @@ class DocumentedSLACountTests(unittest.TestCase):
             result=obj.ask(SLA_Q+MARKER+json.dumps(SLA_SCOPE),'cobalto',SLA_DEP)
         self.assertFalse(result['sql_repaired'])
         execute.assert_called_once();generator.repair.assert_not_called()
-        self.assertEqual(generator.client.responses.parse.call_count,2)
+        self.assertEqual(generator.client.responses.parse.call_count,3)
     def test_historical_coverage_can_be_removed_without_losing_real_filters(self):
         from backend.app.services.analysis_state_service import AnalysisChange, AnalysisStateReview, AnalysisStateService
         scope=copy.deepcopy(SLA_SCOPE)
@@ -122,7 +125,9 @@ class DocumentedSLACountTests(unittest.TestCase):
         obj._execute_step_safely=Mock(side_effect=[
             {'status':'success','result':monday(1)['step_1']['result'],'error':None},
             {'status':'failed','result':None,'error':public_error}])
-        obj.synthesis_service=service(generation(['doc_monday_1']))
+        from verificar_evidencia_sintesis import claim
+        obj.synthesis_service=service(generation(['doc_monday_1'],answer='1 tarea.',
+            claims=[claim('1','doc_monday_1','result_summary.total_count')]))
         proposed=plan(steps=[{'step_id':'doc','tool':'monday_search','domain':'cobalto'},
             {'step_id':'sql','tool':'sql_query','domain':'cobalto','query':'Cuenta'}])
         from verificar_aclaraciones import load_code

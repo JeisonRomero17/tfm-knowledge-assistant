@@ -1,0 +1,7 @@
+verificar_evidencia_revisor_sla.py contra el cÃ³digo anterior a la revisiÃ³n 6 (run_offline):
+FAIL: test_non_literal_citation_on_an_admitted_sql_is_still_rejected (__main__.RecordedRunTests.test_non_literal_citation_on_an_admitted_sql_is_still_rejected)
+FAIL: test_recorded_sequence_fails_but_repair_receives_every_known_defect (__main__.RecordedRunTests.test_recorded_sequence_fails_but_repair_receives_every_known_defect)
+Ran 952 tests in 5.958s
+FAILED (failures=2)
+AssertionError: 'Evidencia del revisor' not found in '[SQL REPAIR FAILED] ValueError Validación semántica: SQL semánticamente rechazado: sla_rule: evidencia no literal del SQL.'
+AssertionError: 'Estructura: Cobertura estructural no acreditada en 3 expresión(es) CASE' not found in 'Validación semántica: SQL semánticamente rechazado: sla_rule: evidencia no literal del SQL.'

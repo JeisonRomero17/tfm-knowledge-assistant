@@ -1,0 +1,33 @@
+{
+ "note": "Contraste local de solo lectura; el sistema no ejecutó este SQL.",
+ "candidate_rows": [
+  {
+   "agent_key": 4,
+   "agent_display_name": "Diego Salazar",
+   "overdue_cases": 3
+  },
+  {
+   "agent_key": 6,
+   "agent_display_name": "José Castro",
+   "overdue_cases": 3
+  },
+  {
+   "agent_key": 2,
+   "agent_display_name": "Luis Mendoza",
+   "overdue_cases": 4
+  }
+ ],
+ "candidate_by_key": {
+  "4": 3,
+  "6": 3,
+  "2": 4
+ },
+ "reference_by_key": {
+  "2": 4,
+  "4": 3,
+  "6": 3
+ },
+ "reference_t_ref": "2026-10-29 19:10:02.836035+00",
+ "open_cases_near_threshold": 0,
+ "equal": true
+}

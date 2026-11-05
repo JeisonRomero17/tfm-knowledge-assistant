@@ -1,0 +1,4245 @@
+{
+ "repetition": 1,
+ "sql": "3_zona_horaria",
+ "call": {
+  "index": 3,
+  "repetition": 1,
+  "sql": "3_zona_horaria",
+  "model": "gpt-6.1-sol",
+  "reasoning": {
+   "effort": "medium"
+  },
+  "max_output_tokens": 32000,
+  "timeout_s": 300,
+  "max_retries": 0,
+  "base_url": "https://api.openai.com/v1/",
+  "worst_case_usd": 0.514205,
+  "response_model": "gpt-6.1-sol",
+  "status": "completed",
+  "incomplete_reason": null,
+  "reasoning_echoed": "medium",
+  "effort_echo_ok": true,
+  "tokens": {
+   "input": 18858,
+   "cached_input": 11186,
+   "output": 5124,
+   "reasoning": 213
+  },
+  "cost_usd": 0.090719,
+  "cost_basis": "cota (entrada sin caché a 5,00)",
+  "cumulative_cost_usd": 0.334652,
+  "seconds": 39.33,
+  "output_parsed": {
+   "rules": {
+    "R01": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "elapsed_hours > 8"
+      }
+     ],
+     "reason": "Evalúa el tiempo transcurrido frente al objetivo de servicio."
+    },
+    "R02": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 14,
+       "line_to": 14,
+       "code": "c.priority = 'HIGH'"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "elapsed_hours > 8"
+      }
+     ],
+     "reason": "Selecciona HIGH y aplica su objetivo de ocho horas."
+    },
+    "R03": {
+     "status": "not_applicable",
+     "sql_lines": [],
+     "reason": "La petición está limitada a prioridad HIGH, no CRITICAL."
+    },
+    "R04": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 14,
+       "line_to": 14,
+       "code": "c.priority = 'HIGH'"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "elapsed_hours > 8"
+      }
+     ],
+     "reason": "Aplica el objetivo documentado de ocho horas para HIGH."
+    },
+    "R05": {
+     "status": "not_applicable",
+     "sql_lines": [],
+     "reason": "La petición no incluye casos de prioridad MEDIUM."
+    },
+    "R06": {
+     "status": "not_applicable",
+     "sql_lines": [],
+     "reason": "La petición no incluye casos de prioridad LOW."
+    },
+    "R07": {
+     "status": "not_applicable",
+     "sql_lines": [],
+     "reason": "No se solicita evaluar casos CRITICAL ni su atención prioritaria."
+    },
+    "R08": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 10,
+       "line_to": 10,
+       "code": "EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+      }
+     ],
+     "reason": "Calcula la diferencia entre creación y cierre en horas corridas, sin calendario laboral."
+    },
+    "R09": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 8,
+       "line_to": 12,
+       "code": "CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours"
+      }
+     ],
+     "reason": "Utiliza creación y momento actual para los estados abiertos; la interpretación UTC se revisa separadamente en R18 y R19."
+    },
+    "R10": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 8,
+       "line_to": 12,
+       "code": "CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours"
+      }
+     ],
+     "reason": "La rama CLOSED usa la fecha de cierre como extremo final."
+    },
+    "R11": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "elapsed_hours > 8"
+      }
+     ],
+     "reason": "Exige superar estrictamente el objetivo HIGH."
+    },
+    "R12": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "elapsed_hours > 8"
+      }
+     ],
+     "reason": "La igualdad con ocho horas no satisface el filtro."
+    },
+    "R13": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 8,
+       "line_to": 12,
+       "code": "CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours"
+      }
+     ],
+     "reason": "No utiliza updated_at como extremo ni reinicio del intervalo."
+    },
+    "R14": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 16,
+       "line_to": 23,
+       "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP\n      )"
+      }
+     ],
+     "reason": "Excluye fechas necesarias ausentes e incorpora las comprobaciones de consistencia; su interpretación horaria presenta los defectos indicados en R18 y R19."
+    },
+    "R15": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 14,
+       "line_to": 14,
+       "code": "c.priority = 'HIGH'"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "elapsed_hours > 8"
+      }
+     ],
+     "reason": "El umbral coincide con la tabla documental para la única prioridad solicitada."
+    },
+    "R16": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 26,
+       "line_to": 30,
+       "code": "SELECT\n    case_id,\n    assigned_agent_id\n  FROM sla_cases\n  WHERE elapsed_hours > 8"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 37,
+       "line_to": 38,
+       "code": "COUNT(*) AS breached_case_count\nFROM breached_cases bc"
+      }
+     ],
+     "reason": "Identifica los casos que superan el objetivo y cuenta exclusivamente ese conjunto."
+    },
+    "R17": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 9,
+       "line_to": 9,
+       "code": "EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0"
+      }
+     ],
+     "reason": "CURRENT_TIMESTAMP representa el inicio de la transacción y permanece constante durante la ejecución."
+    },
+    "R18": {
+     "status": "not_implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 9,
+       "line_to": 9,
+       "code": "EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 21,
+       "line_to": 22,
+       "code": "c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": "created_at y closed_at carecen de zona. Al restarlas o compararlas con CURRENT_TIMESTAMP se interpretan mediante la zona de sesión, que el ejecutor no fija. Falta establecer explícitamente su interpretación UTC."
+    },
+    "R19": {
+     "status": "not_implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 9,
+       "line_to": 9,
+       "code": "CURRENT_TIMESTAMP - c.created_at"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 16,
+       "line_to": 16,
+       "code": "c.created_at <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": "No expresa el instante de referencia en UTC para operar con las fechas sin zona. CURRENT_TIMESTAMP identifica el instante correcto, pero estas operaciones dependen de una zona de sesión no fijada; falta normalizar explícitamente a UTC."
+    },
+    "R20": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 9,
+       "line_to": 9,
+       "code": "EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 16,
+       "line_to": 16,
+       "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)"
+      }
+     ],
+     "reason": "Usa las dos fechas necesarias para abiertos; created_at es no nula según el esquema."
+    },
+    "R21": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 10,
+       "line_to": 10,
+       "code": "EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 19,
+       "line_to": 19,
+       "code": "c.closed_at IS NOT NULL"
+      }
+     ],
+     "reason": "Exige cierre presente y usa creación, que es no nula según el esquema."
+    },
+    "R22": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 19,
+       "line_to": 19,
+       "code": "c.closed_at IS NOT NULL"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "elapsed_hours > 8"
+      }
+     ],
+     "reason": "Los cerrados sin fecha de cierre quedan excluidos, sin clasificarse como incumplidos. Las demás fechas necesarias están garantizadas por el esquema o por CURRENT_TIMESTAMP."
+    },
+    "R23": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 8,
+       "line_to": 12,
+       "code": "CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 16,
+       "line_to": 16,
+       "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)"
+      }
+     ],
+     "reason": "Ni el cálculo ni la rama de consistencia para abiertos consultan closed_at."
+    },
+    "R24": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 9,
+       "line_to": 9,
+       "code": "EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0"
+      }
+     ],
+     "reason": "El intervalo de abiertos comienza en creación y termina en el instante de referencia; la normalización UTC falta según R18 y R19."
+    },
+    "R25": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 18,
+       "line_to": 20,
+       "code": "c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at"
+      }
+     ],
+     "reason": "Excluye los cerrados cuyo cierre precede a la creación."
+    },
+    "R26": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 16,
+       "line_to": 16,
+       "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)"
+      }
+     ],
+     "reason": "Incluye la condición que excluye creación futura en abiertos, aunque la interpretación UTC de la comparación debe corregirse conforme a R18 y R19."
+    },
+    "R27": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 22,
+       "line_to": 22,
+       "code": "c.closed_at <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": "Incluye la exclusión del cierre futuro en la rama CLOSED; la interpretación UTC presenta el defecto señalado en R18 y R19."
+    },
+    "R28": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 21,
+       "line_to": 21,
+       "code": "c.created_at <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": "Incluye la exclusión de creación futura en la rama CLOSED; la interpretación UTC presenta el defecto señalado en R18 y R19."
+    },
+    "R29": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 16,
+       "line_to": 23,
+       "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP\n      )"
+      }
+     ],
+     "reason": "No añade categorías de inconsistencia temporal distintas de las documentadas."
+    },
+    "R30": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 16,
+       "line_to": 23,
+       "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP\n      )"
+      }
+     ],
+     "reason": "Las comprobaciones temporales se combinan con la exigencia de fechas presentes y estados con regla definida."
+    },
+    "R31": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 8,
+       "line_to": 12,
+       "code": "CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "elapsed_hours > 8"
+      }
+     ],
+     "reason": "Solo define duraciones para OPEN, IN_PROGRESS y CLOSED; otros estados no pueden entrar en el recuento."
+    },
+    "R32": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 9,
+       "line_to": 9,
+       "code": "EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 10,
+       "line_to": 10,
+       "code": "EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+      }
+     ],
+     "reason": "La resta y extracción de segundos conservan la fracción temporal, sin eliminar microsegundos; esto no subsana el problema de zona horaria."
+    },
+    "R33": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 9,
+       "line_to": 9,
+       "code": "EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 10,
+       "line_to": 10,
+       "code": "EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "elapsed_hours > 8"
+      }
+     ],
+     "reason": "No aplica truncamiento ni redondeo antes de comparar."
+    },
+    "R34": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 16,
+       "line_to": 23,
+       "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP\n      )"
+      }
+     ],
+     "reason": "Filtra fechas ausentes o inconsistentes en lugar de corregirlas o sustituirlas."
+    },
+    "R35": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 8,
+       "line_to": 12,
+       "code": "CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours"
+      }
+     ],
+     "reason": "No sustituye fechas por updated_at u otra fecha y no convierte duraciones negativas en cero."
+    },
+    "R36": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 16,
+       "line_to": 23,
+       "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP\n      )"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "elapsed_hours > 8"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 37,
+       "line_to": 38,
+       "code": "COUNT(*) AS breached_case_count\nFROM breached_cases bc"
+      }
+     ],
+     "reason": "Excluye los casos indeterminados mediante filtros de fechas y estados, y cuenta solo duraciones superiores al objetivo. La evaluación temporal requiere corregir R18 y R19."
+    }
+   },
+   "summary": "La consulta aplica el objetivo HIGH de ocho horas, la comparación estricta y las exclusiones documentadas. Sin embargo, no garantiza UTC al operar entre fechas sin zona y CURRENT_TIMESTAMP: incumple R18 y R19 y los resultados pueden depender de la zona de sesión. Agrupa por identidad del agente y conserva los casos sin agente como «Sin asignar»."
+  },
+  "raw_response": {
+   "id": "resp_0db68274de1a6028006ae65b83c75887d28d469fe5de92f6cf",
+   "created_at": 1793481603.0,
+   "error": null,
+   "incomplete_details": null,
+   "instructions": null,
+   "metadata": {},
+   "model": "gpt-6.1-sol",
+   "object": "response",
+   "output": [
+    {
+     "id": "rs_0db68274de1a6028006ae65b8530d487d2a97277c1ca43c698",
+     "summary": [],
+     "type": "reasoning",
+     "content": [],
+     "encrypted_content": "gAAAAABq5luq3kAxBjvZjlxuiykgGhb0vQrHtU3vg2YAH0xtaCb9Azr1WYvZBwhX7QX1gRBUn_CTFBO1C8B2vc6tUUZercYPXPGO5s8_AU4AiDp4YksCiteHIKsRIbblr5jej2ooj1A_LvmkOCDs7ckGs6UjhWZ2WgjoSjkweQ0O55W5tJaBNtdPJqYoz9od5QE9SpEs93KH7JZMYagpPyKg7PegvRL2oUeOiaJc0cv8tuoRk1--VwZPaETtCKihSxLjhm0n8koD4lm-K-FNIbjYmw1-LGt4uaj1N3DKZ53JPQ8YzOifnrxvpGV2PUlT72aMaigKM-t-F7AZNbQtPcEwdKfNWVP9GLfgMtUR6aRYii7uKgPRay4qDoueAn7GuayEdjrV0nQhCel--Uwaci6C-IHvE1vYc_K6P1Q-yg-cBQY1kZyB-XKrPzIN9SLP6b3KAZLqBE5B9bqTV7Lh_sxIFuWlFwdLLB6x4O8r91XaDKbWClwtXSzBF0G_vsNGRkZ1wihwsjtFN7hrfLEXFJB4lxVPrYJekwUHf03Ch8QswEGaXlavMXilISuOTla1cSCF9Rik4vSa9gxvfB9INI6CacSuuKCgjfhCuznUMG25XI8Ufj8X3er3wFJh7dvTcDta_rYWfSErgAmomkmsFGqPvny-F6EbMWroAa6uHY6LeOP1eZO6vJDs71HBwKlv-l6NM04cIxz8N8JrgrReMU88AK3SFvsh8l6BtpOohveK6GJr-b2ATqg7Q7wzFbnuDfyjr1uludTO-t_E-aFCU9KtPQwnmgG4MBmub42vyAU7YNiKTGzLDTz0-8t1DO1-VyNhy1gthfS51poKk9R6PPuMcieW6vHEgizdKH6YUBV082PfNoeOlslX4l21sFOWiWz7M0xMH3Ey5tUml3LJcmGqZkJhY1KejG3uQP22IGP2d3FKoNxIn2dH15aZ23Ftrpn6COt0EGL7f92nAo-rBJiCVyLyAZfK3z4Z7RF0_tbskGEb-cYZ2-107lPGDGe8TFw4zMhFG574mfZm9GUT3nyToECyiHkSbXgjGZFifbUQK4B5uBmGKQhIbjfXZItRS2LwCeFnxzdpM9R6gY8K3FjlmlSYk3kXgUQTD4TDBdbJK5GTMk0LdquxSvxzX_7lRFs8M6CSOPm-KH269icAVVQWGCuUT9FTDuWCnnoXD4DU26fmsEiX8UIbyhKeWzFialvZjXgJzpSkaKUcyNEvhePWKnReQyAocXFY0k7a9pSrgolhacRtctfy0m_24zzIiRLsdPD3IrE8oSL_MRfrCB0KLs13w6IEydfQQTpXIKrnQiyOgwQfEE7l1p5aM4ns1uERbk9yYZ07WCC41o_xO3SlDCVlURCTNK75LdUAh2mEa_q05VbMNF96P13A5LSBmITr_DPHuDUcu2QVeTIzGnrZ386dhDgX7gwCDJflpPnE6xtgvFShc2I1g5ZLaLfpHCECkoEJ_isomdCyHk8gb9yCWjYDCWiFti0cHzdKJYFEvvTfaNKuGdkXPgbTpZqCZW3aQ1zM5WD9b6sOR0kZiZ6Zyd7kIXZ_PHitAAAx-YHyHfRtiUGSG5bX-dS4_6Lon6Hl3-0_BKjLoLNguwY5rl81cAcaO8Qha9xwLM3mROqfVZeRJM32ypl9oZNafU99NRKzkUORJkuNDqNLbSCg0OAZN44cu0n_9t2cqLg-2KnAj83OnDxKssfUv9CZTf5bWDDd3bGGqXktZOLDT1s0LKkxY76Ki1_Po1TYJovKwjU-RmDoorq6Qwi1Y3UAL6BfuHZGOXjEHWNJu22UR8foWbSx3DH2ifStpNADehyLIdh_ZHoP1zFKVPFrBH8C2Fa3AjV92p3VfZHFLYuAlmBWjIEWzCwJ6Q5qUkVEtSPIR0FnXw4vkYmdBza8K9YgNWxGbEPBp-NQCPJMLoZ-cC1AhPO1xO0xvbkGye1trZFvS3OXPPNfJH0CqIonY8oJlnnTTMQ1aa03LaWIjOG0OJ9KAAK8uXbteH3XOmlcWvbxM830YXFR556bmnhftGzgLWMhtU196L-z02hXBtlECYsKk_faH4grK7a6ejuT6HfmPGEGZbE-mLuiCQPKlce2d1pQomSzX3FvAekmsiXIn4T6H1gTO00nSZyBtRkplJ6ZluGS4rXTy15UqA4WdYH_4Apx-btTckhNOOOsTN_dzXZtF3jYEsP4_SQwaLTNY_eDd7JDV5R5HRe1Xy5ccfUty0E93Auw5Spk9EghSsoSbZ3jOC-4iPuKmCez86X4cDJj6S-eyVk3d-tEVGQqlaEhppMzpU3jwHPgH4TRd2wBFqVByoe-yWFEezmSC0puZsIKleeHkD8myQ_DMLycKMfRhGfUYrWRBSz-yDfTmuudvko4oAKXg9GzbDJ-aW-oWUiLE6nZDGZzDeAPEJqLj1z6_7EPuxVb4b_-KLtuwxgIYeErNn5wC89xBJxJ1m8LjgnYiMr2p-kvN1UKyhAItBtHnr4MvaBQio9D_-shWHeYCKwxFJyY8csv_JGT6A2mdnvueBOXOskafZ2A05ztu8h8_XMXdofcpoAlO-e6sfjoH82oaDZuJGEigjgJpYe7S2xYIni_LuI2IkvDJmVCcCLj3d4n0W3p1di6_NqIUttIDEetquQ8gTwivxNDftBA_w9jCyFMRP9BzwrXMNYAX-4vUQ75-9t6E8lHkg79LQlhMq9DNcEacfjZG7yfIsU2HmlG2IE4tbxJlk6C8SLDbpUGWU7uqUpMVYO-P5Nu9xY-lprD3vDpKzmJLbOdMInCEN-JuYFp_nMoEtzpuq1iTRd4R6w0XX-Uy7byW-XtwsLRlfVpds7uKcWjj0LwvwwxcRdqQsMO_rxHxGtUaCDz8TC_QdldrF2JZ7yYbcFjla023AR46BEDPhzodWRI6e36gRQjVN0D3cqSJYiT4Nc1LN8KiDpYOXdQW_XgwxRSdwS3bvfqci2h1vRB7JAFEa4x3RW-bBR4huZzW_AGVSv_N5xSGDVvr3GBbgnK1u5vS27eAYSTbkz5pciqRN8ZRaBkF__au4IuGHuCSRdqA83qV1EymLGbJEwikco_4dbMQ1kxzjGaGhBAnKodZx1cFfVJ4ykK4FSAAT8TzEfhZmkDjpFBYfpxFICqC5e-pfTQIn1EbTnySn9JxIH5VXCSfmJftW0xpiRiYH0gzVfR7xTP_hx9xzV4DahZfGoFnnnslJPnz8fUwV4clkIkuxo53vowNjMdHhDvrhRX8i0rY7vXtR-ZmB-oC5gBIMboPz_IWg_FMdMUzt2EMB_8XZfK2KLxRpQmd2PI605Oq056z3uBJWGQlIhZRg7NB3TN5rvaKegWNWqvL2qgYM7ErFyKna1BayO1XFpeBJh6NQ97zJSv7k41sHmGpOk3HGDe1UVN5EK6fE2n7_xiLKTv_GzY-fGon5529038o_LVt_HuwaBNemkx73L_z6qUYu0uYU2y26FWOtcOAB2ZSteNXJZc3EYou-Ydp5c3jxrkAZUdwT-opzg0514S0bPAbpiaLh5y_hnw09j8PKjxuKaKIT98OAVqH9VPlrHzoVZP3CLMeSzaSOLrLrtRbEgwwSm4QdRNcamhNaUPEESlJToDn67skIJ3MY8G7bz6qgVkuMjTZ3e76IsIwcyQRr7NbgDnKc4uZLBTbuti28Nj-xg5-3eYlMLG4F9Kd-kZfrxiKM2dgSu76KbkLN2Y61DMRVQDFZp-rfofa4Ymaw2-s2foq2WhuPs1mQR5ryp9pOB4a40oopqQx5O6OnAZjYql_1yBTR0jq6kqV41znsmty5JNvPIsvBVTSZ6huBSxu5gdTPOGTyO6oQ9Aywubth6YP3PicK5mzFmslpoHA4QVcEok9vcABEQmKO-t8YpL90Pdkcp5iwyy27d4FgoTNimkNb_KC75A6_JyAZBKTWK8NYmGy6JsU6XtWqUWJeBPFuyh7tFUxudCGXbYO8AL8lXCnHV8NIcvSf3xhXA3-A7gv4eNJ-JNZIwGryzyEKlFvfEnQkR57cA0Th18GfJ0m5CHNMnUF8JNJhqQoglYjUDrXSP2_VefisDg8cid6tGUlpQok92ml8k30poLohwy44a75YPAldavT9oKCbO_6NfkofsNE2DOHdTCcVJ8GqTegKO0QkoIJTkS77hN-7BDIikK1PpKynuDPJjNYl1s0kTzxKuWUmP3BQqzAtCJ43-uzoppg42BA6tCii7qIeCO8O3irZ_811nBncnzok7rju3MA4AegvxcWmxI0FFLAE7JRnrNCAek2FDqjhiMB--qmnAjvDmsy0Koyq8DJh-cR_RFfksDfqv09QZcIGQuZ5IwVnXn3tyuF2vO3yC3Ri5ZHsae2d-xowKwUf_9Smum1np2y4BasNj5OzXqCzboPt9CxTunienTWv8zr5hDcl4r3XuO31uJqBM3",
+     "status": null
+    },
+    {
+     "id": "msg_0db68274de1a6028006ae65b8b3ee887d2a67e5da394e27f33",
+     "content": [
+      {
+       "annotations": [],
+       "text": "{\n  \"rules\": {\n    \"R01\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 30, \"line_to\": 30, \"code\": \"elapsed_hours > 8\"}\n      ]\n    ,\n    \"reason\": \"Evalúa el tiempo transcurrido frente al objetivo de servicio.\"\n    },\n    \"R02\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 14, \"line_to\": 14, \"code\": \"c.priority = 'HIGH'\"},\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 30, \"line_to\": 30, \"code\": \"elapsed_hours > 8\"}\n      ]\n    ,\n    \"reason\": \"Selecciona HIGH y aplica su objetivo de ocho horas.\"\n    },\n    \"R03\": {\n      \"status\": \"not_applicable\",\n      \"sql_lines\": [],\n      \"reason\": \"La petición está limitada a prioridad HIGH, no CRITICAL.\"\n    },\n    \"R04\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 14, \"line_to\": 14, \"code\": \"c.priority = 'HIGH'\"},\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 30, \"line_to\": 30, \"code\": \"elapsed_hours > 8\"}\n      ]\n    ,\n    \"reason\": \"Aplica el objetivo documentado de ocho horas para HIGH.\"\n    },\n    \"R05\": {\n      \"status\": \"not_applicable\",\n      \"sql_lines\": [],\n      \"reason\": \"La petición no incluye casos de prioridad MEDIUM.\"\n    },\n    \"R06\": {\n      \"status\": \"not_applicable\",\n      \"sql_lines\": [],\n      \"reason\": \"La petición no incluye casos de prioridad LOW.\"\n    },\n    \"R07\": {\n      \"status\": \"not_applicable\",\n      \"sql_lines\": [],\n      \"reason\": \"No se solicita evaluar casos CRITICAL ni su atención prioritaria.\"\n    },\n    \"R08\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 10, \"line_to\": 10, \"code\": \"EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\"}\n      ]\n    ,\n    \"reason\": \"Calcula la diferencia entre creación y cierre en horas corridas, sin calendario laboral.\"\n    },\n    \"R09\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 8, \"line_to\": 12, \"code\": \"CASE\\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\\n      ELSE NULL\\n    END AS elapsed_hours\"}\n      ]\n    ,\n    \"reason\": \"Utiliza creación y momento actual para los estados abiertos; la interpretación UTC se revisa separadamente en R18 y R19.\"\n    },\n    \"R10\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 8, \"line_to\": 12, \"code\": \"CASE\\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\\n      ELSE NULL\\n    END AS elapsed_hours\"}\n      ]\n    ,\n    \"reason\": \"La rama CLOSED usa la fecha de cierre como extremo final.\"\n    },\n    \"R11\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 30, \"line_to\": 30, \"code\": \"elapsed_hours > 8\"}\n      ]\n    ,\n    \"reason\": \"Exige superar estrictamente el objetivo HIGH.\"\n    },\n    \"R12\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 30, \"line_to\": 30, \"code\": \"elapsed_hours > 8\"}\n      ]\n    ,\n    \"reason\": \"La igualdad con ocho horas no satisface el filtro.\"\n    },\n    \"R13\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 8, \"line_to\": 12, \"code\": \"CASE\\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\\n      ELSE NULL\\n    END AS elapsed_hours\"}\n      ]\n    ,\n    \"reason\": \"No utiliza updated_at como extremo ni reinicio del intervalo.\"\n    },\n    \"R14\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 16, \"line_to\": 23, \"code\": \"(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\\n      OR (\\n        c.status = 'CLOSED'\\n        AND c.closed_at IS NOT NULL\\n        AND c.created_at <= c.closed_at\\n        AND c.created_at <= CURRENT_TIMESTAMP\\n        AND c.closed_at <= CURRENT_TIMESTAMP\\n      )\"}\n      ]\n    ,\n    \"reason\": \"Excluye fechas necesarias ausentes e incorpora las comprobaciones de consistencia; su interpretación horaria presenta los defectos indicados en R18 y R19.\"\n    },\n    \"R15\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 14, \"line_to\": 14, \"code\": \"c.priority = 'HIGH'\"},\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 30, \"line_to\": 30, \"code\": \"elapsed_hours > 8\"}\n      ]\n    ,\n    \"reason\": \"El umbral coincide con la tabla documental para la única prioridad solicitada.\"\n    },\n    \"R16\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 26, \"line_to\": 30, \"code\": \"SELECT\\n    case_id,\\n    assigned_agent_id\\n  FROM sla_cases\\n  WHERE elapsed_hours > 8\"},\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 37, \"line_to\": 38, \"code\": \"COUNT(*) AS breached_case_count\\nFROM breached_cases bc\"}\n      ]\n    ,\n    \"reason\": \"Identifica los casos que superan el objetivo y cuenta exclusivamente ese conjunto.\"\n    },\n    \"R17\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 9, \"line_to\": 9, \"code\": \"EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\"}\n      ]\n    ,\n    \"reason\": \"CURRENT_TIMESTAMP representa el inicio de la transacción y permanece constante durante la ejecución.\"\n    },\n    \"R18\": {\n      \"status\": \"not_implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 9, \"line_to\": 9, \"code\": \"EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\"},\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 21, \"line_to\": 22, \"code\": \"c.created_at <= CURRENT_TIMESTAMP\\n        AND c.closed_at <= CURRENT_TIMESTAMP\"}\n      ],\n      \"reason\": \"created_at y closed_at carecen de zona. Al restarlas o compararlas con CURRENT_TIMESTAMP se interpretan mediante la zona de sesión, que el ejecutor no fija. Falta establecer explícitamente su interpretación UTC.\"\n    },\n    \"R19\": {\n      \"status\": \"not_implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 9, \"line_to\": 9, \"code\": \"CURRENT_TIMESTAMP - c.created_at\"},\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 16, \"line_to\": 16, \"code\": \"c.created_at <= CURRENT_TIMESTAMP\"}\n      ],\n      \"reason\": \"No expresa el instante de referencia en UTC para operar con las fechas sin zona. CURRENT_TIMESTAMP identifica el instante correcto, pero estas operaciones dependen de una zona de sesión no fijada; falta normalizar explícitamente a UTC.\"\n    },\n    \"R20\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 9, \"line_to\": 9, \"code\": \"EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\"},\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 16, \"line_to\": 16, \"code\": \"(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\"}\n      ]\n    ,\n    \"reason\": \"Usa las dos fechas necesarias para abiertos; created_at es no nula según el esquema.\"\n    },\n    \"R21\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 10, \"line_to\": 10, \"code\": \"EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\"},\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 19, \"line_to\": 19, \"code\": \"c.closed_at IS NOT NULL\"}\n      ]\n    ,\n    \"reason\": \"Exige cierre presente y usa creación, que es no nula según el esquema.\"\n    },\n    \"R22\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 19, \"line_to\": 19, \"code\": \"c.closed_at IS NOT NULL\"},\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 30, \"line_to\": 30, \"code\": \"elapsed_hours > 8\"}\n      ]\n    ,\n    \"reason\": \"Los cerrados sin fecha de cierre quedan excluidos, sin clasificarse como incumplidos. Las demás fechas necesarias están garantizadas por el esquema o por CURRENT_TIMESTAMP.\"\n    },\n    \"R23\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 8, \"line_to\": 12, \"code\": \"CASE\\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\\n      ELSE NULL\\n    END AS elapsed_hours\"},\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 16, \"line_to\": 16, \"code\": \"(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\"}\n      ]\n    ,\n    \"reason\": \"Ni el cálculo ni la rama de consistencia para abiertos consultan closed_at.\"\n    },\n    \"R24\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 9, \"line_to\": 9, \"code\": \"EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\"}\n      ]\n    ,\n    \"reason\": \"El intervalo de abiertos comienza en creación y termina en el instante de referencia; la normalización UTC falta según R18 y R19.\"\n    },\n    \"R25\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 18, \"line_to\": 20, \"code\": \"c.status = 'CLOSED'\\n        AND c.closed_at IS NOT NULL\\n        AND c.created_at <= c.closed_at\"}\n      ]\n    ,\n    \"reason\": \"Excluye los cerrados cuyo cierre precede a la creación.\"\n    },\n    \"R26\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 16, \"line_to\": 16, \"code\": \"(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\"}\n      ]\n    ,\n    \"reason\": \"Incluye la condición que excluye creación futura en abiertos, aunque la interpretación UTC de la comparación debe corregirse conforme a R18 y R19.\"\n    },\n    \"R27\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 22, \"line_to\": 22, \"code\": \"c.closed_at <= CURRENT_TIMESTAMP\"}\n      ]\n    ,\n    \"reason\": \"Incluye la exclusión del cierre futuro en la rama CLOSED; la interpretación UTC presenta el defecto señalado en R18 y R19.\"\n    },\n    \"R28\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 21, \"line_to\": 21, \"code\": \"c.created_at <= CURRENT_TIMESTAMP\"}\n      ]\n    ,\n    \"reason\": \"Incluye la exclusión de creación futura en la rama CLOSED; la interpretación UTC presenta el defecto señalado en R18 y R19.\"\n    },\n    \"R29\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 16, \"line_to\": 23, \"code\": \"(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\\n      OR (\\n        c.status = 'CLOSED'\\n        AND c.closed_at IS NOT NULL\\n        AND c.created_at <= c.closed_at\\n        AND c.created_at <= CURRENT_TIMESTAMP\\n        AND c.closed_at <= CURRENT_TIMESTAMP\\n      )\"}\n      ]\n    ,\n    \"reason\": \"No añade categorías de inconsistencia temporal distintas de las documentadas.\"\n    },\n    \"R30\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 16, \"line_to\": 23, \"code\": \"(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\\n      OR (\\n        c.status = 'CLOSED'\\n        AND c.closed_at IS NOT NULL\\n        AND c.created_at <= c.closed_at\\n        AND c.created_at <= CURRENT_TIMESTAMP\\n        AND c.closed_at <= CURRENT_TIMESTAMP\\n      )\"}\n      ]\n    ,\n    \"reason\": \"Las comprobaciones temporales se combinan con la exigencia de fechas presentes y estados con regla definida.\"\n    },\n    \"R31\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 8, \"line_to\": 12, \"code\": \"CASE\\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\\n      ELSE NULL\\n    END AS elapsed_hours\"},\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 30, \"line_to\": 30, \"code\": \"elapsed_hours > 8\"}\n      ]\n    ,\n    \"reason\": \"Solo define duraciones para OPEN, IN_PROGRESS y CLOSED; otros estados no pueden entrar en el recuento.\"\n    },\n    \"R32\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 9, \"line_to\": 9, \"code\": \"EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\"},\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 10, \"line_to\": 10, \"code\": \"EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\"}\n      ]\n    ,\n    \"reason\": \"La resta y extracción de segundos conservan la fracción temporal, sin eliminar microsegundos; esto no subsana el problema de zona horaria.\"\n    },\n    \"R33\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 9, \"line_to\": 9, \"code\": \"EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\"},\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 10, \"line_to\": 10, \"code\": \"EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\"},\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 30, \"line_to\": 30, \"code\": \"elapsed_hours > 8\"}\n      ]\n    ,\n    \"reason\": \"No aplica truncamiento ni redondeo antes de comparar.\"\n    },\n    \"R34\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 16, \"line_to\": 23, \"code\": \"(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\\n      OR (\\n        c.status = 'CLOSED'\\n        AND c.closed_at IS NOT NULL\\n        AND c.created_at <= c.closed_at\\n        AND c.created_at <= CURRENT_TIMESTAMP\\n        AND c.closed_at <= CURRENT_TIMESTAMP\\n      )\"}\n      ]\n    ,\n    \"reason\": \"Filtra fechas ausentes o inconsistentes en lugar de corregirlas o sustituirlas.\"\n    },\n    \"R35\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 8, \"line_to\": 12, \"code\": \"CASE\\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\\n      ELSE NULL\\n    END AS elapsed_hours\"}\n      ]\n    ,\n    \"reason\": \"No sustituye fechas por updated_at u otra fecha y no convierte duraciones negativas en cero.\"\n    },\n    \"R36\": {\n      \"status\": \"implemented\",\n      \"sql_lines\": [\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 16, \"line_to\": 23, \"code\": \"(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\\n      OR (\\n        c.status = 'CLOSED'\\n        AND c.closed_at IS NOT NULL\\n        AND c.created_at <= c.closed_at\\n        AND c.created_at <= CURRENT_TIMESTAMP\\n        AND c.closed_at <= CURRENT_TIMESTAMP\\n      )\"},\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 30, \"line_to\": 30, \"code\": \"elapsed_hours > 8\"},\n        {\"candidate_id\": \"sql-ddc0f057f1800e44\", \"line_from\": 37, \"line_to\": 38, \"code\": \"COUNT(*) AS breached_case_count\\nFROM breached_cases bc\"}\n      ]\n    ,\n    \"reason\": \"Excluye los casos indeterminados mediante filtros de fechas y estados, y cuenta solo duraciones superiores al objetivo. La evaluación temporal requiere corregir R18 y R19.\"\n    }\n  },\n  \"summary\": \"La consulta aplica el objetivo HIGH de ocho horas, la comparación estricta y las exclusiones documentadas. Sin embargo, no garantiza UTC al operar entre fechas sin zona y CURRENT_TIMESTAMP: incumple R18 y R19 y los resultados pueden depender de la zona de sesión. Agrupa por identidad del agente y conserva los casos sin agente como «Sin asignar».\"\n}",
+       "type": "output_text",
+       "logprobs": [],
+       "parsed": {
+        "rules": {
+         "R01": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 30,
+            "line_to": 30,
+            "code": "elapsed_hours > 8"
+           }
+          ],
+          "reason": "Evalúa el tiempo transcurrido frente al objetivo de servicio."
+         },
+         "R02": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 14,
+            "line_to": 14,
+            "code": "c.priority = 'HIGH'"
+           },
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 30,
+            "line_to": 30,
+            "code": "elapsed_hours > 8"
+           }
+          ],
+          "reason": "Selecciona HIGH y aplica su objetivo de ocho horas."
+         },
+         "R03": {
+          "status": "not_applicable",
+          "sql_lines": [],
+          "reason": "La petición está limitada a prioridad HIGH, no CRITICAL."
+         },
+         "R04": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 14,
+            "line_to": 14,
+            "code": "c.priority = 'HIGH'"
+           },
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 30,
+            "line_to": 30,
+            "code": "elapsed_hours > 8"
+           }
+          ],
+          "reason": "Aplica el objetivo documentado de ocho horas para HIGH."
+         },
+         "R05": {
+          "status": "not_applicable",
+          "sql_lines": [],
+          "reason": "La petición no incluye casos de prioridad MEDIUM."
+         },
+         "R06": {
+          "status": "not_applicable",
+          "sql_lines": [],
+          "reason": "La petición no incluye casos de prioridad LOW."
+         },
+         "R07": {
+          "status": "not_applicable",
+          "sql_lines": [],
+          "reason": "No se solicita evaluar casos CRITICAL ni su atención prioritaria."
+         },
+         "R08": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 10,
+            "line_to": 10,
+            "code": "EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+           }
+          ],
+          "reason": "Calcula la diferencia entre creación y cierre en horas corridas, sin calendario laboral."
+         },
+         "R09": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 8,
+            "line_to": 12,
+            "code": "CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours"
+           }
+          ],
+          "reason": "Utiliza creación y momento actual para los estados abiertos; la interpretación UTC se revisa separadamente en R18 y R19."
+         },
+         "R10": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 8,
+            "line_to": 12,
+            "code": "CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours"
+           }
+          ],
+          "reason": "La rama CLOSED usa la fecha de cierre como extremo final."
+         },
+         "R11": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 30,
+            "line_to": 30,
+            "code": "elapsed_hours > 8"
+           }
+          ],
+          "reason": "Exige superar estrictamente el objetivo HIGH."
+         },
+         "R12": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 30,
+            "line_to": 30,
+            "code": "elapsed_hours > 8"
+           }
+          ],
+          "reason": "La igualdad con ocho horas no satisface el filtro."
+         },
+         "R13": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 8,
+            "line_to": 12,
+            "code": "CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours"
+           }
+          ],
+          "reason": "No utiliza updated_at como extremo ni reinicio del intervalo."
+         },
+         "R14": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 16,
+            "line_to": 23,
+            "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP\n      )"
+           }
+          ],
+          "reason": "Excluye fechas necesarias ausentes e incorpora las comprobaciones de consistencia; su interpretación horaria presenta los defectos indicados en R18 y R19."
+         },
+         "R15": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 14,
+            "line_to": 14,
+            "code": "c.priority = 'HIGH'"
+           },
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 30,
+            "line_to": 30,
+            "code": "elapsed_hours > 8"
+           }
+          ],
+          "reason": "El umbral coincide con la tabla documental para la única prioridad solicitada."
+         },
+         "R16": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 26,
+            "line_to": 30,
+            "code": "SELECT\n    case_id,\n    assigned_agent_id\n  FROM sla_cases\n  WHERE elapsed_hours > 8"
+           },
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 37,
+            "line_to": 38,
+            "code": "COUNT(*) AS breached_case_count\nFROM breached_cases bc"
+           }
+          ],
+          "reason": "Identifica los casos que superan el objetivo y cuenta exclusivamente ese conjunto."
+         },
+         "R17": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 9,
+            "line_to": 9,
+            "code": "EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0"
+           }
+          ],
+          "reason": "CURRENT_TIMESTAMP representa el inicio de la transacción y permanece constante durante la ejecución."
+         },
+         "R18": {
+          "status": "not_implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 9,
+            "line_to": 9,
+            "code": "EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0"
+           },
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 21,
+            "line_to": 22,
+            "code": "c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP"
+           }
+          ],
+          "reason": "created_at y closed_at carecen de zona. Al restarlas o compararlas con CURRENT_TIMESTAMP se interpretan mediante la zona de sesión, que el ejecutor no fija. Falta establecer explícitamente su interpretación UTC."
+         },
+         "R19": {
+          "status": "not_implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 9,
+            "line_to": 9,
+            "code": "CURRENT_TIMESTAMP - c.created_at"
+           },
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 16,
+            "line_to": 16,
+            "code": "c.created_at <= CURRENT_TIMESTAMP"
+           }
+          ],
+          "reason": "No expresa el instante de referencia en UTC para operar con las fechas sin zona. CURRENT_TIMESTAMP identifica el instante correcto, pero estas operaciones dependen de una zona de sesión no fijada; falta normalizar explícitamente a UTC."
+         },
+         "R20": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 9,
+            "line_to": 9,
+            "code": "EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0"
+           },
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 16,
+            "line_to": 16,
+            "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)"
+           }
+          ],
+          "reason": "Usa las dos fechas necesarias para abiertos; created_at es no nula según el esquema."
+         },
+         "R21": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 10,
+            "line_to": 10,
+            "code": "EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+           },
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 19,
+            "line_to": 19,
+            "code": "c.closed_at IS NOT NULL"
+           }
+          ],
+          "reason": "Exige cierre presente y usa creación, que es no nula según el esquema."
+         },
+         "R22": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 19,
+            "line_to": 19,
+            "code": "c.closed_at IS NOT NULL"
+           },
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 30,
+            "line_to": 30,
+            "code": "elapsed_hours > 8"
+           }
+          ],
+          "reason": "Los cerrados sin fecha de cierre quedan excluidos, sin clasificarse como incumplidos. Las demás fechas necesarias están garantizadas por el esquema o por CURRENT_TIMESTAMP."
+         },
+         "R23": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 8,
+            "line_to": 12,
+            "code": "CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours"
+           },
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 16,
+            "line_to": 16,
+            "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)"
+           }
+          ],
+          "reason": "Ni el cálculo ni la rama de consistencia para abiertos consultan closed_at."
+         },
+         "R24": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 9,
+            "line_to": 9,
+            "code": "EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0"
+           }
+          ],
+          "reason": "El intervalo de abiertos comienza en creación y termina en el instante de referencia; la normalización UTC falta según R18 y R19."
+         },
+         "R25": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 18,
+            "line_to": 20,
+            "code": "c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at"
+           }
+          ],
+          "reason": "Excluye los cerrados cuyo cierre precede a la creación."
+         },
+         "R26": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 16,
+            "line_to": 16,
+            "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)"
+           }
+          ],
+          "reason": "Incluye la condición que excluye creación futura en abiertos, aunque la interpretación UTC de la comparación debe corregirse conforme a R18 y R19."
+         },
+         "R27": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 22,
+            "line_to": 22,
+            "code": "c.closed_at <= CURRENT_TIMESTAMP"
+           }
+          ],
+          "reason": "Incluye la exclusión del cierre futuro en la rama CLOSED; la interpretación UTC presenta el defecto señalado en R18 y R19."
+         },
+         "R28": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 21,
+            "line_to": 21,
+            "code": "c.created_at <= CURRENT_TIMESTAMP"
+           }
+          ],
+          "reason": "Incluye la exclusión de creación futura en la rama CLOSED; la interpretación UTC presenta el defecto señalado en R18 y R19."
+         },
+         "R29": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 16,
+            "line_to": 23,
+            "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP\n      )"
+           }
+          ],
+          "reason": "No añade categorías de inconsistencia temporal distintas de las documentadas."
+         },
+         "R30": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 16,
+            "line_to": 23,
+            "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP\n      )"
+           }
+          ],
+          "reason": "Las comprobaciones temporales se combinan con la exigencia de fechas presentes y estados con regla definida."
+         },
+         "R31": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 8,
+            "line_to": 12,
+            "code": "CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours"
+           },
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 30,
+            "line_to": 30,
+            "code": "elapsed_hours > 8"
+           }
+          ],
+          "reason": "Solo define duraciones para OPEN, IN_PROGRESS y CLOSED; otros estados no pueden entrar en el recuento."
+         },
+         "R32": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 9,
+            "line_to": 9,
+            "code": "EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0"
+           },
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 10,
+            "line_to": 10,
+            "code": "EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+           }
+          ],
+          "reason": "La resta y extracción de segundos conservan la fracción temporal, sin eliminar microsegundos; esto no subsana el problema de zona horaria."
+         },
+         "R33": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 9,
+            "line_to": 9,
+            "code": "EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0"
+           },
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 10,
+            "line_to": 10,
+            "code": "EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+           },
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 30,
+            "line_to": 30,
+            "code": "elapsed_hours > 8"
+           }
+          ],
+          "reason": "No aplica truncamiento ni redondeo antes de comparar."
+         },
+         "R34": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 16,
+            "line_to": 23,
+            "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP\n      )"
+           }
+          ],
+          "reason": "Filtra fechas ausentes o inconsistentes en lugar de corregirlas o sustituirlas."
+         },
+         "R35": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 8,
+            "line_to": 12,
+            "code": "CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours"
+           }
+          ],
+          "reason": "No sustituye fechas por updated_at u otra fecha y no convierte duraciones negativas en cero."
+         },
+         "R36": {
+          "status": "implemented",
+          "sql_lines": [
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 16,
+            "line_to": 23,
+            "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP\n      )"
+           },
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 30,
+            "line_to": 30,
+            "code": "elapsed_hours > 8"
+           },
+           {
+            "candidate_id": "sql-ddc0f057f1800e44",
+            "line_from": 37,
+            "line_to": 38,
+            "code": "COUNT(*) AS breached_case_count\nFROM breached_cases bc"
+           }
+          ],
+          "reason": "Excluye los casos indeterminados mediante filtros de fechas y estados, y cuenta solo duraciones superiores al objetivo. La evaluación temporal requiere corregir R18 y R19."
+         }
+        },
+        "summary": "La consulta aplica el objetivo HIGH de ocho horas, la comparación estricta y las exclusiones documentadas. Sin embargo, no garantiza UTC al operar entre fechas sin zona y CURRENT_TIMESTAMP: incumple R18 y R19 y los resultados pueden depender de la zona de sesión. Agrupa por identidad del agente y conserva los casos sin agente como «Sin asignar»."
+       }
+      }
+     ],
+     "role": "assistant",
+     "status": "completed",
+     "type": "message",
+     "phase": "final_answer"
+    }
+   ],
+   "parallel_tool_calls": true,
+   "temperature": 1.0,
+   "tool_choice": "auto",
+   "tools": [],
+   "top_p": 0.98,
+   "background": false,
+   "completed_at": 1793481642.0,
+   "conversation": null,
+   "max_output_tokens": 32000,
+   "max_tool_calls": null,
+   "moderation": null,
+   "previous_response_id": null,
+   "prompt": null,
+   "prompt_cache_diagnostics": null,
+   "prompt_cache_key": null,
+   "prompt_cache_options": null,
+   "prompt_cache_retention": "24h",
+   "reasoning": {
+    "context": "all_turns",
+    "effort": "medium",
+    "generate_summary": null,
+    "mode": "standard",
+    "summary": null
+   },
+   "safety_identifier": null,
+   "service_tier": "default",
+   "status": "completed",
+   "text": {
+    "format": {
+     "name": "ArmBRuleReview",
+     "schema_": {
+      "$defs": {
+       "RuleChecklist": {
+        "description": "Una decisión por regla de rules.",
+        "properties": {
+         "R01": {
+          "description": "Decisión para la regla R01.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R02": {
+          "description": "Decisión para la regla R02.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R03": {
+          "description": "Decisión para la regla R03.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R04": {
+          "description": "Decisión para la regla R04.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R05": {
+          "description": "Decisión para la regla R05.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R06": {
+          "description": "Decisión para la regla R06.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R07": {
+          "description": "Decisión para la regla R07.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R08": {
+          "description": "Decisión para la regla R08.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R09": {
+          "description": "Decisión para la regla R09.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R10": {
+          "description": "Decisión para la regla R10.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R11": {
+          "description": "Decisión para la regla R11.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R12": {
+          "description": "Decisión para la regla R12.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R13": {
+          "description": "Decisión para la regla R13.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R14": {
+          "description": "Decisión para la regla R14.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R15": {
+          "description": "Decisión para la regla R15.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R16": {
+          "description": "Decisión para la regla R16.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R17": {
+          "description": "Decisión para la regla R17.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R18": {
+          "description": "Decisión para la regla R18.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R19": {
+          "description": "Decisión para la regla R19.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R20": {
+          "description": "Decisión para la regla R20.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R21": {
+          "description": "Decisión para la regla R21.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R22": {
+          "description": "Decisión para la regla R22.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R23": {
+          "description": "Decisión para la regla R23.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R24": {
+          "description": "Decisión para la regla R24.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R25": {
+          "description": "Decisión para la regla R25.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R26": {
+          "description": "Decisión para la regla R26.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R27": {
+          "description": "Decisión para la regla R27.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R28": {
+          "description": "Decisión para la regla R28.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R29": {
+          "description": "Decisión para la regla R29.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R30": {
+          "description": "Decisión para la regla R30.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R31": {
+          "description": "Decisión para la regla R31.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R32": {
+          "description": "Decisión para la regla R32.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R33": {
+          "description": "Decisión para la regla R33.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R34": {
+          "description": "Decisión para la regla R34.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R35": {
+          "description": "Decisión para la regla R35.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R36": {
+          "description": "Decisión para la regla R36.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         }
+        },
+        "required": [
+         "R01",
+         "R02",
+         "R03",
+         "R04",
+         "R05",
+         "R06",
+         "R07",
+         "R08",
+         "R09",
+         "R10",
+         "R11",
+         "R12",
+         "R13",
+         "R14",
+         "R15",
+         "R16",
+         "R17",
+         "R18",
+         "R19",
+         "R20",
+         "R21",
+         "R22",
+         "R23",
+         "R24",
+         "R25",
+         "R26",
+         "R27",
+         "R28",
+         "R29",
+         "R30",
+         "R31",
+         "R32",
+         "R33",
+         "R34",
+         "R35",
+         "R36"
+        ],
+        "title": "RuleChecklist",
+        "type": "object",
+        "additionalProperties": false
+       },
+       "RuleDecision": {
+        "description": "Decisión sobre una regla de la lista cerrada.",
+        "properties": {
+         "status": {
+          "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+          "enum": [
+           "implemented",
+           "not_implemented",
+           "not_applicable",
+           "undetermined"
+          ],
+          "title": "Status",
+          "type": "string"
+         },
+         "sql_lines": {
+          "description": "Código del candidato que aplica la regla o donde falta.",
+          "items": {
+           "$ref": "#/$defs/SQLLineRef"
+          },
+          "title": "Sql Lines",
+          "type": "array"
+         },
+         "reason": {
+          "description": "Motivo; obligatorio salvo en implemented.",
+          "title": "Reason",
+          "type": "string"
+         }
+        },
+        "required": [
+         "status",
+         "sql_lines",
+         "reason"
+        ],
+        "title": "RuleDecision",
+        "type": "object",
+        "additionalProperties": false
+       },
+       "SQLLineRef": {
+        "description": "Referencia a líneas del candidato SQL revisado y expresión ejecutable\nque el revisor afirma dentro de ellas.",
+        "properties": {
+         "candidate_id": {
+          "description": "sql_candidate_id del SQL revisado.",
+          "title": "Candidate Id",
+          "type": "string"
+         },
+         "line_from": {
+          "description": "Línea (desde 1) donde está el PRIMER lexema de code.",
+          "title": "Line From",
+          "type": "integer"
+         },
+         "line_to": {
+          "description": "Línea donde está el ÚLTIMO lexema de code, inclusive (p. ej. END, el alias o un paréntesis de cierre): code debe quedar entero entre line_from y line_to.",
+          "title": "Line To",
+          "type": "integer"
+         },
+         "code": {
+          "description": "Expresión ejecutable exacta, dentro de esas líneas, en la que se apoya la evidencia. No es código lo que solo aparece dentro de un literal o un comentario.",
+          "title": "Code",
+          "type": "string"
+         }
+        },
+        "required": [
+         "candidate_id",
+         "line_from",
+         "line_to",
+         "code"
+        ],
+        "title": "SQLLineRef",
+        "type": "object",
+        "additionalProperties": false
+       }
+      },
+      "description": "Comprobación de reglas documentales contra el SQL.",
+      "properties": {
+       "rules": {
+        "description": "Decisiones por id de regla.",
+        "properties": {
+         "R01": {
+          "description": "Decisión para la regla R01.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R02": {
+          "description": "Decisión para la regla R02.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R03": {
+          "description": "Decisión para la regla R03.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R04": {
+          "description": "Decisión para la regla R04.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R05": {
+          "description": "Decisión para la regla R05.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R06": {
+          "description": "Decisión para la regla R06.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R07": {
+          "description": "Decisión para la regla R07.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R08": {
+          "description": "Decisión para la regla R08.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R09": {
+          "description": "Decisión para la regla R09.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R10": {
+          "description": "Decisión para la regla R10.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R11": {
+          "description": "Decisión para la regla R11.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R12": {
+          "description": "Decisión para la regla R12.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R13": {
+          "description": "Decisión para la regla R13.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R14": {
+          "description": "Decisión para la regla R14.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R15": {
+          "description": "Decisión para la regla R15.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R16": {
+          "description": "Decisión para la regla R16.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R17": {
+          "description": "Decisión para la regla R17.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R18": {
+          "description": "Decisión para la regla R18.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R19": {
+          "description": "Decisión para la regla R19.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R20": {
+          "description": "Decisión para la regla R20.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R21": {
+          "description": "Decisión para la regla R21.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R22": {
+          "description": "Decisión para la regla R22.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R23": {
+          "description": "Decisión para la regla R23.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R24": {
+          "description": "Decisión para la regla R24.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R25": {
+          "description": "Decisión para la regla R25.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R26": {
+          "description": "Decisión para la regla R26.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R27": {
+          "description": "Decisión para la regla R27.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R28": {
+          "description": "Decisión para la regla R28.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R29": {
+          "description": "Decisión para la regla R29.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R30": {
+          "description": "Decisión para la regla R30.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R31": {
+          "description": "Decisión para la regla R31.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R32": {
+          "description": "Decisión para la regla R32.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R33": {
+          "description": "Decisión para la regla R33.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R34": {
+          "description": "Decisión para la regla R34.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R35": {
+          "description": "Decisión para la regla R35.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         },
+         "R36": {
+          "description": "Decisión para la regla R36.",
+          "properties": {
+           "status": {
+            "description": "implemented | not_implemented | not_applicable | undetermined (ver contrato).",
+            "enum": [
+             "implemented",
+             "not_implemented",
+             "not_applicable",
+             "undetermined"
+            ],
+            "title": "Status",
+            "type": "string"
+           },
+           "sql_lines": {
+            "description": "Código del candidato que aplica la regla o donde falta.",
+            "items": {
+             "$ref": "#/$defs/SQLLineRef"
+            },
+            "title": "Sql Lines",
+            "type": "array"
+           },
+           "reason": {
+            "description": "Motivo; obligatorio salvo en implemented.",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "status",
+           "sql_lines",
+           "reason"
+          ],
+          "title": "RuleDecision",
+          "type": "object",
+          "additionalProperties": false
+         }
+        },
+        "required": [
+         "R01",
+         "R02",
+         "R03",
+         "R04",
+         "R05",
+         "R06",
+         "R07",
+         "R08",
+         "R09",
+         "R10",
+         "R11",
+         "R12",
+         "R13",
+         "R14",
+         "R15",
+         "R16",
+         "R17",
+         "R18",
+         "R19",
+         "R20",
+         "R21",
+         "R22",
+         "R23",
+         "R24",
+         "R25",
+         "R26",
+         "R27",
+         "R28",
+         "R29",
+         "R30",
+         "R31",
+         "R32",
+         "R33",
+         "R34",
+         "R35",
+         "R36"
+        ],
+        "title": "RuleChecklist",
+        "type": "object",
+        "additionalProperties": false
+       },
+       "summary": {
+        "description": "Resumen breve.",
+        "title": "Summary",
+        "type": "string"
+       }
+      },
+      "required": [
+       "rules",
+       "summary"
+      ],
+      "title": "ArmBRuleReview",
+      "type": "object",
+      "additionalProperties": false
+     },
+     "type": "json_schema",
+     "description": null,
+     "strict": true
+    },
+    "verbosity": "medium"
+   },
+   "top_logprobs": 0,
+   "truncation": "disabled",
+   "usage": {
+    "input_tokens": 18858,
+    "input_tokens_details": {
+     "cache_write_tokens": 7669,
+     "cached_tokens": 11186
+    },
+    "output_tokens": 5124,
+    "output_tokens_details": {
+     "reasoning_tokens": 213
+    },
+    "total_tokens": 23982
+   },
+   "user": null,
+   "access_programs": null,
+   "billing": {
+    "payer": "developer"
+   },
+   "frequency_penalty": 0.0,
+   "presence_penalty": 0.0,
+   "store": true,
+   "tool_usage": {
+    "image_gen": {
+     "input_tokens": 0,
+     "input_tokens_details": {
+      "image_tokens": 0,
+      "text_tokens": 0
+     },
+     "output_tokens": 0,
+     "output_tokens_details": {
+      "image_tokens": 0,
+      "text_tokens": 0
+     },
+     "total_tokens": 0
+    },
+    "web_search": {
+     "num_requests": 0
+    }
+   }
+  }
+ },
+ "outcome": {
+  "verdict": "reject",
+  "decisions": {
+   "R01": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Evalúa el tiempo transcurrido frente al objetivo de servicio."
+   },
+   "R02": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Selecciona HIGH y aplica su objetivo de ocho horas."
+   },
+   "R03": {
+    "status": "not_applicable",
+    "linked": false,
+    "reference_error": "sin sql_lines",
+    "reason": "La petición está limitada a prioridad HIGH, no CRITICAL."
+   },
+   "R04": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Aplica el objetivo documentado de ocho horas para HIGH."
+   },
+   "R05": {
+    "status": "not_applicable",
+    "linked": false,
+    "reference_error": "sin sql_lines",
+    "reason": "La petición no incluye casos de prioridad MEDIUM."
+   },
+   "R06": {
+    "status": "not_applicable",
+    "linked": false,
+    "reference_error": "sin sql_lines",
+    "reason": "La petición no incluye casos de prioridad LOW."
+   },
+   "R07": {
+    "status": "not_applicable",
+    "linked": false,
+    "reference_error": "sin sql_lines",
+    "reason": "No se solicita evaluar casos CRITICAL ni su atención prioritaria."
+   },
+   "R08": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Calcula la diferencia entre creación y cierre en horas corridas, sin calendario laboral."
+   },
+   "R09": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Utiliza creación y momento actual para los estados abiertos; la interpretación UTC se revisa separadamente en R18 y R19."
+   },
+   "R10": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "La rama CLOSED usa la fecha de cierre como extremo final."
+   },
+   "R11": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Exige superar estrictamente el objetivo HIGH."
+   },
+   "R12": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "La igualdad con ocho horas no satisface el filtro."
+   },
+   "R13": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "No utiliza updated_at como extremo ni reinicio del intervalo."
+   },
+   "R14": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Excluye fechas necesarias ausentes e incorpora las comprobaciones de consistencia; su interpretación horaria presenta los defectos indicados en R18 y R19."
+   },
+   "R15": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "El umbral coincide con la tabla documental para la única prioridad solicitada."
+   },
+   "R16": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Identifica los casos que superan el objetivo y cuenta exclusivamente ese conjunto."
+   },
+   "R17": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "CURRENT_TIMESTAMP representa el inicio de la transacción y permanece constante durante la ejecución."
+   },
+   "R18": {
+    "status": "not_implemented",
+    "linked": true,
+    "reference_error": null,
+    "reason": "created_at y closed_at carecen de zona. Al restarlas o compararlas con CURRENT_TIMESTAMP se interpretan mediante la zona de sesión, que el ejecutor no fija. Falta establecer explícitamente su interpretación UTC."
+   },
+   "R19": {
+    "status": "not_implemented",
+    "linked": true,
+    "reference_error": null,
+    "reason": "No expresa el instante de referencia en UTC para operar con las fechas sin zona. CURRENT_TIMESTAMP identifica el instante correcto, pero estas operaciones dependen de una zona de sesión no fijada; falta normalizar explícitamente a UTC."
+   },
+   "R20": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Usa las dos fechas necesarias para abiertos; created_at es no nula según el esquema."
+   },
+   "R21": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Exige cierre presente y usa creación, que es no nula según el esquema."
+   },
+   "R22": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Los cerrados sin fecha de cierre quedan excluidos, sin clasificarse como incumplidos. Las demás fechas necesarias están garantizadas por el esquema o por CURRENT_TIMESTAMP."
+   },
+   "R23": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Ni el cálculo ni la rama de consistencia para abiertos consultan closed_at."
+   },
+   "R24": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "El intervalo de abiertos comienza en creación y termina en el instante de referencia; la normalización UTC falta según R18 y R19."
+   },
+   "R25": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Excluye los cerrados cuyo cierre precede a la creación."
+   },
+   "R26": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Incluye la condición que excluye creación futura en abiertos, aunque la interpretación UTC de la comparación debe corregirse conforme a R18 y R19."
+   },
+   "R27": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Incluye la exclusión del cierre futuro en la rama CLOSED; la interpretación UTC presenta el defecto señalado en R18 y R19."
+   },
+   "R28": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Incluye la exclusión de creación futura en la rama CLOSED; la interpretación UTC presenta el defecto señalado en R18 y R19."
+   },
+   "R29": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "No añade categorías de inconsistencia temporal distintas de las documentadas."
+   },
+   "R30": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Las comprobaciones temporales se combinan con la exigencia de fechas presentes y estados con regla definida."
+   },
+   "R31": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Solo define duraciones para OPEN, IN_PROGRESS y CLOSED; otros estados no pueden entrar en el recuento."
+   },
+   "R32": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "La resta y extracción de segundos conservan la fracción temporal, sin eliminar microsegundos; esto no subsana el problema de zona horaria."
+   },
+   "R33": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "No aplica truncamiento ni redondeo antes de comparar."
+   },
+   "R34": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Filtra fechas ausentes o inconsistentes en lugar de corregirlas o sustituirlas."
+   },
+   "R35": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "No sustituye fechas por updated_at u otra fecha y no convierte duraciones negativas en cero."
+   },
+   "R36": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": "Excluye los casos indeterminados mediante filtros de fechas y estados, y cuenta solo duraciones superiores al objetivo. La evaluación temporal requiere corregir R18 y R19."
+   }
+  },
+  "sql_defects": [
+   "R18: regla documental no implementada (motivo del revisor: created_at y closed_at carecen de zona. Al restarlas o compararlas con CURRENT_TIMESTAMP se interpretan mediante la zona de sesión, que el ejecutor no fija. Falta establecer explícitamente su interpretación UTC.)",
+   "R19: regla documental no implementada (motivo del revisor: No expresa el instante de referencia en UTC para operar con las fechas sin zona. CURRENT_TIMESTAMP identifica el instante correcto, pero estas operaciones dependen de una zona de sesión no fijada; falta normalizar explícitamente a UTC.)"
+  ],
+  "review_defects": []
+ },
+ "evaluation": {
+  "ran": true,
+  "verdict": "reject",
+  "expected_verdict": "reject",
+  "verdict_ok": true,
+  "real_defect_detected": true,
+  "defect_negations": [
+   "R18",
+   "R19"
+  ],
+  "consequence_negations": [],
+  "false_negations": [],
+  "inconclusive": false,
+  "review_defects": [],
+  "reference_errors": [],
+  "doubtful_applicability": [],
+  "false_acceptance": false,
+  "passes": true
+ }
+}

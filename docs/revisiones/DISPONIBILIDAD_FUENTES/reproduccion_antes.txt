@@ -1,0 +1,1911 @@
+test_confluence_outage_keeps_monday (__main__.CatalogAvailabilityTests.test_confluence_outage_keeps_monday) ... ERROR
+test_empty_source_is_available_not_failed (__main__.CatalogAvailabilityTests.test_empty_source_is_available_not_failed) ... ERROR
+test_invalid_configuration_is_not_an_outage (__main__.CatalogAvailabilityTests.test_invalid_configuration_is_not_an_outage) ... ERROR
+test_monday_outage_keeps_confluence_and_sql (__main__.CatalogAvailabilityTests.test_monday_outage_keeps_confluence_and_sql) ... ERROR
+test_planner_prompt_does_not_claim_absence_for_a_failed_source (__main__.CatalogAvailabilityTests.test_planner_prompt_does_not_claim_absence_for_a_failed_source) ... ERROR
+test_programming_errors_are_not_hidden (__main__.CatalogAvailabilityTests.test_programming_errors_are_not_hidden) ... ok
+test_sql_answers_when_confluence_discovery_fails (__main__.IndependentQueryTests.test_sql_answers_when_confluence_discovery_fails) ... [API] Solicitud recibida: ¿Cuántas facturas hay en atlas?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[CATALOG] Monday: 0.00s, proyectos=2
+[API] Error procesando consulta.
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 172, in ask
+    catalog = self.project_catalog_service.get_catalog()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 373, in get_catalog
+    confluence_projects = confluence_future.result()
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 197, in _discover_confluence_projects
+    pages = search_project_pages()
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 58, in testPartExecutor
+    yield
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 634, in run
+    self._callTestMethod(testMethod)
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 589, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 123, in test_confluence_outage_keeps_monday
+    catalog = self.catalog(pages=CONFLUENCE_DOWN)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 109, in catalog
+    return ProjectCatalogService().get_catalog()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 373, in get_catalog
+    confluence_projects = confluence_future.result()
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 197, in _discover_confluence_projects
+    pages = search_project_pages()
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+backend.app.connectors.confluence.ConfluenceExternalError: Confluence no responde
+ERROR
+test_sql_answers_when_monday_discovery_fails (__main__.IndependentQueryTests.test_sql_answers_when_monday_discovery_fails) ... [API] Solicitud recibida: ¿Cuántas facturas hay en atlas?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[CATALOG] Confluence: 0.00s, proyectos=1
+[API] Error procesando consulta.
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 172, in ask
+    catalog = self.project_catalog_service.get_catalog()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 58, in testPartExecutor
+    yield
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 634, in run
+    self._callTestMethod(testMethod)
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 589, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 151, in test_planner_prompt_does_not_claim_absence_for_a_failed_source
+    prompt = build_project_catalog_prompt(self.catalog(boards=MONDAY_DOWN))
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 109, in catalog
+    return ProjectCatalogService().get_catalog()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 58, in testPartExecutor
+    yield
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 634, in run
+    self._callTestMethod(testMethod)
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 589, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 112, in test_monday_outage_keeps_confluence_and_sql
+    catalog = self.catalog(boards=MONDAY_DOWN)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 109, in catalog
+    return ProjectCatalogService().get_catalog()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+backend.app.connectors.monday.MondayExternalError: Monday no responde
+ERROR
+test_documentary_rule_dependency_is_not_invented (__main__.BlockedSourceTests.test_documentary_rule_dependency_is_not_invented) ... [API] Solicitud recibida: ¿Cuántas facturas hay en atlas?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[CATALOG] Monday: 0.00s, proyectos=2
+[API] Error procesando consulta.
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 172, in ask
+    catalog = self.project_catalog_service.get_catalog()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 373, in get_catalog
+    confluence_projects = confluence_future.result()
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 197, in _discover_confluence_projects
+    pages = search_project_pages()
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 172, in ask
+    catalog = self.project_catalog_service.get_catalog()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 373, in get_catalog
+    confluence_projects = confluence_future.result()
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 197, in _discover_confluence_projects
+    pages = search_project_pages()
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 58, in testPartExecutor
+    yield
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 634, in run
+    self._callTestMethod(testMethod)
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 589, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 123, in test_confluence_outage_keeps_monday
+    catalog = self.catalog(pages=CONFLUENCE_DOWN)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 109, in catalog
+    return ProjectCatalogService().get_catalog()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 373, in get_catalog
+    confluence_projects = confluence_future.result()
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 197, in _discover_confluence_projects
+    pages = search_project_pages()
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+backend.app.connectors.confluence.ConfluenceExternalError: Confluence no responde
+ERROR
+test_invalid_monday_configuration_is_reported_as_such (__main__.BlockedSourceTests.test_invalid_monday_configuration_is_reported_as_such) ... ERROR
+test_project_only_in_failed_source_is_unverified_not_missing (__main__.BlockedSourceTests.test_project_only_in_failed_source_is_unverified_not_missing) ... [API] Solicitud recibida: Tareas de zeta
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[CATALOG] Confluence: 0.00s, proyectos=1
+[API] Error procesando consulta.
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 172, in ask
+    catalog = self.project_catalog_service.get_catalog()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 172, in ask
+    catalog = self.project_catalog_service.get_catalog()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 58, in testPartExecutor
+    yield
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 634, in run
+    self._callTestMethod(testMethod)
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 589, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 151, in test_planner_prompt_does_not_claim_absence_for_a_failed_source
+    prompt = build_project_catalog_prompt(self.catalog(boards=MONDAY_DOWN))
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 109, in catalog
+    return ProjectCatalogService().get_catalog()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 58, in testPartExecutor
+    yield
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 634, in run
+    self._callTestMethod(testMethod)
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 589, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 112, in test_monday_outage_keeps_confluence_and_sql
+    catalog = self.catalog(boards=MONDAY_DOWN)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 109, in catalog
+    return ProjectCatalogService().get_catalog()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+backend.app.connectors.monday.MondayExternalError: Monday no responde
+ERROR
+test_unknown_project_with_complete_catalog_is_still_missing (__main__.BlockedSourceTests.test_unknown_project_with_complete_catalog_is_still_missing) ... [API] Solicitud recibida: Tareas de omega
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[CATALOG] Confluence: 0.00s, proyectos=1
+[CATALOG] Monday: 0.00s, proyectos=2
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 0.00s, dominios=4
+[ORCH] Catálogo obtenido en 0.00s. Proyectos=4
+[ORCH] Planner terminó en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"monday_search","domain":"omega","query":"tareas","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]}]}
+[ANALYSIS STATE] {}
+[ORCH] Validator terminó en 0.0001s. Valid=False
+[API] Orchestrator terminó. Status=missing_capability, tiempo=0.01s
+[API] Respuesta validada correctamente.
+ok
+test_valid_parts_are_kept_and_pending_parts_reported (__main__.MixedRequestTests.test_valid_parts_are_kept_and_pending_parts_reported) ... [API] Solicitud recibida: ¿Cuántas facturas hay en atlas? ¿Y qué tareas tiene?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[CATALOG] Confluence: 0.00s, proyectos=1
+[API] Error procesando consulta.
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 172, in ask
+    catalog = self.project_catalog_service.get_catalog()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 172, in ask
+    catalog = self.project_catalog_service.get_catalog()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 172, in ask
+    catalog = self.project_catalog_service.get_catalog()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 58, in testPartExecutor
+    yield
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 634, in run
+    self._callTestMethod(testMethod)
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 589, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 151, in test_planner_prompt_does_not_claim_absence_for_a_failed_source
+    prompt = build_project_catalog_prompt(self.catalog(boards=MONDAY_DOWN))
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 109, in catalog
+    return ProjectCatalogService().get_catalog()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 58, in testPartExecutor
+    yield
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 634, in run
+    self._callTestMethod(testMethod)
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 589, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 112, in test_monday_outage_keeps_confluence_and_sql
+    catalog = self.catalog(boards=MONDAY_DOWN)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 109, in catalog
+    return ProjectCatalogService().get_catalog()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+backend.app.connectors.monday.MondayExternalError: Monday no responde
+ERROR
+test_execute_board_change_is_still_a_conflict (__main__.MondayMetadataTests.test_execute_board_change_is_still_a_conflict) ... [CATALOG] Confluence: 0.00s, proyectos=1
+[CATALOG] Monday: 0.00s, proyectos=2
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 0.00s, dominios=4
+ok
+test_execute_with_monday_outage_keeps_other_steps (__main__.MondayMetadataTests.test_execute_with_monday_outage_keeps_other_steps) ... [CATALOG] Confluence: 0.00s, proyectos=1
+ERROR
+test_metadata_outage_blocks_only_the_monday_step (__main__.MondayMetadataTests.test_metadata_outage_blocks_only_the_monday_step) ... [API] Solicitud recibida: ¿Cuántas facturas hay en atlas? ¿Y sus tareas hechas?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[CATALOG] Confluence: 0.00s, proyectos=1
+[CATALOG] Monday: 0.00s, proyectos=2
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 0.00s, dominios=4
+[ORCH] Catálogo obtenido en 0.00s. Proyectos=4
+[API] Error procesando consulta.
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 204, in ask
+    plan, monday_metadata = self.planner.plan_with_metadata(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\planner_service.py", line 1540, in plan_with_metadata
+    self.get_monday_metadata_context(
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\planner_service.py", line 1279, in get_monday_metadata_context
+    for project_id, metadata in executor.map(
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\planner_service.py", line 1261, in fetch_metadata
+    metadata = self.monday_service.get_board_metadata(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\testclient.py", line 357, in handle_request
+    portal.call(self.app, scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\anyio\from_thread.py", line 340, in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\anyio\from_thread.py", line 265, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\applications.py", line 1216, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\routing.py", line 676, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 2786, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 1817, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 2869, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 1843, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 1308, in handle
+    await effective_context.app(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 165, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 151, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 727, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 362, in run_endpoint_function
+    return await run_in_threadpool(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\telemetry\_api.py", line 244, in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\monday_pending_confirmation.py", line 235, in execute_pending_request
+    return request.app.state.orchestrator.resume_confirmed_query(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 1353, in resume_confirmed_query
+    catalog = self.project_catalog_service.get_catalog()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 172, in ask
+    catalog = self.project_catalog_service.get_catalog()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 172, in ask
+    catalog = self.project_catalog_service.get_catalog()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 172, in ask
+    catalog = self.project_catalog_service.get_catalog()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 58, in testPartExecutor
+    yield
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 634, in run
+    self._callTestMethod(testMethod)
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 589, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 151, in test_planner_prompt_does_not_claim_absence_for_a_failed_source
+    prompt = build_project_catalog_prompt(self.catalog(boards=MONDAY_DOWN))
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 109, in catalog
+    return ProjectCatalogService().get_catalog()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 58, in testPartExecutor
+    yield
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 634, in run
+    self._callTestMethod(testMethod)
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 589, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 112, in test_monday_outage_keeps_confluence_and_sql
+    catalog = self.catalog(boards=MONDAY_DOWN)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 109, in catalog
+    return ProjectCatalogService().get_catalog()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+backend.app.connectors.monday.MondayExternalError: Monday no responde
+ERROR
+test_metadata_programming_error_is_not_hidden (__main__.MondayMetadataTests.test_metadata_programming_error_is_not_hidden) ... [API] Solicitud recibida: Tareas hechas de atlas
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[CATALOG] Confluence: 0.00s, proyectos=1
+[CATALOG] Monday: 0.00s, proyectos=2
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 0.00s, dominios=4
+[ORCH] Catálogo obtenido en 0.00s. Proyectos=4
+[API] Error procesando consulta.
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 204, in ask
+    plan, monday_metadata = self.planner.plan_with_metadata(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\planner_service.py", line 1540, in plan_with_metadata
+    self.get_monday_metadata_context(
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\planner_service.py", line 1279, in get_monday_metadata_context
+    for project_id, metadata in executor.map(
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\planner_service.py", line 1261, in fetch_metadata
+    metadata = self.monday_service.get_board_metadata(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+KeyError: 'board_id'
+ok
+test_pending_metadata_outage_is_a_controlled_503 (__main__.MondayMetadataTests.test_pending_metadata_outage_is_a_controlled_503) ... FAIL
+test_board_without_matches_is_success_not_failure (__main__.EmptyVersusFailedTests.test_board_without_matches_is_success_not_failure) ... [API] Solicitud recibida: Tareas de atlas
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[CATALOG] Confluence: 0.00s, proyectos=1
+[CATALOG] Monday: 0.00s, proyectos=2
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 0.00s, dominios=4
+[ORCH] Catálogo obtenido en 0.00s. Proyectos=4
+[ORCH] Planner terminó en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"monday_search","domain":"atlas","query":"tareas","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]}]}
+[ANALYSIS STATE] {}
+[ORCH] Validator terminó en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=monday_search, domain=atlas
+[ORCH] Step=step_1, tool=monday_search terminó en 0.00s. Status=success
+[ORCH] Iniciando Synthesis...
+[ORCH] Synthesis terminó en 0.00s
+[ORCH] Consulta completa en 0.00s
+[API] Orchestrator terminó. Status=success, tiempo=0.01s
+[API] Respuesta validada correctamente.
+ok
+test_source_without_projects_is_missing_capability_not_outage (__main__.EmptyVersusFailedTests.test_source_without_projects_is_missing_capability_not_outage) ... [API] Solicitud recibida: Tareas de atlas
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[CATALOG] Confluence: 0.00s, proyectos=1
+[CATALOG] Monday: 0.00s, proyectos=0
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 0.00s, dominios=3
+[ORCH] Catálogo obtenido en 0.00s. Proyectos=3
+[ORCH] Planner terminó en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"monday_search","domain":"atlas","query":"tareas","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]}]}
+[ANALYSIS STATE] {}
+[ORCH] Validator terminó en 0.0000s. Valid=False
+[API] Orchestrator terminó. Status=missing_capability, tiempo=0.00s
+[API] Respuesta validada correctamente.
+ok
+test_concurrent_requests_keep_their_own_availability (__main__.ConcurrencyTests.test_concurrent_requests_keep_their_own_availability) ... [API] Solicitud recibida: Tareas A
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[API] Solicitud recibida: Tareas B
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[CATALOG] Confluence: 0.00s, proyectos=1
+[CATALOG] Confluence: 0.00s, proyectos=1
+[CATALOG] Monday: 0.00s, proyectos=2
+[API] Error procesando consulta.
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 172, in ask
+    catalog = self.project_catalog_service.get_catalog()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1199, in _execute_mock_call
+    result = effect(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 350, in boards
+    raise MONDAY_DOWN
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\testclient.py", line 357, in handle_request
+    portal.call(self.app, scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\anyio\from_thread.py", line 340, in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\anyio\from_thread.py", line 265, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\applications.py", line 1216, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\routing.py", line 676, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 2786, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 1817, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 2869, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 1843, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 1308, in handle
+    await effective_context.app(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 165, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 151, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 727, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 362, in run_endpoint_function
+    return await run_in_threadpool(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\telemetry\_api.py", line 244, in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\monday_pending_confirmation.py", line 124, in get_pending_request
+    .get_project_context(project)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 204, in ask
+    plan, monday_metadata = self.planner.plan_with_metadata(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\planner_service.py", line 1540, in plan_with_metadata
+    self.get_monday_metadata_context(
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\planner_service.py", line 1279, in get_monday_metadata_context
+    for project_id, metadata in executor.map(
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\planner_service.py", line 1261, in fetch_metadata
+    metadata = self.monday_service.get_board_metadata(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\testclient.py", line 357, in handle_request
+    portal.call(self.app, scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\anyio\from_thread.py", line 340, in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\anyio\from_thread.py", line 265, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\applications.py", line 1216, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\routing.py", line 676, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 2786, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 1817, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 2869, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 1843, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 1308, in handle
+    await effective_context.app(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 165, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 151, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 727, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\routing.py", line 362, in run_endpoint_function
+    return await run_in_threadpool(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\fastapi\telemetry\_api.py", line 244, in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\monday_pending_confirmation.py", line 235, in execute_pending_request
+    return request.app.state.orchestrator.resume_confirmed_query(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 1353, in resume_confirmed_query
+    catalog = self.project_catalog_service.get_catalog()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 172, in ask
+    catalog = self.project_catalog_service.get_catalog()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 172, in ask
+    catalog = self.project_catalog_service.get_catalog()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 172, in ask
+    catalog = self.project_catalog_service.get_catalog()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 58, in testPartExecutor
+    yield
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 634, in run
+    self._callTestMethod(testMethod)
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 589, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 151, in test_planner_prompt_does_not_claim_absence_for_a_failed_source
+    prompt = build_project_catalog_prompt(self.catalog(boards=MONDAY_DOWN))
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 109, in catalog
+    return ProjectCatalogService().get_catalog()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 58, in testPartExecutor
+    yield
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 634, in run
+    self._callTestMethod(testMethod)
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 589, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 112, in test_monday_outage_keeps_confluence_and_sql
+    catalog = self.catalog(boards=MONDAY_DOWN)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 109, in catalog
+    return ProjectCatalogService().get_catalog()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+backend.app.connectors.monday.MondayExternalError: Monday no responde
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 0.02s, dominios=4
+[ORCH] Catálogo obtenido en 0.02s. Proyectos=4
+[API] Error procesando consulta.
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 204, in ask
+    plan, monday_metadata = self.planner.plan_with_metadata(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 356, in plan_with_metadata
+    seen[question] = catalog.sources['monday']['status']
+                     ^^^^^^^^^^^^^^^
+AttributeError: 'dict' object has no attribute 'sources'
+FAIL
+
+======================================================================
+ERROR: test_confluence_outage_keeps_monday (__main__.CatalogAvailabilityTests.test_confluence_outage_keeps_monday)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_disponibilidad_fuentes.py", line 123, in test_confluence_outage_keeps_monday
+    catalog = self.catalog(pages=CONFLUENCE_DOWN)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 109, in catalog
+    return ProjectCatalogService().get_catalog()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 373, in get_catalog
+    confluence_projects = confluence_future.result()
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 197, in _discover_confluence_projects
+    pages = search_project_pages()
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+backend.app.connectors.confluence.ConfluenceExternalError: Confluence no responde
+
+======================================================================
+ERROR: test_empty_source_is_available_not_failed (__main__.CatalogAvailabilityTests.test_empty_source_is_available_not_failed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_disponibilidad_fuentes.py", line 139, in test_empty_source_is_available_not_failed
+    self.assertEqual({s['status'] for s in catalog.sources.values()}, {'available'})
+                                           ^^^^^^^^^^^^^^^
+AttributeError: 'dict' object has no attribute 'sources'
+
+======================================================================
+ERROR: test_invalid_configuration_is_not_an_outage (__main__.CatalogAvailabilityTests.test_invalid_configuration_is_not_an_outage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_disponibilidad_fuentes.py", line 129, in test_invalid_configuration_is_not_an_outage
+    from backend.app.connectors.monday import MondayConfigurationError
+ImportError: cannot import name 'MondayConfigurationError' from 'backend.app.connectors.monday' (C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\connectors\monday.py)
+
+======================================================================
+ERROR: test_monday_outage_keeps_confluence_and_sql (__main__.CatalogAvailabilityTests.test_monday_outage_keeps_confluence_and_sql)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_disponibilidad_fuentes.py", line 112, in test_monday_outage_keeps_confluence_and_sql
+    catalog = self.catalog(boards=MONDAY_DOWN)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 109, in catalog
+    return ProjectCatalogService().get_catalog()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+backend.app.connectors.monday.MondayExternalError: Monday no responde
+
+======================================================================
+ERROR: test_planner_prompt_does_not_claim_absence_for_a_failed_source (__main__.CatalogAvailabilityTests.test_planner_prompt_does_not_claim_absence_for_a_failed_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_disponibilidad_fuentes.py", line 151, in test_planner_prompt_does_not_claim_absence_for_a_failed_source
+    prompt = build_project_catalog_prompt(self.catalog(boards=MONDAY_DOWN))
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 109, in catalog
+    return ProjectCatalogService().get_catalog()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 58, in testPartExecutor
+    yield
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 634, in run
+    self._callTestMethod(testMethod)
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py", line 589, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 112, in test_monday_outage_keeps_confluence_and_sql
+    catalog = self.catalog(boards=MONDAY_DOWN)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "verificar_disponibilidad_fuentes.py", line 109, in catalog
+    return ProjectCatalogService().get_catalog()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 374, in get_catalog
+    monday_projects = monday_future.result()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 347, in discover_with_timing
+    projects = discover_fn()
+               ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\project_catalog_service.py", line 249, in _discover_monday_projects
+    boards = get_boards()
+             ^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1134, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1138, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1193, in _execute_mock_call
+    raise effect
+backend.app.connectors.monday.MondayExternalError: Monday no responde
+
+======================================================================
+ERROR: test_sql_answers_when_confluence_discovery_fails (__main__.IndependentQueryTests.test_sql_answers_when_confluence_discovery_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_disponibilidad_fuentes.py", line 168, in test_sql_answers_when_confluence_discovery_fails
+    self.assertEqual((response.status_code, response.json()['status']), (200, 'success'), response.text)
+                                            ~~~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'status'
+
+======================================================================
+ERROR: test_sql_answers_when_monday_discovery_fails (__main__.IndependentQueryTests.test_sql_answers_when_monday_discovery_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_disponibilidad_fuentes.py", line 162, in test_sql_answers_when_monday_discovery_fails
+    self.assertEqual((response.status_code, response.json()['status']), (200, 'success'), response.text)
+                                            ~~~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'status'
+
+======================================================================
+ERROR: test_documentary_rule_dependency_is_not_invented (__main__.BlockedSourceTests.test_documentary_rule_dependency_is_not_invented)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_disponibilidad_fuentes.py", line 179, in test_documentary_rule_dependency_is_not_invented
+    self.assertEqual((response.status_code, body['status']), (200, 'failed'), response.text)
+                                            ~~~~^^^^^^^^^^
+KeyError: 'status'
+
+======================================================================
+ERROR: test_invalid_monday_configuration_is_reported_as_such (__main__.BlockedSourceTests.test_invalid_monday_configuration_is_reported_as_such)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_disponibilidad_fuentes.py", line 203, in test_invalid_monday_configuration_is_reported_as_such
+    from backend.app.connectors.monday import MondayConfigurationError
+ImportError: cannot import name 'MondayConfigurationError' from 'backend.app.connectors.monday' (C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\connectors\monday.py)
+
+======================================================================
+ERROR: test_project_only_in_failed_source_is_unverified_not_missing (__main__.BlockedSourceTests.test_project_only_in_failed_source_is_unverified_not_missing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_disponibilidad_fuentes.py", line 191, in test_project_only_in_failed_source_is_unverified_not_missing
+    self.assertEqual((response.status_code, body['status']), (200, 'failed'), response.text)
+                                            ~~~~^^^^^^^^^^
+KeyError: 'status'
+
+======================================================================
+ERROR: test_valid_parts_are_kept_and_pending_parts_reported (__main__.MixedRequestTests.test_valid_parts_are_kept_and_pending_parts_reported)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_disponibilidad_fuentes.py", line 217, in test_valid_parts_are_kept_and_pending_parts_reported
+    self.assertEqual((response.status_code, body['status']), (200, 'success'), response.text)
+                                            ~~~~^^^^^^^^^^
+KeyError: 'status'
+
+======================================================================
+ERROR: test_execute_with_monday_outage_keeps_other_steps (__main__.MondayMetadataTests.test_execute_with_monday_outage_keeps_other_steps)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_disponibilidad_fuentes.py", line 285, in test_execute_with_monday_outage_keeps_other_steps
+    body = response.json()
+           ^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\httpx2\_models.py", line 830, in json
+    return jsonlib.loads(self.content, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_metadata_outage_blocks_only_the_monday_step (__main__.MondayMetadataTests.test_metadata_outage_blocks_only_the_monday_step)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_disponibilidad_fuentes.py", line 243, in test_metadata_outage_blocks_only_the_monday_step
+    self.assertEqual((response.status_code, body['status']), (200, 'success'), response.text)
+                                            ~~~~^^^^^^^^^^
+KeyError: 'status'
+
+======================================================================
+FAIL: test_pending_metadata_outage_is_a_controlled_503 (__main__.MondayMetadataTests.test_pending_metadata_outage_is_a_controlled_503)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_disponibilidad_fuentes.py", line 313, in test_pending_metadata_outage_is_a_controlled_503
+    self.assertEqual(response.status_code, 503, response.text)
+AssertionError: 500 != 503 : Internal Server Error
+
+======================================================================
+FAIL: test_concurrent_requests_keep_their_own_availability (__main__.ConcurrencyTests.test_concurrent_requests_keep_their_own_availability)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_disponibilidad_fuentes.py", line 383, in test_concurrent_requests_keep_their_own_availability
+    self.assertEqual(sorted(seen.values()), ['available', 'unavailable'])
+AssertionError: Lists differ: [] != ['available', 'unavailable']
+
+Second list contains 2 additional elements.
+First extra element 0:
+'available'
+
+- []
++ ['available', 'unavailable']
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.643s
+
+FAILED (failures=2, errors=13)

@@ -1,0 +1,1317 @@
+diff --git a/backend/app/services/sql_semantic_validator_service.py b/backend/app/services/sql_semantic_validator_service.py
+index 940f3e5..b0d9987 100644
+--- a/backend/app/services/sql_semantic_validator_service.py
++++ b/backend/app/services/sql_semantic_validator_service.py
+@@ -8,6 +8,14 @@ from typing import Literal, Union
+ from backend.app.services.sql_context_builder import (
+     build_sql_context,
+ )
++from backend.app.services.documentary_reference_service import (
++    DocumentRef,
++    documentary_fragments,
++    render_fragments,
++    resolve_document_ref,
++    resolve_document_refs,
++    uncovered_units,
++)
+ from backend.app.services.performance_service import measure_stage
+ from backend.app.services.schema_registry_service import get_domain_schema
+ 
+@@ -46,7 +54,9 @@ class FormulaBehaviorCheck(BaseModel):
+     aspect: Literal["branches", "default_behavior", "missing_data", "inconsistent_data"]
+     assessment: Literal["verified", "not_applicable", "rejected"]
+     reason: str
+-    document_quotes: list[str]
++    document_refs: list[DocumentRef] = Field(description=(
++        "Referencias a unidades de document_fragments que respaldan la conclusión."
++    ))
+     sql_lines: list[SQLLineRef]
+     claim: Literal["missing_not_excluded", "treatment_differs", "other"] | None = Field(
+         default=None, description=(
+@@ -83,13 +93,41 @@ class OperationIssue(BaseModel):
+     ))
+ 
+ 
++class DocumentaryCondition(BaseModel):
++    document_ref: DocumentRef = Field(description=(
++        "Una sola condición documental: la unidad o unidades de document_fragments que la enuncian."
++    ))
++    aspect: Literal["branches", "default_behavior", "missing_data", "inconsistent_data", "calculation"] = Field(
++        description=(
++            "Aspecto al que pertenece. calculation: otras condiciones del cálculo (instante, zona horaria, "
++            "precisión, unidades) que no son ramas, residuo, ausencias ni inconsistencias."
++        ))
++    status: Literal["implemented", "not_implemented", "not_applicable", "undetermined"] = Field(description=(
++        "implemented: sql_lines señala el código que la implementa. not_implemented: el SQL no la aplica. "
++        "not_applicable: no aplica a la selección vigente (explica por qué). undetermined: no puedes decidirlo."
++    ))
++    sql_lines: list[SQLLineRef] = Field(description=(
++        "Con implemented, una referencia por cada fragmento contiguo del código que la implementa; si no, []."
++    ))
++    reason: str
++
++
+ class DocumentaryApplicabilityCheck(BaseModel):
+     key: str
+     valid: bool
+     reason: str
+     mode: Literal["universal", "selection", "row_dependent", "unavailable"] = "unavailable"
+-    document_quotes: list[str] = Field(default_factory=list)
++    document_refs: list[DocumentRef] = Field(default_factory=list, description=(
++        "Referencias a las unidades de document_fragments con el valor y sus condiciones de aplicación."
++    ))
+     sql_lines: list[SQLLineRef] = Field(default_factory=list)
++    conditions: list[DocumentaryCondition] = Field(default_factory=list, description=(
++        "Cada condición documental del cálculo, una por elemento, con su estado y evidencia."
++    ))
++    non_condition_refs: list[DocumentRef] = Field(default_factory=list, description=(
++        "Unidades de los fragmentos de los que extraes condiciones que no enuncian ninguna: entre "
++        "conditions y non_condition_refs debe quedar cubierta cada unidad de esos fragmentos."
++    ))
+     applicability_columns: list[str] = Field(default_factory=list, description=(
+         "Columnas físicas calificadas que determinan qué valor documental "
+         "corresponde al registro; no incluir las usadas solo para calcular la métrica."
+@@ -839,6 +877,73 @@ def _missing_data_proof(facts):
+                                  "null_propagation": entry["null_propagation"]} for entry in contexts]}
+ 
+ 
++def _short(text, limit=160):
++    text = " ".join(text.split())
++    return text if len(text) <= limit else text[:limit - 1] + "…"
++
++
++def _condition_errors(item, fragments, sql):
++    """P1: condiciones documentales desglosadas por el revisor.
++
++    Tres garantías distintas, que se registran por separado:
++    - cobertura del texto (determinista): cada unidad de los fragmentos de los
++      que el revisor extrae condiciones queda en una condición o en
++      non_condition_refs;
++    - exhaustividad de la extracción (NO demostrada): que cada condición del
++      texto se haya desglosado y clasificado bien depende del revisor;
++    - implementación: cada condición implemented cita código que resuelve en
++      el candidato (procedencia), no que ese código la aplique correctamente.
++    Una condición not_implemented o undetermined impide verificar el aspecto.
++    """
++    errors, summary, in_scope = [], [], set()
++    for condition in item.conditions:
++        text, error = resolve_document_ref(condition.document_ref, fragments)
++        entry = {"aspect": condition.aspect, "status": condition.status,
++                 "fragment_id": condition.document_ref.fragment_id,
++                 "sentences": [condition.document_ref.sentence_from, condition.document_ref.sentence_to]}
++        summary.append(entry)
++        label = f"{item.key}/{condition.aspect}"
++        if error:
++            entry["status"] = "invalid_ref"
++            errors.append(f"Condición documental con referencia no verificable para {label}: {error}.")
++            continue
++        in_scope.add(condition.document_ref.fragment_hash)
++        if condition.status == "implemented":
++            if not condition.sql_lines or resolve_sql_refs(condition.sql_lines, sql)[1]:
++                errors.append(f"Condición documental sin implementación verificable para {label}: «{_short(text)}».")
++        elif condition.status == "not_implemented":
++            errors.append(f"Condición documental no implementada para {label}: «{_short(text)}».")
++        elif condition.status == "undetermined":
++            errors.append(f"Condición documental indeterminada para {label}: «{_short(text)}».")
++        elif not condition.reason.strip():
++            errors.append(f"Condición documental no aplicable sin motivo para {label}: «{_short(text)}».")
++    for check in item.formula_checks:
++        if check.assessment == "verified" and not any(c.aspect == check.aspect for c in item.conditions):
++            errors.append(f"Aspecto {check.aspect} verificado sin condiciones documentales desglosadas "
++                          f"para {item.key}.")
++    coverage = {"fragments": sorted({f["fragment_id"] for f in fragments if f["fragment_hash"] in in_scope}),
++                "uncovered_units": 0, "status": "not_applicable"}
++    if in_scope:
++        invalid = [error for ref in item.non_condition_refs
++                   for error in [resolve_document_ref(ref, fragments)[1]] if error]
++        if invalid:
++            errors.append(f"Referencia no verificable en non_condition_refs para {item.key}: {invalid[0]}.")
++        missing = uncovered_units(in_scope, [c.document_ref for c in item.conditions] + list(item.non_condition_refs),
++                                  fragments)
++        coverage.update(uncovered_units=len(missing), status="incomplete" if missing else "verified")
++        if missing:
++            errors.append(f"Cobertura del texto documental incompleta para {item.key}: {len(missing)} unidad(es) "
++                          f"sin clasificar, p. ej. «{_short(missing[0][2])}».")
++    print("[SQL DOCUMENTARY CONDITIONS]", json.dumps({
++        "key": item.key, "conditions": summary, "text_coverage": coverage,
++        "guarantees": {
++            "text_coverage": coverage["status"],
++            "extraction_exhaustiveness": "not_demonstrated (depende del revisor)",
++            "implementation": "procedencia de sql_lines comprobada; corrección semántica no demostrada",
++        }}, ensure_ascii=False))
++    return errors
++
++
+ def _ordering_policy_basis(issue, facts, ordering_decision):
+     """Q3 (opción B): un issue de orden se resuelve por POLÍTICA DE
+     INTERPRETACIÓN, no por prueba, solo si el plan interpretó que no se pidió
+@@ -1116,14 +1221,39 @@ def validate_sql_semantics(
+ 
+     # La barrera estructural es determinista y no depende del revisor: se
+     # evalúa antes, para que un error de la revisión no la oculte y la única
+-    # reparación reciba todos los defectos conocidos. La revisión se hace
+-    # igualmente (mismo número de llamadas).
++    # reparación reciba todos los defectos conocidos.
+     structural_error = None
+     if any(criterion.get("origin") == "documentation" for criterion in required_criteria.values()):
+         try:
+             assert_documentary_case_residuals(sql)
+         except ValueError as exc:
+             structural_error = str(exc)
++    if structural_error is not None:
++        # P4a: el candidato ya está rechazado por la barrera. La única llamada
++        # disponible se dedica a la revisión documental (operación y
++        # condiciones), no a la de criterios, para que la única reparación
++        # reciba el defecto estructural y las condiciones documentales
++        # incumplidas. Mismo número de llamadas; el candidato no se ejecuta.
++        documentary_errors = []
++        try:
++            validate_sql_operation(
++                generator=generator, current_question=current_question, scope=scope,
++                schema=get_domain_schema(domain), sql=sql, checks=[], domain=domain,
++                dependency_context=dependency_context,
++                documentary_predicate_reviews=documentary_predicate_reviews,
++                ordering_decision=ordering_decision, barrier_checked=True,
++            )
++        except ValueError as exc:
++            documentary_errors.append(str(exc))
++        print("[SQL SEMANTIC REVIEW]", json.dumps({
++            "checks": [], "errors": documentary_errors, "structural_rejection": True,
++            "review": "documentary_operation_review",
++        }, ensure_ascii=False))
++        raise ValueError(
++            "SQL semánticamente rechazado: "
++            + "; ".join([f"Estructura: {structural_error}"]
++                        + [f"Documental: {error}" for error in documentary_errors])
++        )
+     # Una cita no literal del revisor no acredita el criterio ni demuestra
+     # por sí sola un defecto del SQL: se informa por separado.
+     evidence_errors = []
+@@ -1282,11 +1412,13 @@ def validate_sql_semantics(
+ @measure_stage("sql.operation_review")
+ def validate_sql_operation(generator, current_question, scope, schema, sql, checks, domain,
+                            dependency_context=None, documentary_predicate_reviews=None,
+-                           ordering_decision=None):
++                           ordering_decision=None, barrier_checked=False):
+     criteria = scope.get("criteria", {})
+     required_documentary = {key for key, criterion in criteria.items()
+                             if key != "output" and criterion.get("origin") == "documentation"}
+-    if required_documentary:
++    # barrier_checked: la barrera ya rechazó el candidato (P4a) y su defecto se
++    # informa aparte; esta revisión solo añade los defectos documentales.
++    if required_documentary and not barrier_checked:
+         assert_documentary_case_residuals(sql)
+     review_format = SQLOperationReview
+     if required_documentary:
+@@ -1320,6 +1452,9 @@ def validate_sql_operation(generator, current_question, scope, schema, sql, chec
+             documentary_applicability_checks=(list[DocumentaryApplicabilityCheck], Field(
+                 ..., max_length=0, description="Debe ser []: no hay criterios documentales vigentes."
+             )))
++    # Fragmentos documentales recibidos: identidad, versión, hash y unidades.
++    fragments = documentary_fragments(
++        scope.get("documentation_evidence", []) if required_documentary else [], dependency_context)
+     # Revisar la operación después de comprobar los criterios.
+     operation_contract = {
+         "documentary_criterion_keys": sorted(required_documentary),
+@@ -1417,17 +1552,32 @@ def validate_sql_operation(generator, current_question, scope, schema, sql, chec
+                     "inconsistentes pueda dar TRUE. Al rechazar un aspecto indica claim. "
+                     "No inventes "
+                     "tratamientos ni valores por defecto. verified y not_applicable "
+-                    "requieren citas documentales literales y referencias sql_lines que respalden "
++                    "requieren document_refs y referencias sql_lines que respalden "
+                     "la conclusión; not_applicable necesita explicar por qué no aplica, "
+                     "no sirve para evitar la revisión. Si falta respaldo, rejected. Una "
+                     "coincidencia de conteos no prueba equivalencia. No añadas filtros "
+                     "para ocultar pérdida de casos. "
+-                    "No basta una conclusión afirmativa: declara mode y cita "
+-                    "document_quotes LITERALES con el valor Y sus condiciones "
+-                    "documentales completas, además de sql_lines: referencias a las "
+-                    "líneas de sql_lines (candidate_id igual a sql_candidate_id) con "
+-                    "code, la expresión ejecutable de esas líneas que prueba su "
+-                    "implementación; un literal o un comentario no es código. universal solo si la evidencia "
++                    "No copies texto documental: cita por referencia document_refs "
++                    "{fragment_id, fragment_hash, sentence_from, sentence_to} a las unidades "
++                    "numeradas de document_fragments, con el fragment_id y el fragment_hash "
++                    "exactos del fragmento recibido; el backend reconstruye el texto. "
++                    "No basta una conclusión afirmativa: declara mode y referencia "
++                    "el valor Y sus condiciones documentales completas, además de sql_lines: "
++                    "referencias a las líneas de sql_lines (candidate_id igual a "
++                    "sql_candidate_id) con code, la expresión ejecutable de esas líneas que "
++                    "prueba su implementación; un literal o un comentario no es código. "
++                    "code debe ser contiguo en las líneas citadas: si el código que respalda "
++                    "una conclusión no es contiguo, da una referencia por cada fragmento "
++                    "contiguo y no omitas líneas intermedias dentro de una referencia. "
++                    "Desglosa en conditions CADA condición documental del cálculo, una por "
++                    "elemento (cada fecha necesaria, cada situación de una lista, cada regla "
++                    "de medida, instante o zona horaria, cada estado sin regla), con su aspect "
++                    "y status: implemented solo si sql_lines señala el código que la aplica; "
++                    "not_implemented si el SQL no la aplica; undetermined si no puedes "
++                    "decidirlo; not_applicable con motivo. Un aspecto no puede quedar "
++                    "verified si alguna de sus condiciones está not_implemented o "
++                    "undetermined. Cada unidad de un fragmento del que extraigas condiciones "
++                    "debe quedar en una condición o en non_condition_refs. universal solo si la evidencia "
+                     "define una regla independiente de atributos; selection si "
+                     "criterios vigentes garantizan su condición, identificados "
+                     "en selection_criterion_keys; row_dependent si cambia entre "
+@@ -1452,6 +1602,8 @@ def validate_sql_operation(generator, current_question, scope, schema, sql, chec
+                         **sql_candidate(sql),
+                         "documentation_evidence": (scope.get("documentation_evidence", []) if required_documentary else []),
+                         "dependency_context": dependency_context,
++                        # Unidades numeradas que el revisor cita por referencia (P2).
++                        "document_fragments": render_fragments(fragments),
+                     },
+                     ensure_ascii=False,
+                 ),
+@@ -1496,8 +1648,6 @@ def validate_sql_operation(generator, current_question, scope, schema, sql, chec
+         if not item.valid:
+             identity_errors.append(f"Aplicabilidad documental rechazada para {item.key}: {item.reason}")
+             continue
+-        from backend.app.services.structured_sql_service import evidence_texts, has_documentary_quote
+-        texts = evidence_texts(scope, dependency_context)
+         expected_aspects = {"branches", "default_behavior", "missing_data", "inconsistent_data"}
+         aspects = [check.aspect for check in item.formula_checks]
+         if len(aspects) != len(set(aspects)) or set(aspects) != expected_aspects:
+@@ -1510,8 +1660,8 @@ def validate_sql_operation(generator, current_question, scope, schema, sql, chec
+                     missing_rejection = check  # se decide tras revisar branches
+                     continue
+                 identity_errors.append(f"Comportamiento documental rechazado para {item.key}/{check.aspect}: {check.reason}")
+-            elif (not check.reason.strip() or not check.document_quotes or not check.sql_lines
+-                  or any(not has_documentary_quote(quote, texts) for quote in check.document_quotes)
++            elif (not check.reason.strip() or not check.sql_lines
++                  or resolve_document_refs(check.document_refs, fragments)[1]
+                   or resolve_sql_refs(check.sql_lines, sql)[1]):
+                 identity_errors.append(f"Comportamiento documental sin evidencia verificable para {item.key}/{check.aspect}.")
+             elif check.aspect == "branches" and check.assessment == "verified":
+@@ -1533,10 +1683,11 @@ def validate_sql_operation(generator, current_question, scope, schema, sql, chec
+         # Fragmentos reconstruidos desde las líneas citadas del candidato.
+         item_fragments, item_error = resolve_sql_refs(item.sql_lines, sql)
+         item_fragments = item_fragments or []
+-        if (item.mode == "unavailable" or not item.document_quotes or not item.sql_lines
+-                or any(not has_documentary_quote(quote, texts) for quote in item.document_quotes)
++        if (item.mode == "unavailable" or not item.sql_lines
++                or resolve_document_refs(item.document_refs, fragments)[1]
+                 or item_error):
+             identity_errors.append(f"Aplicabilidad documental sin evidencia literal verificable para {item.key}.")
++        identity_errors.extend(_condition_errors(item, fragments, sql))
+         authorized_columns = {
+             table["qualified_name"] + "." + column["name"]
+             for table in schema.get("tables", []) for column in table.get("columns", [])
+diff --git a/soporte_citas_sql.py b/soporte_citas_sql.py
+index 658e844..3fd4763 100644
+--- a/soporte_citas_sql.py
++++ b/soporte_citas_sql.py
+@@ -69,3 +69,100 @@ def with_sql_refs(data, sql):
+             converted[key] = with_sql_refs(value, sql)
+     return converted
+ 
++
++# ---------------------------------------------------------------------------
++# Citas documentales (revisión 13, P2): los revisores citan
++# {fragment_id, fragment_hash, sentence_from, sentence_to} sobre los
++# fragmentos numerados que reciben. Los fixtures anteriores expresaban la
++# cita como texto; aquí se traduce, sin decidir su validez:
++# - una cita contenida (sin cambios salvo espacios) en un tramo de unidades de
++#   un fragmento recibido se traduce al menor tramo que la contiene;
++# - una cita sin respaldo (paráfrasis, texto inventado) se traduce a una
++#   referencia a un fragmento no recibido, que el backend rechaza.
++# Así una cita inválida nunca se convierte en una referencia válida.
++# ---------------------------------------------------------------------------
++from backend.app.services.documentary_reference_service import documentary_fragments
++
++FOREIGN_FRAGMENT_HASH = 'doc-fragmento-no-recibido'
++
++
++def document_fragments(scope=None, dependency_context=None):
++    """Los mismos fragmentos que construye el backend para la revisión."""
++    return documentary_fragments((scope or {}).get('documentation_evidence', []), dependency_context)
++
++
++def request_fragments(kwargs):
++    """Fragmentos que recibió el revisor en la llamada simulada (formato numerado)."""
++    rendered = json.loads(kwargs['input'][-1]['content'])['document_fragments']
++    return [{'fragment_id': item['fragment_id'], 'fragment_hash': item['fragment_hash'],
++             'sentences': [text for _, text in item['sentences']]} for item in rendered]
++
++
++def _normalized(text):
++    return ' '.join(text.split())
++
++
++def _sentences(fragment):
++    if 'sentences' in fragment:
++        return fragment['sentences']
++    return [fragment['text'][start:end] for start, end in fragment['units']]
++
++
++def document_ref(fragments, quote):
++    target = _normalized(quote)
++    best = None
++    for fragment in fragments:
++        sentences = _sentences(fragment)
++        for length in range(1, len(sentences) + 1):
++            if best and best[0] <= length:
++                break
++            for start in range(len(sentences) - length + 1):
++                if target and target in _normalized(' '.join(sentences[start:start + length])):
++                    best = (length, fragment, start)
++                    break
++    if best is None:
++        return {'fragment_id': fragments[0]['fragment_id'] if fragments else 'fragmento-no-recibido',
++                'fragment_hash': FOREIGN_FRAGMENT_HASH, 'sentence_from': 1, 'sentence_to': 1}
++    length, fragment, start = best
++    return {'fragment_id': fragment['fragment_id'], 'fragment_hash': fragment['fragment_hash'],
++            'sentence_from': start + 1, 'sentence_to': start + length}
++
++
++def whole_fragment_ref(fragment):
++    return {'fragment_id': fragment['fragment_id'], 'fragment_hash': fragment['fragment_hash'],
++            'sentence_from': 1, 'sentence_to': len(_sentences(fragment))}
++
++
++def with_document_refs(data, fragments, non_condition_quotes=()):
++    """Convierte document_quotes en document_refs. Una revisión documental del
++    contrato anterior (sin `conditions`) se traduce a su equivalente: cada
++    aspecto verified con sus citas es una condición implemented con sus
++    sql_lines; los aspectos rejected o not_applicable no aportan condiciones.
++
++    NO clasifica automáticamente el resto de unidades como no condición: así
++    una condición omitida sigue impidiendo acreditar la cobertura. Si un
++    fixture necesita clasificar otras unidades, las enumera explícitamente en
++    `non_condition_quotes` (texto que se traduce a referencias como cualquier
++    cita). Las pruebas de P1 construyen sus condiciones directamente."""
++    if isinstance(data, list):
++        return [with_document_refs(item, fragments) for item in data]
++    if not isinstance(data, dict):
++        return data
++    converted = {}
++    for key, value in data.items():
++        if key == 'document_quotes':
++            converted['document_refs'] = [document_ref(fragments, quote) for quote in value]
++        elif key == 'document_quote':  # condición explícita de un fixture
++            converted['document_ref'] = document_ref(fragments, value)
++        elif key == 'non_condition_quotes':  # clasificación explícita de un fixture
++            converted['non_condition_refs'] = [document_ref(fragments, quote) for quote in value]
++        else:
++            converted[key] = with_document_refs(value, fragments, non_condition_quotes)
++    if 'formula_checks' in converted and 'conditions' not in converted:
++        converted['conditions'] = [
++            {'document_ref': ref, 'aspect': check['aspect'], 'status': 'implemented',
++             'sql_lines': check.get('sql_lines', []), 'reason': check.get('reason', '')}
++            for check in converted['formula_checks'] if check.get('assessment') == 'verified'
++            for ref in check.get('document_refs', [])]
++        converted['non_condition_refs'] = [document_ref(fragments, quote) for quote in non_condition_quotes]
++    return converted
+diff --git a/verificar_aplicabilidad_documental.py b/verificar_aplicabilidad_documental.py
+index 1a93aa4..bde65b3 100644
+--- a/verificar_aplicabilidad_documental.py
++++ b/verificar_aplicabilidad_documental.py
+@@ -5,7 +5,8 @@ from backend.app.services import sql_semantic_validator_service as vm
+ from backend.app.services.structured_sql_service import is_simple_count_query
+ from backend.app.models.sql_models import SQLGenerationResult,SQLStructuredQuery
+ from verificar_representacion_sql import gm,sm,RequestedOutputPlan
+-from soporte_citas_sql import sql_refs,request_refs,request_sql,with_sql_refs,FOREIGN_CANDIDATE
++from soporte_citas_sql import (sql_refs,request_refs,request_sql,with_sql_refs,FOREIGN_CANDIDATE,
++    with_document_refs,document_fragments,document_ref,request_fragments,FOREIGN_FRAGMENT_HASH)
+ 
+ DOC='El objetivo depende de la banda: A tiene objetivo 5; B tiene objetivo 20.'
+ SCOPE_RULE={'scope_id':'records','domain':'test','entity':'ops.records','criteria':{
+@@ -17,9 +18,10 @@ SCHEMA_RULE={'domain':'test','tables':[{'qualified_name':'ops.records','columns'
+ BAD='SELECT COUNT(*) AS count FROM ops.records WHERE elapsed > 5;'
+ GOOD="SELECT COUNT(*) AS count FROM ops.records WHERE elapsed > CASE WHEN band = 'A' THEN 5 WHEN band = 'B' THEN 20 ELSE NULL END;"
+ 
+-def op_review(valid=True,checks=True,sql=GOOD):
+-    # Citas SQL por referencia a líneas del candidato revisado (soporte_citas_sql).
+-    return vm.SQLOperationReview(**with_sql_refs(dict(valid=True,errors=[],
++def op_review(valid=True,checks=True,sql=GOOD,scope=None,dependency=None):
++    # Citas SQL por referencia a líneas del candidato revisado y citas
++    # documentales por referencia a sus unidades (soporte_citas_sql).
++    return vm.SQLOperationReview(**with_document_refs(with_sql_refs(dict(valid=True,errors=[],
+         documentary_applicability_checks=([{'key':'rule','valid':valid,
+         'reason':'La condición de aplicación se conserva.' if valid else 'El valor no es universal.',
+         'mode':'row_dependent','document_quotes':[DOC],'sql_fragments':[GOOD],
+@@ -27,7 +29,8 @@ def op_review(valid=True,checks=True,sql=GOOD):
+         'formula_checks':[{'aspect':aspect,'assessment':'verified' if aspect in ('branches','default_behavior') else 'not_applicable',
+             'reason':'Regla por banda; sin campos de fechas ni fórmulas temporales.',
+             'document_quotes':[DOC],'sql_fragments':[GOOD]}
+-            for aspect in ['branches','default_behavior','missing_data','inconsistent_data']]}] if checks else [])),sql))
++            for aspect in ['branches','default_behavior','missing_data','inconsistent_data']]}] if checks else [])),sql),
++        document_fragments(scope or SCOPE_RULE,dependency)))
+ 
+ def generator(review):
+     return SimpleNamespace(model='mock',client=SimpleNamespace(responses=SimpleNamespace(
+diff --git a/verificar_cobertura_formulas.py b/verificar_cobertura_formulas.py
+index 91f0c02..4c0d1c1 100644
+--- a/verificar_cobertura_formulas.py
++++ b/verificar_cobertura_formulas.py
+@@ -1,7 +1,7 @@
+ """Cobertura documental de fórmulas completas y regresión acumulada."""
+ from verificar_revision_documental_coherente import *
+ from verificar_aplicabilidad_documental import vm, generator, op_review, validate, DOC, GOOD
+-from soporte_citas_sql import sql_refs
++from soporte_citas_sql import sql_refs, document_ref, document_fragments
+ import sqlite3
+ 
+ class FormulaCoverageTests(unittest.TestCase):
+@@ -20,13 +20,16 @@ class FormulaCoverageTests(unittest.TestCase):
+             validate(self.proof('default_behavior',assessment='rejected',reason='La alternativa residual amplía una condición documentada.'))
+     def test_each_aspect_requires_literal_documents_and_sql(self):
+         for aspect in ['branches','default_behavior','missing_data','inconsistent_data']:
+-            for changes in [{'document_quotes':[]},{'document_quotes':['Paráfrasis sin respaldo']},
++            # Revisión 13 (P2): las citas documentales son referencias; la
++            # paráfrasis se traduce a la referencia que el backend rechaza.
++            unsupported=vm.DocumentRef(**document_ref(document_fragments(SCOPE_RULE),'Paráfrasis sin respaldo'))
++            for changes in [{'document_refs':[]},{'document_refs':[unsupported]},
+                             {'sql_lines':[]},{'sql_lines':[vm.SQLLineRef(**sql_refs(GOOD,'SQL inventado')[0])]},{'reason':''}]:
+                 with self.subTest(aspect=aspect,changes=changes),self.assertRaisesRegex(ValueError,'sin evidencia verificable'):
+                     validate(self.proof(aspect,**changes))
+     def test_not_applicable_is_not_an_evidence_bypass(self):
+         with self.assertRaisesRegex(ValueError,'sin evidencia verificable'):
+-            validate(self.proof('missing_data',assessment='not_applicable',document_quotes=[]))
++            validate(self.proof('missing_data',assessment='not_applicable',document_refs=[]))
+     def test_verified_general_formula_remains_accepted(self):validate(op_review())
+     def test_formula_checks_are_required_in_strict_sdk_contract(self):
+         from openai.lib._pydantic import to_strict_json_schema
+diff --git a/verificar_retiro_ausente_y_prueba_documental.py b/verificar_retiro_ausente_y_prueba_documental.py
+index fbd591e..7807a8f 100644
+--- a/verificar_retiro_ausente_y_prueba_documental.py
++++ b/verificar_retiro_ausente_y_prueba_documental.py
+@@ -44,6 +44,8 @@ class DocumentaryProofTests(unittest.TestCase):
+             refs=[vm.SQLLineRef(**ref) for ref in sql_refs(sql,*fragments)]
+             updates['sql_lines']=refs
+             updates['formula_checks']=[check.model_copy(update={'sql_lines':refs}) for check in item.formula_checks]
++            # Revisión 13 (P1): las condiciones citan el mismo candidato.
++            updates['conditions']=[condition.model_copy(update={'sql_lines':refs}) for condition in item.conditions]
+         review.documentary_applicability_checks=[item.model_copy(update=updates)]
+         return review
+     def test_recorded_affirmative_without_proof_is_rejected(self):
+@@ -63,7 +65,9 @@ class DocumentaryProofTests(unittest.TestCase):
+             validate(self.proof(sql_fragments=(sql,[sql])),sql)
+     def test_fabricated_document_quote_is_rejected(self):
+         with self.assertRaisesRegex(ValueError,'evidencia literal'):
+-            validate(self.proof(document_quotes=['Toda banda tiene objetivo 5.']))
++            # Revisión 13 (P2): la cita inventada se traduce a la referencia que el backend rechaza.
++            validate(self.proof(document_refs=[vm.DocumentRef(**document_ref(
++                document_fragments(SCOPE_RULE),'Toda banda tiene objetivo 5.'))]))
+     def test_selection_proof_cannot_use_removed_criterion(self):
+         with self.assertRaisesRegex(ValueError,'por selección'):
+             validate(self.proof(mode='selection',selection_criterion_keys=['band_filter'],applicability_columns=[]))
+diff --git a/verificar_contradicciones_operacion.py b/verificar_contradicciones_operacion.py
+index 97ad28f..63e2f72 100644
+--- a/verificar_contradicciones_operacion.py
++++ b/verificar_contradicciones_operacion.py
+@@ -23,6 +23,7 @@ from unittest.mock import Mock
+ 
+ import backend.app.services.sql_semantic_validator_service as vm
+ from backend.app.services.sql_operation_facts_service import operation_facts
++from soporte_citas_sql import document_fragments, with_document_refs
+ 
+ R10 = json.loads(Path('docs/revisiones/ETIQUETAS_SALIDA/revision_10/herramientas/registro_16d17b837188.json')
+                  .read_text(encoding='utf-8'))
+@@ -72,6 +73,43 @@ def formula(sql, aspect, assessment, claim=None, quote=MISSING_QUOTE):
+             "document_quotes": [quote], "sql_lines": lines}
+ 
+ 
++def sla_conditions(sql, missing, inconsistent):
++    """Revisión 13 (P1): clasificación explícita de cada unidad del fragmento
++    SLA del que el revisor simulado extrae condiciones. La unidad «Si faltan…»
++    solo se declara como condición de los aspectos que el revisor verifica."""
++    formula_lines = refs(sql, 7, 11, FORMULA)
++    threshold = refs(sql, 24, 24, 'cw.elapsed_hours > 8')
++
++    def condition(quote, aspect, lines):
++        return {"document_quote": quote, "aspect": aspect, "status": "implemented", "sql_lines": lines,
++                "reason": "simulado"}
++    items = [
++        condition("El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre, en horas corridas.",
++                  'branches', formula_lines),
++        condition("Para casos abiertos ( OPEN o IN_PROGRESS ), el tiempo transcurrido se calcula desde la fecha de "
++                  "creación hasta la fecha y hora actual de la consulta.", 'branches', formula_lines),
++        condition("Para casos cerrados ( CLOSED ), se calcula desde la fecha de creación hasta la fecha de cierre.",
++                  'branches', formula_lines),
++        condition(RULE_QUOTE, 'branches', threshold),
++        condition("Si ambos tiempos son iguales, todavía no existe incumplimiento.", 'branches', threshold),
++        condition("La fecha de última actualización registra cambios en el caso.", 'calculation', formula_lines),
++        condition("No detiene ni reinicia el plazo del SLA y no debe utilizarse como sustituto de la fecha de cierre "
++                  "ni del momento actual.", 'calculation', formula_lines),
++        condition("El SLA objetivo aplicable a cada prioridad corresponde a la tabla de niveles de servicio de esta "
++                  "página.", 'calculation', threshold),
++    ]
++    # El residuo (ELSE NULL) es la condición del aspecto default_behavior, que el revisor verifica.
++    items.append(condition(MISSING_QUOTE, 'default_behavior', refs(sql, 10, 10, 'ELSE NULL')))
++    items += [condition(MISSING_QUOTE, aspect, formula_lines)
++              for aspect, (assessment, _) in (('missing_data', missing), ('inconsistent_data', inconsistent))
++              if assessment == 'verified']
++    return items
++
++
++SLA_NON_CONDITIONS = ["Los casos que superan el tiempo objetivo deben identificarse como casos con SLA vencido "
++                      "para facilitar su seguimiento."]
++
++
+ def reply(sql=REPAIRED, *, valid=False, errors=(), issues=(), preserved=False, entity='support.agents',
+           branches='verified', missing=('rejected', 'missing_not_excluded'), inconsistent=('verified', None),
+           doc_valid=True, documentary=True):
+@@ -89,7 +127,9 @@ def reply(sql=REPAIRED, *, valid=False, errors=(), issues=(), preserved=False, e
+             "formula_checks": [formula(sql, 'branches', branches, quote=RULE_QUOTE),
+                                formula(sql, 'default_behavior', 'verified'),
+                                formula(sql, 'missing_data', missing[0], missing[1]),
+-                               formula(sql, 'inconsistent_data', inconsistent[0], inconsistent[1])]}]
++                               formula(sql, 'inconsistent_data', inconsistent[0], inconsistent[1])],
++            "conditions": sla_conditions(sql, missing, inconsistent),
++            "non_condition_quotes": SLA_NON_CONDITIONS}]
+     else:
+         review["documentary_applicability_checks"] = []
+     return review
+@@ -101,6 +141,8 @@ def identity_issue(entity='support.agents'):
+ 
+ def review_operation(test, review, sql=REPAIRED, scope=DOC_SCOPE):
+     """(error o None, líneas registradas de contradicciones resueltas)."""
++    # Revisión 13 (P2): citas documentales por referencia (soporte_citas_sql).
++    review = with_document_refs(review, document_fragments(scope, DEPENDENCY))
+     reviewer = SimpleNamespace(model='mock', client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(
+         side_effect=lambda **kwargs: SimpleNamespace(output_parsed=kwargs['text_format'].model_validate(review))))))
+     log = io.StringIO()
+diff --git a/verificar_hechos_operacion.py b/verificar_hechos_operacion.py
+index 6ffd369..145e82a 100644
+--- a/verificar_hechos_operacion.py
++++ b/verificar_hechos_operacion.py
+@@ -26,6 +26,7 @@ import re
+ import sqlite3
+ from pathlib import Path
+ from backend.app.services.sql_operation_facts_service import operation_facts
++from soporte_citas_sql import request_fragments, with_document_refs
+ 
+ RECORD = json.loads(Path('docs/revisiones/ETIQUETAS_SALIDA/revision_10/herramientas/registro_16d17b837188.json')
+                     .read_text(encoding='utf-8'))
+@@ -180,7 +181,10 @@ class GroupingIdentityFactsTests(unittest.TestCase):
+ 
+         def parse(**kwargs):
+             captured['input'] = kwargs['input']
+-            return SimpleNamespace(output_parsed=kwargs['text_format'].model_validate(recorded))
++            # Revisión 13 (P2): las citas registradas se traducen a referencias
++            # sobre los fragmentos recibidos (soporte_citas_sql).
++            return SimpleNamespace(output_parsed=kwargs['text_format'].model_validate(
++                with_document_refs(recorded, request_fragments(kwargs))))
+         reviewer = SimpleNamespace(model='mock', client=SimpleNamespace(responses=SimpleNamespace(
+             parse=Mock(side_effect=parse))))
+         # Revisión 12 (Q2): la prueba de identidad refuta solo preserved=false de
+diff --git a/verificar_etiquetas_salida.py b/verificar_etiquetas_salida.py
+index f309e91..0fb0204 100644
+--- a/verificar_etiquetas_salida.py
++++ b/verificar_etiquetas_salida.py
+@@ -40,7 +40,8 @@ SQLService._execute_checked.
+ """
+ from verificar_turnos_conversacion import *
+ from backend.app.services.sql_semantic_validator_service import assert_documentary_case_residuals as guard
+-from soporte_citas_sql import sql_refs, request_refs, request_sql, with_sql_refs, FOREIGN_CANDIDATE
++from soporte_citas_sql import (sql_refs, request_refs, request_sql, with_sql_refs, FOREIGN_CANDIDATE,
++                               request_fragments, with_document_refs)
+ 
+ LABEL = "CASE WHEN c.assignee IS NULL THEN 'Sin asignar' ELSE c.assignee END"
+ FORMULA = ("CASE WHEN c.priority = 'HIGH' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0 "
+@@ -178,6 +179,9 @@ def coherent_reviews(sql, threshold=None):
+                                     'reason': 'Regla por banda; el residuo es NULL.',
+                                     'document_quotes': [DOC], 'sql_fragments': [fragment]}
+                                    for aspect in ['branches', 'default_behavior', 'missing_data', 'inconsistent_data']]}]}
++            # Revisión 13 (P2): citas documentales por referencia a los fragmentos recibidos.
++            # Primero las citas SQL: las condiciones derivadas llevan sus sql_lines.
++            data = with_document_refs(with_sql_refs(data, reviewed), request_fragments(kwargs))
+         return SimpleNamespace(output_parsed=fmt.model_validate(with_sql_refs(data, reviewed)))
+     return SimpleNamespace(model='mock', client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(side_effect=parse))))
+ 
+diff --git a/verificar_reparacion_explicita.py b/verificar_reparacion_explicita.py
+index 1bce3bd..6aa2e66 100644
+--- a/verificar_reparacion_explicita.py
++++ b/verificar_reparacion_explicita.py
+@@ -102,7 +102,8 @@ class ExplicitRepairTests(unittest.TestCase):
+                     'document_quotes':[D],'sql_fragments':[sql], 'applicability_columns':['ops.records.band','ops.records.status'],
+                     'selection_criterion_keys':[], 'formula_checks':[{'aspect':a,'assessment':'verified','reason':'fixture',
+                     'document_quotes':[D],'sql_fragments':[sql]} for a in ['branches','default_behavior','missing_data','inconsistent_data']]}]}
+-                data=with_sql_refs(data,sql)
++                # Revisión 13 (P2): citas documentales por referencia a los fragmentos recibidos.
++                data=with_document_refs(with_sql_refs(data,sql),request_fragments(kwargs))
+             return SimpleNamespace(output_parsed=fmt.model_validate(data))
+         generator.client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(side_effect=parse)))
+         obj=sm.SQLService.__new__(sm.SQLService);obj.text_to_sql=generator;db=database();executed=[]
+diff --git a/verificar_reparacion_etiqueta_sla.py b/verificar_reparacion_etiqueta_sla.py
+index c1cd318..2d4c8d8 100644
+--- a/verificar_reparacion_etiqueta_sla.py
++++ b/verificar_reparacion_etiqueta_sla.py
+@@ -111,7 +111,15 @@ def reviews():
+                    'document_quotes': [RULE_TEXT.split('\n')[1]],
+                    'sql_fragments': ["WHEN c.status = 'CLOSED' THEN c.closed_at - c.created_at"]}
+                   for aspect in ['branches', 'default_behavior', 'missing_data', 'inconsistent_data']]
+-        return SimpleNamespace(output_parsed=fmt.model_validate(with_sql_refs({
++        # Revisión 13 (P1): clasificación explícita de las dos unidades de
++        # RULE_TEXT; la segunda con los cuatro aspectos que el revisor verifica.
++        closing = "WHEN c.status = 'CLOSED' THEN c.closed_at - c.created_at"
++        conditions = [{'document_quote': RULE_TEXT.split('\n')[0], 'aspect': 'branches', 'status': 'implemented',
++                       'sql_fragments': [closing], 'reason': 'Rama de cerrados.'}]
++        conditions += [{'document_quote': RULE_TEXT.split('\n')[1], 'aspect': aspect, 'status': 'implemented',
++                        'sql_fragments': [closing], 'reason': 'Umbral estricto.'}
++                       for aspect in ['branches', 'default_behavior', 'missing_data', 'inconsistent_data']]
++        return SimpleNamespace(output_parsed=fmt.model_validate(with_document_refs(with_sql_refs({
+             'valid': True, 'errors': [], 'grouping_kind': 'entity',
+             'entity_grouping_checks': [{'entity': 'support.agents', 'identity_columns': ['support.cases.assigned_agent_id'],
+                                         'preserved': True, 'identity_sql_fragments': ['GROUP BY sbc.assigned_agent_id,'],
+@@ -119,8 +127,9 @@ def reviews():
+             'documentary_applicability_checks': [{
+                 'key': 'sla_rule', 'valid': True, 'mode': 'selection', 'reason': 'La prioridad HIGH fija 8 horas.',
+                 'document_quotes': [LEVELS_TEXT], 'sql_fragments': ["> INTERVAL '8 hours'"],
+-                'applicability_columns': [], 'selection_criterion_keys': ['priority'], 'formula_checks': checks}]},
+-            reviewed)))
++                'applicability_columns': [], 'selection_criterion_keys': ['priority'], 'formula_checks': checks,
++                'conditions': conditions}]},
++            reviewed), request_fragments(kwargs))))
+     return Mock(side_effect=parse)
+ 
+ 
+diff --git a/verificar_evidencia_revisor_sla.py b/verificar_evidencia_revisor_sla.py
+index f02a4b0..4d0b0e9 100644
+--- a/verificar_evidencia_revisor_sla.py
++++ b/verificar_evidencia_revisor_sla.py
+@@ -173,8 +173,12 @@ class RecordedEvidenceTests(unittest.TestCase):
+ class RecordedRunTests(unittest.TestCase):
+     """Reproducción integrada con las revisiones registradas, citando líneas."""
+ 
++    # Revisión 13 (P4a): un candidato rechazado por la barrera recibe la revisión
++    # documental (operación) en lugar de la de criterios, con el mismo número de
++    # llamadas. Por eso las listas de revisiones de criterios ya no incluyen la
++    # del primer candidato.
+     def test_reviewers_receive_the_numbered_candidate_of_each_attempt(self):
+-        _, _, _, _, _, payloads = recorded_path(CAND_1, ADMITTED, [REVIEW_1_LINES, REVIEW_ADMITTED])
++        _, _, _, _, _, payloads = recorded_path(CAND_1, ADMITTED, [REVIEW_ADMITTED])
+         self.assertEqual([payload['sql'] for payload in payloads], [CAND_1, ADMITTED, ADMITTED])
+         for payload in payloads:
+             candidate = vm.sql_candidate(payload['sql'])
+@@ -183,7 +187,7 @@ class RecordedRunTests(unittest.TestCase):
+         self.assertNotEqual(payloads[0]['sql_candidate_id'], payloads[1]['sql_candidate_id'])
+ 
+     def test_recorded_sequence_now_fails_only_on_structure(self):
+-        result, database, obj, log, formats, _ = recorded_path(CAND_1, CAND_2, [REVIEW_1_LINES, REVIEW_2_LINES])
++        result, database, obj, log, formats, _ = recorded_path(CAND_1, CAND_2, [])
+         self.assertIsInstance(result, ValueError)
+         database.assert_not_called()
+         obj.text_to_sql.repair.assert_called_once()
+@@ -195,10 +199,11 @@ class RecordedRunTests(unittest.TestCase):
+         failed = failed_line(log)
+         self.assertIn('en 2 expresión(es) CASE', failed)
+         self.assertNotIn('Evidencia del revisor', failed)
+-        self.assertEqual(formats, [vm.SQLCriteriaReview, vm.SQLCriteriaReview])
++        # P4a: las dos llamadas disponibles son revisiones documentales (mismo número).
++        self.assertEqual([fmt.__name__ for fmt in formats], ['AuthorizedDocumentaryOperationReview'] * 2)
+ 
+     def test_repair_addressing_every_defect_reaches_an_admitted_sql(self):
+-        result, database, obj, _, formats, _ = recorded_path(CAND_1, ADMITTED, [REVIEW_1_LINES, REVIEW_ADMITTED])
++        result, database, obj, _, formats, _ = recorded_path(CAND_1, ADMITTED, [REVIEW_ADMITTED])
+         self.assertNotIsInstance(result, Exception, result)
+         self.assertTrue(result['sql_repaired'])
+         obj.text_to_sql.repair.assert_called_once()
+@@ -213,7 +218,11 @@ class RecordedRunTests(unittest.TestCase):
+                          'ORDER BY\n  a.agent_name ASC']:
+             self.assertIn(fragment, executed)
+         self.assertNotIn('ELSE CURRENT_TIMESTAMP', executed)
+-        self.assertEqual(formats, [vm.SQLCriteriaReview, vm.SQLCriteriaReview, formats[2]])
++        # P4a: documental sobre el candidato rechazado, criterios y operación sobre
++        # el reparado; tres llamadas, como antes.
++        self.assertEqual([formats[0].__name__, formats[1], formats[2].__name__],
++                         ['AuthorizedDocumentaryOperationReview', vm.SQLCriteriaReview,
++                          'AuthorizedDocumentaryOperationReview'])
+         self.assertEqual(len(formats), 3)
+ 
+     def test_admitted_sql_with_line_citations_needs_no_repair(self):
+@@ -267,7 +276,7 @@ class LineReferenceValidationTests(unittest.TestCase):
+             for key, fragments in [('population', ['FROM support.cases AS c']),
+                                    ('priority', ["WHERE c.priority = 'HIGH'"]),
+                                    ('sla_rule', [LINES_INTENT])]]}
+-        result, database, obj, log, _, _ = recorded_path(CAND_1, ADMITTED, [REVIEW_1_LINES, stale])
++        result, database, obj, log, _, _ = recorded_path(CAND_1, ADMITTED, [stale])
+         self.assertIsInstance(result, ValueError)
+         database.assert_not_called()
+         obj.text_to_sql.repair.assert_called_once()
+diff --git a/backend/app/services/documentary_reference_service.py b/backend/app/services/documentary_reference_service.py
+new file mode 100644
+index 0000000..e16dfb3
+--- /dev/null
++++ b/backend/app/services/documentary_reference_service.py
+@@ -0,0 +1,160 @@
++"""Referencias documentales por posición (revisión 13, P2).
++
++El revisor no copia texto documental: cita {fragment_id, fragment_hash,
++sentence_from, sentence_to} sobre los fragmentos numerados que recibe, y el
++backend reconstruye el texto exacto. Es el equivalente documental de
++sql_lines:
++
++- cada fragmento se identifica por su chunk_id (o una posición si no lo tiene),
++  su versión y un hash SHA-256 de su texto exacto: una referencia a un
++  fragmento ajeno, a otro texto (versión obsoleta) o fuera de rango se rechaza;
++- las unidades se delimitan de forma determinista (saltos de línea y fin de
++  frase o de elemento: '.', ';', ':', '!', '?' seguidos de espacio). El texto
++  reconstruido es el tramo exacto del fragmento entre la primera y la última
++  unidad citadas: literal por construcción, nunca una paráfrasis.
++
++No interpreta el contenido: no sabe qué es una condición ni de qué dominio.
++"""
++import hashlib
++import json
++import re
++
++from pydantic import BaseModel, Field, StrictInt
++
++_BOUNDARY = re.compile(r'\n|(?<=[.;:!?])[ \t]+')
++
++
++class DocumentRef(BaseModel):
++    fragment_id: str = Field(description="fragment_id exacto del fragmento recibido.")
++    fragment_hash: str = Field(description="fragment_hash exacto del fragmento recibido.")
++    sentence_from: StrictInt = Field(description="Primera unidad citada (numeración del fragmento, desde 1).")
++    sentence_to: StrictInt = Field(description="Última unidad citada, inclusive.")
++
++
++def fragment_hash(text):
++    return 'doc-' + hashlib.sha256(text.encode('utf-8')).hexdigest()[:16]
++
++
++def units(text):
++    """Tramos (inicio, fin) de cada unidad, sin espacios en los extremos."""
++    spans, start = [], 0
++    for match in list(_BOUNDARY.finditer(text)) + [None]:
++        end = match.start() if match else len(text)
++        piece = text[start:end]
++        if piece.strip():
++            left = start + len(piece) - len(piece.lstrip())
++            right = start + len(piece.rstrip())
++            spans.append((left, right))
++        if match:
++            start = match.end()
++    return spans
++
++
++def _items(value, found):
++    if isinstance(value, dict):
++        if isinstance(value.get('text'), str):
++            found.append(value)
++        for child in value.values():
++            if isinstance(child, (dict, list)):
++                _items(child, found)
++    elif isinstance(value, list):
++        for child in value:
++            _items(child, found)
++
++
++def documentary_fragments(documentation_evidence, dependency_context):
++    """Fragmentos documentales recibidos (evidencia histórica y dependencias
++    actuales), sin duplicados por texto, con identidad, versión y hash."""
++    found = []
++    _items(documentation_evidence or [], found)
++    if dependency_context:
++        try:
++            _items(json.loads(dependency_context), found)
++        except (ValueError, TypeError):
++            found.append({'text': str(dependency_context)})
++    fragments, seen = [], set()
++    for position, item in enumerate(found, start=1):
++        text = item['text']
++        digest = fragment_hash(text)
++        if digest in seen:
++            continue
++        seen.add(digest)
++        fragments.append({
++            'fragment_id': str(item.get('chunk_id') or f'fragment-{position}'),
++            'version': item.get('version'),
++            'page_id': item.get('page_id'),
++            'fragment_hash': digest,
++            'text': text,
++            'units': units(text),
++        })
++    return fragments
++
++
++def render_fragments(fragments):
++    """Lo que recibe el revisor: unidades numeradas de cada fragmento."""
++    return [{
++        'fragment_id': fragment['fragment_id'], 'version': fragment['version'],
++        'fragment_hash': fragment['fragment_hash'],
++        'sentences': [[number, fragment['text'][start:end]]
++                      for number, (start, end) in enumerate(fragment['units'], start=1)],
++    } for fragment in fragments]
++
++
++def resolve_document_ref(ref, fragments):
++    """(texto exacto, None) o (None, motivo del rechazo)."""
++    candidates = [fragment for fragment in fragments if fragment['fragment_id'] == ref.fragment_id]
++    if not candidates:
++        return None, f"fragmento {ref.fragment_id} ajeno a los recibidos"
++    fragment = next((item for item in candidates if item['fragment_hash'] == ref.fragment_hash), None)
++    if fragment is None:
++        return None, f"hash {ref.fragment_hash} obsoleto o distinto del fragmento {ref.fragment_id} recibido"
++    count = len(fragment['units'])
++    if not 1 <= ref.sentence_from <= count or not 1 <= ref.sentence_to <= count:
++        return None, f"unidades {ref.sentence_from}-{ref.sentence_to} fuera de rango (1-{count})"
++    if ref.sentence_from > ref.sentence_to:
++        return None, f"rango invertido {ref.sentence_from}-{ref.sentence_to}"
++    start = fragment['units'][ref.sentence_from - 1][0]
++    end = fragment['units'][ref.sentence_to - 1][1]
++    return fragment['text'][start:end], None
++
++
++def resolve_document_refs(refs, fragments):
++    """(textos, None) si todas son válidas; (None, motivo) si falta alguna o una falla."""
++    if not refs:
++        return None, "sin referencias documentales"
++    texts = []
++    for ref in refs:
++        text, error = resolve_document_ref(ref, fragments)
++        if error:
++            return None, error
++        texts.append(text)
++    return texts, None
++
++
++def covered_units(refs, fragments):
++    """Textos de las unidades cubiertas por referencias válidas, por fragmento."""
++    covered = set()
++    for ref in refs:
++        if resolve_document_ref(ref, fragments)[1]:
++            continue
++        fragment = next(item for item in fragments if item['fragment_hash'] == ref.fragment_hash)
++        for number in range(ref.sentence_from, ref.sentence_to + 1):
++            start, end = fragment['units'][number - 1]
++            covered.add(fragment['text'][start:end])
++    return covered
++
++
++def uncovered_units(fragment_hashes, refs, fragments):
++    """Unidades de los fragmentos indicados que ninguna referencia cubre. Una
++    unidad repetida en fragmentos solapados queda cubierta si se cubre en
++    cualquiera de ellos (mismo texto exacto)."""
++    covered = covered_units(refs, fragments)
++    missing = []
++    for fragment in fragments:
++        if fragment['fragment_hash'] not in fragment_hashes:
++            continue
++        for number, (start, end) in enumerate(fragment['units'], start=1):
++            text = fragment['text'][start:end]
++            if text not in covered:
++                missing.append((fragment['fragment_id'], number, text))
++    return missing
+diff --git a/verificar_condiciones_documentales.py b/verificar_condiciones_documentales.py
+new file mode 100644
+index 0000000..b3ccf86
+--- /dev/null
++++ b/verificar_condiciones_documentales.py
+@@ -0,0 +1,414 @@
++"""E6, revisión 13: condiciones documentales (P1), referencias documentales
++(P2), referencias SQL contiguas (P3), defectos completos en la única
++reparación (P4a) y zona horaria como condición extraída (P5).
++
++Revisores simulados; validadores de producción. Las clasificaciones de las
++unidades documentales se construyen EXPLÍCITAMENTE en cada prueba (no las
++completa ningún helper). Fragmentos: los tres fragmentos v6 indexados de
++«Cobalto - Gestión de SLA» (revision_12/publicacion_sla/indice.json).
++"""
++from verificar_orden_interpretacion import *  # noqa: F401,F403
++
++import contextlib
++import copy
++import io
++import json
++import unittest
++from pathlib import Path
++from types import SimpleNamespace
++from unittest.mock import Mock, patch
++
++import backend.app.services.sql_semantic_validator_service as vm
++import backend.app.services.sql_service as sm
++from backend.app.models.sql_models import SQLGenerationResult
++from backend.app.services.documentary_reference_service import (
++    DocumentRef, documentary_fragments, resolve_document_refs, units,
++)
++from soporte_citas_sql import document_ref, sql_refs
++
++INDEX = json.loads(Path('docs/revisiones/ETIQUETAS_SALIDA/revision_12/publicacion_sla/indice.json')
++                   .read_text(encoding='utf-8'))['chunk_texts']
++V6_DEPENDENCY = json.dumps([{"step_id": "step_1", "tool": "rag_search", "status": "success", "result": [
++    {"chunk_id": key, "version": 6, "text": INDEX[key]} for key in
++    ('confluence_524330_0000', 'confluence_524330_0001', 'confluence_524330_0002')]}], ensure_ascii=False)
++FRAGMENTS = documentary_fragments([], V6_DEPENDENCY)
++F0, F1, F2 = FRAGMENTS
++CORRECTED = (Path('docs/revisiones/ETIQUETAS_SALIDA/revision_13/herramientas/corregido_v6.sql')
++             .read_text(encoding='utf-8').rstrip('\n'))
++# Candidatos de la ejecución real c7e2c0b7f2df (revision_13/herramientas).
++_BODY = ("  COUNT(*) AS case_count\nFROM support.cases c\nLEFT JOIN support.agents a\n  ON a.agent_id = "
++         "c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND c.status IN ('OPEN', 'IN_PROGRESS', 'CLOSED')\n"
++         "  AND (\n    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM "
++         "(CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' AND c.closed_at IS NOT NULL "
++         "THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END\n  ) > 8\n"
++         "GROUP BY c.assigned_agent_id, a.agent_name\n")
++_LABEL = "SELECT\n  CASE\n    WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END AS "
++RECORDED_1 = _LABEL + "agent_name,\n" + _BODY + "ORDER BY agent_name;"
++RECORDED_2 = _LABEL + "agent_name_label,\n" + _BODY + "ORDER BY a.agent_name ASC NULLS FIRST;"
++
++
++def line_ref(sql, line):
++    """Referencia a una línea completa del candidato (código contiguo)."""
++    return {"candidate_id": vm.sql_candidate(sql)['sql_candidate_id'], "line_from": line, "line_to": line,
++            "code": sql.split('\n')[line - 1].strip()}
++
++
++# Elementos del cálculo y la línea que los implementa en cada candidato
++# (None: el candidato no lo implementa).
++IMPLEMENTATION = {
++    CORRECTED: {'open_elapsed': 15, 'closed_elapsed': 20, 'threshold': 23, 'residual': 21, 'open_not_future': 14,
++                'closed_order': 17, 'closed_not_future': 18, 'created_not_future': 19, 'utc': 15,
++                'reference_instant': 15, 'closed_needs_date': 17, 'open_needs_date': 14},
++    RECORDED_2: {'open_elapsed': 14, 'closed_elapsed': 15, 'threshold': 18, 'residual': 16, 'open_not_future': 18,
++                 'closed_order': 18, 'closed_not_future': None, 'created_not_future': None, 'utc': None,
++                 'reference_instant': 14, 'closed_needs_date': 15, 'open_needs_date': 14},
++}
++IMPLEMENTATION[RECORDED_1] = IMPLEMENTATION[RECORDED_2]  # mismas líneas; solo cambia el alias
++
++# Clasificación explícita de CADA unidad de los fragmentos 0001 y 0002:
++# (fragmento, desde, hasta, aspecto o None si no es condición, elemento).
++CLASSIFICATION = [
++    (F1, 1, 1, 'branches', 'open_elapsed'), (F1, 2, 2, 'branches', 'open_elapsed'),
++    (F1, 3, 3, 'branches', 'closed_elapsed'), (F1, 4, 4, 'branches', 'threshold'),
++    (F1, 5, 5, 'branches', 'threshold'), (F1, 6, 6, None, None),
++    (F1, 7, 7, 'calculation', 'closed_elapsed'), (F1, 8, 8, 'missing_data', 'residual'),
++    (F1, 9, 9, 'calculation', 'threshold'), (F1, 10, 11, None, None),
++    (F1, 12, 12, 'calculation', 'reference_instant'), (F1, 13, 13, 'calculation', 'reference_instant'),
++    (F1, 14, 14, None, None), (F1, 15, 15, 'calculation', 'utc'), (F1, 16, 16, 'calculation', 'reference_instant'),
++    (F1, 17, 17, None, None), (F1, 18, 18, 'missing_data', 'open_needs_date'),
++    (F1, 19, 19, 'missing_data', 'closed_needs_date'), (F1, 20, 20, 'missing_data', 'residual'),
++    (F1, 21, 21, None, None), (F1, 22, 22, 'branches', 'open_elapsed'), (F1, 23, 23, 'branches', 'open_elapsed'),
++    (F1, 24, 24, None, None), (F1, 25, 25, 'inconsistent_data', 'residual'),
++    (F1, 26, 26, 'inconsistent_data', 'closed_order'), (F1, 27, 27, 'inconsistent_data', 'closed_order'),
++    (F1, 28, 28, 'inconsistent_data', 'open_not_future'), (F1, 29, 29, 'inconsistent_data', 'closed_not_future'),
++    (F1, 30, 30, 'inconsistent_data', 'created_not_future'), (F1, 31, 32, None, None),
++    (F2, 1, 1, 'inconsistent_data', 'closed_order'), (F2, 7, 8, None, None),
++    (F2, 9, 10, 'default_behavior', 'residual'), (F2, 11, 11, None, None),
++    (F2, 12, 12, 'calculation', 'closed_elapsed'), (F2, 13, 13, 'calculation', 'threshold'),
++    (F2, 14, 14, None, None), (F2, 15, 16, 'calculation', 'closed_elapsed'), (F2, 17, 17, None, None),
++    (F2, 18, 19, 'default_behavior', 'residual'),
++]
++# Unidades de 0002 con el mismo texto exacto que unidades de 0001 ya
++# clasificadas (2-6): cubiertas por ese mismo texto.
++
++
++def ref(fragment, start, end):
++    return {"fragment_id": fragment['fragment_id'], "fragment_hash": fragment['fragment_hash'],
++            "sentence_from": start, "sentence_to": end}
++
++
++def classification(sql, classification=CLASSIFICATION):
++    lines = IMPLEMENTATION[sql]
++    conditions, non_conditions = [], []
++    for fragment, start, end, aspect, element in classification:
++        if aspect is None:
++            non_conditions.append(ref(fragment, start, end))
++            continue
++        line = lines[element]
++        conditions.append({"document_ref": ref(fragment, start, end), "aspect": aspect,
++                           "status": "implemented" if line else "not_implemented",
++                           "sql_lines": [line_ref(sql, line)] if line else [], "reason": "simulado"})
++    return conditions, non_conditions
++
++
++def operation_reply(sql, conditions=None, non_conditions=None, recorded_verdict=False):
++    """Revisión de operación con citas válidas. recorded_verdict reproduce el
++    veredicto registrado (todos los aspectos verified, sin condiciones)."""
++    lines = IMPLEMENTATION[sql]
++    if conditions is None and not recorded_verdict:
++        conditions, non_conditions = classification(sql)
++    formula = {aspect: {"aspect": aspect, "assessment": "verified", "reason": "simulado",
++                        "document_refs": [ref(F1, 1, 5)], "sql_lines": [line_ref(sql, lines['threshold'])]}
++               for aspect in ('branches', 'default_behavior', 'missing_data', 'inconsistent_data')}
++    group_line = next(n for n, text in enumerate(sql.split('\n'), 1) if text.startswith('GROUP BY'))
++    return {"valid": True, "errors": [], "issues": [], "grouping_kind": "entity",
++            "entity_grouping_checks": [{"entity": "support.agents",
++                                        "identity_columns": ["support.cases.assigned_agent_id"],
++                                        "identity_sql_lines": [line_ref(sql, group_line)], "preserved": True,
++                                        "reason": "simulado"}],
++            "documentary_applicability_checks": [{
++                "key": "sla_rule", "valid": True, "reason": "simulado", "mode": "selection",
++                "document_refs": [document_ref(FRAGMENTS, "Prioridad: HIGH"),
++                                  document_ref(FRAGMENTS, "SLA objetivo: 8 horas")],
++                "sql_lines": [line_ref(sql, 10)], "applicability_columns": ["support.cases.priority"],
++                "selection_criterion_keys": ["priority"], "formula_checks": list(formula.values()),
++                "conditions": [] if recorded_verdict else conditions,
++                "non_condition_refs": [] if recorded_verdict else non_conditions}]}
++
++
++def criteria_reply(sql):
++    return {"checks": [
++        {"key": "population", "covered": True, "reason": "simulado", "sql_lines": [line_ref(sql, 7)]},
++        {"key": "priority", "covered": True, "reason": "simulado", "sql_lines": [line_ref(sql, 10)]},
++        {"key": "sla_rule", "covered": True, "reason": "simulado",
++         "sql_lines": [line_ref(sql, IMPLEMENTATION[sql]['threshold'])]}]}
++
++
++def review(sql, reply):
++    reviewer = SimpleNamespace(model='mock', client=SimpleNamespace(responses=SimpleNamespace(parse=Mock(
++        side_effect=lambda **kwargs: SimpleNamespace(output_parsed=kwargs['text_format'].model_validate(reply))))))
++    log, error = io.StringIO(), None
++    with contextlib.redirect_stdout(log):
++        try:
++            vm.validate_sql_operation(reviewer, QUESTION, DOC_SCOPE, SCHEMA, sql, [], 'cobalto',
++                                      dependency_context=V6_DEPENDENCY)
++        except ValueError as exc:
++            error = str(exc)
++    logged = [json.loads(line.split('] ', 1)[1]) for line in log.getvalue().splitlines()
++              if line.startswith('[SQL DOCUMENTARY CONDITIONS]')]
++    return error, logged
++
++
++class DocumentaryConditionTests(unittest.TestCase):
++    """P1 y P5: condiciones desglosadas, cobertura del texto y zona horaria."""
++
++    def test_corrected_sql_with_complete_explicit_classification_is_accepted(self):
++        self.assertIsNone(vm.assert_documentary_case_residuals(CORRECTED))
++        error, [logged] = review(CORRECTED, operation_reply(CORRECTED))
++        self.assertIsNone(error)
++        self.assertEqual(logged['text_coverage']['status'], 'verified')
++        self.assertEqual(logged['text_coverage']['fragments'], ['confluence_524330_0001', 'confluence_524330_0002'])
++        # Tres garantías distintas: la exhaustividad de la extracción no se demuestra.
++        self.assertTrue(logged['guarantees']['extraction_exhaustiveness'].startswith('not_demonstrated'))
++        self.assertIn('corrección semántica no demostrada', logged['guarantees']['implementation'])
++
++    def test_recorded_candidate_is_rejected_even_with_valid_citations(self):
++        # 1) Veredicto registrado (todo verified), ahora con citas válidas: no basta.
++        error, _ = review(RECORDED_2, operation_reply(RECORDED_2, recorded_verdict=True))
++        for aspect in ('branches', 'default_behavior', 'missing_data', 'inconsistent_data'):
++            self.assertIn(f'Aspecto {aspect} verificado sin condiciones documentales desglosadas', error)
++        # 2) Clasificación completa y veraz: las condiciones no implementadas bloquean.
++        error, [logged] = review(RECORDED_2, operation_reply(RECORDED_2))
++        self.assertIn('Condición documental no implementada para sla_rule/inconsistent_data: «en un caso cerrado, '
++                      'la fecha de cierre es posterior al instante de referencia;»', error)
++        self.assertIn('Condición documental no implementada para sla_rule/inconsistent_data: «en un caso cerrado, '
++                      'la fecha de creación es posterior al instante de referencia.»', error)
++        self.assertEqual(logged['text_coverage']['status'], 'verified')
++
++    def test_time_zone_is_checked_as_an_extracted_condition(self):
++        # P5: la regla de zona es una condición más; sin código que la aplique, bloquea.
++        error, _ = review(RECORDED_2, operation_reply(RECORDED_2))
++        self.assertIn('Condición documental no implementada para sla_rule/calculation: «La fecha de creación y la '
++                      'fecha de cierre registradas se interpretan en UTC.»', error)
++        # Si el revisor la declara indeterminada, también bloquea.
++        conditions, non_conditions = classification(CORRECTED)
++        zone = next(c for c in conditions if c['document_ref']['sentence_from'] == 15
++                    and c['document_ref']['fragment_id'] == F1['fragment_id'])
++        zone.update(status='undetermined', sql_lines=[])
++        error, _ = review(CORRECTED, operation_reply(CORRECTED, conditions, non_conditions))
++        self.assertIn('Condición documental indeterminada para sla_rule/calculation: «La fecha de creación', error)
++
++    def test_omitting_a_condition_prevents_coverage(self):
++        omitted = [item for item in CLASSIFICATION if not (item[0] is F1 and item[1] == 29)]
++        conditions, non_conditions = classification(CORRECTED, omitted)
++        error, [logged] = review(CORRECTED, operation_reply(CORRECTED, conditions, non_conditions))
++        # La misma unidad está en los dos fragmentos solapados (0001:29 y 0002:4).
++        self.assertIn('Cobertura del texto documental incompleta para sla_rule: 2 unidad(es) sin clasificar, p. ej. '
++                      '«en un caso cerrado, la fecha de cierre es posterior al instante de referencia;»', error)
++        self.assertEqual(logged['text_coverage']['status'], 'incomplete')
++
++    def test_coverage_is_not_extraction_exhaustiveness(self):
++        # Límite: si el revisor clasifica una condición como no condición, la
++        # cobertura del texto se cumple y el backend no puede detectarlo. El
++        # candidato registrado pasaría: la exhaustividad depende del modelo.
++        mislabelled = [(f, s, e, None, None) if element in ('closed_not_future', 'created_not_future', 'utc')
++                       else (f, s, e, aspect, element) for f, s, e, aspect, element in CLASSIFICATION]
++        conditions, non_conditions = classification(RECORDED_2, mislabelled)
++        error, [logged] = review(RECORDED_2, operation_reply(RECORDED_2, conditions, non_conditions))
++        self.assertIsNone(error)
++        self.assertEqual(logged['text_coverage']['status'], 'verified')
++        self.assertTrue(logged['guarantees']['extraction_exhaustiveness'].startswith('not_demonstrated'))
++
++    def test_condition_statuses_and_evidence(self):
++        conditions, non_conditions = classification(CORRECTED)
++        cases = {
++            'implemented_sin_sql': ({'sql_lines': []}, 'sin implementación verificable'),
++            'implemented_sql_ajeno': ({'sql_lines': [line_ref(RECORDED_2, 14)]}, 'sin implementación verificable'),
++            'not_applicable_sin_motivo': ({'status': 'not_applicable', 'sql_lines': [], 'reason': ' '},
++                                          'no aplicable sin motivo'),
++            'referencia_obsoleta': ({'document_ref': {**conditions[0]['document_ref'], 'fragment_hash': 'doc-0000'}},
++                                    'referencia no verificable'),
++        }
++        for name, (change, expected) in cases.items():
++            with self.subTest(name):
++                changed = copy.deepcopy(conditions)
++                changed[0].update(change)
++                error, _ = review(CORRECTED, operation_reply(CORRECTED, changed, non_conditions))
++                self.assertIn(expected, error)
++        # not_applicable con motivo no bloquea.
++        changed = copy.deepcopy(conditions)
++        changed[0].update(status='not_applicable', sql_lines=[], reason='No aplica a esta selección.')
++        self.assertIsNone(review(CORRECTED, operation_reply(CORRECTED, changed, non_conditions))[0])
++
++
++class DocumentReferenceTests(unittest.TestCase):
++    """P2: referencias ligadas al fragmento exacto recibido."""
++
++    def test_reconstruction_is_the_exact_span(self):
++        texts, error = resolve_document_refs([DocumentRef(**ref(F1, 26, 30))], FRAGMENTS)
++        self.assertIsNone(error)
++        start, end = units(F1['text'])[25][0], units(F1['text'])[29][1]
++        self.assertEqual(texts, [F1['text'][start:end]])
++        self.assertTrue(texts[0].startswith('el tiempo transcurrido calculado es negativo:'))
++
++    def test_invalid_references_are_rejected(self):
++        count = len(F1['units'])
++        cases = {
++            'ajena': ({**ref(F1, 1, 1), 'fragment_id': 'confluence_999_0000'}, 'ajeno'),
++            'obsoleta': ({**ref(F1, 1, 1), 'fragment_hash': F2['fragment_hash']}, 'obsoleto o distinto'),
++            'fuera_de_rango': (ref(F1, count, count + 1), 'fuera de rango'),
++            'cero': (ref(F1, 0, 1), 'fuera de rango'),
++            'invertida': (ref(F1, 5, 4), 'rango invertido'),
++        }
++        for name, (item, expected) in cases.items():
++            with self.subTest(name):
++                texts, error = resolve_document_refs([DocumentRef(**item)], FRAGMENTS)
++                self.assertIsNone(texts)
++                self.assertIn(expected, error)
++        self.assertEqual(resolve_document_refs([], FRAGMENTS), (None, 'sin referencias documentales'))
++        for bad in ('1', 1.0, None):
++            with self.subTest(bad=bad), self.assertRaises(Exception):
++                DocumentRef.model_validate({**ref(F1, 1, 1), 'sentence_from': bad})
++
++    def test_previous_version_text_is_not_accepted(self):
++        # La versión 5 del fragmento (otro texto) tiene otro hash.
++        old = documentary_fragments([], R10['dependency_context'])[0]
++        texts, error = resolve_document_refs([DocumentRef(**{**ref(F1, 1, 1), 'fragment_hash': old['fragment_hash']})],
++                                             FRAGMENTS)
++        self.assertIsNone(texts)
++        self.assertIn('obsoleto', error)
++
++    def test_reviewer_receives_numbered_fragments_and_no_quote_contract(self):
++        captured = {}
++
++        def parse(**kwargs):
++            captured.update(kwargs)
++            return SimpleNamespace(output_parsed=None)
++        reviewer = SimpleNamespace(model='mock', client=SimpleNamespace(responses=SimpleNamespace(
++            parse=Mock(side_effect=parse))))
++        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(ValueError):
++            vm.validate_sql_operation(reviewer, QUESTION, DOC_SCOPE, SCHEMA, CORRECTED, [], 'cobalto',
++                                      dependency_context=V6_DEPENDENCY)
++        payload = json.loads(captured['input'][-1]['content'])
++        rendered = {item['fragment_id']: item for item in payload['document_fragments']}
++        self.assertEqual(rendered['confluence_524330_0001']['fragment_hash'], F1['fragment_hash'])
++        self.assertEqual(rendered['confluence_524330_0001']['version'], 6)
++        self.assertEqual(rendered['confluence_524330_0001']['sentences'][28],
++                         [29, 'en un caso cerrado, la fecha de cierre es posterior al instante de referencia;'])
++        developer = next(item['content'] for item in captured['input'] if item['role'] == 'developer')
++        self.assertNotIn('document_quotes', developer)
++        self.assertIn('No copies texto documental', developer)
++        self.assertIn('Desglosa en conditions CADA condición documental', developer)
++        schema = json.dumps(captured['text_format'].model_json_schema())
++        self.assertNotIn('document_quotes', schema)
++        for field in ('document_refs', 'conditions', 'non_condition_refs', 'fragment_hash'):
++            self.assertIn(field, schema)
++
++
++class ContiguousSqlReferenceTests(unittest.TestCase):
++    """P3: una referencia por fragmento contiguo; el resolvedor no une omisiones."""
++
++    def test_non_contiguous_code_needs_one_reference_per_fragment(self):
++        lines = CORRECTED.split('\n')
++        skipping = {"candidate_id": vm.sql_candidate(CORRECTED)['sql_candidate_id'], "line_from": 13, "line_to": 15,
++                    "code": lines[12].strip() + '\n' + lines[14].strip()}
++        self.assertIn('no aparece como código', vm.resolve_sql_refs([vm.SQLLineRef(**skipping)], CORRECTED)[1])
++        separate = [vm.SQLLineRef(**line_ref(CORRECTED, 13)), vm.SQLLineRef(**line_ref(CORRECTED, 15))]
++        fragments, error = vm.resolve_sql_refs(separate, CORRECTED)
++        self.assertIsNone(error)
++        self.assertEqual(len(fragments), 2)
++        # El candidato no se altera: cada fragmento es su línea exacta.
++        self.assertEqual(fragments, [lines[12].strip(), lines[14].strip()])
++
++    def test_reviewer_instruction_on_contiguity(self):
++        captured = {}
++
++        def parse(**kwargs):
++            captured.update(kwargs)
++            return SimpleNamespace(output_parsed=None)
++        reviewer = SimpleNamespace(model='mock', client=SimpleNamespace(responses=SimpleNamespace(
++            parse=Mock(side_effect=parse))))
++        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(ValueError):
++            vm.validate_sql_operation(reviewer, QUESTION, DOC_SCOPE, SCHEMA, CORRECTED, [], 'cobalto',
++                                      dependency_context=V6_DEPENDENCY)
++        developer = next(item['content'] for item in captured['input'] if item['role'] == 'developer')
++        self.assertIn('da una referencia por cada fragmento contiguo y no omitas líneas intermedias', developer)
++
++
++def single_repair_path(first_sql, repaired_sql, repaired_conditions=None):
++    """SQLService.ask real: el primer candidato (rechazado por la barrera) recibe
++    la revisión documental; la única reparación devuelve repaired_sql."""
++    def generation(sql):
++        result = SQLGenerationResult(answerable=True, sql=sql, structured_query=None,
++                                     tables_used=['support.cases', 'support.agents'], explanation='SLA por agente')
++        object.__setattr__(result, '_requires_full_sql', True)
++        return result
++
++    def parse(**kwargs):
++        sql = json.loads(kwargs['input'][-1]['content'])['sql']
++        if kwargs['text_format'] is vm.SQLCriteriaReview:
++            return SimpleNamespace(output_parsed=vm.SQLCriteriaReview.model_validate(criteria_reply(sql)))
++        reply = operation_reply(sql, *(repaired_conditions if sql == repaired_sql and repaired_conditions else ()))
++        return SimpleNamespace(output_parsed=kwargs['text_format'].model_validate(reply))
++    client = SimpleNamespace(responses=SimpleNamespace(parse=Mock(side_effect=parse)))
++    service = sm.SQLService.__new__(sm.SQLService)
++    service.text_to_sql = SimpleNamespace(model='mock', client=client, generate=Mock(return_value=generation(first_sql)),
++                                          repair=Mock(return_value=generation(repaired_sql)))
++    question = QUESTION + "\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nx\n" + json.dumps(DOC_SCOPE)
++    log = io.StringIO()
++    with patch.object(sm, 'validate_sql'), patch.object(vm, 'build_sql_context', return_value='Texto'), \
++            patch.object(vm, 'get_domain_schema', return_value=SCHEMA), \
++            patch.object(sm, 'execute_read_only_sql', side_effect=lambda sql, domain: {
++                'columns': ['agente', 'case_count'], 'rows': [], 'row_count': 0, 'returned_row_count': 0,
++                'total_row_count': 0, 'truncated': False, 'tables_used': []}) as database, \
++            contextlib.redirect_stdout(log):
++        try:
++            result = service.ask(question, 'cobalto', dependency_context=V6_DEPENDENCY)
++        except ValueError as exc:
++            result = exc
++    formats = [call.kwargs['text_format'] for call in client.responses.parse.call_args_list]
++    return result, database, service, formats
++
++
++class SingleRepairDefectsTests(unittest.TestCase):
++    """P4a: la única reparación recibe el defecto estructural y las condiciones
++    documentales incumplidas; mismas llamadas; nada se ejecuta sin superarlo todo."""
++
++    def test_repair_receives_structural_and_documentary_defects(self):
++        result, database, service, formats = single_repair_path(RECORDED_1, CORRECTED)
++        self.assertNotIsInstance(result, Exception, result)
++        service.text_to_sql.repair.assert_called_once()
++        sent = service.text_to_sql.repair.call_args.kwargs['database_error']
++        self.assertIn('Estructura: Cobertura estructural no acreditada', sent)
++        self.assertIn('su alias agent_name aparece sin cualificar', sent)
++        for text in ('en un caso cerrado, la fecha de cierre es posterior al instante de referencia;',
++                     'en un caso cerrado, la fecha de creación es posterior al instante de referencia.',
++                     'La fecha de creación y la fecha de cierre registradas se interpretan en UTC.'):
++            self.assertIn(f'Condición documental no implementada para sla_rule/', sent)
++            self.assertIn(text, sent)
++        # Primera llamada: revisión documental (no la de criterios). Total: 3, como antes.
++        self.assertEqual([getattr(f, '__name__', f) for f in formats],
++                         ['AuthorizedDocumentaryOperationReview', 'SQLCriteriaReview',
++                          'AuthorizedDocumentaryOperationReview'])
++        database.assert_called_once()
++        self.assertEqual(database.call_args.kwargs['sql'], CORRECTED)
++
++    def test_repaired_candidate_with_an_unmet_condition_is_not_executed(self):
++        conditions, non_conditions = classification(CORRECTED)
++        conditions[0].update(status='not_implemented', sql_lines=[])
++        result, database, service, formats = single_repair_path(RECORDED_1, CORRECTED, (conditions, non_conditions))
++        self.assertIsInstance(result, ValueError)
++        service.text_to_sql.repair.assert_called_once()
++        database.assert_not_called()
++        self.assertEqual(len(formats), 3)
++
++    def test_repaired_candidate_rejected_by_the_barrier_is_not_executed(self):
++        result, database, service, formats = single_repair_path(RECORDED_1, RECORDED_1)
++        self.assertIsInstance(result, ValueError)
++        database.assert_not_called()
++        service.text_to_sql.repair.assert_called_once()
++        self.assertEqual(len(formats), 2)
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=2)

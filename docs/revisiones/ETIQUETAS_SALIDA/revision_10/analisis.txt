@@ -1,0 +1,51 @@
+
+== 1. Referencias code de las revisiones de criterios registradas
+candidato 1 candidate_id esperado: sql-be504e43b6648436
+   population → válida
+   priority → válida
+   sla_rule → válida
+candidato 2 candidate_id esperado: sql-6847ee28daae87fd
+   population → válida
+   priority → válida
+   sla_rule → válida
+
+== 2. Barrera estructural
+candidato 1 → rechaza: Cobertura estructural no acreditada en 1 expresión(es) CASE. [1] `CASE WHEN c . assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta de valor nulo cuyo resultado se reutiliza (su alias agent_na
+candidato 2 → acepta
+
+== 3. Revisión de operación registrada sobre el candidato 2 (validación real)
+  [1] presente=True · texto libre del revisor (errors): La agrupación pedida es por entidad (cada agente asignado), pero la partición de grupos no pres
+  [2] presente=True · texto libre del revisor (errors): La ordenación no respeta el criterio solicitado para mostrar por agente: `ORDER BY a.agent_name
+  [3] presente=True · backend, por formula_checks.assessment=rejected: Comportamiento documental rechazado para sla_rule/missing_data
+  [4] presente=True · backend, por formula_checks.assessment=rejected: Comportamiento documental rechazado para sla_rule/inconsistent_data
+  [5] presente=True · backend, por entity_grouping_checks.preserved=false: Agrupación sin identidad preservada para support.agents
+  Errores deterministas propios del backend (sin bandera del revisor): ninguno
+
+== 4. Linaje de oc.assigned_agent_id y relación autorizada
+  overdue_cases (CTE) proyecta c.assigned_agent_id desde support.cases c sin transformarla.
+  FK en el esquema: [{"column": "assigned_agent_id", "references": "support.agents.agent_id"}]
+  GROUP BY principal: oc.assigned_agent_id, a.agent_name
+
+== 5. Semántica con datos de prueba (SQLite)
+  Casos: 1 y 2 de agentes homónimos «Ana» (1 y 2); 4 sin agente; 5 de un agente llamado «Sin asignar»;
+  6 CLOSED sin closed_at; 7 CLOSED con closed_at < created_at; 8 RESOLVED (sin regla);
+  9 CLOSED exactamente 8 h (no incumple); 10 MEDIUM; 11 OPEN con 1 h.
+  Referencia documental (clave → incumplidos): {1: 1, 2: 2, 3: 1, None: 1}
+  candidato 1: [(1, 'Ana', 1), (2, 'Ana', 2), (None, 'Sin asignar', 1), (3, 'Sin asignar', 1)]
+    por clave = referencia: True
+  candidato 2: [(None, 'Sin asignar', 1), (1, 'Ana', 1), (2, 'Ana', 2), (3, 'Sin asignar', 1)]
+    por clave = referencia: True
+
+== 6. ELSE FALSE y fechas ausentes o inconsistentes
+  caso  1 (CLOSED     ) is_overdue=1     regla documental=True
+  caso  2 (CLOSED     ) is_overdue=1     regla documental=True
+  caso  3 (OPEN       ) is_overdue=1     regla documental=True
+  caso  4 (IN_PROGRESS) is_overdue=1     regla documental=True
+  caso  5 (CLOSED     ) is_overdue=1     regla documental=True
+  caso  6 (CLOSED     ) is_overdue=None  regla documental=None
+  caso  7 (CLOSED     ) is_overdue=0     regla documental=None
+  caso  8 (RESOLVED   ) is_overdue=0     regla documental=None
+  caso  9 (CLOSED     ) is_overdue=0     regla documental=False
+  caso 11 (OPEN       ) is_overdue=0     regla documental=False
+  Contar incumplidos (WHERE is_overdue): [1, 2, 3, 4, 5] = regla: True
+  Clasificar cumplimiento (NOT is_overdue): [7, 8, 9, 11] → incluye indeterminados: [7, 8]

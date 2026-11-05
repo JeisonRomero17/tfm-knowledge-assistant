@@ -143,8 +143,10 @@ class SelectionPreservationTests(unittest.TestCase):
         service,ctx,_=resolve_with([change('remove'),change()])
         scope=service.resolve(QUESTION,ctx,CATALOG)['scopes'][0]
         q=SQLStructuredQuery(operation='count',columns=[],order_by=[],limit=None,criteria=[
+            # D13: una condición dentro de population cita el texto del usuario
+            # (evidence_quote 'casos abiertos'); el valor ya estaba acreditado.
             {'key':'population','conditions':[{'kind':'column','column':'status','duration':None,
-                'operator':'in','values':['OPEN','IN_PROGRESS'],'value_quote':''}]},
+                'operator':'in','values':['OPEN','IN_PROGRESS'],'value_quote':'abiertos'}]},
             {'key':'priority','conditions':[{'kind':'column','column':'priority','duration':None,
                 'operator':'eq','values':['HIGH'],'value_quote':''}]}])
         sql=compile_structured_query(q,scope,SCHEMA)['sql']

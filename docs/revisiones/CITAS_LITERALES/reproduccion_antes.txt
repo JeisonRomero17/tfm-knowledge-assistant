@@ -1,0 +1,251 @@
+test_ambiguous_case_is_not_chosen (__main__.PolicyTests.test_ambiguous_case_is_not_chosen) ... ok
+test_document_policy_keeps_case_and_decodes_presentation (__main__.PolicyTests.test_document_policy_keeps_case_and_decodes_presentation) ... ok
+test_kept_value_is_the_exact_source_span (__main__.PolicyTests.test_kept_value_is_the_exact_source_span) ... ok
+test_model_text_policy_only_tolerates_whitespace (__main__.PolicyTests.test_model_text_policy_only_tolerates_whitespace) ... ok
+test_numeric_boundaries (__main__.PolicyTests.test_numeric_boundaries) ... ok
+test_user_text_accepts_presentation_and_rejects_paraphrase (__main__.PolicyTests.test_user_text_accepts_presentation_and_rejects_paraphrase) ... ok
+test_derived_constant_quote (__main__.UserTextConsistencyTests.test_derived_constant_quote) ... ok
+test_output_quote_reaches_the_step_query (__main__.UserTextConsistencyTests.test_output_quote_reaches_the_step_query) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"invoices","domain":"atlas","entity":"public.invoices","changes":[{"action":"set","key":"population","statement":"Facturas de Atlas.","origin":"user","evidence_quote":"facturas de Atlas","kind":"membership"},{"action":"set","key":"issue_date_order","statement":"Ordenar por fecha de emisión descendente.","origin":"user","evidence_quote":"con la fecha de emisión más reciente","kind":"output"},{"action":"set","key":"result_limit","statement":"Mostrar 3 facturas.","origin":"user","evidence_quote":"las 3 facturas","kind":"output"}]}],"execute_scope_ids":["invoices"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "fea368443d60", "stage": "state.review", "ms": 0.19, "outcome": "returned"}
+[PERF] {"trace": "fea368443d60", "stage": "state.resolve_total", "ms": 3.06, "outcome": "returned"}
+
+  test_output_quote_reaches_the_step_query (__main__.UserTextConsistencyTests.test_output_quote_reaches_the_step_query) (query='Muéstrame LAS 3 FACTURAS de Atlas con la fecha de\nemisión más reciente.') ... ERROR
+test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) ... 
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A1 fragmento SQL (orquestador)', accept='espacios y salto de línea') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A1 fragmento SQL (orquestador)', accept='comillas envolventes') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A1 fragmento SQL (orquestador)', accept='comillas angulares') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A1 fragmento SQL (orquestador)', reject='cifra dentro de un número mayor') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A1 fragmento SQL (orquestador)', reject='número truncado') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A2 cita de criterio (estado de análisis)', accept='espacios y salto de línea') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A2 cita de criterio (estado de análisis)', accept='mayúsculas') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A2 cita de criterio (estado de análisis)', reject='cifra dentro de un número mayor') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A2 cita de criterio (estado de análisis)', reject='número truncado') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A4 revisión de alcance', reject='cifra dentro de un número mayor') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A4 revisión de alcance', reject='número truncado') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A5 aclaración libre', accept='mayúsculas') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A5 aclaración libre', reject='cifra dentro de un número mayor') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A5 aclaración libre', reject='número truncado') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A6 operación de síntesis', accept='comillas envolventes') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A6 operación de síntesis', accept='comillas angulares') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A6 operación de síntesis', reject='cifra dentro de un número mayor') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A6 operación de síntesis', reject='número truncado') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A7 campo de salida SQL', accept='comillas envolventes') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A7 campo de salida SQL', accept='comillas angulares') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A7 campo de salida SQL', reject='cifra dentro de un número mayor') ... FAIL
+  test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A7 campo de salida SQL', reject='número truncado') ... FAIL
+test_value_bearing_checks_keep_the_source_span (__main__.UserTextConsistencyTests.test_value_bearing_checks_keep_the_source_span) ... ERROR
+test_documentary_quotes (__main__.OtherPoliciesTests.test_documentary_quotes) ... FAIL
+test_retrieval_reviewer_quotes_stay_case_sensitive (__main__.OtherPoliciesTests.test_retrieval_reviewer_quotes_stay_case_sensitive) ... ok
+test_sql_fragments_keep_exact_lexemes (__main__.OtherPoliciesTests.test_sql_fragments_keep_exact_lexemes) ... ok
+
+======================================================================
+ERROR: test_output_quote_reaches_the_step_query (__main__.UserTextConsistencyTests.test_output_quote_reaches_the_step_query) (query='Muéstrame LAS 3 FACTURAS de Atlas con la fecha de\nemisión más reciente.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 179, in test_output_quote_reaches_the_step_query
+    bind_analysis_criteria(salida.plan(steps=[step]), copy.deepcopy(state))
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\analysis_state_service.py", line 1904, in bind_analysis_criteria
+    raise ValueError(
+ValueError: La salida solicitada (orden, límite o columnas) no figura en la consulta SQL del paso.
+
+======================================================================
+ERROR: test_value_bearing_checks_keep_the_source_span (__main__.UserTextConsistencyTests.test_value_bearing_checks_keep_the_source_span)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 164, in test_value_bearing_checks_keep_the_source_span
+    self.assertEqual(normalize_user_fragment('Prioridad  ALTA', SOURCE), 'prioridad alta')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 129, in normalize_user_fragment
+    raise ValueError(
+ValueError: Falta un fragmento literal de la solicitud SQL.
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A1 fragmento SQL (orquestador)', accept='espacios y salto de línea')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 158, in test_same_decision_in_every_check
+    self.assertTrue(check(quote, SOURCE))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A1 fragmento SQL (orquestador)', accept='comillas envolventes')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 158, in test_same_decision_in_every_check
+    self.assertTrue(check(quote, SOURCE))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A1 fragmento SQL (orquestador)', accept='comillas angulares')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 158, in test_same_decision_in_every_check
+    self.assertTrue(check(quote, SOURCE))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A1 fragmento SQL (orquestador)', reject='cifra dentro de un número mayor')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 161, in test_same_decision_in_every_check
+    self.assertFalse(check(quote, SOURCE))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A1 fragmento SQL (orquestador)', reject='número truncado')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 161, in test_same_decision_in_every_check
+    self.assertFalse(check(quote, SOURCE))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A2 cita de criterio (estado de análisis)', accept='espacios y salto de línea')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 158, in test_same_decision_in_every_check
+    self.assertTrue(check(quote, SOURCE))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A2 cita de criterio (estado de análisis)', accept='mayúsculas')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 158, in test_same_decision_in_every_check
+    self.assertTrue(check(quote, SOURCE))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A2 cita de criterio (estado de análisis)', reject='cifra dentro de un número mayor')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 161, in test_same_decision_in_every_check
+    self.assertFalse(check(quote, SOURCE))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A2 cita de criterio (estado de análisis)', reject='número truncado')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 161, in test_same_decision_in_every_check
+    self.assertFalse(check(quote, SOURCE))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A4 revisión de alcance', reject='cifra dentro de un número mayor')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 161, in test_same_decision_in_every_check
+    self.assertFalse(check(quote, SOURCE))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A4 revisión de alcance', reject='número truncado')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 161, in test_same_decision_in_every_check
+    self.assertFalse(check(quote, SOURCE))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A5 aclaración libre', accept='mayúsculas')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 158, in test_same_decision_in_every_check
+    self.assertTrue(check(quote, SOURCE))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A5 aclaración libre', reject='cifra dentro de un número mayor')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 161, in test_same_decision_in_every_check
+    self.assertFalse(check(quote, SOURCE))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A5 aclaración libre', reject='número truncado')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 161, in test_same_decision_in_every_check
+    self.assertFalse(check(quote, SOURCE))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A6 operación de síntesis', accept='comillas envolventes')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 158, in test_same_decision_in_every_check
+    self.assertTrue(check(quote, SOURCE))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A6 operación de síntesis', accept='comillas angulares')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 158, in test_same_decision_in_every_check
+    self.assertTrue(check(quote, SOURCE))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A6 operación de síntesis', reject='cifra dentro de un número mayor')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 161, in test_same_decision_in_every_check
+    self.assertFalse(check(quote, SOURCE))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A6 operación de síntesis', reject='número truncado')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 161, in test_same_decision_in_every_check
+    self.assertFalse(check(quote, SOURCE))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A7 campo de salida SQL', accept='comillas envolventes')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 158, in test_same_decision_in_every_check
+    self.assertTrue(check(quote, SOURCE))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A7 campo de salida SQL', accept='comillas angulares')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 158, in test_same_decision_in_every_check
+    self.assertTrue(check(quote, SOURCE))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A7 campo de salida SQL', reject='cifra dentro de un número mayor')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 161, in test_same_decision_in_every_check
+    self.assertFalse(check(quote, SOURCE))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_same_decision_in_every_check (__main__.UserTextConsistencyTests.test_same_decision_in_every_check) (check='A7 campo de salida SQL', reject='número truncado')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 161, in test_same_decision_in_every_check
+    self.assertFalse(check(quote, SOURCE))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_documentary_quotes (__main__.OtherPoliciesTests.test_documentary_quotes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_citas_literales.py", line 208, in test_documentary_quotes
+    self.assertFalse(has_documentary_quote('4 horas', ['Objetivo: 24 horas.']))
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.087s
+
+FAILED (failures=23, errors=2)

@@ -1,0 +1,474 @@
+--- a/backend/app/services/execution_scope_service.py
++++ b/backend/app/services/execution_scope_service.py
+@@ -226,6 +226,19 @@
+     return [VERIFIED_CAUSE_NOTES[cause] for cause in causes if cause in VERIFIED_CAUSE_NOTES]
+ 
+ 
++def _backend_blocks(step_results, sufficiency):
++    """Bloques del backend: hechos de recuperación, suficiencia y criterios."""
++    def block(title, lines):
++        return f"**{title}**\n\n" + "\n".join("- " + text for text in lines) if lines else None
++    return (
++        # Independiente de la redacción del modelo: un listado parcial o
++        # no confirmado nunca se presenta como completo.
++        block("Resultados limitados o no confirmados", result_limit_notes(step_results)),
++        block("Respuesta incompleta", list(sufficiency)),
++        block("Criterios aplicados", scope_descriptions(step_results)),
++    )
++
++
+ def append_scope(answer, step_results, sufficiency=()):
+     """Compone la respuesta: hechos de recuperación, cuerpo, suficiencia y criterios.
+ 
+@@ -233,16 +246,33 @@
+     principio y desde metadatos verificados; el cuerpo del modelo no los
+     repite. sufficiency contiene frases de causas verificadas.
+     """
+-    descriptions = scope_descriptions(step_results)
+-    limits = result_limit_notes(step_results)
+-    parts = []
+-    if limits:
+-        # Independiente de la redacción del modelo: un listado parcial o
+-        # no confirmado nunca se presenta como completo.
+-        parts.append("**Resultados limitados o no confirmados**\n\n" + "\n".join("- " + text for text in limits))
+-    parts.append(answer.strip())
+-    if sufficiency:
+-        parts.append("**Respuesta incompleta**\n\n" + "\n".join("- " + text for text in sufficiency))
+-    if descriptions:
+-        parts.append("**Criterios aplicados**\n\n" + "\n".join("- " + text for text in descriptions))
+-    return "\n\n".join(parts)
++    limits, incomplete, criteria = _backend_blocks(step_results, sufficiency)
++    parts = [limits, answer.strip(), incomplete, criteria]
++    return "\n\n".join(part for part in parts if part is not None)
++
++
++PARTIAL_SYNTHESIS_OPENING = (
++    "No se pudo completar la respuesta solicitada. El texto generado no superó "
++    "la validación y no se muestra; a continuación se indican solo los hechos "
++    "verificados de la consulta."
++)
++
++
++def partial_answer(step_results, causes):
++    """Respuesta parcial construida solo por el backend, sin texto del modelo.
++
++    No contiene ningún listado ni afirma que se haya entregado: solo la
++    apertura fija, los hechos de recuperación, las causas verificadas y los
++    criterios aplicados.
++    """
++    limits, incomplete, criteria = _backend_blocks(step_results, sufficiency_notes(causes))
++    parts = [PARTIAL_SYNTHESIS_OPENING, limits, incomplete, criteria]
++    return "\n\n".join(part for part in parts if part is not None)
++
++
++def published_fact_step_ids(step_results):
++    """Pasos cuyos hechos aparecen en la respuesta parcial (para sus fuentes)."""
++    return {
++        step_id for step_id, step in step_results.items()
++        if result_limit_notes({step_id: step}) or scope_descriptions({step_id: step})
++    }
+--- a/backend/app/services/synthesis_service.py
++++ b/backend/app/services/synthesis_service.py
+@@ -523,12 +523,27 @@
+                 or issues["value_claim_issues"]
+                 or issues.get("retrieval_assertions")
+             )
+-            # Tras la corrección: rechazada, aceptada con defectos no bloqueantes
+-            # (p. ej. un paso sin vincular, que reduce la suficiencia) o corregida.
++            # Salida parcial verificada: solo si TODOS los defectos restantes son
++            # afirmaciones de recuperación en el cuerpo. Cualquier otro defecto
++            # (referencias, valores, operaciones, pasos sin vincular) sigue
++            # rechazando la síntesis; un fallo del revisor ya lanzó su error.
++            partial = bool(
++                rejected and defects
++                and all(defect["code"] == "retrieval_assertion_in_body" for defect in defects)
++                and all(eid in evidence_index for eid in generation.used_evidence_ids)
++                and not (evidence_index and generation.evidence_sufficient
++                         and not generation.used_evidence_ids)
++            )
++            # Tras la corrección: rechazada, salida parcial, aceptada con
++            # defectos no bloqueantes (p. ej. un paso sin vincular, que reduce
++            # la suficiencia) o corregida.
+             self._log_correction(
+-                2, "rejected" if rejected else ("accepted_with_defects" if defects else "corrected"),
++                2, ("partial_synthesis" if partial else "rejected") if rejected
++                else ("accepted_with_defects" if defects else "corrected"),
+                 generation, evidence_index, defects,
+             )
++            if partial:
++                return self._partial_result(step_results, evidence_index)
+             if rejected:
+                 raise SynthesisEvidenceError(
+                     "No se pudieron validar las referencias de la respuesta."
+@@ -669,6 +684,43 @@
+                 "assertions": assertions,
+             }, ensure_ascii=False) + "\n")
+         print("[SYNTHESIS DEBUG] Registro local:", str(path))
++
++    def _partial_result(self, step_results, evidence_index):
++        """Salida parcial verificada: solo contenido construido por el backend.
++
++        No usa el cuerpo rechazado, sus citas ni sus operaciones: las causas se
++        evalúan de forma conservadora desde los metadatos y las fuentes son las
++        de los pasos cuyos hechos se publican.
++        """
++        from types import SimpleNamespace
++        from backend.app.services.execution_scope_service import (
++            partial_answer, published_fact_step_ids,
++        )
++
++        _, causes = self._assess_sufficiency(
++            SimpleNamespace(operations=[], evidence_sufficient=True),
++            evidence_index, step_results, [],
++        )
++        causes = [cause for cause in causes if cause != "model_judgment"]
++        causes.append("synthesis_withheld")
++        published = published_fact_step_ids(step_results)
++        sources = self._extract_used_sources(
++            used_evidence_ids=[evidence_id for evidence_id, item in evidence_index.items()
++                               if item["step_id"] in published],
++            evidence_index=evidence_index,
++        )
++        print("[SYNTHESIS FALLBACK]", json.dumps({
++            "reason_codes": ["retrieval_assertion_in_body"],
++            "causes": causes,
++            "source_steps": sorted(published),
++        }, ensure_ascii=False))
++        return SynthesisResult(
++            answer=partial_answer(step_results, causes),
++            sources=sources,
++            evidence_sufficient=False,
++            insufficiency_causes=causes,
++            partial_synthesis=True,
++        )
+ 
+     @staticmethod
+     def _retrieval_defects(assertions):
+--- a/backend/app/models/synthesis_models.py
++++ b/backend/app/models/synthesis_models.py
+@@ -196,6 +196,10 @@
+     # Uso interno: causas verificadas por el backend cuando la respuesta no
+     # es íntegra. No forma parte de la respuesta pública.
+     insufficiency_causes: list[str] = Field(default_factory=list)
++
++    # Uso interno: el cuerpo del modelo se rechazó y answer contiene solo
++    # contenido construido por el backend (salida parcial verificada).
++    partial_synthesis: bool = False
+ 
+ 
+ class RetrievalAssertion(BaseModel):
+--- a/backend/app/services/orchestrator_service.py
++++ b/backend/app/services/orchestrator_service.py
+@@ -1196,6 +1196,41 @@
+                 "details": partial_errors,
+             }
+ 
++        # Salida parcial verificada: el cuerpo del modelo se rechazó y answer
++        # contiene solo hechos del backend. Se señala de forma explícita y no
++        # sustituye a un fallo de herramienta: se añade a sus detalles.
++        partial_synthesis = bool(getattr(synthesis, "partial_synthesis", False))
++        if partial_synthesis:
++            evidence_sufficient = False
++            message = (
++                "No se pudo completar la respuesta solicitada; se muestran "
++                "solo los hechos verificados de la consulta."
++            )
++            if response_error is not None:
++                response_error["details"] = list(response_error["details"]) + [{
++                    "type": "partial_synthesis", "message": message,
++                    "code": "retrieval_assertion_in_body",
++                }]
++            else:
++                response_error = {
++                    "type": "partial_synthesis", "message": message,
++                    "details": [{"code": "retrieval_assertion_in_body"}],
++                }
++
++        # Continuidad: sin pasos fallidos. En una salida parcial se exige
++        # además que cada paso SQL tenga un ámbito preparado y validado y que
++        # las fuentes publicadas procedan de hechos verificados del backend.
++        context_reliable = not partial_errors
++        if partial_synthesis:
++            context_reliable = (
++                context_reliable
++                and all(
++                    step.analysis_scope_id and not step.preparation_error
++                    for step in plan.steps if step.tool == "sql_query"
++                )
++                and bool(synthesis.sources)
++            )
++
+         logger.warning(
+             "[ORCH] Synthesis terminó en %.2fs",
+             time.perf_counter() - synthesis_start,
+@@ -1222,7 +1257,7 @@
+             # y continuidad conversacional. Un turno sin fallos sirve de
+             # antecedente aunque su listado esté truncado.
+             "insufficiency_causes": insufficiency_causes,
+-            "context_reliable": not partial_errors,
++            "context_reliable": context_reliable,
+         }
+ 
+     @schema_snapshot_scope
+--- a/verificar_hechos_recuperacion.py
++++ b/verificar_hechos_recuperacion.py
+@@ -112,13 +112,17 @@
+         self.assertTrue(result.answer.startswith('**Resultados limitados o no confirmados**'))
+         self.assertNotIn('no se confirma', result.answer)
+ 
+-    def test_persistent_contradiction_is_rejected_within_budget(self):
++    def test_persistent_contradiction_is_withheld_within_budget(self):
++        # Contrato de salida parcial: si solo persisten afirmaciones de
++        # recuperación, el cuerpo no se publica y se responde con hechos del backend.
+         result, log, reviewer_calls, generations = run_review(
+             listing_steps(), [listing_gen(REAL_BODY), listing_gen(REAL_BODY)],
+             [review(*REAL_ASSERTIONS), review(*REAL_ASSERTIONS)])
+-        self.assertIsInstance(result, SynthesisEvidenceError)
++        self.assertTrue(result.partial_synthesis)
++        self.assertFalse(result.evidence_sufficient)
++        self.assertNotIn('no se confirma', result.answer)
+         self.assertEqual((len(reviewer_calls), len(generations)), (2, 2))
+-        self.assertEqual(corrections(log)[-1]['outcome'], 'rejected')
++        self.assertEqual(corrections(log)[-1]['outcome'], 'partial_synthesis')
+ 
+     # 6. Opción A: una afirmación coherente también se corrige.
+     def test_consistent_retrieval_assertion_is_still_corrected(self):
+--- a/verificar_coherencia_suficiencia.py
++++ b/verificar_coherencia_suficiencia.py
+@@ -148,9 +148,12 @@
+                           'kind': 'retrieval_insufficiency'})
+         result, log, reviewer_calls, generations = run_review(
+             mixed_steps(), [mixed_gen(persistent), mixed_gen(persistent)], [flagged, flagged], question=RULE_Q)
+-        self.assertIsInstance(result, SynthesisEvidenceError)
++        # Solo persisten afirmaciones de recuperación: salida parcial del backend.
++        self.assertTrue(result.partial_synthesis)
++        self.assertNotIn(MISSING_DOC, result.answer)
++        self.assertNotIn(RETRIEVAL_PHRASE, result.answer)
+         self.assertEqual((len(reviewer_calls), len(generations)), (2, 2))
+-        self.assertEqual([c['outcome'] for c in corrections(log)], ['retry', 'rejected'])
++        self.assertEqual([c['outcome'] for c in corrections(log)], ['retry', 'partial_synthesis'])
+         self.assertIn({'code': 'retrieval_assertion_in_body',
+                        'refs': ['retrieval_assertions[0]:retrieval_insufficiency']}, corrections(log)[0]['defects'])
+ 
+--- /dev/null
++++ b/verificar_salida_parcial.py
+@@ -0,0 +1,219 @@
++"""Regresión acumulada: salida parcial verificada cuando se rechaza el cuerpo.
++
++Se activa solo si, tras la corrección, todos los defectos restantes son
++retrieval_assertion_in_body. Publica únicamente contenido del backend; no usa
++el cuerpo rechazado, sus citas ni sus operaciones. Simulado: LLM y cursor.
++"""
++from verificar_diagnostico_local import *
++from backend.app.services.execution_scope_service import PARTIAL_SYNTHESIS_OPENING, partial_answer
++
++# Cuerpos reales rechazados en la ronda 5 (trace e5b523c36960); solo datos de prueba.
++R5_BODY_1 = ('No puedo listar todos los registros con la evidencia disponible, porque el resultado '
++             'recuperado está truncado y solo muestra los registros 1 al 100. Falta la evidencia completa '
++             'de los registros restantes.')
++R5_ASSERTIONS_1 = [
++    {'quote': 'No puedo listar todos los registros con la evidencia disponible, porque el resultado '
++              'recuperado está truncado y solo muestra los registros 1 al 100.', 'kind': 'retrieval_insufficiency'},
++    {'quote': 'el resultado recuperado está truncado', 'kind': 'partial'},
++    {'quote': 'solo muestra los registros 1 al 100', 'kind': 'retrieved_count'},
++]
++R5_BODY_2 = ('No puedo listar todos los registros con la evidencia disponible, porque falta el listado '
++             'completo de registros. La evidencia recuperada solo muestra los registros con ID del 1 al 100, '
++             'pero no acredita que sea exhaustiva.')
++R5_ASSERTIONS_2 = [
++    {'quote': 'No puedo listar todos los registros con la evidencia disponible, porque falta el listado '
++              'completo de registros.', 'kind': 'retrieval_insufficiency'},
++    {'quote': 'La evidencia recuperada solo muestra los registros con ID del 1 al 100, pero no acredita '
++              'que sea exhaustiva.', 'kind': 'more_unknown'},
++]
++REJECTED_FRAGMENTS = ('No puedo listar', 'truncado', 'falta el listado', 'exhaustiva', '1 al 100',
++                      'se listaron', 'estos son', 'Registros:')
++
++
++def withheld(steps=None, first=None, second=None, reviews=None, question=LIST_ALL_Q):
++    return run_review(steps or listing_steps(),
++                      [first or listing_gen(R5_BODY_1), second or listing_gen(R5_BODY_2)],
++                      reviews or [review(*R5_ASSERTIONS_1), review(*R5_ASSERTIONS_2)], question=question)
++
++
++class PartialOutputTests(unittest.TestCase):
++    def test_backend_only_partial_output(self):
++        result, log, reviewer_calls, generations = withheld()
++        self.assertTrue(result.partial_synthesis)
++        self.assertFalse(result.evidence_sufficient)
++        self.assertEqual(result.insufficiency_causes, ['retrieval_limit', 'synthesis_withheld'])
++        self.assertEqual(result.answer, partial_answer(listing_steps(), result.insufficiency_causes))
++        self.assertTrue(result.answer.startswith(PARTIAL_SYNTHESIS_OPENING))
++        self.assertEqual(result.answer.count('Resultados limitados o no confirmados'), 1)
++        self.assertIn(VERIFIED_CAUSE_NOTES['retrieval_limit'], result.answer)
++        for fragment in REJECTED_FRAGMENTS:
++            self.assertNotIn(fragment, result.answer)
++        self.assertEqual((len(reviewer_calls), len(generations)), (2, 2))
++        self.assertEqual([c['outcome'] for c in corrections(log)], ['retry', 'partial_synthesis'])
++
++    def test_causes_are_conservative_and_ignore_rejected_operations(self):
++        optimistic = gen(R5_BODY_2, ['list_sql'], [op(LIST_ALL_Q, ['list_sql'], False, resolved=True)],
++                         sufficient=True, claims=ID_CLAIMS)
++        result, _, _, _ = withheld(second=optimistic)
++        self.assertTrue(result.partial_synthesis)
++        self.assertFalse(result.evidence_sufficient)
++        self.assertEqual(result.insufficiency_causes, ['retrieval_limit', 'synthesis_withheld'])
++
++    def test_sources_follow_published_facts_only(self):
++        # Resultados con las tablas validadas que añade SQLService.ask.
++        listing, count = truncated_listing(), count_result(101)
++        listing['validated_tables'] = ['ops.records']
++        count['validated_tables'] = ['ops.counts']
++        steps = {'list': step('list', 'sql_query', listing, domain='demo'),
++                 'count': step('count', 'sql_query', count, domain='demo'),
++                 'doc': rag_step()}
++        operations = [op('Lista todos los registros', ['list_sql'], True, resolved=False),
++                      op('cuántos', ['count_sql'], False), op('umbral', ['doc_rag_1'], False)]
++        first = gen(R5_BODY_1, ['list_sql', 'count_sql', 'doc_rag_1'], operations, sufficient=False, claims=ID_CLAIMS)
++        second = gen(R5_BODY_2, ['list_sql', 'count_sql', 'doc_rag_1'], operations, sufficient=False, claims=ID_CLAIMS)
++        result, log, _, _ = withheld(steps, first, second,
++                                     question='Lista todos los registros, cuántos y qué umbral.')
++        self.assertTrue(result.partial_synthesis, log)
++        # Solo la consulta cuyos hechos se publican; ni el conteo completo ni RAG.
++        self.assertEqual([(s.source, s.reference) for s in result.sources], [('postgresql', 'ops.records')])
++        fallback = next(json.loads(line.split(' ', 2)[2]) for line in log.splitlines()
++                        if line.startswith('[SYNTHESIS FALLBACK]'))
++        self.assertEqual(fallback['source_steps'], ['list'])
++
++
++class NotEligibleTests(unittest.TestCase):
++    def test_other_defects_keep_the_validation_error(self):
++        cases = {
++            'valor sin procedencia': listing_gen(R5_BODY_2, claims=[]),
++            'referencia inválida': gen(R5_BODY_2, ['list_sql', 'inventado'],
++                                       [op(LIST_ALL_Q, ['list_sql'], True, resolved=False)],
++                                       sufficient=False, claims=ID_CLAIMS),
++        }
++        for name, second in cases.items():
++            with self.subTest(name=name):
++                result, log, _, _ = withheld(second=second)
++                self.assertIsInstance(result, SynthesisEvidenceError)
++                self.assertEqual(corrections(log)[-1]['outcome'], 'rejected')
++                self.assertNotIn('[SYNTHESIS FALLBACK]', log)
++
++    def test_unlinked_step_is_not_hidden_by_partial_output(self):
++        steps = listing_steps()
++        steps['extra'] = step('extra', 'sql_query', count_result(2), domain='demo')
++        result, log, _, _ = withheld(steps)
++        self.assertIsInstance(result, SynthesisEvidenceError)
++        self.assertNotIn('[SYNTHESIS FALLBACK]', log)
++
++    def test_reviewer_failure_and_provider_error_are_not_masked(self):
++        result, log, _, _ = withheld(reviews=[review(*R5_ASSERTIONS_1), RuntimeError('fallo del revisor')])
++        self.assertIsInstance(result, SynthesisEvidenceError)
++        self.assertNotIn('[SYNTHESIS FALLBACK]', log)
++        error = APIError('fallo del proveedor', httpx.Request('POST', 'https://example.invalid'), body=None)
++        service = synth(listing_gen(R5_BODY_1), listing_gen(R5_BODY_2), reviews=[review(*R5_ASSERTIONS_1), error])
++        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(APIError):
++            service.synthesize(question=LIST_ALL_Q, step_results=listing_steps())
++
++
++class OrchestratorPartialTests(unittest.TestCase):
++    def orchestrate(self, scope_id='scope', monday_fails=False):
++        orchestrator = OrchestratorService.__new__(OrchestratorService)
++        sql = SQLService.__new__(SQLService)
++        sql.text_to_sql = Mock(generate=Mock(return_value=SimpleNamespace(
++            answerable=True, sql=LISTING_SQL, structured_query=None,
++            tables_used=['ops.records'], explanation='Listado.')))
++        sql._execute_checked = lambda **kwargs: run_sql([(i,) for i in range(1, 102)], max_rows=100)
++        orchestrator.sql_service = sql
++        steps = [PlanStep(step_id='step_1', tool='sql_query', domain='demo', query=LIST_ALL_Q,
++                          analysis_scope_id=scope_id)]
++        catalog = {'demo': {}}
++        if monday_fails:
++            monday = MondayService.__new__(MondayService)
++            monday.get_all_items = Mock(side_effect=RuntimeError('fallo simulado'))
++            orchestrator.monday_service = monday
++            steps.append(PlanStep(step_id='step_2', tool='monday_search', domain='demo', query='tareas'))
++            catalog = {'demo': {'monday': {'board_id': '10'}}}
++        ids = [ev('1', 'step_1_sql', 'record_id'), ev('100', 'step_1_sql', 'record_id')]
++        operations = [op(LIST_ALL_Q, ['step_1_sql'], True, resolved=False)]
++        orchestrator.synthesis_service = synth(
++            gen(R5_BODY_1, ['step_1_sql'], operations, sufficient=False, claims=ids),
++            gen(R5_BODY_2, ['step_1_sql'], operations, sufficient=False, claims=ids),
++            reviews=[review(*R5_ASSERTIONS_1), review(*R5_ASSERTIONS_2)])
++        plan = QueryPlan(reasoning='prueba', status='ready', steps=steps)
++        with contextlib.redirect_stdout(io.StringIO()):
++            return orchestrator._execute_validated_plan(
++                question=LIST_ALL_Q, plan=plan, catalog=catalog, validation={'valid': True},
++                monday_contexts={}, start_time=time.perf_counter())
++
++    def test_status_error_and_public_contract(self):
++        result = self.orchestrate()
++        self.assertEqual(result['status'], 'success')
++        self.assertFalse(result['evidence_sufficient'])
++        self.assertEqual(result['error']['type'], 'partial_synthesis')
++        self.assertEqual(result['error']['details'], [{'code': 'retrieval_assertion_in_body'}])
++        self.assertTrue(result['answer'].startswith(PARTIAL_SYNTHESIS_OPENING))
++        public = QueryResponse.model_validate(result).model_dump()
++        self.assertEqual(set(public), set(QueryResponse.model_fields))
++        self.assertEqual([s['source'] for s in public['sources']], ['postgresql'])
++
++    def test_tool_failure_is_kept_with_its_details(self):
++        result = self.orchestrate(monday_fails=True)
++        self.assertEqual(result['error']['type'], 'partial_tool_failure')
++        types = [detail.get('type') for detail in result['error']['details']]
++        self.assertIn('partial_synthesis', types)
++        self.assertGreaterEqual(len(types), 2)
++        self.assertIn('Información pendiente', result['answer'])
++        self.assertIn('failed_step', result['insufficiency_causes'])
++        self.assertFalse(result['context_reliable'])
++
++    def test_continuity_requires_valid_scope_and_verified_sources(self):
++        self.assertTrue(self.orchestrate()['context_reliable'])
++        self.assertFalse(self.orchestrate(scope_id=None)['context_reliable'])
++
++    def test_rejected_body_never_feeds_the_conversation_summary(self):
++        result = self.orchestrate()
++        result['analysis_state'] = {'execute_scope_ids': ['scope'], 'scopes': [{
++            'scope_id': 'scope', 'domain': 'demo', 'entity': 'ops.records', 'criteria': {
++                'population': {'statement': 'Registros.', 'origin': 'user', 'evidence_quote': 'registros'}}}]}
++        result['plan']['steps'][0]['analysis_scope_id'] = 'scope'
++        captured = []
++        cursor = Mock(); cursor.__enter__ = Mock(return_value=cursor); cursor.__exit__ = Mock(return_value=False)
++        cursor.execute = Mock(side_effect=lambda sql, params: captured.append(params[1]))
++        connection = Mock(); connection.__enter__ = Mock(return_value=connection)
++        connection.__exit__ = Mock(return_value=False); connection.cursor = Mock(return_value=cursor)
++        with patch.object(context_module, 'get_connection', return_value=connection), \
++             patch.object(context_module, 'Jsonb', side_effect=lambda value: value):
++            context_module.save_conversation_turn('conv', result)
++        payload = captured[0]
++        for fragment in REJECTED_FRAGMENTS:
++            self.assertNotIn(fragment, json.dumps(payload, ensure_ascii=False))
++        self.assertTrue(payload['context_reliable'])
++        # La selección continúa, pero las filas recuperadas siguen marcadas como incompletas.
++        focus = build_recent_successful_focus([payload])
++        population = focus['result_populations'][0]
++        self.assertEqual(set(population['criteria']), {'population'})
++        self.assertFalse(population['retrieved_rows_complete'])
++
++
++class PresentationTests(unittest.TestCase):
++    def test_frontend_does_not_present_it_as_complete(self):
++        # Verificación estática: el frontend muestra answer (que empieza con la
++        # apertura fija) y el aviso de evidence_sufficient=false; no muestra
++        # error.message en respuestas success.
++        app = Path('frontend/src/App.tsx').read_text(encoding='utf-8')
++        self.assertIn('message.response.evidence_sufficient === false', app)
++        self.assertIn('La evidencia disponible podría ser insuficiente.', app)
++        self.assertIn('No se pudo completar la respuesta solicitada', PARTIAL_SYNTHESIS_OPENING)
++
++    def test_fixed_texts_are_general(self):
++        for text in (PARTIAL_SYNTHESIS_OPENING, *VERIFIED_CAUSE_NOTES.values()):
++            for specific in ('Boreal', 'Atlas', 'factura', 'intento', '100'):
++                self.assertNotIn(specific, text)
++
++    def test_fallback_log_has_no_body(self):
++        _, log, _, _ = withheld()
++        line = next(l for l in log.splitlines() if l.startswith('[SYNTHESIS FALLBACK]'))
++        for fragment in REJECTED_FRAGMENTS:
++            self.assertNotIn(fragment, line)
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=2)

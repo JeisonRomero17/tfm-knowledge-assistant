@@ -1,0 +1,20 @@
+﻿credenciales: cargadas desde prototype/.env
+{
+ "phase": "E2",
+ "model": "gpt-6.1-sol",
+ "effort": "medium",
+ "calls": 13,
+ "max_calls": 39,
+ "cost_usd": 1.172541,
+ "budget_usd": 8.0,
+ "stopped": "alguna ejecución de la ronda 1 no pasa",
+ "complete": false,
+ "passes": false,
+ "by_category": {
+  "aceptacion_correcta": 6,
+  "defecto_detectado": 6,
+  "motivo_falso": 1
+ },
+ "verdict_changes_between_rounds": {},
+ "note": "cada ejecución se conserva; no se elige la mejor ni se decide por mayoría"
+}

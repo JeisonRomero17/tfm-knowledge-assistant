@@ -1,0 +1,7 @@
+Cadena (hoja verificar_reparacion_etiqueta_sla.py, run_offline):
+Ran 949 tests in 5.962s
+OK
+
+Todas las clases una vez (run_all_verificar.py, run_offline):
+Ran 949 tests in 5.398s
+OK

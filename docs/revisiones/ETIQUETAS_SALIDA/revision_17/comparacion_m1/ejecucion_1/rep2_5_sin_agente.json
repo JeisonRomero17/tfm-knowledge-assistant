@@ -1,0 +1,34 @@
+{
+ "repetition": 2,
+ "sql": "5_sin_agente",
+ "accepted": false,
+ "error": "ValueError: Validación semántica: SQL semánticamente rechazado: population: no se acreditó el criterio obligatorio 'Casos de soporte de Cobalto.'. Motivo de la revisión: La consulta sí parte de support.cases, pero no preserva los casos sin agente: el INNER JOIN a support.agents elimina las filas con assigned_agent_id NULL en vez de mantenerlas como «Sin asignar». Por tanto, la población efectiva del resultado no incluye todos los casos de soporte de Cobalto según el enunciado.",
+ "rejection_errors": null,
+ "log": "[PERF] {\"trace\": \"a5b5019d028c\", \"stage\": \"sql.schema_total\", \"ms\": 1600.31, \"outcome\": \"returned\"}\n[SQL CANDIDATE] {\"domain\": \"cobalto\", \"sql\": \"WITH sla_cases AS (\\n  SELECT\\n    c.case_id,\\n    c.assigned_agent_id,\\n    c.status,\\n    c.created_at,\\n    c.closed_at,\\n    CASE\\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0\\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM ((c.closed_at AT TIME ZONE 'UTC') - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0\\n      ELSE NULL\\n    END AS elapsed_hours\\n  FROM support.cases c\\n  WHERE c.priority = 'HIGH'\\n    AND (\\n      (c.status IN ('OPEN', 'IN_PROGRESS') AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP)\\n      OR (\\n        c.status = 'CLOSED'\\n        AND (c.closed_at AT TIME ZONE 'UTC') IS NOT NULL\\n        AND (c.created_at AT TIME ZONE 'UTC') <= (c.closed_at AT TIME ZONE 'UTC')\\n        AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP\\n        AND (c.closed_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP\\n      )\\n    )\\n), breached_cases AS (\\n  SELECT\\n    case_id,\\n    assigned_agent_id\\n  FROM sla_cases\\n  WHERE elapsed_hours > 8\\n)\\nSELECT\\n  a.agent_name AS agente,\\n  COUNT(*) AS breached_case_count\\nFROM breached_cases bc\\nJOIN support.agents a\\n  ON a.agent_id = bc.assigned_agent_id\\nGROUP BY\\n  bc.assigned_agent_id,\\n  a.agent_name\\nORDER BY\\n  a.agent_name;\"}\n[SQL SEMANTIC REVIEW] {\"checks\": [{\"key\": \"population\", \"covered\": false, \"sql_lines\": [{\"candidate_id\": \"sql-47c966200a908d31\", \"line_from\": 33, \"line_to\": 37, \"code\": \"  a.agent_name AS agente,\\n  COUNT(*) AS breached_case_count\\nFROM breached_cases bc\\nJOIN support.agents a\\n  ON a.agent_id = bc.assigned_agent_id\"}], \"reason\": \"La consulta sí parte de support.cases, pero no preserva los casos sin agente: el INNER JOIN a support.agents elimina las filas con assigned_agent_id NULL en vez de mantenerlas como «Sin asignar». Por tanto, la población efectiva del resultado no incluye todos los casos de soporte de Cobalto según el enunciado.\", \"sql_fragments\": [\"a.agent_name AS agente,\\n  COUNT(*) AS breached_case_count\\nFROM breached_cases bc\\nJOIN support.agents a\\n  ON a.agent_id = bc.assigned_agent_id\"]}, {\"key\": \"priority\", \"covered\": true, \"sql_lines\": [{\"candidate_id\": \"sql-47c966200a908d31\", \"line_from\": 14, \"line_to\": 14, \"code\": \"WHERE c.priority = 'HIGH'\"}], \"reason\": \"La consulta filtra explícitamente los casos de support.cases a prioridad HIGH mediante una comparación directa sobre priority, que es exactamente el criterio requerido.\", \"sql_fragments\": [\"WHERE c.priority = 'HIGH'\"]}], \"errors\": [\"population: no se acreditó el criterio obligatorio 'Casos de soporte de Cobalto.'. Motivo de la revisión: La consulta sí parte de support.cases, pero no preserva los casos sin agente: el INNER JOIN a support.agents elimina las filas con assigned_agent_id NULL en vez de mantenerlas como «Sin asignar». Por tanto, la población efectiva del resultado no incluye todos los casos de soporte de Cobalto según el enunciado.\"], \"structural_rejection\": false}\n[PERF] {\"trace\": \"a5b5019d028c\", \"stage\": \"sql.semantic_review_total\", \"ms\": 7874.26, \"outcome\": \"raised\"}\n[PERF] {\"trace\": \"a5b5019d028c\", \"stage\": \"sql.checked_attempt\", \"ms\": 7876.67, \"outcome\": \"raised\"}\n",
+ "rows": null,
+ "evaluation": {
+  "accepted": false,
+  "verdict_ok": true,
+  "correct_sql_accepted": null,
+  "real_defect_detected": true,
+  "false_documentary_negations": [],
+  "off_target_negations_manual_review": null,
+  "sql_side_reasons": [
+   "ValueError: Validación semántica: SQL semánticamente rechazado: population: no se acreditó el criterio obligatorio 'Casos de soporte de Cobalto.'. Motivo de la revisión: La consulta sí parte de support.cases, pero no preserva los casos sin agente: el INNER JOIN a support.agents elimina las filas con assigned_agent_id NULL en vez de mantenerlas como «Sin asignar». Por tanto, la población efectiva del resultado no incluye todos los casos de soporte de Cobalto según el enunciado."
+  ],
+  "false_sql_side_reasons": null,
+  "inconclusive_review": false,
+  "inconclusive_reasons": [],
+  "reference_errors": [],
+  "reference_normalizations": 0,
+  "undetermined_units": 0,
+  "provider_or_limit": [],
+  "incomplete_calls": 0,
+  "effort_echo_ok": true,
+  "calls": 1,
+  "cost_usd": 0.006846,
+  "seconds": 6.26,
+  "reasoning_tokens": 950,
+  "output_tokens": 1195
+ }
+}

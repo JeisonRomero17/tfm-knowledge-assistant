@@ -1,0 +1,156 @@
+{
+ "call_sequence": [
+  "AuthorizedDocumentaryOperationReview",
+  "AuthorizedDocumentaryOperationReview"
+ ],
+ "repair_calls": 1,
+ "database_calls": 0,
+ "final_error": "Validación semántica: SQL semánticamente rechazado: Estructura: Cobertura estructural no acreditada en 1 expresión(es) CASE. [1] `CASE WHEN bc . assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta de valor nulo cuyo resultado se reutiliza (su alias agent_name aparece sin cualificar fuera del elemento). Ordena o agrupa por las columnas de origen cualificadas (<alias>.<columna>), sin usar el alias de la etiqueta, su posición ni DISTINCT; usa un alias distinto de los nombres de columna. Conserva la etiqueta como elemento del SELECT; no la sustituyas por NULL ni la elimines.; Documental: Operación SQL rechazada: [operation] La consulta calcula casos incumplidos por agente, pero no filtra por la regla documental de SLA para HIGH con la semántica completa del incumplimiento indeterminada en los casos abiertos/cerrados: usa un umbral fijo de 8 horas sin respaldar documentalmente toda la derivación del valor aplicable en el SQL actual.; [schema] El SQL usa CURRENT_TIMESTAMP para evaluar tiempo transcurrido en casos abiertos, pero el contrato documental exige una única fecha/hora de referencia de la consulta; no queda acreditado en el SQL actual que ese instante sea el de inicio de la transacción ni que se mantenga como referencia documental completa.; Aplicabilidad documental rechazada para sla_rule: La documentación define un SLA documentalmente dependiente de la prioridad y, para HIGH, el objetivo es 8 horas; sin embargo, la comprobación documental completa del incumplimiento y sus casos indeterminados no queda implementada y demostrada íntegramente en el SQL actual para esta revisión.; Revisión no concluyente (estos motivos no acreditan por sí solos un defecto del SQL; no cambies código correcto para atenderlos): Cobertura del texto documental incompleta para sla_rule: 39 unidad(es) sin clasificar, p. ej. «Niveles de servicio».; Revisión contradictoria para sla_rule/default_behavior: rechaza el aspecto (claim=treatment_differs: «La documentación exige que los casos indeterminados no se cuenten como incumplidos ni cumplidos; el SQL no acredita de forma completa el tratamiento residual p…») pero ninguna condición documental del criterio está not_implemented ni undetermined; sus 5 condiciones están implemented o not_applicable.; Revisión contradictoria para sla_rule/missing_data: rechaza el aspecto (claim=other: «El SQL no demuestra que cualquier ausencia de fechas necesarias siempre excluya el registro según la documentación; además, el uso de CURRENT_TIMESTAMP no acre…») pero ninguna condición documental del criterio está not_implemented ni undetermined; sus 5 condiciones están implemented o not_applicable.; Revisión contradictoria para sla_rule/inconsistent_data: rechaza el aspecto (claim=other: «La documentación excluye todas las inconsistencias temporales listadas y los estados sin regla; el SQL solo cubre parte de esas condiciones y no acredita la ex…») pero ninguna condición documental del criterio está not_implemented ni undetermined; sus 5 condiciones están implemented o not_applicable.",
+ "review_errors_equal": [
+  false,
+  false
+ ],
+ "repair_request_equal": false,
+ "repair_failed_equal": false,
+ "documentary_conditions_lines": [
+  {
+   "key": "sla_rule",
+   "applicability_valid": true,
+   "conditions": [
+    {
+     "aspect": "branches",
+     "status": "implemented",
+     "fragment_id": "confluence_524330_0000",
+     "sentences": [
+      3,
+      11
+     ]
+    },
+    {
+     "aspect": "calculation",
+     "status": "implemented",
+     "fragment_id": "confluence_524330_0001",
+     "sentences": [
+      1,
+      5
+     ]
+    },
+    {
+     "aspect": "default_behavior",
+     "status": "implemented",
+     "fragment_id": "confluence_524330_0001",
+     "sentences": [
+      11,
+      23
+     ]
+    },
+    {
+     "aspect": "missing_data",
+     "status": "implemented",
+     "fragment_id": "confluence_524330_0001",
+     "sentences": [
+      17,
+      31
+     ]
+    },
+    {
+     "aspect": "inconsistent_data",
+     "status": "implemented",
+     "fragment_id": "confluence_524330_0002",
+     "sentences": [
+      8,
+      19
+     ]
+    }
+   ],
+   "text_coverage": {
+    "fragments": [
+     "confluence_524330_0000",
+     "confluence_524330_0001",
+     "confluence_524330_0002"
+    ],
+    "uncovered_units": 18,
+    "status": "incomplete"
+   },
+   "rejected_aspects": [],
+   "rejections_without_unmet_condition": false,
+   "guarantees": {
+    "text_coverage": "incomplete",
+    "extraction_exhaustiveness": "not_demonstrated (depende del revisor)",
+    "implementation": "procedencia de sql_lines comprobada; corrección semántica no demostrada"
+   }
+  },
+  {
+   "key": "sla_rule",
+   "applicability_valid": false,
+   "conditions": [
+    {
+     "aspect": "branches",
+     "status": "implemented",
+     "fragment_id": "confluence_524330_0000",
+     "sentences": [
+      3,
+      11
+     ]
+    },
+    {
+     "aspect": "calculation",
+     "status": "implemented",
+     "fragment_id": "confluence_524330_0001",
+     "sentences": [
+      1,
+      5
+     ]
+    },
+    {
+     "aspect": "calculation",
+     "status": "implemented",
+     "fragment_id": "confluence_524330_0001",
+     "sentences": [
+      12,
+      16
+     ]
+    },
+    {
+     "aspect": "missing_data",
+     "status": "implemented",
+     "fragment_id": "confluence_524330_0001",
+     "sentences": [
+      17,
+      20
+     ]
+    },
+    {
+     "aspect": "inconsistent_data",
+     "status": "implemented",
+     "fragment_id": "confluence_524330_0002",
+     "sentences": [
+      11,
+      19
+     ]
+    }
+   ],
+   "text_coverage": {
+    "fragments": [
+     "confluence_524330_0000",
+     "confluence_524330_0001",
+     "confluence_524330_0002"
+    ],
+    "uncovered_units": 39,
+    "status": "incomplete"
+   },
+   "rejected_aspects": [
+    "default_behavior",
+    "missing_data",
+    "inconsistent_data"
+   ],
+   "rejections_without_unmet_condition": true,
+   "guarantees": {
+    "text_coverage": "incomplete",
+    "extraction_exhaustiveness": "not_demonstrated (depende del revisor)",
+    "implementation": "procedencia de sql_lines comprobada; corrección semántica no demostrada"
+   }
+  }
+ ],
+ "documentary_conditions_equal_first": false
+}

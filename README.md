@@ -127,6 +127,7 @@ Desde `prototype/`, con el entorno virtual activo y `.env` configurado:
 python -m scripts.init_vector_schema
 python -m scripts.init_operational_schema
 python -m scripts.init_sync_schema
+python -m scripts.create_conversation_turns_table
 ```
 
 Estos scripts preparan:
@@ -134,6 +135,10 @@ Estos scripts preparan:
 - Extensión `vector`, tabla `public.knowledge_chunks` con embeddings `VECTOR(1024)`, metadatos, dominio e índice por dominio.
 - Esquemas y tablas operacionales de los proyectos simulados Atlas, Boreal y Cobalto, incluidas sus relaciones.
 - Tabla `confluence_sync_pages` para registrar versiones y estados de sincronización documental.
+- Tabla `assistant_config.conversation_turns` (historial conversacional) con su índice de lectura. El script es idempotente.
+  - Si la tabla ya existe, comprueba que sea compatible con el servicio y, como mucho, añade el índice que falte.
+  - Si la tabla es incompatible, informa del problema y termina con código 2 sin modificar nada.
+  - Comprobación: `SELECT to_regclass('assistant_config.conversation_turns');` no debe devolver `NULL`.
 
 No es necesario ejecutar manualmente en pgAdmin las sentencias `CREATE EXTENSION`, `CREATE TABLE` y `ALTER TABLE` utilizadas durante el desarrollo: están incorporadas en los scripts de inicialización.
 

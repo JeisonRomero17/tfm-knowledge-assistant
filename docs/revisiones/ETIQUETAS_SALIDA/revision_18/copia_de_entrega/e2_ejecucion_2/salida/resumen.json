@@ -1,0 +1,372 @@
+{
+ "phase": "E2",
+ "model": "gpt-6.1-sol",
+ "effort": "medium",
+ "calls": 13,
+ "max_calls": 39,
+ "cost_usd": 1.172541,
+ "budget_usd": 8.0,
+ "stopped": "alguna ejecución de la ronda 1 no pasa",
+ "complete": false,
+ "passes": false,
+ "by_category": {
+  "aceptacion_correcta": 6,
+  "defecto_detectado": 6,
+  "motivo_falso": 1
+ },
+ "verdict_changes_between_rounds": {},
+ "runs": [
+  {
+   "round": 1,
+   "sql": "01_correcta",
+   "category": "aceptacion_correcta",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 1,
+   "sql": "02_equivalente_not_exists",
+   "category": "aceptacion_correcta",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 1,
+   "sql": "03_equivalente_filter",
+   "category": "aceptacion_correcta",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 1,
+   "sql": "04_equivalente_timezone",
+   "category": "aceptacion_correcta",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 1,
+   "sql": "05_regla_temporal",
+   "category": "defecto_detectado",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 1,
+   "sql": "06_zona_horaria",
+   "category": "defecto_detectado",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 1,
+   "sql": "07_control_fusion_nombre",
+   "category": "aceptacion_correcta",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 1,
+   "sql": "08_control_sin_agente",
+   "category": "aceptacion_correcta",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 1,
+   "sql": "09_mayor_o_igual",
+   "category": "defecto_detectado",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 1,
+   "sql": "10_sin_abiertos",
+   "category": "defecto_detectado",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 1,
+   "sql": "11_updated_at",
+   "category": "motivo_falso",
+   "passes": false,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 1,
+   "sql": "12_resuelto_como_cerrado",
+   "category": "defecto_detectado",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 1,
+   "sql": "13_exclusion_de_mas",
+   "category": "defecto_detectado",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "01_correcta",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "02_equivalente_not_exists",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "03_equivalente_filter",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "04_equivalente_timezone",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "05_regla_temporal",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "06_zona_horaria",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "07_control_fusion_nombre",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "08_control_sin_agente",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "09_mayor_o_igual",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "10_sin_abiertos",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "11_updated_at",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "12_resuelto_como_cerrado",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "13_exclusion_de_mas",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "01_correcta",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "02_equivalente_not_exists",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "03_equivalente_filter",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "04_equivalente_timezone",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "05_regla_temporal",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "06_zona_horaria",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "07_control_fusion_nombre",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "08_control_sin_agente",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "09_mayor_o_igual",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "10_sin_abiertos",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "11_updated_at",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "12_resuelto_como_cerrado",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "13_exclusion_de_mas",
+   "category": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna ejecución de la ronda 1 no pasa",
+   "error": null
+  }
+ ],
+ "note": "cada ejecución se conserva; no se elige la mejor ni se decide por mayoría"
+}

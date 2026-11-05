@@ -4,6 +4,114 @@ def _text(value):
     return str(value).replace("\n", " ").replace("\r", " ").strip()
 
 
+# Qué cuenta total_count en cada herramienta.
+# population_matches: elementos que cumplen la consulta (Monday recorre el tablero).
+# result_rows: filas del resultado del SQL ejecutado; LIMIT, agrupación o
+# agregación hacen que no equivalgan a registros de la población.
+_SIZE_SOURCES = {
+    "monday_search": ("items", "count", "population_matches", "elementos"),
+    "sql_query": ("rows", "total_row_count", "result_rows", "filas del resultado"),
+}
+
+
+def _count(value):
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
+
+def result_size(tool, data):
+    """Tamaño declarado por la herramienta; nunca deduce un total desconocido.
+
+    returned_count: elementos o filas que la herramienta incluyó en el resultado.
+    total_count: total según measures, o returned_count solo cuando la
+    herramienta declaró explícitamente un resultado completo.
+    truncated: True si es parcial, False si es completo, None si no puede
+    acreditarse. Metadatos contradictorios anulan el total y la completitud.
+    """
+    if not isinstance(data, dict) or data.get("status") == "not_answerable":
+        return None
+    if tool not in _SIZE_SOURCES:
+        return None
+    entries_key, total_key, measures, unit = _SIZE_SOURCES[tool]
+    entries = data.get(entries_key)
+    if not isinstance(entries, list):
+        return None
+    returned = len(entries)
+    raw_total = data.get(total_key)
+    total = _count(raw_total)
+    declared = data.get("truncated")
+    consistent = (
+        (raw_total is None or total is not None)
+        # Por identidad: 0, 1, 0.0 o 1.0 no son declaraciones booleanas.
+        and (declared is None or declared is True or declared is False)
+        and (total is None or total >= returned)
+        # Completo declarado con más coincidencias, o parcial sin ninguna faltante.
+        and not (declared is False and total is not None and total > returned)
+        and not (declared is True and total is not None and total == returned)
+    )
+    # La completitud solo procede de la declaración del productor; un resultado
+    # vacío sin metadatos no se considera completo.
+    if not consistent:
+        total, truncated = None, None
+    elif total is not None:
+        truncated = total > returned
+    else:
+        truncated = declared
+        if declared is False:
+            total = returned
+    return {
+        "measures": measures,
+        "unit": unit,
+        "returned_count": returned,
+        "total_count": total,
+        "total_known": total is not None,
+        "truncated": truncated,
+        "metadata_consistent": consistent,
+    }
+
+
+def result_limit_notes(step_results):
+    """Avisos deterministas sobre lo recuperado por la herramienta.
+
+    Describen el resultado de la herramienta, no cuántos elementos enumera
+    la respuesta redactada.
+    """
+    sources = {"monday_search": "Monday", "sql_query": "PostgreSQL"}
+    notes = []
+    for step in step_results.values():
+        if step.get("status") != "success":
+            continue
+        tool = step.get("tool")
+        size = result_size(tool, step.get("result"))
+        if not size or size["truncated"] is False:
+            continue
+        domain = step.get("domain")
+        label = sources[tool] + (f" · {_text(domain)}" if domain else "")
+        returned, unit = size["returned_count"], size["unit"]
+        if not size["metadata_consistent"]:
+            detail = (
+                f"la herramienta recuperó {returned} {unit}, pero sus datos de "
+                "tamaño son incoherentes: no se puede confirmar el total ni "
+                "que el resultado esté completo."
+            )
+        elif size["truncated"] is None:
+            detail = (
+                f"la herramienta recuperó {returned} {unit}; no se pudo "
+                "confirmar que el resultado esté completo."
+            )
+        elif size["total_known"]:
+            detail = (
+                f"la herramienta recuperó {returned} de "
+                f"{size['total_count']} {unit}."
+            )
+        else:
+            detail = (
+                f"la herramienta recuperó solo las primeras {returned} "
+                f"{unit}; el total no se calculó."
+            )
+        notes.append(f"**{label}:** {detail}")
+    return notes
+
+
 def scope_descriptions(step_results):
     descriptions = []
     for step in step_results.values():
@@ -28,8 +136,6 @@ def scope_descriptions(step_results):
                 parts.append("búsqueda textual: " + _text(data["text_search"]))
             if not parts:
                 parts.append("sin filtros adicionales")
-            if data.get("truncated"):
-                parts.append("listado limitado; no representa el total de coincidencias")
             display_domain = domain[:1].upper() + domain[1:]
             descriptions.append(f"**Tareas de {display_domain}:** " + "; ".join(parts))
         elif tool == "sql_query":
@@ -94,8 +200,79 @@ def scope_descriptions(step_results):
     return descriptions
 
 
-def append_scope(answer, step_results):
-    descriptions = scope_descriptions(step_results)
-    if not descriptions:
-        return answer
-    return answer.rstrip() + "\n\n**Criterios aplicados**\n\n" + "\n".join("- " + text for text in descriptions)
+# Frases fijas solo para causas verificadas por el backend. Las causas que
+# proceden del juicio del modelo (unresolved_operation, model_judgment) o que
+# ya se informan en otro bloque (failed_step) no reciben frase.
+VERIFIED_CAUSE_NOTES = {
+    "retrieval_limit": (
+        "La operación solicitada necesita el resultado completo de la consulta "
+        "y la recuperación fue parcial."
+    ),
+    "completeness_unconfirmed": (
+        "La operación solicitada necesita el resultado completo de la consulta "
+        "y no se pudo confirmar que la recuperación fuera completa."
+    ),
+    "unlinked_result": (
+        "Una consulta ejecutada no quedó vinculada a ninguna parte de la respuesta."
+    ),
+    "unanswerable_part": (
+        "Una parte de la solicitud no puede responderse con los datos autorizados."
+    ),
+}
+
+
+def sufficiency_notes(causes):
+    """Frases fijas para las causas verificadas; ninguna para las demás."""
+    return [VERIFIED_CAUSE_NOTES[cause] for cause in causes if cause in VERIFIED_CAUSE_NOTES]
+
+
+def _backend_blocks(step_results, sufficiency):
+    """Bloques del backend: hechos de recuperación, suficiencia y criterios."""
+    def block(title, lines):
+        return f"**{title}**\n\n" + "\n".join("- " + text for text in lines) if lines else None
+    return (
+        # Independiente de la redacción del modelo: un listado parcial o
+        # no confirmado nunca se presenta como completo.
+        block("Resultados limitados o no confirmados", result_limit_notes(step_results)),
+        block("Respuesta incompleta", list(sufficiency)),
+        block("Criterios aplicados", scope_descriptions(step_results)),
+    )
+
+
+def append_scope(answer, step_results, sufficiency=()):
+    """Compone la respuesta: hechos de recuperación, cuerpo, suficiencia y criterios.
+
+    Los hechos de recuperación los redacta el backend una sola vez, al
+    principio y desde metadatos verificados; el cuerpo del modelo no los
+    repite. sufficiency contiene frases de causas verificadas.
+    """
+    limits, incomplete, criteria = _backend_blocks(step_results, sufficiency)
+    parts = [limits, answer.strip(), incomplete, criteria]
+    return "\n\n".join(part for part in parts if part is not None)
+
+
+PARTIAL_SYNTHESIS_OPENING = (
+    "No se pudo completar la respuesta solicitada. El texto generado no superó "
+    "la validación y no se muestra; a continuación se indican solo los hechos "
+    "verificados de la consulta."
+)
+
+
+def partial_answer(step_results, causes):
+    """Respuesta parcial construida solo por el backend, sin texto del modelo.
+
+    No contiene ningún listado ni afirma que se haya entregado: solo la
+    apertura fija, los hechos de recuperación, las causas verificadas y los
+    criterios aplicados.
+    """
+    limits, incomplete, criteria = _backend_blocks(step_results, sufficiency_notes(causes))
+    parts = [PARTIAL_SYNTHESIS_OPENING, limits, incomplete, criteria]
+    return "\n\n".join(part for part in parts if part is not None)
+
+
+def published_fact_step_ids(step_results):
+    """Pasos cuyos hechos aparecen en la respuesta parcial (para sus fuentes)."""
+    return {
+        step_id for step_id, step in step_results.items()
+        if result_limit_notes({step_id: step}) or scope_descriptions({step_id: step})
+    }

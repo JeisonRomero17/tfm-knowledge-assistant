@@ -1,5 +1,5 @@
 from typing import Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class SQLDuration(BaseModel):
@@ -12,6 +12,22 @@ class SQLDuration(BaseModel):
     evidence_quote: str
 
 
+class SQLValueDerivation(BaseModel):
+    meaning: Literal['negative', 'positive', 'non_negative', 'non_positive', 'zero'] = Field(
+        description=(
+            "Significado inequívoco que fija la constante: negative (< 0), "
+            "positive (> 0), non_negative (>= 0), non_positive (<= 0) o "
+            "zero (la palabra que nombra el cero, con su comparación)."
+        )
+    )
+    expression_quote: str = Field(
+        description=(
+            "Fragmento literal de la statement del criterio que expresa ese "
+            "significado. El backend comprueba la cita y su significado."
+        )
+    )
+
+
 class SQLCondition(BaseModel):
     kind: Literal['column', 'duration']
     column: str | None
@@ -19,6 +35,22 @@ class SQLCondition(BaseModel):
     operator: Literal['eq', 'ne', 'gt', 'ge', 'lt', 'le', 'in', 'not_in', 'is_null', 'not_null']
     values: list[str]
     value_quote: str
+    value_source: Literal['literal', 'derived', 'documentation'] | None = Field(
+        default=None,
+        description=(
+            "Procedencia de values. literal: cifras escritas en la statement "
+            "del criterio origin=user. derived: constante fijada por una "
+            "expresión inequívoca de esa statement; requiere derivation. "
+            "documentation: valor citado en value_quote desde la documentación "
+            "recuperada; solo para criterios origin=documentation. "
+            "null equivale a literal en origin=user y a documentation en "
+            "origin=documentation."
+        ),
+    )
+    derivation: SQLValueDerivation | None = Field(
+        default=None,
+        description="Obligatoria si value_source=derived; null en otro caso.",
+    )
 
 
 class SQLCriterionBinding(BaseModel):
@@ -26,10 +58,34 @@ class SQLCriterionBinding(BaseModel):
     conditions: list[SQLCondition]
 
 
+class SQLOrderItem(BaseModel):
+    column: str = Field(
+        description="Nombre físico de la columna; nunca SQL ni dirección."
+    )
+    direction: Literal['asc', 'desc'] = Field(
+        description="asc: menor/más antiguo primero; desc: mayor/más reciente primero."
+    )
+
+
 class SQLStructuredQuery(BaseModel):
     operation: Literal['count', 'list']
     columns: list[str]
-    order_by: list[str]
+    order_by: list[SQLOrderItem] = Field(
+        description=(
+            "Ordenación explícita: cada elemento indica la columna física y su "
+            "dirección. Un nombre sin dirección equivale a asc."
+        )
+    )
+
+    @field_validator('order_by', mode='before')
+    @classmethod
+    def _legacy_order_names(cls, value):
+        # Compatibilidad: un nombre simple es orden ascendente. No se analiza
+        # el texto: 'columna DESC' sigue siendo un nombre de columna inválido.
+        if isinstance(value, list):
+            return [{'column': item, 'direction': 'asc'} if isinstance(item, str) else item
+                    for item in value]
+        return value
     criteria: list[SQLCriterionBinding]
     limit: int | None = Field(
         default=None, gt=0, strict=True,

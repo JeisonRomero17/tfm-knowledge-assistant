@@ -1,0 +1,4 @@
+e2_chain.log:Ran 823 tests in 3.964s
+e2_chain.log:OK
+e2_all.log:Ran 823 tests in 4.376s
+e2_all.log:OK

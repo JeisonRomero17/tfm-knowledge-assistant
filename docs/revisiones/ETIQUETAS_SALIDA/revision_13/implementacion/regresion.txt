@@ -1,0 +1,12 @@
+Cadena (hoja verificar_condiciones_documentales.py, run_offline):
+Ran 1064 tests - OK
+
+Todas las clases una vez (run_all_verificar.py, run_offline):
+Ran 1064 tests - OK
+
+Nombres de TestCase duplicados entre suites: ninguno
+Métodos def test_ en verificar_*.py: 1064 (= pruebas ejecutadas; 1049 anteriores + 15 nuevas)
+
+Comprobación PostgreSQL de corregido_v6.sql (solo lectura, sin LLM):
+- 2026-10-29: no ejecutada; la base no estaba accesible (127.0.0.1:5433, conexión con timeout).
+- 2026-10-30: matriz 30/30 con la sesión en UTC y 30/30 con la sesión en America/Lima, sin desacuerdos; datos actuales: 10 incumplidos (4/3/3), igual que la referencia v6; 0 casos frontera en ±120 min. Salida: ../herramientas/comprobacion_corregido_v6.json

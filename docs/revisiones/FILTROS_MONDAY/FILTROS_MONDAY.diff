@@ -1,0 +1,765 @@
+--- a/backend/app/services/monday_concept_resolver.py
++++ b/backend/app/services/monday_concept_resolver.py
+@@ -14,6 +14,48 @@
+     return " ".join(normalized.casefold().split())
+ 
+ 
++# Tipos de columna que el backend sabe filtrar por etiquetas. Cualquier otro
++# tipo es una capacidad no implementada, no una ambigüedad.
++OPTION_COLUMN_TYPES = frozenset({"status", "dropdown"})
++
++
++def resolve_requested_column(
++    metadata: dict,
++    column_name: str,
++) -> dict:
++    """
++    Identifica la columna solicitada con la misma normalización en todo el
++    flujo de filtros (resolutor, reglas empresariales y confirmación).
++
++    Exige una coincidencia única; nunca elige la primera. Devuelve status:
++    - option_column: única y de un tipo filtrable por etiquetas;
++    - unsupported_column_type: única, pero de otro tipo;
++    - column_not_found: ninguna columna con ese nombre;
++    - ambiguous_column: varias columnas coinciden tras normalizar.
++    """
++
++    requested = normalize_label(column_name or "")
++
++    matches = [
++        column
++        for column in metadata.get("columns", [])
++        if normalize_label(column.get("name") or "") == requested
++    ]
++
++    if not matches:
++        return {"status": "column_not_found", "column": None, "candidates": []}
++
++    if len(matches) > 1:
++        return {"status": "ambiguous_column", "column": None, "candidates": matches}
++
++    column = matches[0]
++
++    if column.get("type") not in OPTION_COLUMN_TYPES:
++        return {"status": "unsupported_column_type", "column": column, "candidates": matches}
++
++    return {"status": "option_column", "column": column, "candidates": matches}
++
++
+ def resolve_literal_label(
+     metadata: dict,
+     column_name: str,
+@@ -26,27 +68,17 @@
+     No usa nombres ni IDs hardcodeados.
+     """
+ 
+-    requested_column = normalize_label(column_name)
+     requested_label = normalize_label(label_name)
+ 
+-    matching_columns = [
+-        column
+-        for column in metadata.get("columns", [])
+-        if normalize_label(column.get("name") or "")
+-        == requested_column
+-    ]
++    # Solo una columna única y filtrable por etiquetas; nunca se elige
++    # arbitrariamente entre varias coincidencias.
++    requested_column = resolve_requested_column(metadata, column_name)
+ 
+-    # Si no existe una columna única, evitamos
+-    # seleccionar una arbitrariamente.
+-    if len(matching_columns) != 1:
++    if requested_column["status"] != "option_column":
+         return None
+-    
+-    column = matching_columns[0]
+ 
+-    # Resolver etiquetas únicamente para tipos compatibles.
+-    if column.get("type") not in {"status", "dropdown"}:
+-        return None
+-    
++    column = requested_column["column"]
++
+     matching_labels = [
+         label
+         for label in column.get("labels", [])
+--- a/backend/app/services/monday_hybrid_resolver.py
++++ b/backend/app/services/monday_hybrid_resolver.py
+@@ -1,9 +1,47 @@
+ 
+ from backend.app.services.monday_concept_resolver import (
+-    normalize_label,
+     resolve_literal_label,
+     resolve_business_concept,
++    resolve_requested_column,
+ )
++
++
++def _non_executable_column(requested_column: dict, column_name: str, requested_term: str) -> dict | None:
++    """
++    Clasifica un filtro cuya columna no admite filtrado por etiquetas.
++
++    - ambiguous_column: varias columnas coinciden tras normalizar.
++    - unsupported_filter: la columna no existe o su tipo no está implementado.
++    Devuelve None si la columna es única y de opciones.
++    """
++
++    status = requested_column["status"]
++
++    if status == "option_column":
++        return None
++
++    if status == "ambiguous_column":
++        return {
++            "status": "ambiguous_column",
++            "requested_term": requested_term,
++            "column_name": column_name,
++            "candidate_columns": [
++                column.get("name") for column in requested_column["candidates"]
++            ],
++        }
++
++    column = requested_column["column"] or {}
++
++    return {
++        "status": "unsupported_filter",
++        "requested_term": requested_term,
++        "column_name": column.get("name") or column_name,
++        "column_type": column.get("type"),
++        "reason": (
++            "column_not_found" if status == "column_not_found"
++            else "column_type_not_supported"
++        ),
++    }
+ 
+ 
+ def _get_labels(metadata: dict, column_id: str, label_ids: list[str]) -> list[dict]:
+@@ -48,17 +86,14 @@
+     if not column_name:
+         return True
+ 
+-    for column in metadata.get("columns", []):
+-        if (
+-            normalize_label(column.get("name", ""))
+-            == normalize_label(column_name)
+-        ):
+-            return (
+-                str(column.get("id"))
+-                == str(resolved_column_id)
+-            )
+-
+-    return False
++    # Misma resolución única que el resto del flujo: nunca se compara
++    # solo con la primera columna que coincide.
++    requested_column = resolve_requested_column(metadata, column_name)
++
++    if requested_column["status"] != "option_column":
++        return False
++
++    return str(requested_column["column"].get("id")) == str(resolved_column_id)
+ 
+ def resolve_hybrid_concept(
+     context: dict,
+@@ -79,6 +114,20 @@
+ 
+     metadata = context["technical_metadata"]
+     semantic_status = context["semantic_status"]
++
++    # 0. La columna solicitada debe identificar una única columna de
++    # opciones. Si no existe, no es de un tipo filtrable o hay varias
++    # coincidencias, el filtro no puede ejecutarse ni aclararse con
++    # etiquetas: se informa como no soportado o ambiguo.
++    if column_name:
++        non_executable = _non_executable_column(
++            resolve_requested_column(metadata, column_name),
++            column_name,
++            requested_term,
++        )
++
++        if non_executable is not None:
++            return non_executable
+ 
+     # 1. Buscar una etiqueta literal de Monday.
+     # Se requiere identificar la columna para
+@@ -202,16 +251,15 @@
+     
+     available_columns = []
+ 
+-    for column in metadata.get("columns", []):
+-
+-        # Si el Planner identificó una columna,
+-        # mostrar únicamente sus etiquetas.
+-        if column_name:
+-            if (
+-                normalize_label(column.get("name", ""))
+-                != normalize_label(column_name)
+-            ):
+-                continue
++    # Si el Planner identificó una columna, ya se comprobó que es única y de
++    # opciones: mostrar únicamente sus etiquetas.
++    candidates = (
++        [resolve_requested_column(metadata, column_name)["column"]]
++        if column_name
++        else metadata.get("columns", [])
++    )
++
++    for column in candidates:
+ 
+         if (
+             column.get("type") in {"status", "dropdown"}
+--- a/backend/app/services/monday_plan_filter_service.py
++++ b/backend/app/services/monday_plan_filter_service.py
+@@ -2,6 +2,63 @@
+ from backend.app.services.monday_hybrid_resolver import (
+     resolve_hybrid_concept,
+ )
++
++
++# Estados que impiden ejecutar el paso y que una aclaración de etiquetas no
++# puede resolver. Orden de precedencia al agregar varios filtros.
++NON_EXECUTABLE_STATUSES = (
++    "invalid_configuration",
++    "unsupported_filter",
++    "ambiguous_column",
++)
++
++
++class MondayFilterNotExecutable(ValueError):
++    """
++    Filtro de Monday que no puede ejecutarse por una causa del propio filtro:
++    columna inexistente, de un tipo no implementado o ambigua, o reglas
++    empresariales inválidas. No representa fallos externos de Monday.
++    """
++
++    def __init__(self, status: str, message: str):
++        super().__init__(message)
++        self.status = status
++
++
++def describe_unresolved_filters(unresolved_filters: list) -> str:
++    """Mensaje público con el filtro afectado y su causa, sin datos internos."""
++
++    parts = []
++
++    for item in unresolved_filters:
++        resolution = item["resolution"]
++        status = resolution["status"]
++        column = resolution.get("column_name") or item.get("column_name")
++
++        if status == "ambiguous_column":
++            candidates = ", ".join(
++                f"'{name}'" for name in resolution.get("candidate_columns", [])
++            )
++            parts.append(
++                f"La columna '{item.get('column_name')}' coincide con varias "
++                f"columnas del tablero ({candidates}); no se elige ninguna "
++                "automáticamente."
++            )
++        elif status == "unsupported_filter" and resolution.get("reason") == "column_not_found":
++            parts.append(f"El tablero no tiene una columna '{column}'.")
++        elif status == "unsupported_filter":
++            parts.append(
++                f"El filtro sobre la columna '{column}' (tipo "
++                f"{resolution.get('column_type')}) no está soportado: solo se "
++                "pueden filtrar columnas de estado o desplegable."
++            )
++        elif status == "invalid_configuration":
++            parts.append(
++                "Las reglas registradas para este tablero no son válidas "
++                "con su configuración actual."
++            )
++
++    return " ".join(parts) or "Hay filtros de Monday que no pueden ejecutarse."
+ 
+ 
+ def resolve_monday_plan_filters(
+@@ -13,7 +70,8 @@
+ 
+     No ejecuta búsquedas.
+     No modifica reglas empresariales.
+-    No descarta filtros sin resolver.
++    No descarta filtros sin resolver: los resueltos se conservan aunque el
++    paso no pueda ejecutarse.
+     """
+ 
+     resolved_filters = []
+@@ -51,14 +109,20 @@
+             for item in unresolved_filters
+         }
+ 
+-        if "invalid_configuration" in statuses:
+-            status = "invalid_configuration"
+-        elif "clarification_required" in statuses:
+-            status = "clarification_required"
+-        elif "confirmation_required" in statuses:
+-            status = "confirmation_required"
+-        else:
+-            status = "unresolved"
++        # Un filtro no ejecutable prevalece sobre una aclaración: pedir al
++        # usuario que elija etiquetas no permitiría ejecutar el paso.
++        status = next(
++            (candidate for candidate in NON_EXECUTABLE_STATUSES if candidate in statuses),
++            None,
++        )
++
++        if status is None:
++            if "clarification_required" in statuses:
++                status = "clarification_required"
++            elif "confirmation_required" in statuses:
++                status = "confirmation_required"
++            else:
++                status = "unresolved"
+ 
+         return {
+             "status": status,
+--- a/backend/app/services/monday_pending_payload_service.py
++++ b/backend/app/services/monday_pending_payload_service.py
+@@ -1,42 +1,52 @@
++from backend.app.services.monday_concept_resolver import (
++    resolve_requested_column,
++)
++
++
++class MondayFilterPreparationError(ValueError):
++    """
++    La confirmación de filtros no puede prepararse con la metadata actual.
++    Es un fallo controlado del filtro, no un fallo externo de Monday.
++    """
++
++
+ def build_monday_pending_payload(
+     original_plan: dict,
+     filter_result: dict,
+     context: dict,
+ ) -> dict:
+     if filter_result.get("can_execute") is not False:
+-        raise ValueError("La consulta no requiere aclaración.")
++        raise MondayFilterPreparationError("La consulta no requiere aclaración.")
+ 
+     unresolved = filter_result.get("unresolved_filters", [])
+ 
+     if not isinstance(unresolved, list) or not unresolved:
+-        raise ValueError("Se requiere al menos un filtro pendiente.")
++        raise MondayFilterPreparationError("Se requiere al menos un filtro pendiente.")
+ 
+-    columns = context["technical_metadata"]["columns"]
++    metadata = context["technical_metadata"]
+     pending_filters = []
+     seen = set()
+ 
+     for item in unresolved:
+         if item["resolution"]["status"] != "clarification_required":
+-            raise ValueError(
++            raise MondayFilterPreparationError(
+                 "La condición pendiente no admite este flujo."
+             )
+ 
+-        matches = [
+-            column
+-            for column in columns
+-            if column["name"] == item["column_name"]
+-            and column["type"] in {"status", "dropdown"}
+-        ]
++        # Misma normalización y exigencia de coincidencia única que el
++        # resolutor: nunca se elige la primera columna que coincide.
++        requested_column = resolve_requested_column(metadata, item["column_name"])
+ 
+-        if len(matches) != 1:
+-            raise ValueError(
++        if requested_column["status"] != "option_column":
++            raise MondayFilterPreparationError(
+                 "No se identificó una columna de opciones válida."
+             )
+ 
+-        column_id = str(matches[0]["id"])
++        column = requested_column["column"]
++        column_id = str(column["id"])
+ 
+         if column_id in seen:
+-            raise ValueError(
++            raise MondayFilterPreparationError(
+                 "Hay condiciones pendientes repetidas sobre una columna."
+             )
+ 
+@@ -45,7 +55,7 @@
+         pending_filters.append({
+             "filter_index": item["filter_index"],
+             "column_id": column_id,
+-            "column_name": matches[0]["name"],
++            "column_name": column["name"],
+             "term": item["requested_term"],
+         })
+ 
+@@ -55,4 +65,4 @@
+             "resolved_filters": filter_result["resolved_filters"],
+             "unresolved_filters": pending_filters,
+         },
+-    }+    }
+--- a/backend/app/services/orchestrator_service.py
++++ b/backend/app/services/orchestrator_service.py
+@@ -433,11 +433,28 @@
+                         "para crear una confirmación."
+                     )
+ 
+-                payload = build_monday_pending_payload(
+-                    original_plan=plan.model_dump(),
+-                    filter_result=resolution,
+-                    context=context,
+-                )["query_plan"]
++                # Un filtro que no puede prepararse para confirmación es un
++                # fallo controlado de ese paso, no un error del servidor. Los
++                # fallos externos no se capturan aquí.
++                from backend.app.services.monday_pending_payload_service import (
++                    MondayFilterPreparationError,
++                )
++                try:
++                    payload = build_monday_pending_payload(
++                        original_plan=plan.model_dump(),
++                        filter_result=resolution,
++                        context=context,
++                    )["query_plan"]
++                except MondayFilterPreparationError as exc:
++                    logger.warning(
++                        "[MONDAY] Step=%s no preparado para confirmación: %s",
++                        step.step_id, exc,
++                    )
++                    step.preparation_error = (
++                        "No se pudo preparar la confirmación de los filtros "
++                        f"de Monday: {exc}"
++                    )
++                    continue
+ 
+                 confirmation_steps.append({
+                     "step_id": step.step_id,
+@@ -1084,9 +1101,16 @@
+                 ),
+             }
+ 
++            # Filtros de Monday no ejecutables: su mensaje ya es público y
++            # describe la causa verificada (columna y motivo).
++            from backend.app.services.monday_plan_filter_service import NON_EXECUTABLE_STATUSES
++
+             for step_result in failed_steps:
+                 failure = step_result.get("error") or {}
+                 tool = step_result["tool"]
++
++                if failure.get("type") in NON_EXECUTABLE_STATUSES and failure.get("service") == "monday":
++                    reason_labels[failure["type"]] = failure.get("message") or reason_labels["tool_execution_error"]
+ 
+                 partial_errors.append({
+                     "step_id": step_result["step_id"],
+@@ -1473,6 +1497,19 @@
+         if provider_error is not None:
+             return provider_error
+ 
++        # Filtro de Monday no ejecutable por una causa del propio filtro
++        # (no soportado, columna ambigua o reglas inválidas). No es un fallo
++        # externo: los errores del servicio se clasifican más abajo.
++        from backend.app.services.monday_plan_filter_service import MondayFilterNotExecutable
++        if isinstance(error, MondayFilterNotExecutable):
++            return {
++                "type": error.status,
++                "message": str(error),
++                "retryable": False,
++                "service": "monday",
++                "status_code": None,
++            }
++
+         # ====================================================
+         # 1. Errores externos de Monday
+         # ====================================================
+@@ -1704,6 +1741,22 @@
+                     project=step.domain,
+                     board_id=board_id,
+                     filters=resolved_filters,
++                )
++
++            # Un filtro no soportado, una columna ambigua o reglas inválidas
++            # impiden ejecutar el paso: fallo controlado con su causa. Los
++            # filtros resueltos no se ejecutan sin los demás, porque ampliaría
++            # la selección solicitada.
++            from backend.app.services.monday_plan_filter_service import (
++                MondayFilterNotExecutable,
++                NON_EXECUTABLE_STATUSES,
++                describe_unresolved_filters,
++            )
++
++            if resolution["status"] in NON_EXECUTABLE_STATUSES:
++                raise MondayFilterNotExecutable(
++                    resolution["status"],
++                    describe_unresolved_filters(resolution["unresolved_filters"]),
+                 )
+ 
+             # Si existe alguna ambigüedad o configuración inválida,
+--- /dev/null
++++ b/verificar_filtros_monday.py
+@@ -0,0 +1,269 @@
++"""Regresión acumulada: preparación de filtros Monday (E3, E4 y R5).
++
++- E3: el payload de confirmación comparaba el nombre de columna exacto y el
++  resolutor lo normalizaba; terminaba en HTTP 500.
++- E4: un filtro sobre una columna que no es de opciones terminaba en HTTP 500.
++- R5: columnas que coinciden tras normalizar; no se elige la primera.
++
++Unitarias y recorridos integrados plan → orquestador → /api/query con el
++TestClient de FastAPI. Simulado: catálogo, planner, Monday, historial y LLM.
++"""
++from verificar_salida_parcial import *
++from fastapi import FastAPI
++from fastapi.testclient import TestClient
++from backend.app.api.query import router
++from backend.app.connectors.monday import MondayExternalError
++from backend.app.models.planner_models import MondayFilter
++from backend.app.services import orchestrator_service as orch_module
++from backend.app.services.monday_hybrid_resolver import resolve_hybrid_concept
++from backend.app.services.monday_pending_payload_service import build_monday_pending_payload
++from backend.app.services.monday_plan_filter_service import resolve_monday_plan_filters
++
++STATUS = {'id': 'estado', 'name': 'Estado', 'type': 'status', 'labels': [
++    {'id': '1', 'name': 'Hecho'}, {'id': '2', 'name': 'En curso'}, {'id': '3', 'name': 'Bloqueado'}]}
++DROPDOWN = {'id': 'prioridad', 'name': 'Prioridad', 'type': 'dropdown', 'labels': [
++    {'id': '10', 'name': 'Alta'}, {'id': '11', 'name': 'Baja'}]}
++PEOPLE = {'id': 'responsable', 'name': 'Responsable', 'type': 'people', 'labels': []}
++DATE = {'id': 'vence', 'name': 'Fecha límite', 'type': 'date'}
++DUPLICATE = {'id': 'estado_2', 'name': ' ESTADO ', 'type': 'status', 'labels': [{'id': '7', 'name': 'Hecho'}]}
++
++
++def context(columns=(STATUS, DROPDOWN, PEOPLE, DATE), rules=None):
++    metadata = {'board_id': '10', 'project': 'demo', 'columns': [copy.deepcopy(c) for c in columns]}
++    return {'project': 'demo', 'board_id': '10', 'technical_metadata': metadata,
++            'semantic_status': 'valid' if rules else 'not_configured',
++            'business_rules': {'concepts': rules} if rules else None, 'validation_errors': []}
++
++
++def flt(column, term):
++    return MondayFilter(column_name=column, requested_term=term)
++
++
++def plan_with(*steps):
++    return QueryPlan(reasoning='prueba', status='ready', steps=list(steps))
++
++
++def monday_step(step_id, *filters, query='tareas'):
++    return PlanStep(step_id=step_id, tool='monday_search', domain='demo', query=query, filters=list(filters))
++
++
++def board_result(label='Hecho'):
++    return {'board_id': '10', 'project': 'demo', 'count': 1, 'returned_count': 1, 'truncated': False,
++            'items': [{'id': '100', 'name': 'Tarea A', 'status': label}],
++            'applied_criteria': [{'column': 'Estado', 'operator': 'in', 'values': [label]}]}
++
++
++def api(plan, ctx, monday_service=None, generations=(), context_error=None):
++    """Recorrido real de OrchestratorService.ask hasta /api/query."""
++    obj = OrchestratorService.__new__(OrchestratorService)
++    obj.project_catalog_service = SimpleNamespace(get_catalog=lambda: {'demo': {
++        'monday': {'detected': True, 'board_id': '10'}, 'sql': {'configured': False},
++        'confluence': {'detected': False}}})
++    obj.planner = SimpleNamespace(plan_with_metadata=lambda *a, **k: (plan, {'demo': ctx['technical_metadata']}))
++    obj.plan_validator = SimpleNamespace(validate=lambda *a, **k: {'valid': True})
++    obj._remember_turn = Mock()
++    obj.monday_service = monday_service or Mock(search_by_column_filters=Mock(return_value=board_result()))
++    obj.synthesis_service = synth(*generations)
++    semantic = Mock()
++    semantic.return_value.get_project_context = (
++        Mock(side_effect=context_error) if context_error else Mock(return_value=ctx))
++    pending = Mock(return_value='solicitud-1')
++    app = FastAPI()
++    app.include_router(router)
++    app.state.orchestrator = obj
++    with patch.object(orch_module, 'load_conversation_context', return_value={'status': 'available', 'turns': []}), \
++         patch.object(orch_module, 'MondaySemanticContextService', semantic), \
++         patch.object(orch_module, 'create_pending_query', pending), \
++         contextlib.redirect_stdout(io.StringIO()), \
++         TestClient(app, raise_server_exceptions=False) as client:
++        response = client.post('/api/query', json={'question': 'Tareas del tablero', 'conversation_id': 'conv-1'})
++    return response, pending, obj
++
++
++def found_generation(question='Tareas del tablero'):
++    return gen('Tarea A.', ['step_1_monday_1'], [op(question, ['step_1_monday_1'], False)])
++
++
++class ColumnResolutionTests(unittest.TestCase):
++    """Comparación de nombres consistente y coincidencia única."""
++
++    def test_e3_payload_uses_the_same_normalization_as_the_resolver(self):
++        ctx = context()
++        resolution = resolve_monday_plan_filters(ctx, [flt('  estado ', 'pendientes')])
++        self.assertEqual(resolution['status'], 'clarification_required')
++        payload = build_monday_pending_payload({'steps': []}, resolution, ctx)['query_plan']
++        self.assertEqual([(f['column_id'], f['column_name']) for f in payload['unresolved_filters']],
++                         [('estado', 'Estado')])
++
++    def test_literal_label_with_normalized_names_still_resolves(self):
++        resolution = resolve_hybrid_concept(context(), 'en  CURSO', 'ESTADO')
++        self.assertEqual((resolution['status'], resolution['column_id'], resolution['label_ids']),
++                         ('resolved', 'estado', ['2']))
++
++    def test_r5_duplicate_columns_after_normalization_are_ambiguous(self):
++        ctx = context(columns=(STATUS, DUPLICATE))
++        for term in ('Hecho', 'pendientes'):
++            with self.subTest(term=term):
++                resolution = resolve_hybrid_concept(ctx, term, 'estado')
++                self.assertEqual(resolution['status'], 'ambiguous_column')
++                self.assertEqual(sorted(resolution['candidate_columns']), [' ESTADO ', 'Estado'])
++
++    def test_r5_business_rule_is_not_matched_against_the_first_duplicate(self):
++        # La regla apunta a la segunda columna duplicada: antes se comparaba
++        # solo con la primera coincidencia.
++        ctx = context(columns=(STATUS, DUPLICATE), rules={'pendientes': {'column_id': 'estado_2', 'label_ids': ['7']}})
++        self.assertEqual(resolve_hybrid_concept(ctx, 'pendientes', 'estado')['status'], 'ambiguous_column')
++
++    def test_column_helper_classifies_every_case(self):
++        from backend.app.services.monday_concept_resolver import resolve_requested_column
++        metadata = context(columns=(STATUS, PEOPLE, DUPLICATE))['technical_metadata']
++        self.assertEqual(resolve_requested_column(metadata, ' estado')['status'], 'ambiguous_column')
++        self.assertEqual(resolve_requested_column(metadata, 'responsable')['status'], 'unsupported_column_type')
++        self.assertEqual(resolve_requested_column(metadata, 'Inexistente')['status'], 'column_not_found')
++        metadata = context(columns=(STATUS,))['technical_metadata']
++        result = resolve_requested_column(metadata, 'ESTADO')
++        self.assertEqual((result['status'], result['column']['id']), ('option_column', 'estado'))
++
++
++class FilterClassificationTests(unittest.TestCase):
++    """Soportado, ambiguo o capacidad no implementada."""
++
++    def test_e4_non_option_columns_are_unsupported_not_clarifications(self):
++        for column, column_type in (('Responsable', 'people'), ('fecha LÍMITE', 'date')):
++            with self.subTest(column=column):
++                resolution = resolve_hybrid_concept(context(), 'Ana', column)
++                self.assertEqual(resolution['status'], 'unsupported_filter')
++                self.assertEqual((resolution['reason'], resolution['column_type']),
++                                 ('column_type_not_supported', column_type))
++
++    def test_unknown_column_is_unsupported(self):
++        resolution = resolve_hybrid_concept(context(), 'Alta', 'Columna inexistente')
++        self.assertEqual((resolution['status'], resolution['reason']), ('unsupported_filter', 'column_not_found'))
++
++    def test_step_keeps_resolved_filters_and_reports_the_blocking_status(self):
++        resolution = resolve_monday_plan_filters(context(), [flt('Estado', 'Hecho'), flt('Responsable', 'Ana')])
++        self.assertEqual(resolution['status'], 'unsupported_filter')
++        self.assertFalse(resolution['can_execute'])
++        self.assertEqual([f['resolution']['label_ids'] for f in resolution['resolved_filters']], [['1']])
++        self.assertEqual([f['column_name'] for f in resolution['unresolved_filters']], ['Responsable'])
++
++    def test_unsupported_takes_precedence_over_clarification(self):
++        # Pedir aclaración no sirve si otro filtro del paso no puede ejecutarse.
++        resolution = resolve_monday_plan_filters(context(), [flt('Estado', 'pendientes'), flt('Responsable', 'Ana')])
++        self.assertEqual(resolution['status'], 'unsupported_filter')
++
++    def test_supported_filters_still_resolve(self):
++        resolution = resolve_monday_plan_filters(context(), [flt('Estado', 'Hecho'), flt('prioridad', 'ALTA')])
++        self.assertTrue(resolution['can_execute'])
++        self.assertEqual([(f['resolution']['column_id'], f['resolution']['label_ids'])
++                          for f in resolution['resolved_filters']], [('estado', ['1']), ('prioridad', ['10'])])
++
++    def test_payload_rejects_non_clarification_with_typed_error(self):
++        from backend.app.services.monday_pending_payload_service import MondayFilterPreparationError
++        resolution = resolve_monday_plan_filters(context(), [flt('Responsable', 'Ana')])
++        with self.assertRaises(MondayFilterPreparationError):
++            build_monday_pending_payload({'steps': []}, resolution, context())
++
++    def test_rules_have_no_business_examples(self):
++        import inspect
++        from backend.app.services import monday_concept_resolver, monday_hybrid_resolver, monday_plan_filter_service
++        for module in (monday_concept_resolver, monday_hybrid_resolver, monday_plan_filter_service):
++            source = inspect.getsource(module)
++            for specific in ('Responsable', 'Prioridad', 'Fecha límite', 'Atlas', 'Boreal', 'Cobalto'):
++                self.assertNotIn(specific, source)
++
++
++class MondayApiFlowTests(unittest.TestCase):
++    """Recorridos integrados desde el plan hasta la respuesta de /api/query."""
++
++    def test_e3_lowercase_column_reaches_confirmation_instead_of_500(self):
++        response, pending, _ = api(plan_with(monday_step('step_1', flt('estado', 'pendientes'))), context())
++        self.assertEqual(response.status_code, 200, response.text)
++        self.assertEqual(response.json()['status'], 'confirmation_required')
++        step = pending.call_args.kwargs['proposed_selection']['query_plan']['confirmation_steps'][0]
++        self.assertEqual(step['unresolved_filters'][0]['column_id'], 'estado')
++
++    def test_exact_column_confirmation_flow_is_preserved(self):
++        response, pending, _ = api(plan_with(monday_step('step_1', flt('Estado', 'Hecho'), flt('Prioridad', 'urgentes'))),
++                                   context())
++        self.assertEqual(response.json()['status'], 'confirmation_required')
++        step = pending.call_args.kwargs['proposed_selection']['query_plan']['confirmation_steps'][0]
++        self.assertEqual([f['resolution']['label_ids'] for f in step['resolved_filters']], [['1']])
++        self.assertEqual([f['column_id'] for f in step['unresolved_filters']], ['prioridad'])
++
++    def test_e4_unsupported_filter_is_a_controlled_failure(self):
++        for column in ('Responsable', 'Fecha límite', 'Inexistente'):
++            with self.subTest(column=column):
++                response, pending, obj = api(plan_with(monday_step('step_1', flt(column, 'Ana'))), context())
++                self.assertEqual(response.status_code, 200, response.text)
++                body = response.json()
++                self.assertEqual(body['status'], 'failed')
++                detail = body['error']['details'][0]
++                self.assertEqual((detail['type'], detail['service']), ('unsupported_filter', 'monday'))
++                self.assertIn(column, detail['message'])
++                pending.assert_not_called()
++                obj.monday_service.search_by_column_filters.assert_not_called()
++
++    def test_r5_ambiguous_column_is_a_controlled_failure(self):
++        response, pending, obj = api(plan_with(monday_step('step_1', flt('estado', 'Hecho'))),
++                                     context(columns=(STATUS, DUPLICATE)))
++        self.assertEqual(response.status_code, 200, response.text)
++        detail = response.json()['error']['details'][0]
++        self.assertEqual(detail['type'], 'ambiguous_column')
++        self.assertIn('Estado', detail['message'])
++        pending.assert_not_called()
++        obj.monday_service.search_by_column_filters.assert_not_called()
++
++    def test_working_step_is_kept_when_another_step_is_unsupported(self):
++        plan = plan_with(monday_step('step_1', flt('Estado', 'Hecho'), query='tareas hechas'),
++                         monday_step('step_2', flt('Responsable', 'Ana'), query='tareas asignadas'))
++        # Con pasos fallidos, la síntesis recibe un JSON con las consultas
++        # disponibles (contrato previo del orquestador): la operación cita la
++        # consulta del paso que sí se ejecutó.
++        response, _, obj = api(plan, context(), generations=[found_generation('tareas hechas')])
++        self.assertEqual(response.status_code, 200, response.text)
++        body = response.json()
++        self.assertEqual(body['status'], 'success')
++        self.assertEqual(body['error']['type'], 'partial_tool_failure')
++        self.assertEqual([d['type'] for d in body['error']['details']], ['unsupported_filter'])
++        self.assertIn("columna 'Responsable'", body['error']['details'][0]['message'])
++        self.assertIn('Información pendiente', body['answer'])
++        self.assertIn("columna 'Responsable'", body['answer'])
++        self.assertFalse(body['evidence_sufficient'])
++        obj.monday_service.search_by_column_filters.assert_called_once_with(
++            project='demo', board_id='10', filters=[{'column_id': 'estado', 'label_ids': ['1']}])
++
++    def test_payload_preparation_error_is_a_controlled_step_failure(self):
++        from backend.app.services.monday_pending_payload_service import MondayFilterPreparationError
++        failing = Mock(side_effect=MondayFilterPreparationError('metadata incompatible'))
++        with patch.object(orch_module, 'build_monday_pending_payload', failing):
++            response, pending, obj = api(plan_with(monday_step('step_1', flt('Estado', 'pendientes'))), context())
++        self.assertEqual(response.status_code, 200, response.text)
++        body = response.json()
++        self.assertEqual(body['status'], 'failed')
++        self.assertIn('metadata incompatible', body['error']['details'][0]['message'])
++        pending.assert_not_called()
++        obj.monday_service.search_by_column_filters.assert_not_called()
++
++    def test_resolved_filters_execute_normally(self):
++        response, _, obj = api(plan_with(monday_step('step_1', flt('ESTADO', 'hecho'))), context(),
++                               generations=[found_generation()])
++        self.assertEqual(response.json()['status'], 'success', response.text)
++        obj.monday_service.search_by_column_filters.assert_called_once_with(
++            project='demo', board_id='10', filters=[{'column_id': 'estado', 'label_ids': ['1']}])
++
++    def test_external_errors_are_not_hidden_as_filter_errors(self):
++        external = MondayExternalError('Monday no responde', retryable=True, status_code=503)
++        service = Mock(search_by_column_filters=Mock(side_effect=external))
++        response, _, _ = api(plan_with(monday_step('step_1', flt('Estado', 'Hecho'))), context(), monday_service=service)
++        detail = response.json()['error']['details'][0]
++        self.assertEqual((detail['type'], detail['service'], detail['retryable']),
++                         ('external_service_error', 'monday', True))
++        # Un fallo externo al preparar el contexto sigue siendo un fallo externo
++        # (hallazgo E1, fuera de este alcance): no se convierte en error de filtro.
++        response, _, _ = api(plan_with(monday_step('step_1', flt('Estado', 'Hecho'))), context(), context_error=external)
++        self.assertEqual(response.status_code, 500)
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=2)

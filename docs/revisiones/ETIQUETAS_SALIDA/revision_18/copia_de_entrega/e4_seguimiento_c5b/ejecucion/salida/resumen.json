@@ -1,0 +1,77 @@
+{
+ "phase": "E4 secuencia C5a → C5b",
+ "conversation_id": "3b054338-6408-4cd4-af53-f58cb3e8ac83",
+ "code_sha256": "4f6d3761ec25c7ea4e884c374629681c5333f27ad90a5fe6f5164a8a339c4ed4",
+ "cases": {
+  "C5a_seguimiento_listado": {
+   "passes": false,
+   "checks": {
+    "sin_error": true,
+    "estado_success": false,
+    "sin_paso_fallido": false,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": false,
+    "filas_pedidas": false,
+    "filas_de_la_referencia": false,
+    "sin_estado_excluido": true,
+    "respuesta_contiene_cada_fila": false
+   },
+   "calls": 7,
+   "cost_usd": 0.062584,
+   "seconds": 31.1,
+   "error": null,
+   "history_loads": [
+    {
+     "conversation_id": "3b054338-6408-4cd4-af53-f58cb3e8ac83",
+     "turns": 0
+    }
+   ],
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisStateReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AuthorizedOutputPlan"
+    ],
+    [
+     "gpt-6.1-sol",
+     "EntitySQLGenerationResult"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLOperationReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "EntitySQLGenerationResult"
+    ]
+   ],
+   "executed_sql": [
+    null
+   ],
+   "state_review_inconclusive": [],
+   "state_corrections": 0,
+   "synthesis_corrections": []
+  },
+  "C5b_seguimiento_total": {
+   "skipped": "no ejecutado: C5a_seguimiento_listado no pasa"
+  }
+ },
+ "calls": 7,
+ "cost_usd": 0.062584,
+ "history_rows_in_memory": 1,
+ "passes": false,
+ "stopped": null
+}

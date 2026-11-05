@@ -1,0 +1,11 @@
+_base | (0, 'Ran 8 tests in 38.509s OK')
+codigo_no_verificado | exit 1 | Ran 8 tests in 36.947s FAILED (errors=1) | detectado
+confluence_no_verificado | exit 1 | Ran 8 tests in 35.139s FAILED (errors=1) | detectado
+escrituras_sin_capturar | exit 1 | Ran 8 tests in 41.394s FAILED (failures=1) | detectado
+create_permitido | exit 1 | Ran 8 tests in 34.566s FAILED (failures=1) | detectado
+salida_documental_sin_limite | exit 1 | Ran 8 tests in 36.992s FAILED (errors=1) | detectado
+presupuesto_ignorado | exit 1 | Ran 8 tests in 34.485s FAILED (failures=1) | detectado
+modelo_sin_tarifa_aceptado | exit 1 | Ran 8 tests in 38.310s FAILED (failures=1, errors=1) | detectado
+e3b_sin_condicion | exit 1 | Ran 8 tests in 36.817s FAILED (errors=1) | detectado
+e3b_documental_aceptada | exit 1 | Ran 8 tests in 33.501s FAILED (failures=1) | detectado
+version_congelada_no_verificada | exit 1 | Ran 8 tests in 34.702s FAILED (failures=1) | detectado

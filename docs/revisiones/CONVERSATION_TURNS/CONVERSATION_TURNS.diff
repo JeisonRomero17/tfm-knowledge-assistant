@@ -1,0 +1,687 @@
+--- /dev/null
++++ b/scripts/create_conversation_turns_table.py
+@@ -0,0 +1,229 @@
++"""
++Crea de forma idempotente la tabla del historial conversacional:
++assistant_config.conversation_turns.
++
++La usa backend/app/services/conversation_context_service.py:
++- lectura: SELECT created_at, payload ... WHERE conversation_id = %s
++  ORDER BY id DESC LIMIT 4;
++- escritura: INSERT (conversation_id, payload) con payload JSONB. id y
++  created_at se completan con sus valores por defecto.
++
++Si la tabla ya existe, primero comprueba que sea compatible con esas
++lecturas y escrituras. Si no lo es, informa y termina sin ejecutar ningún
++DDL: no borra, no altera columnas ni modifica datos. Sobre una tabla
++compatible solo crea el índice de lectura si falta.
++"""
++
++import sys
++
++SCHEMA = "assistant_config"
++TABLE = "conversation_turns"
++INDEX = "idx_conversation_turns_conversation_id"
++
++CREATE_SCHEMA = f"CREATE SCHEMA IF NOT EXISTS {SCHEMA};"
++
++CREATE_TABLE = f"""
++    CREATE TABLE IF NOT EXISTS {SCHEMA}.{TABLE} (
++        -- Orden de los turnos: la lectura usa ORDER BY id DESC.
++        id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
++
++        -- Conversación a la que pertenece el turno.
++        conversation_id TEXT NOT NULL,
++
++        -- Turno serializado por save_conversation_turn.
++        payload JSONB NOT NULL,
++
++        -- Fecha del turno: la lectura la expone como recorded_at.
++        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
++
++        CONSTRAINT conversation_turns_conversation_id_check
++            CHECK (conversation_id <> ''),
++
++        CONSTRAINT conversation_turns_payload_object_check
++            CHECK (jsonb_typeof(payload) = 'object')
++    );
++"""
++
++# Cubre WHERE conversation_id = %s ORDER BY id DESC LIMIT 4.
++CREATE_INDEX = f"""
++    CREATE INDEX IF NOT EXISTS {INDEX}
++    ON {SCHEMA}.{TABLE} (conversation_id, id DESC);
++"""
++
++INTEGER_TYPES = {"bigint", "integer"}
++TEXT_TYPES = {"text", "character varying"}
++TIMESTAMP_TYPES = {"timestamp with time zone", "timestamp without time zone"}
++
++
++def _table_kind(cursor) -> str | None:
++    cursor.execute(
++        """
++        SELECT table_type
++        FROM information_schema.tables
++        WHERE table_schema = %s AND table_name = %s
++        """,
++        (SCHEMA, TABLE),
++    )
++    row = cursor.fetchone()
++    return row[0] if row else None
++
++
++def _columns(cursor) -> dict[str, dict]:
++    cursor.execute(
++        """
++        SELECT column_name, data_type, is_nullable,
++               column_default, is_identity
++        FROM information_schema.columns
++        WHERE table_schema = %s AND table_name = %s
++        """,
++        (SCHEMA, TABLE),
++    )
++    return {
++        name: {
++            "data_type": data_type,
++            "nullable": is_nullable == "YES",
++            "default": default,
++            "identity": is_identity == "YES",
++        }
++        for name, data_type, is_nullable, default, is_identity in cursor.fetchall()
++    }
++
++
++def compatibility_problems(table_kind: str | None, columns: dict[str, dict]) -> list[str]:
++    """
++    Problemas que impedirían las lecturas y escrituras del servicio.
++    Lista vacía: la tabla es compatible.
++    """
++
++    if table_kind != "BASE TABLE":
++        return [f"{SCHEMA}.{TABLE} existe, pero no es una tabla ({table_kind})."]
++
++    problems = []
++
++    def has_default(column):
++        return column["identity"] or column["default"] is not None
++
++    expected = {
++        "id": INTEGER_TYPES,
++        "conversation_id": TEXT_TYPES,
++        "payload": {"jsonb"},
++        "created_at": TIMESTAMP_TYPES,
++    }
++
++    for name, types in expected.items():
++        column = columns.get(name)
++        if column is None:
++            problems.append(f"Falta la columna {name}.")
++        elif column["data_type"] not in types:
++            problems.append(
++                f"La columna {name} es {column['data_type']}; "
++                f"se esperaba {' o '.join(sorted(types))}."
++            )
++
++    # El INSERT del servicio solo aporta conversation_id y payload.
++    for name in ("id", "created_at"):
++        column = columns.get(name)
++        if column is not None and not has_default(column):
++            problems.append(
++                f"La columna {name} no tiene valor por defecto ni es identity; "
++                "el INSERT del servicio no la informa."
++            )
++
++    for name, column in sorted(columns.items()):
++        if name in expected:
++            continue
++        if not column["nullable"] and not has_default(column):
++            problems.append(
++                f"La columna adicional {name} es NOT NULL sin valor por defecto; "
++                "el INSERT del servicio fallaría."
++            )
++
++    return problems
++
++
++def _index_exists(cursor) -> bool:
++    cursor.execute(
++        """
++        SELECT 1 FROM pg_indexes
++        WHERE schemaname = %s AND tablename = %s AND indexname = %s
++        """,
++        (SCHEMA, TABLE, INDEX),
++    )
++    return cursor.fetchone() is not None
++
++
++def ensure_conversation_turns_table(connection) -> dict:
++    """
++    Crea o verifica la tabla en una sola transacción.
++
++    Devuelve un informe {status, actions, problems}:
++    - created: la tabla no existía y se creó con su índice.
++    - verified: ya existía y es compatible (actions indica si se añadió el
++      índice).
++    - incompatible: ya existía con otra estructura. Se hace rollback sin
++      ejecutar DDL; los datos no se tocan.
++    """
++
++    actions = []
++
++    try:
++        with connection.cursor() as cursor:
++            kind = _table_kind(cursor)
++
++            if kind is not None:
++                problems = compatibility_problems(kind, _columns(cursor))
++                if problems:
++                    connection.rollback()
++                    return {"status": "incompatible", "actions": [], "problems": problems}
++
++                if not _index_exists(cursor):
++                    cursor.execute(CREATE_INDEX)
++                    actions.append(f"Índice {INDEX} creado sobre la tabla existente.")
++
++                connection.commit()
++                return {"status": "verified", "actions": actions, "problems": []}
++
++            cursor.execute(CREATE_SCHEMA)
++            cursor.execute(CREATE_TABLE)
++            cursor.execute(CREATE_INDEX)
++            actions.extend([
++                f"Esquema {SCHEMA} verificado.",
++                f"Tabla {SCHEMA}.{TABLE} creada.",
++                f"Índice {INDEX} creado.",
++            ])
++
++        connection.commit()
++        return {"status": "created", "actions": actions, "problems": []}
++
++    except Exception:
++        connection.rollback()
++        raise
++
++
++def main() -> int:
++    from backend.app.repositories.vector_repository import get_connection
++
++    connection = get_connection()
++
++    try:
++        report = ensure_conversation_turns_table(connection)
++    finally:
++        connection.close()
++
++    print(f"{SCHEMA}.{TABLE}: {report['status']}")
++
++    for action in report["actions"]:
++        print(f"- {action}")
++
++    if report["status"] == "incompatible":
++        print("La tabla existente no es compatible con el servicio. No se modificó nada:")
++        for problem in report["problems"]:
++            print(f"- {problem}")
++        print("Revisa la tabla manualmente; este script no la borra ni la altera.")
++        return 2
++
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+--- /dev/null
++++ b/verificar_turnos_conversacion.py
+@@ -0,0 +1,210 @@
++"""Regresión acumulada: instalación de assistant_config.conversation_turns (E2).
++
++SIMULADO: cursor y conexión falsos; no hay base de datos. Comprueba el
++contraste del DDL con las lecturas y escrituras reales del servicio, la
++compatibilidad de una tabla existente y que una tabla incompatible no se
++modifica.
++
++La comprobación con PostgreSQL real (creación inicial, segunda ejecución e
++ida y vuelta del servicio en una base desechable) está en
++docs/revisiones/CONVERSATION_TURNS/herramientas/probar_base_desechable.py y no
++forma parte de esta cadena offline.
++"""
++from verificar_inyeccion_fallos import *
++import re
++from pathlib import Path
++from scripts import create_conversation_turns_table as installer
++
++SERVICE_SOURCE = Path('backend/app/services/conversation_context_service.py').read_text(encoding='utf-8')
++
++
++def ddl_columns():
++    body = installer.CREATE_TABLE
++    return {
++        match.group(1): match.group(2)
++        for match in re.finditer(r'(?m)^\s+([a-z_]+)\s+(BIGINT|TEXT|JSONB|TIMESTAMPTZ)\b(.*)$', body)
++    }
++
++
++def column(data_type, nullable=False, default=None, identity=False):
++    return {'data_type': data_type, 'nullable': nullable, 'default': default, 'identity': identity}
++
++
++def compatible_columns():
++    return {
++        'id': column('bigint', identity=True),
++        'conversation_id': column('text'),
++        'payload': column('jsonb'),
++        'created_at': column('timestamp with time zone', default='now()'),
++    }
++
++
++class FakeCursor:
++    def __init__(self, connection):
++        self.connection = connection
++        self.result = []
++
++    def __enter__(self):
++        return self
++
++    def __exit__(self, *exc):
++        return False
++
++    def execute(self, sql, params=None):
++        text = ' '.join(sql.split())
++        self.connection.executed.append(text)
++        if 'FROM information_schema.tables' in text:
++            self.result = [(self.connection.kind,)] if self.connection.kind else []
++        elif 'FROM information_schema.columns' in text:
++            self.result = [(name, c['data_type'], 'YES' if c['nullable'] else 'NO', c['default'],
++                            'YES' if c['identity'] else 'NO')
++                           for name, c in self.connection.columns.items()]
++        elif 'FROM pg_indexes' in text:
++            self.result = [(1,)] if self.connection.index else []
++        else:
++            self.result = []
++
++    def fetchone(self):
++        return self.result[0] if self.result else None
++
++    def fetchall(self):
++        return list(self.result)
++
++
++class FakeConnection:
++    def __init__(self, kind=None, columns=None, index=False):
++        self.kind, self.columns, self.index = kind, columns or {}, index
++        self.executed, self.commits, self.rollbacks = [], 0, 0
++
++    def cursor(self):
++        return FakeCursor(self)
++
++    def commit(self):
++        self.commits += 1
++
++    def rollback(self):
++        self.rollbacks += 1
++
++    def ddl(self):
++        return [sql for sql in self.executed if sql.startswith(('CREATE', 'ALTER', 'DROP'))]
++
++
++class ServiceContractTests(unittest.TestCase):
++    """El DDL cubre exactamente lo que el servicio lee y escribe."""
++
++    def test_service_uses_the_installed_table(self):
++        self.assertEqual(set(re.findall(r'assistant_config\.(\w+)', SERVICE_SOURCE)), {installer.TABLE})
++        self.assertEqual(installer.SCHEMA, 'assistant_config')
++
++    def test_ddl_declares_every_column_the_service_reads_or_writes(self):
++        select = re.search(r'SELECT\s+(.*?)\s+FROM', SERVICE_SOURCE, re.S).group(1)
++        where = re.search(r'WHERE\s+(\w+)\s*=', SERVICE_SOURCE).group(1)
++        order = re.search(r'ORDER BY\s+(\w+)', SERVICE_SOURCE).group(1)
++        inserted = re.search(r'conversation_turns \((.*?)\)', SERVICE_SOURCE, re.S).group(1)
++        used = ({c.strip() for c in select.split(',')} | {where, order}
++                | {c.strip() for c in inserted.split(',')})
++        self.assertEqual(used, {'created_at', 'payload', 'conversation_id', 'id'})
++        self.assertEqual(set(ddl_columns()), used)
++
++    def test_columns_omitted_by_the_insert_have_defaults(self):
++        inserted = {c.strip() for c in re.search(
++            r'conversation_turns \((.*?)\)', SERVICE_SOURCE, re.S).group(1).split(',')}
++        self.assertEqual(inserted, {'conversation_id', 'payload'})
++        self.assertRegex(installer.CREATE_TABLE, r'id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY')
++        self.assertRegex(installer.CREATE_TABLE, r'created_at TIMESTAMPTZ NOT NULL DEFAULT NOW\(\)')
++
++    def test_types_match_the_service_usage(self):
++        columns = ddl_columns()
++        self.assertEqual(columns['payload'], 'JSONB')          # Jsonb(payload) y row[1] como dict
++        self.assertEqual(columns['created_at'], 'TIMESTAMPTZ')  # row[0].isoformat()
++        self.assertIn('Jsonb(payload)', SERVICE_SOURCE)
++        self.assertIn('row[0].isoformat()', SERVICE_SOURCE)
++
++    def test_read_index_matches_the_query(self):
++        self.assertIn('LIMIT 4', SERVICE_SOURCE)
++        self.assertRegex(' '.join(installer.CREATE_INDEX.split()),
++                         r'CREATE INDEX IF NOT EXISTS \w+ ON assistant_config\.conversation_turns '
++                         r'\(conversation_id, id DESC\);')
++
++    def test_every_statement_is_idempotent(self):
++        for statement in (installer.CREATE_SCHEMA, installer.CREATE_TABLE, installer.CREATE_INDEX):
++            self.assertIn('IF NOT EXISTS', statement)
++        source = Path('scripts/create_conversation_turns_table.py').read_text(encoding='utf-8')
++        # El instalador no contiene ninguna sentencia destructiva o de cambio.
++        self.assertNotRegex(source, r'(?i)\b(DROP|TRUNCATE|DELETE|UPDATE|ALTER)\b')
++
++
++class CompatibilityTests(unittest.TestCase):
++
++    def test_compatible_table_has_no_problems(self):
++        self.assertEqual(installer.compatibility_problems('BASE TABLE', compatible_columns()), [])
++        relaxed = compatible_columns()
++        relaxed['id'] = column('integer', default="nextval('turns_id_seq'::regclass)")
++        relaxed['created_at'] = column('timestamp without time zone', nullable=True, default='now()')
++        relaxed['extra'] = column('text', nullable=True)
++        self.assertEqual(installer.compatibility_problems('BASE TABLE', relaxed), [])
++
++    def test_incompatible_structures_are_reported(self):
++        cases = {
++            'view': ('VIEW', compatible_columns(), 'no es una tabla'),
++            'missing': ('BASE TABLE', {k: v for k, v in compatible_columns().items() if k != 'payload'},
++                        'Falta la columna payload'),
++            'json': ('BASE TABLE', {**compatible_columns(), 'payload': column('json')}, 'payload es json'),
++            'no_default': ('BASE TABLE', {**compatible_columns(), 'created_at': column('timestamp with time zone')},
++                           'created_at no tiene valor por defecto'),
++            'no_identity': ('BASE TABLE', {**compatible_columns(), 'id': column('bigint')},
++                            'id no tiene valor por defecto'),
++            'extra_required': ('BASE TABLE', {**compatible_columns(), 'owner': column('text')},
++                               'adicional owner'),
++        }
++        for name, (kind, columns, expected) in cases.items():
++            with self.subTest(name):
++                problems = installer.compatibility_problems(kind, columns)
++                self.assertTrue(any(expected in problem for problem in problems), problems)
++
++
++class InstallerTransactionTests(unittest.TestCase):
++    """Creación, segunda ejecución y tabla incompatible, con conexión falsa."""
++
++    def test_missing_table_is_created_with_schema_and_index(self):
++        connection = FakeConnection()
++        report = installer.ensure_conversation_turns_table(connection)
++        self.assertEqual(report['status'], 'created')
++        self.assertEqual(len(connection.ddl()), 3)
++        self.assertEqual((connection.commits, connection.rollbacks), (1, 0))
++
++    def test_second_run_on_compatible_table_changes_nothing(self):
++        connection = FakeConnection('BASE TABLE', compatible_columns(), index=True)
++        report = installer.ensure_conversation_turns_table(connection)
++        self.assertEqual((report['status'], report['actions']), ('verified', []))
++        self.assertEqual(connection.ddl(), [])
++
++    def test_compatible_table_without_index_only_gets_the_index(self):
++        connection = FakeConnection('BASE TABLE', compatible_columns(), index=False)
++        report = installer.ensure_conversation_turns_table(connection)
++        self.assertEqual(report['status'], 'verified')
++        self.assertEqual(len(connection.ddl()), 1)
++        self.assertTrue(connection.ddl()[0].startswith('CREATE INDEX IF NOT EXISTS'))
++
++    def test_incompatible_table_is_reported_without_any_ddl(self):
++        connection = FakeConnection('BASE TABLE', {**compatible_columns(), 'payload': column('text')})
++        report = installer.ensure_conversation_turns_table(connection)
++        self.assertEqual(report['status'], 'incompatible')
++        self.assertTrue(report['problems'])
++        self.assertEqual(connection.ddl(), [])
++        self.assertEqual((connection.commits, connection.rollbacks), (0, 1))
++
++    def test_main_exits_with_error_on_incompatible_table(self):
++        connection = FakeConnection('VIEW', compatible_columns())
++        connection.close = Mock()
++        output = io.StringIO()
++        with patch('backend.app.repositories.vector_repository.get_connection', Mock(return_value=connection)), \
++             contextlib.redirect_stdout(output):
++            code = installer.main()
++        self.assertEqual(code, 2)
++        self.assertIn('No se modificó nada', output.getvalue())
++        connection.close.assert_called_once()
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=2)
+--- /dev/null
++++ b/docs/revisiones/CONVERSATION_TURNS/herramientas/probar_base_desechable.py
+@@ -0,0 +1,218 @@
++"""Comprobación de E2 contra un PostgreSQL desechable.
++
++Uso (desde prototype/, con un servidor desechable ya arrancado):
++    E2_PG_PORT=<puerto> E2_PG_PASSWORD=<clave desechable> \\
++    ..\\.venv\\Scripts\\python.exe -I docs\\revisiones\\E5_R1\\herramientas\\run_offline.py . \\
++        docs\\revisiones\\CONVERSATION_TURNS\\herramientas\\probar_base_desechable.py <informe.json>
++
++Garantías:
++- Solo se conecta a 127.0.0.1 con los parámetros E2_PG_* de este proceso.
++  No usa get_connection(), no lee .env (run_offline lo impide) y rechaza el
++  puerto de la base activa (5433).
++- Crea bases propias (prefijo e2_) dentro del servidor desechable y escribe
++  solo en ellas.
++
++Escenarios:
++1. Base vacía: creación inicial, segunda ejecución sin cambios y estructura
++   resultante; ida y vuelta real de save_conversation_turn y
++   load_conversation_context; restricciones de la tabla.
++2. Tabla incompatible con datos: se informa y no se modifica nada.
++3. Tabla compatible sin índice, con datos: solo se añade el índice.
++"""
++import json
++import os
++import sys
++from contextlib import contextmanager
++from pathlib import Path
++from unittest.mock import patch
++
++import psycopg
++
++from scripts import create_conversation_turns_table as installer
++
++ACTIVE_PORT = 5433
++HOST = "127.0.0.1"
++PORT = int(os.environ["E2_PG_PORT"])
++PASSWORD = os.environ["E2_PG_PASSWORD"]
++
++if PORT == ACTIVE_PORT:
++    raise SystemExit("Puerto de la base activa: no se ejecuta.")
++
++
++def connect(dbname, autocommit=False):
++    return psycopg.connect(host=HOST, port=PORT, dbname=dbname, user="postgres",
++                           password=PASSWORD, autocommit=autocommit)
++
++
++def fresh_database(name):
++    assert name.startswith("e2_")
++    with connect("postgres", autocommit=True) as admin:
++        admin.execute(f"DROP DATABASE IF EXISTS {name}")
++        admin.execute(f"CREATE DATABASE {name}")
++
++
++def structure(dbname):
++    with connect(dbname) as connection:
++        columns = connection.execute(
++            """
++            SELECT column_name, data_type, is_nullable, column_default, is_identity
++            FROM information_schema.columns
++            WHERE table_schema = 'assistant_config' AND table_name = 'conversation_turns'
++            ORDER BY ordinal_position
++            """
++        ).fetchall()
++        indexes = connection.execute(
++            """
++            SELECT indexname, indexdef FROM pg_indexes
++            WHERE schemaname = 'assistant_config' AND tablename = 'conversation_turns'
++            ORDER BY indexname
++            """
++        ).fetchall()
++        constraints = connection.execute(
++            """
++            SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint
++            WHERE conrelid = 'assistant_config.conversation_turns'::regclass
++            ORDER BY conname
++            """
++        ).fetchall()
++        rows = connection.execute("SELECT count(*) FROM assistant_config.conversation_turns").fetchone()[0]
++    return {
++        "columns": [list(row) for row in columns],
++        "indexes": [list(row) for row in indexes],
++        "constraints": [list(row) for row in constraints],
++        "rows": rows,
++    }
++
++
++def run_installer(dbname):
++    connection = connect(dbname)
++    try:
++        return installer.ensure_conversation_turns_table(connection)
++    finally:
++        connection.close()
++
++
++def scenario_empty(report):
++    fresh_database("e2_vacia")
++    first = run_installer("e2_vacia")
++    after_first = structure("e2_vacia")
++    second = run_installer("e2_vacia")
++    after_second = structure("e2_vacia")
++
++    # Ida y vuelta real del servicio contra la tabla creada.
++    from backend.app.services import conversation_context_service as service
++
++    @contextmanager
++    def disposable_connection():
++        with connect("e2_vacia") as connection:
++            yield connection
++
++    with patch.object(service, "get_connection", disposable_connection):
++        for number in range(1, 6):
++            service.save_conversation_turn("conv-e2", {
++                "question": f"pregunta {number}", "status": "success", "answer": f"respuesta {number}",
++                "steps": {}, "sources": [], "analysis_state": None, "pending_clarification": None,
++            })
++        service.save_conversation_turn("otra-conv", {"question": "ajena", "steps": {}})
++        loaded = service.load_conversation_context("conv-e2")
++
++    constraint_checks = {}
++    for name, sql, params in [
++        ("payload_no_objeto", "INSERT INTO assistant_config.conversation_turns (conversation_id, payload) "
++                              "VALUES (%s, %s::jsonb)", ("conv-e2", "[1, 2]")),
++        ("conversation_id_vacio", "INSERT INTO assistant_config.conversation_turns (conversation_id, payload) "
++                                  "VALUES (%s, %s::jsonb)", ("", "{}")),
++        ("id_manual", "INSERT INTO assistant_config.conversation_turns (id, conversation_id, payload) "
++                      "VALUES (999, %s, %s::jsonb)", ("conv-e2", "{}")),
++    ]:
++        with connect("e2_vacia") as connection:
++            try:
++                connection.execute(sql, params)
++                constraint_checks[name] = "aceptado"
++            except psycopg.Error as error:
++                constraint_checks[name] = f"rechazado: {type(error).__name__}"
++
++    with connect("e2_vacia") as connection:
++        plan = connection.execute(
++            "EXPLAIN SELECT created_at, payload FROM assistant_config.conversation_turns "
++            "WHERE conversation_id = 'conv-e2' ORDER BY id DESC LIMIT 4"
++        ).fetchall()
++
++    report["base_vacia"] = {
++        "primera_ejecucion": first,
++        "estructura_tras_primera": after_first,
++        "segunda_ejecucion": second,
++        "estructura_identica_tras_segunda": after_first == {**after_second, "rows": after_first["rows"]},
++        "servicio": {
++            "turnos_leidos": len(loaded["turns"]),
++            "preguntas_en_orden": [turn["question"] for turn in loaded["turns"]],
++            "recorded_at_presente": all(turn.get("recorded_at") for turn in loaded["turns"]),
++            "estado": loaded["status"],
++        },
++        "restricciones": constraint_checks,
++        "plan_lectura": [row[0] for row in plan],
++    }
++
++
++def scenario_incompatible(report):
++    fresh_database("e2_incompatible")
++    with connect("e2_incompatible") as connection:
++        connection.execute("CREATE SCHEMA assistant_config")
++        connection.execute(
++            "CREATE TABLE assistant_config.conversation_turns ("
++            "id SERIAL PRIMARY KEY, conversation_id TEXT NOT NULL, payload TEXT NOT NULL)"
++        )
++        connection.execute(
++            "INSERT INTO assistant_config.conversation_turns (conversation_id, payload) VALUES ('c', 'datos previos')"
++        )
++    before = structure("e2_incompatible")
++    result = run_installer("e2_incompatible")
++    after = structure("e2_incompatible")
++    with connect("e2_incompatible") as connection:
++        payload = connection.execute("SELECT payload FROM assistant_config.conversation_turns").fetchone()[0]
++    report["tabla_incompatible"] = {
++        "resultado": result,
++        "estructura_sin_cambios": before == after,
++        "datos_conservados": payload == "datos previos" and after["rows"] == 1,
++    }
++
++
++def scenario_without_index(report):
++    fresh_database("e2_sin_indice")
++    with connect("e2_sin_indice") as connection:
++        connection.execute("CREATE SCHEMA assistant_config")
++        connection.execute(
++            "CREATE TABLE assistant_config.conversation_turns ("
++            "id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, conversation_id TEXT NOT NULL, "
++            "payload JSONB NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())"
++        )
++        connection.execute(
++            "INSERT INTO assistant_config.conversation_turns (conversation_id, payload) VALUES ('c', '{\"a\": 1}')"
++        )
++    before = structure("e2_sin_indice")
++    result = run_installer("e2_sin_indice")
++    after = structure("e2_sin_indice")
++    report["tabla_compatible_sin_indice"] = {
++        "resultado": result,
++        "indices_antes": [name for name, _ in before["indexes"]],
++        "indices_despues": [name for name, _ in after["indexes"]],
++        "columnas_sin_cambios": before["columns"] == after["columns"],
++        "restricciones_sin_cambios": before["constraints"] == after["constraints"],
++        "filas": [before["rows"], after["rows"]],
++    }
++
++
++def main():
++    report = {"servidor": f"{HOST}:{PORT} (desechable)"}
++    with connect("postgres") as connection:
++        report["version"] = connection.execute("SHOW server_version").fetchone()[0]
++    scenario_empty(report)
++    scenario_incompatible(report)
++    scenario_without_index(report)
++    output = Path(sys.argv[1])
++    output.write_text(json.dumps(report, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
++    print(json.dumps(report, ensure_ascii=False, indent=1, default=str))
++
++
++if __name__ == "__main__":
++    main()
+--- a/README.md
++++ b/README.md
+@@ -127,6 +127,7 @@
+ python -m scripts.init_vector_schema
+ python -m scripts.init_operational_schema
+ python -m scripts.init_sync_schema
++python -m scripts.create_conversation_turns_table
+ ```
+ 
+ Estos scripts preparan:
+@@ -134,6 +135,10 @@
+ - Extensión `vector`, tabla `public.knowledge_chunks` con embeddings `VECTOR(1024)`, metadatos, dominio e índice por dominio.
+ - Esquemas y tablas operacionales de los proyectos simulados Atlas, Boreal y Cobalto, incluidas sus relaciones.
+ - Tabla `confluence_sync_pages` para registrar versiones y estados de sincronización documental.
++- Tabla `assistant_config.conversation_turns` (historial conversacional) con su índice de lectura. El script es idempotente.
++  - Si la tabla ya existe, comprueba que sea compatible con el servicio y, como mucho, añade el índice que falte.
++  - Si la tabla es incompatible, informa del problema y termina con código 2 sin modificar nada.
++  - Comprobación: `SELECT to_regclass('assistant_config.conversation_turns');` no debe devolver `NULL`.
+ 
+ No es necesario ejecutar manualmente en pgAdmin las sentencias `CREATE EXTENSION`, `CREATE TABLE` y `ALTER TABLE` utilizadas durante el desarrollo: están incorporadas en los scripts de inicialización.
+ 

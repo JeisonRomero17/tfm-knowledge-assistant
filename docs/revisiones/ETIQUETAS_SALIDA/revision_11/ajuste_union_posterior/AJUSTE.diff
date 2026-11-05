@@ -1,0 +1,129 @@
+diff --git a/backend/app/services/sql_operation_facts_service.py b/backend/app/services/sql_operation_facts_service.py
+index 34a07bb..51340b7 100644
+--- a/backend/app/services/sql_operation_facts_service.py
++++ b/backend/app/services/sql_operation_facts_service.py
+@@ -257,30 +257,62 @@ def _unmatched_in_result(tokens, depths, end, alias, relations):
+ 
+     True solo si se demuestra: ninguna unión posterior interna las descarta y
+     cada conjunción del WHERE principal que menciona el alias las conserva.
+-    False si alguna las elimina con seguridad. None (no demostrado) con
+-    HAVING, LIMIT, OFFSET, FETCH, OR al nivel del WHERE, subconsultas sobre el
+-    alias o cualquier forma no soportada.
++    False si alguna las elimina con seguridad (una unión interna posterior solo
++    cuenta si su ON es una comparación simple sobre una columna del alias).
++    None (no demostrado) con HAVING, LIMIT, OFFSET, FETCH, OR al nivel del
++    WHERE, un ON compuesto sobre el alias, subconsultas sobre el alias o
++    cualquier forma no soportada.
+     """
+     position = [name for name, _, _, _ in relations].index(alias)
++    later_unknown = False
+     for _, _, kind, condition in relations[position + 1:]:
+         if condition and _references(condition, alias) and not kind.startswith('left'):
+-            return False
++            # Solo una comparación simple sobre una columna del alias rechaza
++            # con seguridad las filas sin relación (NULL nunca da TRUE); una
++            # condición compuesta (p. ej. `… OR a.id IS NULL`) no se demuestra.
++            if _rejects_null_simple(condition, alias):
++                return False
++            later_unknown = True
+     words = _words(tokens)
+     main = {words[i] for i in range(end, len(tokens)) if depths[i] == 0}
+     if main & {'having', 'limit', 'offset', 'fetch', 'union', 'intersect', 'except'}:
+         return None
+     if end >= len(tokens) or words[end] != 'where':
+-        return True
++        return None if later_unknown else True
+     clause_end = next((i for i in range(end + 1, len(tokens))
+                        if depths[i] == 0 and words[i] in _CLAUSE_END - {'where'}), len(tokens))
+     clause = tokens[end + 1:clause_end]
+     clause_words = _words(clause)
+     if 'or' in [w for w, d in zip(clause_words, _depths(clause)) if d == 0]:
+-        return None if _references(clause, alias) else True
++        return None if later_unknown or _references(clause, alias) else True
+     results = [_conjunct_on_unmatched(part, alias) for part in _split_words(clause, clause_words, 'and')]
+     if False in results:
+         return False
+-    return None if None in results else True
++    return None if later_unknown or None in results else True
++
++
++def _rejects_null_simple(condition, alias):
++    """True solo si la condición es exactamente una comparación simple
++    (`=`, `<>`, `!=`, `<`, `>`, `<=`, `>=`) entre columnas o literales, con una
++    columna de `alias` en un lado, o `alias.col IS NOT NULL`. Cualquier otra
++    forma (AND, OR, funciones, CASE…) no se demuestra: False."""
++    condition = _strip_parentheses(condition)
++    words = _words(condition)
++    if 'and' in words or 'or' in words:
++        return False
++    if len(condition) == 6 and words[3:] == ['is', 'not', 'null']:
++        column = _column(condition[:3])
++        return bool(column and column[0] == alias)
++    operators = [i for i, word in enumerate(words) if word in ('=', '<>', '!=', '<', '>', '<=', '>=')]
++    if len(operators) != 1:
++        return False
++    left, right = condition[:operators[0]], condition[operators[0] + 1:]
++
++    def operand(side):
++        return _column(side) is not None or (len(side) == 1 and (side[0][0] in "'0123456789"))
++    if not (operand(left) and operand(right)):
++        return False
++    return any((_column(side) or (None, None))[0] == alias for side in (left, right))
+ 
+ 
+ def _grouping_identity(tokens, depths, schema):
+diff --git a/backend/app/services/sql_semantic_validator_service.py b/backend/app/services/sql_semantic_validator_service.py
+index 80d9922..12d7762 100644
+--- a/backend/app/services/sql_semantic_validator_service.py
++++ b/backend/app/services/sql_semantic_validator_service.py
+@@ -884,8 +884,10 @@ a través de un CTE: via), la FK autorizada que la hace clave de una entidad y
+ la cardinalidad de cada JOIN (to_one no multiplica filas). keeps_unmatched_in_join
+ indica solo que la operación JOIN (LEFT) conserva las filas sin relación;
+ keeps_unmatched_in_result, que siguen en el resultado final tras WHERE, uniones
+-posteriores, HAVING y LIMIT: true demostrado, false eliminadas, null no
+-demostrado (compruébalo tú). Con status=verified es un dato
++posteriores, HAVING y LIMIT: true acredita solo que no se eliminan por carecer
++de relación (un filtro sobre la tabla izquierda puede eliminar algunas, como a
++las demás filas), no que sobrevivan a cualquier filtro; false, eliminadas por
++carecer de relación; null, no demostrado (compruébalo tú). Con status=verified es un dato
+ comprobado: no afirmes que esa clave no forma la partición. Con status=unknown,
+ cardinalidad unknown o to_many, compruébalo tú.
+ 
+diff --git a/verificar_hechos_operacion.py b/verificar_hechos_operacion.py
+index 42d4677..b754c78 100644
+--- a/verificar_hechos_operacion.py
++++ b/verificar_hechos_operacion.py
+@@ -249,10 +249,33 @@ class UnmatchedRowsFactsTests(unittest.TestCase):
+         join = facts(sql)['grouping_identity']['joins'][0]
+         self.assertEqual((join['keeps_unmatched_in_join'], join['keeps_unmatched_in_result']), (True, False))
+ 
++    def later_join_keys(self, on):
++        """Hecho y claves reales con una unión interna posterior sobre support.audit."""
++        sql = UNMATCHED.format(where='').replace(' GROUP BY', f' JOIN support.audit u ON {on} GROUP BY')
++        db = sqlite_db(self)
++        db.executescript("CREATE TABLE support.audit(audit_id INTEGER PRIMARY KEY, assigned_agent_id INTEGER);"
++                         "INSERT INTO support.audit VALUES (1, 1), (2, 4);")
++        keys = {row[0] for row in db.execute(sql).fetchall()}
++        return facts(sql)['grouping_identity']['joins'][0]['keeps_unmatched_in_result'], keys
++
++    def test_later_inner_join_with_or_is_null_is_not_proven(self):
++        # Contraejemplo: el OR deja pasar las filas sin agente por la unión interna.
++        fact, keys = self.later_join_keys('u.assigned_agent_id = a.agent_id OR a.agent_id IS NULL')
++        self.assertIsNone(fact)
++        self.assertIn(None, keys)
++
++    def test_later_inner_join_simple_equality_removes_them(self):
++        fact, keys = self.later_join_keys('u.assigned_agent_id = a.agent_id')
++        self.assertIs(fact, False)
++        self.assertNotIn(None, keys)
++        self.assertEqual(keys, {1, 4})
++
+     def test_reviewer_description_separates_both_guarantees(self):
+         prompt = vm.OPERATION_REVIEW_PROMPT
+         self.assertIn('keeps_unmatched_in_join\nindica solo que la operación JOIN (LEFT)', prompt)
+         self.assertIn('keeps_unmatched_in_result, que siguen en el resultado final', prompt)
++        self.assertIn('true acredita solo que no se eliminan por carecer\nde relación', prompt)
++        self.assertIn('no que sobrevivan a cualquier filtro', prompt)
+         self.assertNotIn('keeps_unmatched_rows', prompt)
+ 
+ 

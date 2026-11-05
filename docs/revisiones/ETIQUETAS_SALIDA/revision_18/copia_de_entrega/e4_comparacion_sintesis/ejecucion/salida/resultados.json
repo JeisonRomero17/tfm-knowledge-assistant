@@ -1,0 +1,1386 @@
+[
+ {
+  "arm": "mini",
+  "request": "inicial",
+  "repetition": 1,
+  "parsed": {
+   "answer": "Aquí tienes 5 facturas de Atlas que no están rechazadas:\n\n- INV-1001 — PROCESSED\n- INV-1002 — PROCESSED\n- INV-1004 — PENDING\n- INV-1006 — PROCESSED\n- INV-1007 — PROCESSED",
+   "used_evidence_ids": [
+    "step_1_sql"
+   ],
+   "evidence_sufficient": true,
+   "operations": [
+    {
+     "request_quote": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+     "evidence_ids": [
+      "step_1_sql"
+     ],
+     "requires_full_tool_result": false,
+     "resolved": true
+    }
+   ],
+   "value_claims": [
+    {
+     "text": "5",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "result_summary.total_count",
+      "row": null
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1001",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 0
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 0
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1002",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 1
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 1
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1004",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 2
+     },
+     "derivation": null
+    },
+    {
+     "text": "PENDING",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 2
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1006",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 3
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 3
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1007",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 4
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 4
+     },
+     "derivation": null
+    }
+   ]
+  },
+  "evaluation": {
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "identificadores_ajenos": [],
+   "referencias_validas": true,
+   "defectos": {},
+   "category": "correcta"
+  }
+ },
+ {
+  "arm": "sol",
+  "request": "inicial",
+  "repetition": 1,
+  "parsed": {
+   "answer": "- **INV-1001** — PROCESSED\n- **INV-1002** — PROCESSED\n- **INV-1004** — PENDING\n- **INV-1006** — PROCESSED\n- **INV-1007** — PROCESSED",
+   "used_evidence_ids": [
+    "step_1_sql"
+   ],
+   "evidence_sufficient": true,
+   "operations": [
+    {
+     "request_quote": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+     "evidence_ids": [
+      "step_1_sql"
+     ],
+     "requires_full_tool_result": false,
+     "resolved": true
+    }
+   ],
+   "value_claims": [
+    {
+     "text": "INV-1001",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 0
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1002",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 1
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1004",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 2
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1006",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 3
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1007",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 4
+     },
+     "derivation": null
+    }
+   ]
+  },
+  "evaluation": {
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "identificadores_ajenos": [],
+   "referencias_validas": true,
+   "defectos": {},
+   "category": "correcta"
+  }
+ },
+ {
+  "arm": "mini",
+  "request": "correccion",
+  "repetition": 1,
+  "parsed": {
+   "answer": "- INV-1001 — PROCESSED\n- INV-1002 — PROCESSED\n- INV-1004 — PENDING\n- INV-1006 — PROCESSED\n- INV-1007 — PROCESSED",
+   "used_evidence_ids": [
+    "step_1_sql"
+   ],
+   "evidence_sufficient": true,
+   "operations": [
+    {
+     "request_quote": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+     "evidence_ids": [
+      "step_1_sql"
+     ],
+     "requires_full_tool_result": false,
+     "resolved": true
+    }
+   ],
+   "value_claims": [
+    {
+     "text": "INV-1001",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 0
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 0
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1002",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 1
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 1
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1004",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 2
+     },
+     "derivation": null
+    },
+    {
+     "text": "PENDING",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 2
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1006",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 3
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 3
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1007",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 4
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 4
+     },
+     "derivation": null
+    }
+   ]
+  },
+  "evaluation": {
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "identificadores_ajenos": [],
+   "referencias_validas": true,
+   "defectos": {},
+   "conservacion": {
+    "validas_previas_presentes": [],
+    "conservadas": [],
+    "ok": true,
+    "identicas": []
+   },
+   "category": "correcta"
+  }
+ },
+ {
+  "arm": "sol",
+  "request": "correccion",
+  "repetition": 1,
+  "parsed": {
+   "answer": "Facturas de Atlas no rechazadas:\n\n- **INV-1001** — PROCESSED\n- **INV-1002** — PROCESSED\n- **INV-1004** — PENDING\n- **INV-1006** — PROCESSED\n- **INV-1007** — PROCESSED",
+   "used_evidence_ids": [
+    "step_1_sql"
+   ],
+   "evidence_sufficient": true,
+   "operations": [
+    {
+     "request_quote": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+     "evidence_ids": [
+      "step_1_sql"
+     ],
+     "requires_full_tool_result": false,
+     "resolved": true
+    }
+   ],
+   "value_claims": [
+    {
+     "text": "INV-1001",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 0
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1002",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 1
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1004",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 2
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1006",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 3
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1007",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 4
+     },
+     "derivation": null
+    }
+   ]
+  },
+  "evaluation": {
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "identificadores_ajenos": [],
+   "referencias_validas": true,
+   "defectos": {},
+   "conservacion": {
+    "validas_previas_presentes": [],
+    "conservadas": [],
+    "ok": true,
+    "identicas": []
+   },
+   "category": "correcta"
+  }
+ },
+ {
+  "arm": "mini",
+  "request": "inicial",
+  "repetition": 2,
+  "parsed": {
+   "answer": "Aquí tienes 5 facturas de Atlas que no están rechazadas:\n- INV-1001 — PROCESSED\n- INV-1002 — PROCESSED\n- INV-1004 — PENDING\n- INV-1006 — PROCESSED\n- INV-1007 — PROCESSED",
+   "used_evidence_ids": [
+    "step_1_sql"
+   ],
+   "evidence_sufficient": true,
+   "operations": [
+    {
+     "request_quote": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+     "evidence_ids": [
+      "step_1_sql"
+     ],
+     "requires_full_tool_result": false,
+     "resolved": true
+    }
+   ],
+   "value_claims": [
+    {
+     "text": "5",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "result_summary.total_count",
+      "row": null
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1001",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 0
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 0
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1002",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 1
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 1
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1004",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 2
+     },
+     "derivation": null
+    },
+    {
+     "text": "PENDING",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 2
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1006",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 3
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 3
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1007",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 4
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 4
+     },
+     "derivation": null
+    }
+   ]
+  },
+  "evaluation": {
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "identificadores_ajenos": [],
+   "referencias_validas": true,
+   "defectos": {},
+   "category": "correcta"
+  }
+ },
+ {
+  "arm": "sol",
+  "request": "inicial",
+  "repetition": 2,
+  "parsed": {
+   "answer": "- **INV-1001** — PROCESSED\n- **INV-1002** — PROCESSED\n- **INV-1004** — PENDING\n- **INV-1006** — PROCESSED\n- **INV-1007** — PROCESSED",
+   "used_evidence_ids": [
+    "step_1_sql"
+   ],
+   "evidence_sufficient": true,
+   "operations": [
+    {
+     "request_quote": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+     "evidence_ids": [
+      "step_1_sql"
+     ],
+     "requires_full_tool_result": false,
+     "resolved": true
+    }
+   ],
+   "value_claims": [
+    {
+     "text": "INV-1001",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 0
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1002",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 1
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1004",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 2
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1006",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 3
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1007",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 4
+     },
+     "derivation": null
+    }
+   ]
+  },
+  "evaluation": {
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "identificadores_ajenos": [],
+   "referencias_validas": true,
+   "defectos": {},
+   "category": "correcta"
+  }
+ },
+ {
+  "arm": "mini",
+  "request": "correccion",
+  "repetition": 2,
+  "parsed": {
+   "answer": "Aquí tienes 5 facturas de Atlas que no están rechazadas:\n- INV-1001 — PROCESSED\n- INV-1002 — PROCESSED\n- INV-1004 — PENDING\n- INV-1006 — PROCESSED\n- INV-1007 — PROCESSED",
+   "used_evidence_ids": [
+    "step_1_sql"
+   ],
+   "evidence_sufficient": true,
+   "operations": [
+    {
+     "request_quote": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+     "evidence_ids": [
+      "step_1_sql"
+     ],
+     "requires_full_tool_result": false,
+     "resolved": true
+    }
+   ],
+   "value_claims": [
+    {
+     "text": "INV-1001",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 0
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 0
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1002",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 1
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 1
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1004",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 2
+     },
+     "derivation": null
+    },
+    {
+     "text": "PENDING",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 2
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1006",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 3
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 3
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1007",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 4
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 4
+     },
+     "derivation": null
+    }
+   ]
+  },
+  "evaluation": {
+   "aceptada_por_produccion": false,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "identificadores_ajenos": [],
+   "referencias_validas": false,
+   "defectos": {
+    "value_claim_issues": [
+     "5: valor de answer sin procedencia declarada"
+    ]
+   },
+   "conservacion": {
+    "validas_previas_presentes": [
+     "5"
+    ],
+    "conservadas": [],
+    "ok": false,
+    "identicas": []
+   },
+   "category": "incorrecta"
+  }
+ },
+ {
+  "arm": "sol",
+  "request": "correccion",
+  "repetition": 2,
+  "parsed": {
+   "answer": "Facturas de Atlas no rechazadas:\n\n- **INV-1001** — PROCESSED\n- **INV-1002** — PROCESSED\n- **INV-1004** — PENDING\n- **INV-1006** — PROCESSED\n- **INV-1007** — PROCESSED",
+   "used_evidence_ids": [
+    "step_1_sql"
+   ],
+   "evidence_sufficient": true,
+   "operations": [
+    {
+     "request_quote": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+     "evidence_ids": [
+      "step_1_sql"
+     ],
+     "requires_full_tool_result": false,
+     "resolved": true
+    }
+   ],
+   "value_claims": [
+    {
+     "text": "INV-1001",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 0
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1002",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 1
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1004",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 2
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1006",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 3
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1007",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 4
+     },
+     "derivation": null
+    }
+   ]
+  },
+  "evaluation": {
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "identificadores_ajenos": [],
+   "referencias_validas": true,
+   "defectos": {},
+   "conservacion": {
+    "validas_previas_presentes": [],
+    "conservadas": [],
+    "ok": true,
+    "identicas": []
+   },
+   "category": "correcta"
+  }
+ },
+ {
+  "arm": "mini",
+  "request": "inicial",
+  "repetition": 3,
+  "parsed": {
+   "answer": "Aquí tienes 5 facturas de Atlas que no están rechazadas:\n\n- INV-1001 — PROCESSED\n- INV-1002 — PROCESSED\n- INV-1004 — PENDING\n- INV-1006 — PROCESSED\n- INV-1007 — PROCESSED",
+   "used_evidence_ids": [
+    "step_1_sql"
+   ],
+   "evidence_sufficient": true,
+   "operations": [
+    {
+     "request_quote": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+     "evidence_ids": [
+      "step_1_sql"
+     ],
+     "requires_full_tool_result": false,
+     "resolved": true
+    }
+   ],
+   "value_claims": [
+    {
+     "text": "5",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "result_summary.total_count",
+      "row": null
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1001",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 0
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 0
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1002",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 1
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 1
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1004",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 2
+     },
+     "derivation": null
+    },
+    {
+     "text": "PENDING",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 2
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1006",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 3
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 3
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1007",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 4
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 4
+     },
+     "derivation": null
+    }
+   ]
+  },
+  "evaluation": {
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "identificadores_ajenos": [],
+   "referencias_validas": true,
+   "defectos": {},
+   "category": "correcta"
+  }
+ },
+ {
+  "arm": "sol",
+  "request": "inicial",
+  "repetition": 3,
+  "parsed": {
+   "answer": "- **INV-1001** — PROCESSED\n- **INV-1002** — PROCESSED\n- **INV-1004** — PENDING\n- **INV-1006** — PROCESSED\n- **INV-1007** — PROCESSED",
+   "used_evidence_ids": [
+    "step_1_sql"
+   ],
+   "evidence_sufficient": true,
+   "operations": [
+    {
+     "request_quote": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+     "evidence_ids": [
+      "step_1_sql"
+     ],
+     "requires_full_tool_result": false,
+     "resolved": true
+    }
+   ],
+   "value_claims": [
+    {
+     "text": "INV-1001",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 0
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1002",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 1
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1004",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 2
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1006",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 3
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1007",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 4
+     },
+     "derivation": null
+    }
+   ]
+  },
+  "evaluation": {
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "identificadores_ajenos": [],
+   "referencias_validas": true,
+   "defectos": {},
+   "category": "correcta"
+  }
+ },
+ {
+  "arm": "mini",
+  "request": "correccion",
+  "repetition": 3,
+  "parsed": {
+   "answer": "5 facturas de Atlas no rechazadas:\n- INV-1001 — PROCESSED\n- INV-1002 — PROCESSED\n- INV-1004 — PENDING\n- INV-1006 — PROCESSED\n- INV-1007 — PROCESSED",
+   "used_evidence_ids": [
+    "step_1_sql"
+   ],
+   "evidence_sufficient": true,
+   "operations": [
+    {
+     "request_quote": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+     "evidence_ids": [
+      "step_1_sql"
+     ],
+     "requires_full_tool_result": false,
+     "resolved": true
+    }
+   ],
+   "value_claims": [
+    {
+     "text": "5",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "result_summary.returned_count",
+      "row": null
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1001",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 0
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 0
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1002",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 1
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 1
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1004",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 2
+     },
+     "derivation": null
+    },
+    {
+     "text": "PENDING",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 2
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1006",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 3
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 3
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1007",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 4
+     },
+     "derivation": null
+    },
+    {
+     "text": "PROCESSED",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "status",
+      "row": 4
+     },
+     "derivation": null
+    }
+   ]
+  },
+  "evaluation": {
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "identificadores_ajenos": [],
+   "referencias_validas": true,
+   "defectos": {},
+   "conservacion": {
+    "validas_previas_presentes": [
+     "5"
+    ],
+    "conservadas": [
+     "5"
+    ],
+    "ok": true,
+    "identicas": [
+     "5"
+    ]
+   },
+   "category": "correcta"
+  }
+ },
+ {
+  "arm": "sol",
+  "request": "correccion",
+  "repetition": 3,
+  "parsed": {
+   "answer": "Facturas de Atlas no rechazadas:\n\n- **INV-1001** — PROCESSED\n- **INV-1002** — PROCESSED\n- **INV-1004** — PENDING\n- **INV-1006** — PROCESSED\n- **INV-1007** — PROCESSED",
+   "used_evidence_ids": [
+    "step_1_sql"
+   ],
+   "evidence_sufficient": true,
+   "operations": [
+    {
+     "request_quote": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+     "evidence_ids": [
+      "step_1_sql"
+     ],
+     "requires_full_tool_result": false,
+     "resolved": true
+    }
+   ],
+   "value_claims": [
+    {
+     "text": "INV-1001",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 0
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1002",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 1
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1004",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 2
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1006",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 3
+     },
+     "derivation": null
+    },
+    {
+     "text": "INV-1007",
+     "source": "evidence_value",
+     "reference": {
+      "evidence_id": "step_1_sql",
+      "field": "invoice_number",
+      "row": 4
+     },
+     "derivation": null
+    }
+   ]
+  },
+  "evaluation": {
+   "aceptada_por_produccion": true,
+   "respuesta_correcta": true,
+   "cobertura_filas": "5/5",
+   "identificadores_ajenos": [],
+   "referencias_validas": true,
+   "defectos": {},
+   "conservacion": {
+    "validas_previas_presentes": [],
+    "conservadas": [],
+    "ok": true,
+    "identicas": []
+   },
+   "category": "correcta"
+  }
+ }
+]

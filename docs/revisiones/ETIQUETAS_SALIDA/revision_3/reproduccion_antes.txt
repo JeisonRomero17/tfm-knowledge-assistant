@@ -1,0 +1,76 @@
+test_compiled_repair_keeps_template_text (__main__.RepairKeepsPresentationTests.test_compiled_repair_keeps_template_text) ... ERROR
+test_repair_keeps_coalesce_label (__main__.RepairKeepsPresentationTests.test_repair_keeps_coalesce_label) ... FAIL
+test_repair_keeps_identity_label (__main__.RepairKeepsPresentationTests.test_repair_keeps_identity_label) ... FAIL
+test_conditionals_in_branches_are_rejected (__main__.RepairStillRestrictedTests.test_conditionals_in_branches_are_rejected) ... ok
+test_free_conditionals_in_template_are_rejected (__main__.RepairStillRestrictedTests.test_free_conditionals_in_template_are_rejected) ... ok
+test_rejected_template_never_reaches_the_database (__main__.RepairStillRestrictedTests.test_rejected_template_never_reaches_the_database) ... ok
+test_coalesce_fallback_of_a_case_is_rejected (__main__.CoalesceResidualTests.test_coalesce_fallback_of_a_case_is_rejected) ... 
+  test_coalesce_fallback_of_a_case_is_rejected (__main__.CoalesceResidualTests.test_coalesce_fallback_of_a_case_is_rejected) (sql="SELECT COUNT(*) FROM ops.records r WHERE r.elapsed > COALESCE(CASE WHEN r.band = 'A' THEN 5 WHEN r.band = 'B' THEN 20 END, 24)") ... FAIL
+  test_coalesce_fallback_of_a_case_is_rejected (__main__.CoalesceResidualTests.test_coalesce_fallback_of_a_case_is_rejected) (sql="SELECT COALESCE(CASE WHEN r.band = 'A' THEN 5 END, r.elapsed, 24) AS objetivo FROM ops.records r") ... FAIL
+  test_coalesce_fallback_of_a_case_is_rejected (__main__.CoalesceResidualTests.test_coalesce_fallback_of_a_case_is_rejected) (sql="SELECT COALESCE((CASE WHEN r.band = 'A' THEN 5 ELSE NULL END), 0) AS objetivo FROM ops.records r") ... FAIL
+test_coalesce_without_case_or_with_null_fallback_is_unchanged (__main__.CoalesceResidualTests.test_coalesce_without_case_or_with_null_fallback_is_unchanged) ... ok
+
+======================================================================
+ERROR: test_compiled_repair_keeps_template_text (__main__.RepairKeepsPresentationTests.test_compiled_repair_keeps_template_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_presentacion_reparacion.py", line 99, in test_compiled_repair_keeps_template_text
+    compiled = compile_explicit_case_repair(explicit(template()))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\explicit_case_repair_service.py", line 73, in compile_explicit_case_repair
+    sql = substitute(generation.sql_template)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\explicit_case_repair_service.py", line 42, in substitute
+    raise ValueError('No se admite CASE ni COALESCE libre en la reparación condicional; declara sus ramas explícitas.')
+ValueError: No se admite CASE ni COALESCE libre en la reparación condicional; declara sus ramas explícitas.
+
+======================================================================
+FAIL: test_repair_keeps_coalesce_label (__main__.RepairKeepsPresentationTests.test_repair_keeps_coalesce_label)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_presentacion_reparacion.py", line 95, in test_repair_keeps_coalesce_label
+    self.assertNotIsInstance(result, Exception, result)
+AssertionError: ValueError('No se admite CASE ni COALESCE libre en la reparación condicional; declara sus ramas explícitas.') is an instance of <class 'Exception'> : No se admite CASE ni COALESCE libre en la reparación condicional; declara sus ramas explícitas.
+
+======================================================================
+FAIL: test_repair_keeps_identity_label (__main__.RepairKeepsPresentationTests.test_repair_keeps_identity_label)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_presentacion_reparacion.py", line 86, in test_repair_keeps_identity_label
+    self.assertNotIsInstance(result, Exception, result)
+AssertionError: ValueError('No se admite CASE ni COALESCE libre en la reparación condicional; declara sus ramas explícitas.') is an instance of <class 'Exception'> : No se admite CASE ni COALESCE libre en la reparación condicional; declara sus ramas explícitas.
+
+======================================================================
+FAIL: test_coalesce_fallback_of_a_case_is_rejected (__main__.CoalesceResidualTests.test_coalesce_fallback_of_a_case_is_rejected) (sql="SELECT COUNT(*) FROM ops.records r WHERE r.elapsed > COALESCE(CASE WHEN r.band = 'A' THEN 5 WHEN r.band = 'B' THEN 20 END, 24)")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_presentacion_reparacion.py", line 143, in test_coalesce_fallback_of_a_case_is_rejected
+    rejected(self, sql)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\verificar_etiquetas_salida.py", line 45, in rejected
+    with test.assertRaisesRegex(ValueError, 'Cobertura estructural'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_coalesce_fallback_of_a_case_is_rejected (__main__.CoalesceResidualTests.test_coalesce_fallback_of_a_case_is_rejected) (sql="SELECT COALESCE(CASE WHEN r.band = 'A' THEN 5 END, r.elapsed, 24) AS objetivo FROM ops.records r")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_presentacion_reparacion.py", line 143, in test_coalesce_fallback_of_a_case_is_rejected
+    rejected(self, sql)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\verificar_etiquetas_salida.py", line 45, in rejected
+    with test.assertRaisesRegex(ValueError, 'Cobertura estructural'):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_coalesce_fallback_of_a_case_is_rejected (__main__.CoalesceResidualTests.test_coalesce_fallback_of_a_case_is_rejected) (sql="SELECT COALESCE((CASE WHEN r.band = 'A' THEN 5 ELSE NULL END), 0) AS objetivo FROM ops.records r")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "verificar_presentacion_reparacion.py", line 143, in test_coalesce_fallback_of_a_case_is_rejected
+    rejected(self, sql)
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\verificar_etiquetas_salida.py", line 45, in rejected
+    with test.assertRaisesRegex(ValueError, 'Cobertura estructural'):
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.024s
+
+FAILED (failures=5, errors=1)

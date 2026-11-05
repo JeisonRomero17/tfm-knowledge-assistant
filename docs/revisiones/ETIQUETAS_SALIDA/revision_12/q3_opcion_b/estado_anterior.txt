@@ -1,0 +1,3 @@
+﻿Estado anterior (después de Q1, Q2 y Q4; reconstruido con antes_q3.py en una copia con backend, scripts, suites, frontend/src/App.tsx y el registro de la revisión 10):
+Cadena (verificar_contradicciones_operacion.py, run_offline): Ran 1031 tests - OK
+Todas las clases (run_all_verificar.py, run_offline): Ran 1031 tests - OK

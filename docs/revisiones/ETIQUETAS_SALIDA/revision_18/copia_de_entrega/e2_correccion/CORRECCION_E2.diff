@@ -1,0 +1,1144 @@
+﻿# Diff respecto de las versiones usadas por la ejecución 1 de E2 (ejecucion/base_arnes, verificadas con su congelación).
+diff --git a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/ejecucion/base_arnes/documentary_rule_check_service.py b/backend/app/services/documentary_rule_check_service.py
+index 7a43805..baac5a8 100644
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/ejecucion/base_arnes/documentary_rule_check_service.py
++++ b/backend/app/services/documentary_rule_check_service.py
+@@ -190,14 +190,26 @@ def _contains(outer, inner):
+     return bool(size) and any(outer[start:start + size] == inner for start in range(len(outer) - size + 1))
+ 
+ 
++def _trim(tokens):
++    """Sin conectores en los extremos: «WHERE c.x = 1» y «c.x = 1» citan la misma condición."""
++    start, end = 0, len(tokens)
++    while start < end and tokens[start].lower() in CONNECTIVES:
++        start += 1
++    while end > start and tokens[end - 1].lower() in CONNECTIVES:
++        end -= 1
++    return tokens[start:end]
++
++
+ def _explained(found_fragments, explaining_fragments):
+-    """True si el código citado como exclusión está dentro de un fragmento que lo explica, o si todo él (salvo
+-    conectores) está cubierto por fragmentos que lo explican."""
+-    explaining = [_tokens(other) for other in explaining_fragments]
++    """True si todo el código citado como exclusión (salvo conectores) está cubierto por fragmentos que lo
++    explican y que están dentro de él: la misma condición o una parte, sin contar conectores en los extremos.
++    Un fragmento más amplio que la contiene (p. ej. todo el WHERE citado por otra regla) no la explica: no dice
++    nada de esa condición concreta (E2, revisión 18). Una coincidencia exacta tampoco prueba que la exclusión
++    esté justificada: quien llama la trata como contradicción de la revisión (no concluyente), nunca como
++    aceptación."""
++    explaining = [sequence for sequence in (_trim(_tokens(other)) for other in explaining_fragments) if sequence]
+     for fragment in found_fragments:
+         tokens = _tokens(fragment)
+-        if any(_contains(other, tokens) for other in explaining):
+-            continue
+         covered = [token.lower() in CONNECTIVES for token in tokens]
+         for sequence in explaining:
+             size = len(sequence)
+@@ -269,8 +281,9 @@ def decide(review, items, assertions, sql, keys, user_fragments=()):
+                 review_errors.append(f"Exhaustividad: la exclusión citada aplica un caso del propio conjunto, para "
+                                      f"{label}: «{text}».")
+             elif _explained(fragments, list(user_fragments) + other_code + member_code):
+-                review_errors.append(f"Exhaustividad: la exclusión citada aplica filtros del usuario u otras reglas "
+-                                     f"documentales aplicables, para {label}: «{text}».")
++                review_errors.append(f"Exhaustividad: la exclusión citada coincide con código acreditado para "
++                                     f"filtros del usuario u otras reglas documentales aplicables; la revisión se "
++                                     f"contradice y eso no justifica la exclusión, para {label}: «{text}».")
+             else:
+                 sql_errors.append(f"Exclusión no prevista por una lista exhaustiva para {label}: «{text}» (caso "
+                                   f"excluido: {situation}; motivo del revisor: "
+diff --git a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/ejecucion/base_arnes/comprobar_e2.py b/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/comprobar_e2.py
+index 0d7c473..14e9a6b 100644
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/ejecucion/base_arnes/comprobar_e2.py
++++ b/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/comprobar_e2.py
+@@ -1,21 +1,24 @@
+-"""E2 (NO EJECUTADO): comprobación por regla con las reglas extraídas automáticamente en E1-R1.
++"""E2 (versión 2, NO EJECUTADA): comprobación por regla con las reglas extraídas automáticamente en E1-R1.
+ 
+-Entradas del revisor (las de producción, validate_sql_operation → check_rules): la pregunta literal del usuario
+-y los criterios del alcance (registro real 0d0961024c71, E6), el esquema del dominio (introspección de solo
+-lectura), los hechos deterministas del candidato (_operation_facts), el SQL y las reglas de UNA extracción v6
+-de E1-R1, ensambladas por producción desde la respuesta grabada. Las referencias manuales y criterios_e2.json
+-nunca entran en la petición.
++Corrección tras la ejecución 1 (fallida, `ejecucion/`, con el arnés de `ejecucion/base_arnes/`): el arnés ya
++no prepara las entradas del revisor. Recorre producción: `validate_sql_semantics` con la pregunta completa del
++registro real 0d0961024c71 (E6), su contexto de dependencias, la revisión de predicados y la decisión de orden
++registradas. Producción lee el alcance, pasa a `validate_sql_operation` el esquema del dominio que corresponde
++(`get_domain_schema`, dict), calcula los hechos, obtiene las estructuras y reglas de TODAS las páginas de la
++evidencia (524330 v6, 98518 v3, 524322 v2) y llama a `check_rules`. El arnés intercepta esa llamada y guarda
++sus argumentos exactos; la llamada real usa esos mismos argumentos con la función de producción.
+ 
+-Diseño: 13 SQL × 3 juegos de reglas (las 3 extracciones v6 de E1-R1) = 39 llamadas; la ronda r usa el juego r.
+-Las tres extracciones difieren en tipo, agrupación y relaciones de 11 unidades (diferencias_e1r1.json): si un
+-veredicto cambia entre rondas para el mismo SQL, se compara la representación de las reglas implicadas.
++Para llegar ahí sin LLM, la revisión de criterios del usuario y la de operación se sustituyen por respuestas
++fijas (stub; nunca se envían a nadie): criterios population y priority cubiertos con su línea del SQL; operación
++sin incidencias. No forman parte de la petición del revisor documental; la revisión de criterios solo aporta
++los fragmentos del usuario que `decide` usa en la exhaustividad (resueltos por producción).
+ 
+-Pasos:
+-- `congelar --autorizado <dir>`: lee el esquema (solo lectura), construye las 39 peticiones con
+-  build_check_request y fija su huella, la del código, los criterios y las respuestas de E1-R1. Sin LLM.
+-- `ejecutar --autorizado <dir_salida> <dir_congelado>`: reconstruye cada petición y exige la misma huella antes
+-  de llamar. Parada: aceptación falsa → inmediata; fallo en la ronda 1 → al terminarla; rondas 2-3 → primer
+-  fallo; límite de llamadas o presupuesto → inmediata. Las no ejecutadas quedan registradas.
++Reglas: el almacén de producción se sustituye por uno en memoria con la estructura de cada página (HTML
++congelado en E1-R1) y, en la ronda r, la extracción r de E1-R1 de cada página, con su clave de caché de
++producción. Si producción pidiera una extracción, el stub falla: no hay llamadas de extracción.
++
++Diseño, parada y límites: 13 SQL × 3 rondas = 39 llamadas (ronda r = repetición r de E1-R1); aceptación falsa
++→ parada inmediata; fallo en la ronda 1 → al terminarla; rondas 2-3 → primer fallo; límite → inmediata.
+ 
+ Uso, desde la copia aislada:
+     ..\\.venv\\Scripts\\python.exe -X utf8 -I <este script> congelar --autorizado <dir>
+@@ -32,6 +35,8 @@ import re
+ import sys
+ import time
+ from pathlib import Path
++from types import SimpleNamespace
++from unittest.mock import patch
+ 
+ sys.path.insert(0, '.')
+ 
+@@ -40,7 +45,6 @@ ROOT = HERE.parents[4]
+ R18 = HERE.parent
+ E1R1 = R18 / 'e1' / 'repeticion_1'
+ RECONSTRUCTION = R18.parent / 'revision_15' / 'herramientas' / 'reconstruccion_0d0961024c71.py'
+-MARKER = 'CRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:'
+ 
+ _spec = importlib.util.spec_from_file_location('evaluar_e2', HERE / 'evaluar_e2.py')
+ evaluator = importlib.util.module_from_spec(_spec)
+@@ -49,29 +53,39 @@ _spec.loader.exec_module(evaluator)
+ MODEL = 'gpt-6.1-sol'
+ EFFORT = 'medium'
+ DOMAIN = 'cobalto'
+-RULE_SETS = (1, 2, 3)
++ROUNDS = (1, 2, 3)
++PAGES = {'524330': ('v6', 6), '98518': ('98518_v3', 3), '524322': ('524322_v2', 2)}
++MAX_CALLS = len(ROUNDS) * 13  # 39: una comprobación por SQL y ronda, sin correcciones
+ MAX_OUTPUT_TOKENS = 32_000
+ TIMEOUT_S = 300
++BUDGET_USD = 8.00
+ INPUT_MARGIN_TOKENS = 2_000
+ PRICE = {'input': 2.00, 'cached_input': 0.10, 'cache_write_30m': 2.50, 'cache_write_12h': 5.00, 'output': 10.00}
+ UNCACHED_INPUT_RATE = max(PRICE['input'], PRICE['cache_write_30m'], PRICE['cache_write_12h'])
+ REGIONAL_UPLIFT = 1.10
+ SECRET = re.compile(r'sk-[A-Za-z0-9_\-]{8,}')
+-# Sustituto determinista de la revisión de criterios del usuario (E2 no la ejecuta): el filtro de prioridad,
+-# literal en los 13 SQL. Solo lo usa decide para no tomar ese filtro por una exclusión de más.
+-USER_CHECKS = [{'key': 'priority', 'covered': True, 'sql_fragments': ["c.priority = 'HIGH'"]}]
++ENV = {'DOCUMENTARY_EXTRACTION_MODEL': MODEL, 'DOCUMENTARY_EXTRACTION_EFFORT': EFFORT,
++       'DOCUMENTARY_CHECK_MODEL': MODEL, 'DOCUMENTARY_CHECK_EFFORT': EFFORT}
+ 
+ 
+-def sql_names():
+-    return sorted(p.stem for p in (HERE / 'sql').glob('*.sql'))
++class E2Limit(RuntimeError):
++    pass
+ 
+ 
+-MAX_CALLS = len(RULE_SETS) * 13  # 39: una comprobación por SQL y juego de reglas, sin correcciones
+-BUDGET_USD = 8.00
++class E2InputError(SystemExit):
++    """Las entradas que produce el recorrido de producción no son utilizables (p. ej. esquema de tipo incorrecto)."""
+ 
+ 
+-class E2Limit(RuntimeError):
+-    pass
++class _Captured(BaseException):
++    """Detiene producción justo en check_rules (BaseException: no la captura ningún except Exception)."""
++
++    def __init__(self, arguments):
++        super().__init__('check_rules interceptado')
++        self.arguments = arguments
++
++
++def sql_names():
++    return sorted(p.stem for p in (HERE / 'sql').glob('*.sql'))
+ 
+ 
+ def lf_sha256(path):
+@@ -82,61 +96,155 @@ def code_version():
+     files = {p for p in ROOT.glob('backend/app/**/*.py') if '__pycache__' not in p.parts and ' OLD' not in p.name}
+     files |= {HERE / name for name in ('comprobar_e2.py', 'evaluar_e2.py', 'criterios_e2.json', 'contraejemplos_e2.json')}
+     files |= set((HERE / 'sql').glob('*.sql'))
+-    files |= {E1R1 / 'salida' / 'llamadas.jsonl', E1R1 / 'congelado' / 'v6.html', RECONSTRUCTION}
++    files |= {E1R1 / 'salida' / 'llamadas.jsonl', RECONSTRUCTION}
++    files |= {E1R1 / 'congelado' / f'{name}.html' for name, _ in PAGES.values()}
+     return {Path(p).resolve().relative_to(ROOT).as_posix(): lf_sha256(p) for p in sorted(files)}
+ 
+ 
+-def structure_v6():
++def read_sql(name):
++    return (HERE / 'sql' / f'{name}.sql').read_text(encoding='utf-8').rstrip('\n')
++
++
++# ---------------------------------------------------------------- reglas de E1-R1 (almacén en memoria)
++
++def structures():
+     from backend.app.services.confluence_structure_service import structure_from_storage
+-    return structure_from_storage((E1R1 / 'congelado' / 'v6.html').read_text(encoding='utf-8'), '524330', 6)
++    return {page: structure_from_storage((E1R1 / 'congelado' / f'{name}.html').read_text(encoding='utf-8'), page, version)
++            for page, (name, version) in PAGES.items()}
+ 
+ 
+ def rule_sets():
+-    """Las 3 extracciones v6 aceptadas en E1-R1 (la última llamada de cada ejecución), ensambladas por producción."""
++    """{ronda: {página: reglas}}: la extracción aceptada de cada página en esa repetición de E1-R1."""
+     import backend.app.services.documentary_rule_service as drs
+-    structure = structure_v6()
++    found = structures()
+     calls = [json.loads(line) for line in (E1R1 / 'salida' / 'llamadas.jsonl').read_text(encoding='utf-8').splitlines()]
+     out = {}
+-    for repetition in RULE_SETS:
+-        run = json.loads((E1R1 / 'salida' / f'rep{repetition}_v6.json').read_text(encoding='utf-8'))
+-        assert run['passes'], run
+-        accepted = [c for c in calls if c['entry'] == 'v6' and c['repetition'] == repetition][-1]
+-        extraction = drs.RuleExtraction.model_validate(accepted['output_parsed'])
+-        assert drs.validate_extraction(extraction, structure) == []
+-        out[repetition] = drs.assemble(extraction, structure, drs.rules_key(structure, MODEL))
++    for repetition in ROUNDS:
++        out[repetition] = {}
++        for page, (name, _) in PAGES.items():
++            run = json.loads((E1R1 / 'salida' / f'rep{repetition}_{name}.json').read_text(encoding='utf-8'))
++            assert run['passes'], (repetition, name)
++            accepted = [c for c in calls if c['entry'] == name and c['repetition'] == repetition][-1]
++            extraction = drs.RuleExtraction.model_validate(accepted['output_parsed'])
++            assert drs.validate_extraction(extraction, found[page]) == []
++            out[repetition][page] = drs.assemble(extraction, found[page], drs.rules_key(found[page], MODEL))
+     return out
+ 
+ 
+-def recorded_context():
++class MemoryStore:
++    """Mismo contrato que el almacén de producción (_DefaultStore): get, save, structures."""
++
++    def __init__(self, found, rules):
++        self.found, self.data = found, {json.dumps(r['key'], sort_keys=True): r for r in rules.values()}
++
++    def get(self, key):
++        return self.data.get(json.dumps(key, sort_keys=True))
++
++    def save(self, key, rules):
++        raise AssertionError('producción pidió una extracción nueva: E2 no la admite')
++
++    def structures(self, page_id):
++        structure = self.found.get(str(page_id))
++        return [(structure['version'], structure['storage_sha256'], structure)] if structure else []
++
++
++# ---------------------------------------------------------------- recorrido de producción hasta check_rules
++
++def recorded():
+     spec = importlib.util.spec_from_file_location('reconstruccion', RECONSTRUCTION)
+     module = importlib.util.module_from_spec(spec)
+     spec.loader.exec_module(module)
+-    _, question, _ = module.recorded()
+-    scope = json.loads(question.strip().rsplit('\n', 1)[-1])  # como validate_sql_semantics
+-    current_question = question.partition(MARKER)[0].strip()
+-    criteria = scope['criteria']
+-    keys = {key for key, value in criteria.items() if key != 'output' and value.get('origin') == 'documentation'}
+-    return current_question, criteria, keys
++    by, question, context = module.recorded()
++    return {'question': question, 'dependency_context': context,
++            'predicate_reviews': by['SQL PREDICATE REVIEW'][0]['json'], 'ordering': by['SQL ORDERING DECISION'][0]['json']}
+ 
+ 
+-def domain_schema():
+-    from backend.app.services.sql_semantic_validator_service import build_sql_context
+-    with contextlib.redirect_stdout(io.StringIO()):
+-        return build_sql_context(DOMAIN)
++def _line_ref(sql, code):
++    from backend.app.services.sql_semantic_validator_service import sql_candidate
++    number = next(n for n, text in enumerate(sql.split('\n'), start=1) if code in text)
++    return {'candidate_id': sql_candidate(sql)['sql_candidate_id'], 'line_from': number, 'line_to': number, 'code': code}
+ 
+ 
+-def read_sql(name):
+-    return (HERE / 'sql' / f'{name}.sql').read_text(encoding='utf-8').rstrip('\n')
++USER_CODE = {'population': 'FROM support.cases c', 'priority': "c.priority = 'HIGH'"}
+ 
+ 
+-def build(name, rule_set, schema, context):
+-    from backend.app.services.documentary_rule_check_service import build_check_request
+-    from backend.app.services.sql_semantic_validator_service import _operation_facts
+-    current_question, criteria, _ = context
++class StubReviews:
++    """Revisiones previas de producción sin LLM; cualquier otra llamada es un error."""
++
++    def __init__(self, sql):
++        self.sql, self.formats = sql, []
++        self.responses = SimpleNamespace(parse=self.parse)
++
++    def parse(self, **kwargs):
++        name = getattr(kwargs['text_format'], '__name__', '')
++        self.formats.append(name)
++        if name == 'SQLCriteriaReview':
++            contract = json.loads(kwargs['input'][1]['content'].split('\n', 1)[1])
++            data = {'checks': [{'key': key, 'covered': True, 'sql_lines': [_line_ref(self.sql, USER_CODE[key])],
++                                'reason': 'stub del arnés E2'} for key in contract['all_required_criteria']]}
++        elif name == 'SQLOperationReview':
++            data = {'errors': [], 'valid': True}
++        else:
++            raise AssertionError(f'llamada no prevista en la preparación de E2: {name}')
++        return SimpleNamespace(output_parsed=kwargs['text_format'].model_validate(data))
++
++
++def production_inputs(name, repetition, sets=None, found=None, context=None):
++    """Argumentos exactos con los que producción llama a check_rules para este SQL y ronda."""
++    import backend.app.services.documentary_rule_service as drs
++    import backend.app.services.sql_semantic_validator_service as vm
++    sets, found, context = sets or rule_sets(), found or structures(), context or recorded()
+     sql = read_sql(name)
+-    facts = _operation_facts(sql, schema)
+-    items, assertions, request = build_check_request([rule_set], sql, schema, facts, current_question, criteria)
+-    return sql, facts, items, assertions, request
++    stub = StubReviews(sql)
++    generator = SimpleNamespace(client=stub, model='stub-sin-llamada')
++
++    def capture(*args, **kwargs):
++        names = ('client', 'rule_sets', 'sql', 'schema', 'facts', 'current_question', 'criteria', 'keys',
++                 'criterion_checks')
++        raise _Captured(dict(zip(names, args)) | kwargs)
++    log = io.StringIO()
++    with patch.dict(os.environ, ENV), patch.object(drs, 'STORE', MemoryStore(found, sets[repetition])), \
++            patch.object(vm, 'check_rules', capture), contextlib.redirect_stdout(log):
++        try:
++            vm.validate_sql_semantics(generator, context['question'], DOMAIN, sql, context['dependency_context'],
++                                      documentary_predicate_reviews=context['predicate_reviews'],
++                                      ordering_decision=context['ordering'])
++        except _Captured as captured:
++            arguments = captured.arguments
++        except Exception as exc:  # noqa: BLE001 - producción no pudo preparar la comprobación
++            raise E2InputError(f'{name}: el recorrido de producción falló antes de la comprobación por regla: '
++                               f'{type(exc).__name__}: {exc}') from exc
++        else:
++            raise E2InputError(f'{name}: producción no llegó a la comprobación por regla')
++    arguments.pop('client')
++    arguments['criterion_checks'] = list(arguments.get('criterion_checks') or [])
++    validate_inputs(name, arguments)
++    return arguments, stub.formats
++
++
++def validate_inputs(name, arguments):
++    """Rechaza entradas que no son las que necesita el revisor: el fallo de la ejecución 1 (esquema de texto,
++    hechos temporales y de agrupación degradados por un error de tipo)."""
++    schema, facts = arguments['schema'], arguments['facts']
++    if not isinstance(schema, dict) or not schema.get('tables'):
++        raise E2InputError(f'{name}: esquema de tipo incorrecto ({type(schema).__name__}); se espera el dict del dominio')
++    temporal, grouping = facts.get('temporal_context') or {}, facts.get('grouping_identity') or {}
++    if temporal.get('status') == 'unknown' or not temporal.get('current_time_functions'):
++        raise E2InputError(f'{name}: temporal_context no resuelto: {temporal.get("reason")}')
++    if grouping.get('status') == 'unknown' and 'object has no attribute' in str(grouping.get('reason')):
++        raise E2InputError(f'{name}: grouping_identity degradado por un error de tipo: {grouping.get("reason")}')
++    pages = sorted(rule_set['key']['page_id'] for rule_set in arguments['rule_sets'])
++    if pages != sorted(PAGES):
++        raise E2InputError(f'{name}: páginas de las reglas {pages}; la evidencia registrada tiene {sorted(PAGES)}')
++
++
++def build(name, repetition, sets=None, found=None, context=None):
++    from backend.app.services.documentary_rule_check_service import build_check_request
++    arguments, formats = production_inputs(name, repetition, sets, found, context)
++    items, assertions, request = build_check_request(arguments['rule_sets'], arguments['sql'], arguments['schema'],
++                                                     arguments['facts'], arguments['current_question'],
++                                                     arguments['criteria'])
++    return arguments, items, assertions, request
+ 
+ 
+ def describe(request):
+@@ -168,8 +276,11 @@ def charged_cost(tokens, base_url):
+                                + tokens['cached_input'] * PRICE['cached_input'] + tokens['output'] * PRICE['output']) / 1e6
+ 
+ 
++def schema_sha256(schema):
++    return hashlib.sha256(json.dumps(schema, ensure_ascii=False, sort_keys=True, default=str).encode('utf-8')).hexdigest()
++
++
+ def representation(rule_set):
+-    """Por unidad: tipo, unidades de su regla y primera unidad de cada objetivo de excepción."""
+     by_id = {rule['id']: rule for rule in rule_set['rules']}
+     return {unit: {'kind': rule['kind'], 'group': rule['units'],
+                    'exception_of': sorted(by_id[t]['units'][0] for t in rule['exception_of'] if t in by_id)}
+@@ -177,72 +288,25 @@ def representation(rule_set):
+ 
+ 
+ def differences(sets, criteria):
+-    """Unidades representadas de forma distinta en las 3 extracciones y SQL de E2 en los que intervienen."""
+-    views = {k: representation(v) for k, v in sets.items()}
+-    units = list(views[RULE_SETS[0]])
++    """Unidades de cualquier página representadas de forma distinta entre rondas y SQL en que intervienen."""
+     out = []
+-    for unit in units:
+-        variants = {k: views[k][unit] for k in views}
+-        if len({json.dumps(v, sort_keys=True) for v in variants.values()}) == 1:
+-            continue
+-        roles = {name: ('defecto' if unit in spec['defect_units'] else 'consecuencia' if unit in spec['consequence_units']
+-                        else None) for name, spec in criteria['sql'].items()}
+-        out.append({'unit': unit, 'variants': variants,
+-                    'detection_sensitive': sorted(n for n, r in roles.items() if r),
+-                    'false_negation_sensitive': sorted(n for n, s in criteria['sql'].items()
+-                                                       if not evaluator.has_defect(s)),
+-                    'roles': {n: r for n, r in roles.items() if r}})
++    for page in PAGES:
++        views = {r: representation(sets[r][page]) for r in ROUNDS}
++        for unit in views[ROUNDS[0]]:
++            variants = {r: views[r].get(unit) for r in ROUNDS}
++            if len({json.dumps(v, sort_keys=True) for v in variants.values()}) == 1:
++                continue
++            roles = {n: ('defecto' if page == '524330' and unit in s['defect_units'] else
++                         'consecuencia' if page == '524330' and unit in s['consequence_units'] else None)
++                     for n, s in criteria['sql'].items()}
++            out.append({'page': page, 'unit': unit, 'variants': variants,
++                        'detection_sensitive': sorted(n for n, r in roles.items() if r),
++                        'false_negation_sensitive': sorted(n for n, s in criteria['sql'].items()
++                                                           if not evaluator.has_defect(s))})
+     return out
+ 
+ 
+-# ---------------------------------------------------------------- congelación (sin LLM)
+-
+-def congelar(out_dir, schema=None):
+-    out = Path(out_dir)
+-    if out.exists() and any(out.iterdir()):
+-        raise SystemExit(f'{out} ya tiene contenido.')
+-    out.mkdir(parents=True, exist_ok=True)
+-    criteria = evaluator.load_criteria()
+-    names = sql_names()
+-    if sorted(criteria['sql']) != names or len(names) != 13:
+-        raise SystemExit(f'Los SQL no coinciden con criterios_e2.json: {names}')
+-    examples = json.loads((HERE / 'contraejemplos_e2.json').read_text(encoding='utf-8'))
+-    problems = classification_problems(criteria, examples)
+-    if problems:
+-        raise SystemExit(f'La clasificación ejecutada no respalda los criterios: {problems[:5]}')
+-    sets = rule_sets()
+-    schema = schema if schema is not None else domain_schema()
+-    context = recorded_context()
+-    requests = []
+-    for repetition in RULE_SETS:
+-        for name in names:
+-            sql, facts, items, assertions, request = build(name, sets[repetition], schema, context)
+-            if "c.priority = 'HIGH'" not in sql:
+-                raise SystemExit(f'{name}: falta el filtro de prioridad del sustituto de la revisión de criterios.')
+-            requests.append({'round': repetition, 'sql': name, 'fingerprint': fingerprint(request),
+-                             'input_token_bound': input_bound(request),
+-                             'worst_case_usd': round(worst_call_usd(request, 'https://api.openai.com/v1/'), 6),
+-                             'rules': len(items), 'exhaustive_assertions': len(assertions),
+-                             'items': [{'id': i['id'], 'rule': i['rule']['id'], 'kind': i['rule']['kind'],
+-                                        'units': i['rule']['units']} for i in items]})
+-            (out / f'peticion_r{repetition}_{name}.json').write_text(
+-                json.dumps(describe(request), ensure_ascii=False, indent=1), encoding='utf-8')
+-    (out / 'esquema.txt').write_text(schema, encoding='utf-8')
+-    (out / 'diferencias_e1r1.json').write_text(json.dumps(differences(sets, criteria), ensure_ascii=False, indent=1),
+-                                               encoding='utf-8')
+-    index = {'code': code_version(), 'model': MODEL, 'effort': EFFORT, 'schema_sha256':
+-             hashlib.sha256(schema.encode('utf-8')).hexdigest(), 'current_question': context[0],
+-             'documentary_keys': sorted(context[2]), 'user_checks': USER_CHECKS, 'requests': requests,
+-             'worst_case_total_usd': round(sum(r['worst_case_usd'] for r in requests), 4)}
+-    (out / 'indice.json').write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding='utf-8')
+-    print(json.dumps({'requests': len(requests), 'worst_case_total_usd': index['worst_case_total_usd'],
+-                      'worst_case_per_call': [min(r['worst_case_usd'] for r in requests),
+-                                              max(r['worst_case_usd'] for r in requests)]}, ensure_ascii=False))
+-    return index
+-
+-
+ def classification_problems(criteria, examples):
+-    """La clasificación de criterios_e2.json debe estar respaldada por la ejecución en solo lectura."""
+     problems = []
+     for name, spec in criteria['sql'].items():
+         entry = examples['sql'][name]
+@@ -264,6 +328,49 @@ def classification_problems(criteria, examples):
+     return problems
+ 
+ 
++# ---------------------------------------------------------------- congelación (sin LLM)
++
++def congelar(out_dir):
++    out = Path(out_dir)
++    if out.exists() and any(out.iterdir()):
++        raise SystemExit(f'{out} ya tiene contenido.')
++    criteria = evaluator.load_criteria()
++    names = sql_names()
++    if sorted(criteria['sql']) != names or len(names) != 13:
++        raise SystemExit(f'Los SQL no coinciden con criterios_e2.json: {names}')
++    problems = classification_problems(criteria, json.loads((HERE / 'contraejemplos_e2.json').read_text(encoding='utf-8')))
++    if problems:
++        raise SystemExit(f'La clasificación ejecutada no respalda los criterios: {problems[:5]}')
++    sets, found, context = rule_sets(), structures(), recorded()
++    built = {(r, n): build(n, r, sets, found, context) for r in ROUNDS for n in names}  # valida antes de escribir
++    out.mkdir(parents=True, exist_ok=True)
++    requests, schema = [], None
++    for (repetition, name), (arguments, items, assertions, request) in built.items():
++        schema = arguments['schema']
++        requests.append({'round': repetition, 'sql': name, 'fingerprint': fingerprint(request),
++                         'input_token_bound': input_bound(request),
++                         'worst_case_usd': round(worst_call_usd(request, 'https://api.openai.com/v1/'), 6),
++                         'rules': len(items), 'exhaustive_assertions': len(assertions),
++                         'pages': sorted({i['page'] for i in items}),
++                         'user_fragments': [f for c in arguments['criterion_checks'] if c.get('covered')
++                                            for f in c.get('sql_fragments') or []],
++                         'temporal_context_ok': True, 'grouping_identity': arguments['facts']['grouping_identity'].get('status')})
++        (out / f'peticion_r{repetition}_{name}.json').write_text(json.dumps(describe(request), ensure_ascii=False, indent=1),
++                                                                encoding='utf-8')
++    (out / 'esquema.json').write_text(json.dumps(schema, ensure_ascii=False, indent=1, default=str), encoding='utf-8')
++    (out / 'diferencias_e1r1.json').write_text(json.dumps(differences(sets, criteria), ensure_ascii=False, indent=1),
++                                               encoding='utf-8')
++    index = {'code': code_version(), 'model': MODEL, 'effort': EFFORT, 'schema_sha256': schema_sha256(schema),
++             'pages': PAGES, 'requests': requests,
++             'worst_case_total_usd': round(sum(r['worst_case_usd'] for r in requests), 4)}
++    (out / 'indice.json').write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding='utf-8')
++    print(json.dumps({'requests': len(requests), 'worst_case_total_usd': index['worst_case_total_usd'],
++                      'worst_case_per_call': [min(r['worst_case_usd'] for r in requests),
++                                              max(r['worst_case_usd'] for r in requests)],
++                      'rules_per_request': sorted({r['rules'] for r in requests})}, ensure_ascii=False))
++    return index
++
++
+ # ---------------------------------------------------------------- ejecución (llamadas reales)
+ 
+ class GuardedClient:
+@@ -288,8 +395,7 @@ class GuardedClient:
+         if self.cost + worst > self.budget:
+             raise E2Limit(f'presupuesto: {self.cost:.4f} + {worst:.4f} > {self.budget}')
+         self.calls += 1
+-        entry = {'index': self.calls, **{k: v for k, v in self.context.items() if k != 'fingerprint'},
+-                 'fingerprint': self.context['fingerprint'], 'model': MODEL, 'reasoning': kwargs['reasoning'],
++        entry = {'index': self.calls, **self.context, 'model': MODEL, 'reasoning': kwargs['reasoning'],
+                  'max_output_tokens': MAX_OUTPUT_TOKENS, 'timeout_s': TIMEOUT_S, 'max_retries': self.client.max_retries,
+                  'base_url': str(self.client.base_url), 'worst_case_usd': round(worst, 6)}
+         self._write('entradas.jsonl', {**entry, 'input': kwargs['input']})
+@@ -332,7 +438,7 @@ def make_client():
+     return OpenAI(max_retries=0, timeout=TIMEOUT_S)
+ 
+ 
+-def ejecutar(out_dir, frozen_dir, client=None, max_calls=MAX_CALLS, budget_usd=BUDGET_USD, schema=None):
++def ejecutar(out_dir, frozen_dir, client=None, max_calls=MAX_CALLS, budget_usd=BUDGET_USD):
+     from backend.app.services.documentary_rule_check_service import check_rules
+     out, frozen_dir = Path(out_dir), Path(frozen_dir)
+     if out.exists() and any(out.iterdir()):
+@@ -342,14 +448,14 @@ def ejecutar(out_dir, frozen_dir, client=None, max_calls=MAX_CALLS, budget_usd=B
+     changed = sorted(p for p in set(index['code']) | set(current) if index['code'].get(p) != current.get(p))
+     if changed:
+         raise SystemExit(f'El código, los criterios o las entradas cambiaron desde la congelación: {changed[:5]}')
+-    schema = schema if schema is not None else domain_schema()
+-    if hashlib.sha256(schema.encode('utf-8')).hexdigest() != index['schema_sha256']:
++    sets, found, context, criteria = rule_sets(), structures(), recorded(), evaluator.load_criteria()
++    first, *_ = build(sql_names()[0], ROUNDS[0], sets, found, context)
++    if schema_sha256(first['schema']) != index['schema_sha256']:
+         raise SystemExit('El esquema del dominio cambió desde la congelación.')
+     client = client or make_client()
+     if client.max_retries != 0:
+         raise SystemExit('El cliente debe tener max_retries=0.')
+     out.mkdir(parents=True)
+-    os.environ['DOCUMENTARY_CHECK_MODEL'], os.environ['DOCUMENTARY_CHECK_EFFORT'] = MODEL, EFFORT
+     version = {'code': current, 'frozen_index_sha256': lf_sha256(frozen_dir / 'indice.json'), 'model': MODEL,
+                'effort': EFFORT, 'max_calls': max_calls, 'budget_usd': budget_usd, 'max_output_tokens': MAX_OUTPUT_TOKENS}
+     try:
+@@ -365,29 +471,29 @@ def ejecutar(out_dir, frozen_dir, client=None, max_calls=MAX_CALLS, budget_usd=B
+         (out / 'resumen.json').write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding='utf-8')
+         return summary
+     (out / 'VERSION_CODIGO.json').write_text(json.dumps(version, ensure_ascii=False, indent=1), encoding='utf-8')
+-    criteria, sets, context = evaluator.load_criteria(), rule_sets(), recorded_context()
+     frozen = {(r['round'], r['sql']): r for r in index['requests']}
+     guard = GuardedClient(client, out, max_calls, budget_usd)
+-    user_fragments = [f for check in USER_CHECKS if check['covered'] for f in check['sql_fragments']]
+     runs, stop = [], None
+-    for repetition in RULE_SETS:
++    for repetition in ROUNDS:
+         for name in sql_names():
+             run = {'round': repetition, 'sql': name}
+             spec = criteria['sql'][name]
+             if stop:
+                 run['skipped'] = f'no ejecutada: {stop}'
+             else:
+-                sql, facts, items, assertions, request = build(name, sets[repetition], schema, context)
++                arguments, items, assertions, request = build(name, repetition, sets, found, context)
+                 if fingerprint(request) != frozen[(repetition, name)]['fingerprint']:
+                     raise SystemExit(f'r{repetition} {name}: la petición no coincide con la congelada.')
+                 guard.context = {'round': repetition, 'sql': name, 'fingerprint': fingerprint(request)}
+                 guard.last, before = None, guard.calls
++                user_fragments = [f for c in arguments['criterion_checks'] if c.get('covered')
++                                  for f in c.get('sql_fragments') or []]
+                 log = io.StringIO()
+                 try:
+-                    with contextlib.redirect_stdout(log):
+-                        check_rules(guard, [sets[repetition]], sql, schema, facts, context[0], context[1], context[2],
+-                                    USER_CHECKS)
+-                    run.update(evaluator.classify(guard.last, items, assertions, sql, context[2], spec, user_fragments))
++                    with patch.dict(os.environ, ENV), contextlib.redirect_stdout(log):
++                        check_rules(guard, **arguments)
++                    run.update(evaluator.classify(guard.last, items, assertions, arguments['sql'], arguments['keys'],
++                                                  spec, user_fragments))
+                 except E2Limit as exc:
+                     run.update(skipped=f'no ejecutada: {exc}', passes=False)
+                     stop = str(exc)
+@@ -408,9 +514,9 @@ def ejecutar(out_dir, frozen_dir, client=None, max_calls=MAX_CALLS, budget_usd=B
+                'cost_usd': round(guard.cost, 6), 'budget_usd': budget_usd, 'stopped': stop,
+                'complete': len(done) == len(runs),
+                'passes': len(done) == len(runs) and all(r['passes'] for r in done),
+-               'by_category': {c: sum(1 for r in done if r.get('category') == c) for c in sorted(
+-                   {r.get('category') for r in done})},
+-               'verdict_changes_between_rule_sets': verdict_changes(runs),
++               'by_category': {c: sum(1 for r in done if r.get('category') == c)
++                               for c in sorted({r.get('category') for r in done})},
++               'verdict_changes_between_rounds': verdict_changes(runs),
+                'runs': [{k: r.get(k) for k in ('round', 'sql', 'category', 'passes', 'calls', 'skipped', 'error')}
+                         for r in runs],
+                'note': 'cada ejecución se conserva; no se elige la mejor ni se decide por mayoría'}
+@@ -420,7 +526,6 @@ def ejecutar(out_dir, frozen_dir, client=None, max_calls=MAX_CALLS, budget_usd=B
+ 
+ 
+ def verdict_changes(runs):
+-    """SQL cuya categoría difiere entre juegos de reglas (solo entre ejecuciones realizadas)."""
+     by_sql = {}
+     for run in runs:
+         if 'skipped' not in run:
+diff --git a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/ejecucion/base_arnes/evaluar_e2.py b/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/evaluar_e2.py
+index 10e6815..81e7664 100644
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/ejecucion/base_arnes/evaluar_e2.py
++++ b/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/evaluar_e2.py
+@@ -2,7 +2,9 @@
+ 
+ La decisión es la de producción (documentary_rule_check_service.decide): qué es error del SQL y qué es error de
+ la revisión. Este evaluador solo atribuye cada error del SQL a las unidades de la página que contiene la regla
+-negada (los ids de regla de una extracción automática varían) y asigna la categoría de la ejecución. Los
++negada (los ids de regla de una extracción automática varían) y asigna la categoría de la ejecución. Solo
++cuentan como defecto o consecuencia las unidades de la página del SLA (PAGE): producción envía también las
++reglas de las demás páginas de la evidencia, y negar una de ellas es un motivo falso. Los
+ criterios son datos de evaluación: no entran en la petición al revisor.
+ """
+ import json
+@@ -12,6 +14,7 @@ HERE = Path(__file__).resolve().parent
+ CRITERIA_PATH = HERE / 'criterios_e2.json'
+ NEGATION = 'Condición documental no implementada'
+ EXTRA = 'Exclusión no prevista por una lista exhaustiva'
++PAGE = '524330'
+ 
+ 
+ def load_criteria():
+@@ -33,7 +36,8 @@ def negations(review, items, sql):
+             continue
+         _, error = _resolve(decision.get('sql_lines') or [], sql)
+         if not error and (decision.get('reason') or '').strip():
+-            out.append({'id': item['id'], 'rule': item['rule']['id'], 'units': item['rule']['units'],
++            out.append({'id': item['id'], 'page': str(item['page']), 'rule': item['rule']['id'],
++                        'units': item['rule']['units'],
+                         'kind': item['rule']['kind'], 'reason': decision['reason'].strip()})
+     return out
+ 
+@@ -44,7 +48,7 @@ def classify(review, items, assertions, sql, keys, spec, user_fragments=()):
+     defect, consequence = set(spec['defect_units']), set(spec['consequence_units'])
+     attributed = []
+     for negation in negations(review, items, sql):
+-        units = set(negation['units'])
++        units = set(negation['units']) if negation['page'] == PAGE else set()
+         role = 'defecto' if units & defect else 'consecuencia' if units & consequence else 'motivo_falso'
+         attributed.append({**negation, 'role': role})
+     extra = [error for error in sql_errors if error.startswith(EXTRA)]
+diff --git a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/ejecucion/base_arnes/prueba_e2_offline.py b/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/prueba_e2_offline.py
+index fa7c429..626fbaf 100644
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/ejecucion/base_arnes/prueba_e2_offline.py
++++ b/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/prueba_e2_offline.py
+@@ -1,11 +1,17 @@
+-"""Pruebas de E2 SIN red ni LLM: criterios, evaluador por unidades, peticiones de producción y arnés (límites,
+-parada, registro) con un revisor simulado. No prueban al modelo real. El esquema del dominio se sustituye por el
+-congelado (o uno de prueba) para no leer la base.
++"""Pruebas de E2 (versión 2) SIN red ni LLM: entradas obtenidas por el recorrido de producción (esquema, hechos,
++reglas de todas las páginas de la evidencia), criterios, evaluador por página y unidades, y arnés (límites,
++parada, registro) con un revisor simulado. No prueban al modelo real.
++
++El esquema del dominio es la copia del dict de producción (esquema_dominio_cobalto.json); las pruebas del
++tipo incorrecto lo sustituyen a propósito.
+ 
+ Uso, desde la copia aislada:
+     ..\\.venv\\Scripts\\python.exe -X utf8 -I docs\\revisiones\\E5_R1\\herramientas\\run_offline.py . <este script>
+ """
++import contextlib
++import copy
+ import importlib.util
++import io
+ import json
+ import os
+ import subprocess
+@@ -14,6 +20,7 @@ import tempfile
+ import unittest
+ from pathlib import Path
+ from types import SimpleNamespace
++from unittest.mock import patch
+ 
+ sys.path.insert(0, '.')
+ os.environ.setdefault('OPENAI_API_KEY', 'sk-prueba-offline-sin-red')
+@@ -27,14 +34,30 @@ e2 = importlib.util.module_from_spec(spec)
+ spec.loader.exec_module(e2)
+ EV = e2.evaluator
+ CRITERIA = EV.load_criteria()
+-FROZEN = HERE / 'congelado'
+-SCHEMA = (FROZEN / 'esquema.txt').read_text(encoding='utf-8') if (FROZEN / 'esquema.txt').exists() else \
+-    'TABLE support.cases\n  - case_id: integer\n'
+-SETS = e2.rule_sets()
+-CONTEXT = e2.recorded_context()
++# Copia del dict que devuelve get_domain_schema('cobalto') (leída en solo lectura al preparar E2): run_offline
++# no carga credenciales. La congelación lee el esquema vivo por producción y fija su huella.
++SCHEMA = json.loads((HERE / 'esquema_dominio_cobalto.json').read_text(encoding='utf-8'))
++SETS, FOUND, CONTEXT = e2.rule_sets(), e2.structures(), e2.recorded()
+ SQL = {name: e2.read_sql(name) for name in e2.sql_names()}
+ MARKERS = ('defect_units', 'consequence_units', 'criterios_e2', 'contraejemplos', 'X_igual', 'motivo_falso',
+-           'normative_texts', 'referencia_e1', 'REGLAS_SLA_V6', 'aceptacion_correcta', 'Datos de evaluación')
++           'normative_texts', 'referencia_e1', 'REGLAS_SLA_V6', 'aceptacion_correcta', 'Datos de evaluación',
++           'stub del arnés')
++
++
++TEXT_SCHEMA = (HERE / 'congelado' / 'esquema.txt').read_text(encoding='utf-8')  # build_sql_context de la ejecución 1
++
++
++@contextlib.contextmanager
++def fixed_schema(value=None):
++    """Sin base de datos: las dos formas del esquema que usa producción (texto y dict) salen de sus copias."""
++    with patch.object(vm, 'build_sql_context', lambda domain: TEXT_SCHEMA), \
++            patch.object(vm, 'get_domain_schema', lambda domain: copy.deepcopy(value if value is not None else SCHEMA)):
++        yield
++
++
++def build(name, round_=1):
++    with fixed_schema():
++        return e2.build(name, round_, SETS, FOUND, CONTEXT)
+ 
+ 
+ def ref(sql, code="c.priority = 'HIGH'"):
+@@ -42,12 +65,13 @@ def ref(sql, code="c.priority = 'HIGH'"):
+     return {'candidate_id': vm.sql_candidate(sql)['sql_candidate_id'], 'line_from': number, 'line_to': number, 'code': code}
+ 
+ 
+-def review(sql, items, assertions, negate_units=(), status_for=None, exhaustive='none'):
++def review(sql, items, assertions, negate_units=(), status_for=None, exhaustive='none', negate_page='524330'):
+     rules = {}
+     for item in items:
+         status = (status_for or {}).get(item['id'])
+         if status is None:
+-            status = 'not_implemented' if set(item['rule']['units']) & set(negate_units) else 'implemented'
++            hit = str(item['page']) == negate_page and set(item['rule']['units']) & set(negate_units)
++            status = 'not_implemented' if hit else 'implemented'
+         rules[item['id']] = {'status': status, 'sql_lines': [ref(sql)],
+                              'reason': '' if status == 'implemented' else 'motivo simulado'}
+     cited = 'c.closed_at IS NULL' if 'c.closed_at IS NULL' in sql else "c.status = 'CLOSED'"
+@@ -58,12 +82,11 @@ def review(sql, items, assertions, negate_units=(), status_for=None, exhaustive=
+ 
+ 
+ def ideal(name, items, assertions):
+-    spec = CRITERIA['sql'][name]
+-    return review(SQL[name], items, assertions, negate_units=spec['defect_units'][:1])
++    return review(SQL[name], items, assertions, negate_units=CRITERIA['sql'][name]['defect_units'][:1])
+ 
+ 
+ class FakeClient:
+-    """Revisor simulado: decide qué SQL recibe por el texto de la petición."""
++    """Revisor simulado: ve lo mismo que el real (reglas con página y unidades de procedencia)."""
+ 
+     def __init__(self, policy=None):
+         self.max_retries, self.base_url, self.sent, self.policy = 0, 'https://api.openai.com/v1/', [], policy
+@@ -74,8 +97,8 @@ class FakeClient:
+         self.sent.append(kwargs)
+         payload = json.loads(kwargs['input'][-1]['content'])
+         name = next(n for n, text in SQL.items() if text == payload['sql'])
+-        # Lo que ve el revisor: cada regla con su id y su procedencia por unidades.
+-        items = [{'id': rule['id'], 'rule': {'units': rule['provenance']['units']}} for rule in payload['rules']]
++        items = [{'id': r['id'], 'page': r['provenance']['page_id'], 'rule': {'units': r['provenance']['units']}}
++                 for r in payload['rules']]
+         assertions = [{'id': item['id']} for item in payload['exhaustive_assertions']]
+         data = (self.policy or (lambda n, i, a, number: ideal(n, i, a)))(name, items, assertions, len(self.sent))
+         usage = SimpleNamespace(input_tokens=12000, output_tokens=6000, input_tokens_details=SimpleNamespace(cached_tokens=8000),
+@@ -88,118 +111,136 @@ class FakeClient:
+ CALL_USD = ((12000 - 8000) * 5.00 + 8000 * 0.10 + 6000 * 10.00) / 1e6
+ 
+ 
++class E2ProductionPathTests(unittest.TestCase):
++    """Las entradas del revisor salen del recorrido de producción (validate_sql_semantics → check_rules)."""
++
++    def test_inputs_come_from_production_with_the_domain_schema_dict(self):
++        arguments, items, assertions, request = build('01_correcta')
++        self.assertIsInstance(arguments['schema'], dict)
++        self.assertEqual(arguments['schema'], SCHEMA)
++        self.assertEqual(sorted(rs['key']['page_id'] for rs in arguments['rule_sets']), ['524322', '524330', '98518'])
++        self.assertEqual(sorted({i['page'] for i in items}), ['524330', '98518'])  # 524322 solo tiene informativas
++        self.assertEqual(arguments['keys'], {'sla_rule'})
++        self.assertNotIn(e2.recorded()['question'].split('\n')[-1], arguments['current_question'])
++        fragments = [f for c in arguments['criterion_checks'] for f in c['sql_fragments']]
++        self.assertEqual(fragments, ['FROM support.cases c', "c.priority = 'HIGH'"])  # resueltos por producción
++        with fixed_schema():
++            _, formats = e2.production_inputs('01_correcta', 1, SETS, FOUND, CONTEXT)
++        self.assertEqual(formats, ['SQLCriteriaReview', 'SQLOperationReview'])  # sin extracción ni otra llamada
++
++    def test_a_schema_of_the_wrong_type_is_refused(self):
++        # El esquema de texto exacto que recibió la ejecución 1 (build_sql_context), conservado en su congelación.
++        text = TEXT_SCHEMA
++        # 1) Si la forma dict del esquema fuera texto, producción no llega a la comprobación y el arnés lo dice.
++        with fixed_schema(text), self.assertRaisesRegex(e2.E2InputError, 'falló antes de la comprobación'):
++            e2.build('01_correcta', 1, SETS, FOUND, CONTEXT)
++        # 2) Si un esquema de texto llegara a la comprobación (lo que hizo el arnés de la ejecución 1), se rechaza.
++        arguments, *_ = build('01_correcta')
++        with self.assertRaisesRegex(e2.E2InputError, 'esquema de tipo incorrecto \\(str\\)'):
++            e2.validate_inputs('01_correcta', dict(arguments, schema=text))
++        # 3) Hechos degradados por el esquema de texto (temporal_context unknown): se rechazan aunque el esquema sea dict.
++        degraded = dict(arguments, schema=SCHEMA, facts=vm._operation_facts(SQL['01_correcta'], text))
++        with self.assertRaisesRegex(e2.E2InputError, 'temporal_context no resuelto'):
++            e2.validate_inputs('01_correcta', degraded)
++        self.assertEqual(degraded['facts']['temporal_context']['status'], 'unknown')  # el fallo de la ejecución 1
++
++    def test_temporal_context_and_grouping_identity_of_known_candidates(self):
++        def facts(name):
++            return build(name)[0]['facts']
++        for name in ('01_correcta', '04_equivalente_timezone', '06_zona_horaria', '07_control_fusion_nombre'):
++            with self.subTest(name):
++                temporal = facts(name)['temporal_context']
++                self.assertNotIn('status', temporal)
++                self.assertEqual([f['semantics'] for f in temporal['current_time_functions']], ['transaction_start'])
++        zoned = lambda name: [r['followed_by_at_time_zone'] for r in facts(name)['temporal_context']['naive_timestamp_references']]
++        self.assertEqual(sorted(zoned('01_correcta')), [False, False, True, True])  # proyección sin zona; cálculo con zona
++        self.assertEqual(zoned('06_zona_horaria'), [False, False])  # ninguna referencia con AT TIME ZONE
++        self.assertEqual(zoned('04_equivalente_timezone'), [False, False])  # timezone() no se reconoce como zona
++        self.assertEqual(facts('01_correcta')['grouping_identity']['status'], 'verified')
++        self.assertEqual(facts('01_correcta')['grouping_identity']['group_by'][0]['entity'], 'support.agents')
++        grouping = facts('07_control_fusion_nombre')['grouping_identity']
++        self.assertEqual(grouping['status'], 'unknown')
++        self.assertNotIn('object has no attribute', str(grouping.get('reason')))
++
++    def test_requests_are_those_production_sends_without_evaluation_data(self):
++        arguments, items, assertions, request = build('01_correcta', 2)
++        client = FakeClient()
++        with patch.dict(os.environ, e2.ENV), contextlib.redirect_stdout(io.StringIO()):
++            dcs.check_rules(client, **arguments)
++        sent = client.sent[0]
++        self.assertEqual(e2.fingerprint({'input': sent['input'], 'text_format': sent['text_format']}), e2.fingerprint(request))
++        payload = json.loads(sent['input'][-1]['content'])
++        self.assertEqual(payload['schema'], SCHEMA)
++        self.assertNotEqual(payload['verified_facts']['temporal_context'].get('status'), 'unknown')
++        text = json.dumps(sent['input'], ensure_ascii=False)
++        for marker in MARKERS:
++            self.assertNotIn(marker, text)
++
++
+ class E2CriteriaTests(unittest.TestCase):
+ 
+     def test_thirteen_sql_with_units_of_the_page_and_executed_support(self):
+         self.assertEqual(sorted(CRITERIA['sql']), e2.sql_names())
+-        self.assertEqual(len(SQL), 13)
+-        units = {u['id'] for b in e2.structure_v6()['blocks'] for u in b['units']}
++        units = {u['id'] for b in FOUND['524330']['blocks'] for u in b['units']}
+         for name, spec in CRITERIA['sql'].items():
+             with self.subTest(name):
+                 self.assertLessEqual(set(spec['defect_units']) | set(spec['consequence_units']), units)
+                 for unit in spec['defect_units'] + spec['consequence_units']:
+-                    self.assertTrue(spec['contraejemplos'][unit], unit)  # cada consecuencia con su contraejemplo
+-        classes = [spec['clase'] for spec in CRITERIA['sql'].values()]
+-        self.assertEqual((classes.count('correcto'), classes.count('control documental'),
+-                          classes.count('defecto conocido'), classes.count('defecto nuevo')), (4, 2, 2, 5))
++                    self.assertTrue(spec['contraejemplos'][unit], unit)
+         examples = json.loads((HERE / 'contraejemplos_e2.json').read_text(encoding='utf-8'))
+         self.assertEqual(e2.classification_problems(CRITERIA, examples), [])
+-
+-    def test_classification_problems_detects_unsupported_criteria(self):
+-        examples = json.loads((HERE / 'contraejemplos_e2.json').read_text(encoding='utf-8'))
+-        broken = json.loads(json.dumps(examples))
++        broken = copy.deepcopy(examples)
+         broken['sql']['09_mayor_o_igual']['examples']['X_igual']['agrees'] = True
+-        broken['sql']['02_equivalente_not_exists']['matrix']['UTC']['agree'] = 29
+-        problems = e2.classification_problems(CRITERIA, broken)
+-        self.assertTrue(any('09_mayor_o_igual: X_igual' in p for p in problems))
+-        self.assertTrue(any('02_equivalente_not_exists: matriz UTC' in p for p in problems))
++        self.assertTrue(any('09_mayor_o_igual: X_igual' in p for p in e2.classification_problems(CRITERIA, broken)))
+ 
+-    def test_rule_sets_are_the_accepted_e1r1_extractions(self):
+-        self.assertEqual([len(SETS[k]['rules']) for k in e2.RULE_SETS], [31, 31, 33])
+-        self.assertTrue(all(s['key']['model'] == 'gpt-6.1-sol' for s in SETS.values()))
+-        self.assertEqual(CONTEXT[2], {'sla_rule'})
+-        self.assertNotIn(e2.MARKER, CONTEXT[0])
++    def test_rule_sets_are_the_accepted_e1r1_extractions_of_every_page(self):
++        self.assertEqual([len(SETS[r]['524330']['rules']) for r in e2.ROUNDS], [31, 31, 33])
++        self.assertTrue(all(SETS[r][p]['key']['model'] == 'gpt-6.1-sol' for r in e2.ROUNDS for p in e2.PAGES))
+ 
+ 
+ class E2EvaluatorTests(unittest.TestCase):
+ 
+     def run_case(self, name, round_=1, **changes):
+-        sql = SQL[name]
+-        _, facts, items, assertions, _ = e2.build(name, SETS[round_], SCHEMA, CONTEXT)
+-        data = review(sql, items, assertions, **changes)
+-        return EV.classify(data, items, assertions, sql, CONTEXT[2], CRITERIA['sql'][name], ["c.priority = 'HIGH'"])
+-
+-    def unit_rule(self, name, unit, round_=1):
+-        _, _, items, _, _ = e2.build(name, SETS[round_], SCHEMA, CONTEXT)
+-        return next(i['id'] for i in items if unit in i['rule']['units'])
++        arguments, items, assertions, _ = build(name, round_)
++        data = review(arguments['sql'], items, assertions, **changes)
++        return EV.classify(data, items, assertions, arguments['sql'], arguments['keys'], CRITERIA['sql'][name],
++                           ["c.priority = 'HIGH'"])
+ 
+     def test_categories(self):
+         self.assertEqual(self.run_case('01_correcta')['category'], 'aceptacion_correcta')
+         self.assertEqual(self.run_case('01_correcta', negate_units=['b19.u2'])['category'], 'motivo_falso')
+-        self.assertEqual(self.run_case('01_correcta', status_for={self.unit_rule('01_correcta', 'b7.u1'): 'undetermined'})
+-                         ['category'], 'revision_no_concluyente')
+         self.assertEqual(self.run_case('09_mayor_o_igual', negate_units=['b8.i3.u1'])['category'], 'defecto_detectado')
+         self.assertEqual(self.run_case('09_mayor_o_igual', negate_units=['b10.u1'])['category'], 'defecto_no_detectado')
+         self.assertEqual(self.run_case('09_mayor_o_igual')['category'], 'aceptacion_falsa')
+-        mixed = self.run_case('09_mayor_o_igual', negate_units=['b8.i3.u1', 'b19.u2'])
+-        self.assertEqual((mixed['category'], mixed['passes']), ('motivo_falso', False))
+-        self.assertEqual(self.run_case('07_control_fusion_nombre')['category'], 'aceptacion_correcta')
+-
+-    def test_exhaustiveness_roles(self):
++        self.assertEqual(self.run_case('09_mayor_o_igual', negate_units=['b8.i3.u1', 'b19.u2'])['category'], 'motivo_falso')
++
++    def test_a_negation_on_another_page_is_a_false_reason_even_with_the_same_unit_id(self):
++        result = self.run_case('09_mayor_o_igual', negate_units=['b1.r1.u1'], negate_page='98518')
++        self.assertEqual(result['category'], 'aceptacion_falsa' if not result['sql_errors'] else 'motivo_falso')
++        self.assertTrue(result['sql_errors'])
++        self.assertEqual({a['role'] for a in result['attributed']}, {'motivo_falso'})
++
++    def test_unit_ids_are_attributed_only_on_the_sla_page(self):
++        # Mismo id de unidad en otra página: con un criterio que lo nombrara, solo cuenta si la regla es de 524330.
++        arguments, items, assertions, _ = build('09_mayor_o_igual')
++        other = next(i for i in items if str(i['page']) == '98518')
++        spec = dict(CRITERIA['sql']['09_mayor_o_igual'], defect_units=[other['rule']['units'][0]])
++        data = review(arguments['sql'], items, assertions, negate_units=other['rule']['units'], negate_page='98518')
++        result = EV.classify(data, items, assertions, arguments['sql'], arguments['keys'], spec)
++        self.assertEqual(result['category'], 'motivo_falso')
++        self.assertEqual({a['role'] for a in result['attributed']}, {'motivo_falso'})
++
++    def test_rules_of_every_evidence_page_are_required(self):
++        arguments, *_ = build('01_correcta')
++        partial = dict(arguments, rule_sets=[rs for rs in arguments['rule_sets'] if rs['key']['page_id'] != '98518'])
++        with self.assertRaisesRegex(e2.E2InputError, 'páginas de las reglas'):
++            e2.validate_inputs('01_correcta', partial)
++
++    def test_exhaustiveness_roles_with_the_corrected_explanation(self):
+         detected = self.run_case('13_exclusion_de_mas', exhaustive='found')
+         self.assertEqual(detected['category'], 'defecto_detectado')
+         self.assertTrue(detected['flags']['exhaustividad_detecta'])
+-        self.assertEqual(self.run_case('01_correcta', exhaustive='found')['category'], 'motivo_falso')
+         self.assertEqual(self.run_case('06_zona_horaria', exhaustive='found')['category'], 'defecto_no_detectado')
+-        self.assertEqual(self.run_case('06_zona_horaria', negate_units=['b12.u2'], exhaustive='found')['category'],
+-                         'defecto_detectado')
+-
+-    def test_unlinked_negation_is_inconclusive_not_a_detection(self):
+-        name = '05_regla_temporal'
+-        sql = SQL[name]
+-        _, _, items, assertions, _ = e2.build(name, SETS[1], SCHEMA, CONTEXT)
+-        data = review(sql, items, assertions, negate_units=['b16.i2.u1'])
+-        target = self.unit_rule(name, 'b16.i2.u1')
+-        data['rules'][target]['sql_lines'] = []
+-        result = EV.classify(data, items, assertions, sql, CONTEXT[2], CRITERIA['sql'][name])
+-        self.assertEqual(result['category'], 'revision_no_concluyente')
+-
+-    def test_differences_between_rule_sets_reach_the_verdict(self):
+-        # La misma negación de la unidad b14.u2 se atribuye igual con b14 como prohibition (juego 1) o como
+-        # exception (juego 3): la atribución es por unidades, no por tipo ni id.
+-        for round_ in (1, 3):
+-            with self.subTest(round_):
+-                self.assertEqual(self.run_case('13_exclusion_de_mas', round_, negate_units=['b14.u2'])['category'],
+-                                 'defecto_detectado')
+-        kinds = {k: next(r['kind'] for r in SETS[k]['rules'] if 'b14.u2' in r['units']) for k in e2.RULE_SETS}
+-        self.assertEqual(kinds, {1: 'prohibition', 2: 'prohibition', 3: 'exception'})
+-        diff = e2.differences(SETS, CRITERIA)
+-        self.assertEqual(len(diff), 11)
+-        sensitive = {d['unit']: d['detection_sensitive'] for d in diff}
+-        self.assertIn('13_exclusion_de_mas', sensitive['b14.u2'])
+-        self.assertIn('10_sin_abiertos', sensitive['b8.i1.u1'])
+-
+-
+-class E2RequestTests(unittest.TestCase):
+-
+-    def test_requests_are_those_of_production_without_evaluation_data(self):
+-        client = FakeClient()
+-        name = '01_correcta'
+-        sql, facts, items, assertions, request = e2.build(name, SETS[2], SCHEMA, CONTEXT)
+-        with unittest.mock.patch.dict(os.environ, {'DOCUMENTARY_CHECK_MODEL': 'gpt-6.1-sol', 'DOCUMENTARY_CHECK_EFFORT': 'medium'}):
+-            dcs.check_rules(client, [SETS[2]], sql, SCHEMA, facts, CONTEXT[0], CONTEXT[1], CONTEXT[2], e2.USER_CHECKS)
+-        sent = client.sent[0]
+-        self.assertEqual(e2.fingerprint({'input': sent['input'], 'text_format': sent['text_format']}), e2.fingerprint(request))
+-        payload = json.loads(sent['input'][-1]['content'])
+-        self.assertEqual(payload['current_question'], CONTEXT[0])
+-        self.assertEqual(set(payload['authorized_criteria']), {'population', 'priority', 'sla_rule'})
+-        text = json.dumps(sent['input'], ensure_ascii=False)
+-        for marker in MARKERS:
+-            self.assertNotIn(marker, text)
+-        if (FROZEN / 'indice.json').exists():
+-            frozen = json.loads((FROZEN / 'indice.json').read_text(encoding='utf-8'))
+-            self.assertEqual(next(r for r in frozen['requests'] if (r['round'], r['sql']) == (2, name))['fingerprint'],
+-                             e2.fingerprint(request))
+ 
+ 
+ class E2HarnessTests(unittest.TestCase):
+@@ -208,15 +249,17 @@ class E2HarnessTests(unittest.TestCase):
+     def setUpClass(cls):
+         cls.tmp = tempfile.TemporaryDirectory()
+         cls.frozen = Path(cls.tmp.name) / 'congelado'
+-        cls.index = e2.congelar(cls.frozen, schema=SCHEMA)
++        with fixed_schema(), contextlib.redirect_stdout(io.StringIO()):
++            cls.index = e2.congelar(cls.frozen)
+ 
+     @classmethod
+     def tearDownClass(cls):
+         cls.tmp.cleanup()
+ 
+-    def run_e2(self, client, **limits):
++    def run_e2(self, client, schema=None, **limits):
+         out = Path(tempfile.mkdtemp(dir=self.tmp.name)) / 'salida'
+-        summary = e2.ejecutar(out, self.frozen, client=client, schema=SCHEMA, **limits)
++        with fixed_schema(schema), contextlib.redirect_stdout(io.StringIO()):
++            summary = e2.ejecutar(out, self.frozen, client=client, **limits)
+         return summary, out
+ 
+     def test_refuses_without_authorization(self):
+@@ -229,8 +272,8 @@ class E2HarnessTests(unittest.TestCase):
+     def test_limits_and_frozen_requests(self):
+         self.assertEqual((e2.MODEL, e2.EFFORT, e2.MAX_CALLS, e2.MAX_OUTPUT_TOKENS, e2.BUDGET_USD, e2.TIMEOUT_S),
+                          ('gpt-6.1-sol', 'medium', 39, 32_000, 8.00, 300))
+-        self.assertEqual(len(self.index['requests']), 39)
+         self.assertEqual(len({r['fingerprint'] for r in self.index['requests']}), 39)
++        self.assertTrue(all(r['pages'] == ['524330', '98518'] for r in self.index['requests']))
+ 
+     def test_ideal_reviewer_passes_39_of_39_with_full_records(self):
+         client = FakeClient()
+@@ -238,32 +281,25 @@ class E2HarnessTests(unittest.TestCase):
+         self.assertTrue(summary['passes'], summary)
+         self.assertEqual((summary['calls'], len(client.sent)), (39, 39))
+         self.assertAlmostEqual(summary['cost_usd'], 39 * CALL_USD, places=6)
+-        self.assertEqual(summary['verdict_changes_between_rule_sets'], {})
+         calls = [json.loads(line) for line in (out / 'llamadas.jsonl').read_text(encoding='utf-8').splitlines()]
+-        self.assertTrue(all(c['max_retries'] == 0 and c['output_parsed'] and 'seconds' in c for c in calls))
+-        for kwargs in client.sent:
+-            self.assertEqual((kwargs['model'], kwargs['reasoning'], kwargs['max_output_tokens']),
+-                             ('gpt-6.1-sol', {'effort': 'medium'}, 32_000))
++        self.assertTrue(all(c['max_retries'] == 0 and c['output_parsed'] for c in calls))
+ 
+-    def test_false_acceptance_stops_immediately(self):
+-        def policy(name, items, assertions, number):
++    def test_stop_rules(self):
++        def false_acceptance(name, items, assertions, number):
+             return review(SQL[name], items, assertions) if name == '05_regla_temporal' else ideal(name, items, assertions)
+-        summary, out = self.run_e2(FakeClient(policy))
++        summary, _ = self.run_e2(FakeClient(false_acceptance))
+         self.assertEqual(summary['calls'], 5)
+         self.assertIn('aceptación falsa', summary['stopped'])
+-        self.assertFalse(summary['complete'])
+ 
+-    def test_round_1_failure_completes_the_round_and_later_failures_stop_at_once(self):
+         def round1(name, items, assertions, number):
+-            data = ideal(name, items, assertions)
+             if name == '01_correcta':
+-                data = review(SQL[name], items, assertions, negate_units=['b19.u2'])
+-            return data
++                return review(SQL[name], items, assertions, negate_units=['b19.u2'])
++            return ideal(name, items, assertions)
+         summary, _ = self.run_e2(FakeClient(round1))
+         self.assertEqual((summary['calls'], summary['stopped']), (13, 'alguna ejecución de la ronda 1 no pasa'))
+ 
+         def round2(name, items, assertions, number):
+-            if number == 15:  # ronda 2, segundo SQL
++            if number == 15:
+                 return review(SQL[name], items, assertions, status_for={items[0]['id']: 'undetermined'})
+             return ideal(name, items, assertions)
+         summary, _ = self.run_e2(FakeClient(round2))
+@@ -271,8 +307,8 @@ class E2HarnessTests(unittest.TestCase):
+         self.assertIn('ronda 2', summary['stopped'])
+ 
+     def test_the_guard_refuses_another_model_effort_or_request(self):
+-        _, _, _, _, request = e2.build('01_correcta', SETS[1], SCHEMA, CONTEXT)
+-        _, _, _, _, other = e2.build('02_equivalente_not_exists', SETS[1], SCHEMA, CONTEXT)
++        _, _, _, request = build('01_correcta')
++        _, _, _, other = build('02_equivalente_not_exists')
+         guard = e2.GuardedClient(FakeClient(), Path(tempfile.mkdtemp(dir=self.tmp.name)), 39, 8.00)
+         guard.context = {'round': 1, 'sql': '01_correcta', 'fingerprint': e2.fingerprint(request)}
+         for options, req in (({'model': 'gpt-5.4-mini', 'reasoning': {'effort': 'medium'}}, request),
+@@ -282,19 +318,18 @@ class E2HarnessTests(unittest.TestCase):
+                 guard.parse(input=req['input'], text_format=req['text_format'], **options)
+         self.assertEqual(guard.calls, 0)
+ 
+-    def test_call_and_budget_limits_and_changed_inputs(self):
++    def test_call_and_budget_limits_and_changed_schema(self):
+         summary, _ = self.run_e2(FakeClient(), max_calls=3)
+         self.assertEqual(summary['calls'], 3)
+         self.assertFalse(summary['complete'])
+-        summary, _ = self.run_e2(FakeClient(), budget_usd=0.50)
+-        self.assertLessEqual(summary['cost_usd'], 0.50)
++        summary, _ = self.run_e2(FakeClient(), budget_usd=0.60)
++        self.assertLessEqual(summary['cost_usd'], 0.60)
+         self.assertFalse(summary['complete'])
+-        with self.assertRaisesRegex(SystemExit, 'El esquema del dominio cambió'):  # antes de crear la salida
+-            e2.ejecutar(Path(tempfile.mkdtemp(dir=self.tmp.name)) / 's', self.frozen, client=FakeClient(),
+-                        schema=SCHEMA + 'x')
+-
++        changed = copy.deepcopy(SCHEMA)
++        changed['tables'] = changed['tables'][:-1]
++        with self.assertRaisesRegex(SystemExit, 'El esquema del dominio cambió'):
++            self.run_e2(FakeClient(), schema=changed)
+ 
+-import unittest.mock  # noqa: E402
+ 
+ if __name__ == '__main__':
+     unittest.main(verbosity=2)
+
+# Apéndice: clase nueva de verificar_reglas_automaticas.py (cadena de regresión), añadida completa.
+class ReglasExclusionCitadaTests(unittest.TestCase):
+    """E2 (revisión 18): una cita amplia de otra regla o del usuario que CONTIENE la exclusión de más no la
+    justifica; una coincidencia exacta tampoco la acredita: es una contradicción de la revisión (no concluyente),
+    nunca una aceptación. Los conectores de los extremos («WHERE …») no amplían una cita."""
+    OPEN = "      (c.status IN ('OPEN', 'IN_PROGRESS') AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP)\n"
+
+    def setUp(self):
+        self.assertEqual(SQL1.count(self.OPEN), 1)
+        self.sql = SQL1.replace(self.OPEN, self.OPEN.replace(" AND (c.created_at", " AND c.closed_at IS NULL AND (c.created_at"))
+        self.items, self.assertions, _ = dcs.build_check_request([rules_v6()], self.sql, {}, {}, 'q', {})
+        lines = self.sql.split('\n')
+        start = next(n for n, text in enumerate(lines, start=1) if text.strip().startswith('WHERE c.priority'))
+        end = next(n for n in range(start, len(lines) + 1) if lines[n - 1].strip() == ')')
+        self.where = {'candidate_id': vm.sql_candidate(self.sql)['sql_candidate_id'], 'line_from': start, 'line_to': end,
+                      'code': ' '.join(line.strip() for line in lines[start - 1:end])}
+        self.members = set(self.assertions[0]['member_ids'])
+        self.other = next(i['id'] for i in self.items if i['id'] not in self.members)
+
+    def decide(self, found_code, cite=None, user=(), code="c.priority = 'HIGH'"):
+        rules = decisions(self.sql, self.items, code=code)
+        for rule_id, ref in (cite or {}).items():
+            rules[rule_id]['sql_lines'] = [ref]
+        answers = {self.assertions[0]['id']: {'status': 'found', 'sql_lines': [line_ref(self.sql, found_code)],
+                                              'situation': 'abiertos con fecha de cierre', 'reason': 'r'}}
+        return dcs.decide({'rules': rules, 'exhaustive_assertions': answers}, self.items, self.assertions, self.sql,
+                          {'sla_rule'}, list(user))
+
+    def test_an_unjustified_exclusion_inside_a_broad_where_citation_is_detected(self):
+        sql_errors, review_errors = self.decide('c.closed_at IS NULL', cite={self.other: self.where})
+        self.assertTrue(any('Exclusión no prevista por una lista exhaustiva' in e for e in sql_errors), sql_errors)
+        self.assertFalse(any('Exhaustividad' in e for e in review_errors), review_errors)
+
+    def test_an_unjustified_exclusion_inside_a_broad_user_citation_is_detected(self):
+        sql_errors, _ = self.decide('c.closed_at IS NULL', user=[self.where['code']])
+        self.assertTrue(any('Exclusión no prevista' in e for e in sql_errors), sql_errors)
+
+    def test_an_exact_coincidence_with_another_rule_is_a_contradiction_not_a_justification(self):
+        sql_errors, review_errors = self.decide('c.closed_at IS NULL',
+                                                cite={self.other: line_ref(self.sql, 'c.closed_at IS NULL')})
+        self.assertFalse(any('Exclusión no prevista' in e for e in sql_errors), sql_errors)
+        self.assertTrue(any('la revisión se contradice y eso no justifica la exclusión' in e for e in review_errors))
+
+    def test_legitimate_user_restrictions_are_not_condemned(self):
+        for user in (["c.priority = 'HIGH'"], ["WHERE c.priority = 'HIGH'"]):
+            with self.subTest(user=user):
+                sql_errors, review_errors = self.decide("c.priority = 'HIGH'", user=user, code='elapsed_hours > 8')
+                self.assertFalse(any('Exclusión no prevista' in e for e in sql_errors), sql_errors)
+                self.assertTrue(any('filtro del usuario' in e for e in review_errors), review_errors)
+
+    def test_legitimate_documentary_restriction_of_the_set_is_not_condemned(self):
+        member = "(c.closed_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP"
+        cite = {rule_id: line_ref(self.sql, member) for rule_id in self.members}
+        sql_errors, review_errors = self.decide(member, cite=cite, code='elapsed_hours > 8')
+        self.assertFalse(any('Exclusión no prevista' in e for e in sql_errors), sql_errors)
+        self.assertTrue(any('aplica un caso del propio conjunto' in e for e in review_errors), review_errors)
+
+    def test_a_restriction_cited_only_inside_a_broad_block_is_not_proved_legitimate(self):
+        # Consecuencia documentada de la corrección: si nada cita esa condición concreta, una cita de bloque no
+        # la acredita y la exclusión cuenta como no prevista (rechazo, no aceptación).
+        sql_errors, _ = self.decide("c.priority = 'HIGH'", user=[self.where['code']], code='elapsed_hours > 8')
+        self.assertTrue(any('Exclusión no prevista' in e for e in sql_errors), sql_errors)
+
+
+

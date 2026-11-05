@@ -1,0 +1,4 @@
+d19_chain.log:Ran 777 tests in 6.471s
+d19_chain.log:OK
+d19_all.log:Ran 777 tests in 4.703s
+d19_all.log:OK

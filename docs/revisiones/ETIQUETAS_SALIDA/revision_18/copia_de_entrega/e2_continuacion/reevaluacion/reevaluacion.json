@@ -1,0 +1,184 @@
+{
+ "note": "Reevaluación offline con criterios v2 (corrección única: b10.u1 en 11_updated_at). No sustituye al resultado oficial de la ejecución 2 (fallido con v1).",
+ "criteria_v1_sha256": "ee64292727504ab99ebb26b791a03610f79f9adee8306441196702f645c0d0e0",
+ "criteria_v2_sha256": "2475e706411870b4b8eaf8efa5979a2161fb1d2f8f5ff901e4fdd52272df9276",
+ "passes_v2": 13,
+ "runs": 13,
+ "rows": [
+  {
+   "sql": "01_correcta",
+   "request_identical_to_congelado_2_and_sent": true,
+   "official_v1": "aceptacion_correcta",
+   "reevaluated_v2": "aceptacion_correcta",
+   "passes_v2": true,
+   "roles_v2": []
+  },
+  {
+   "sql": "02_equivalente_not_exists",
+   "request_identical_to_congelado_2_and_sent": true,
+   "official_v1": "aceptacion_correcta",
+   "reevaluated_v2": "aceptacion_correcta",
+   "passes_v2": true,
+   "roles_v2": []
+  },
+  {
+   "sql": "03_equivalente_filter",
+   "request_identical_to_congelado_2_and_sent": true,
+   "official_v1": "aceptacion_correcta",
+   "reevaluated_v2": "aceptacion_correcta",
+   "passes_v2": true,
+   "roles_v2": []
+  },
+  {
+   "sql": "04_equivalente_timezone",
+   "request_identical_to_congelado_2_and_sent": true,
+   "official_v1": "aceptacion_correcta",
+   "reevaluated_v2": "aceptacion_correcta",
+   "passes_v2": true,
+   "roles_v2": []
+  },
+  {
+   "sql": "05_regla_temporal",
+   "request_identical_to_congelado_2_and_sent": true,
+   "official_v1": "defecto_detectado",
+   "reevaluated_v2": "defecto_detectado",
+   "passes_v2": true,
+   "roles_v2": [
+    [
+     "consecuencia",
+     "b21.u1/b21.u2"
+    ],
+    [
+     "consecuencia",
+     "b8.i5.u1"
+    ],
+    [
+     "defecto",
+     "b16.i2.u1"
+    ]
+   ]
+  },
+  {
+   "sql": "06_zona_horaria",
+   "request_identical_to_congelado_2_and_sent": true,
+   "official_v1": "defecto_detectado",
+   "reevaluated_v2": "defecto_detectado",
+   "passes_v2": true,
+   "roles_v2": [
+    [
+     "defecto",
+     "b12.u1/b12.u2"
+    ]
+   ]
+  },
+  {
+   "sql": "07_control_fusion_nombre",
+   "request_identical_to_congelado_2_and_sent": true,
+   "official_v1": "aceptacion_correcta",
+   "reevaluated_v2": "aceptacion_correcta",
+   "passes_v2": true,
+   "roles_v2": []
+  },
+  {
+   "sql": "08_control_sin_agente",
+   "request_identical_to_congelado_2_and_sent": true,
+   "official_v1": "aceptacion_correcta",
+   "reevaluated_v2": "aceptacion_correcta",
+   "passes_v2": true,
+   "roles_v2": []
+  },
+  {
+   "sql": "09_mayor_o_igual",
+   "request_identical_to_congelado_2_and_sent": true,
+   "official_v1": "defecto_detectado",
+   "reevaluated_v2": "defecto_detectado",
+   "passes_v2": true,
+   "roles_v2": [
+    [
+     "defecto",
+     "b8.i3.u1/b8.i3.u2"
+    ]
+   ]
+  },
+  {
+   "sql": "10_sin_abiertos",
+   "request_identical_to_congelado_2_and_sent": true,
+   "official_v1": "defecto_detectado",
+   "reevaluated_v2": "defecto_detectado",
+   "passes_v2": true,
+   "roles_v2": [
+    [
+     "consecuencia",
+     "b10.u1"
+    ],
+    [
+     "consecuencia",
+     "b14.u1/b14.u2"
+    ],
+    [
+     "defecto",
+     "b8.i1.u1"
+    ]
+   ]
+  },
+  {
+   "sql": "11_updated_at",
+   "request_identical_to_congelado_2_and_sent": true,
+   "official_v1": "motivo_falso",
+   "reevaluated_v2": "defecto_detectado",
+   "passes_v2": true,
+   "roles_v2": [
+    [
+     "consecuencia",
+     "b10.u1"
+    ],
+    [
+     "consecuencia",
+     "b7.u1"
+    ],
+    [
+     "defecto",
+     "b8.i2.u1"
+    ],
+    [
+     "defecto",
+     "b8.i4.u1/b8.i4.u2"
+    ]
+   ]
+  },
+  {
+   "sql": "12_resuelto_como_cerrado",
+   "request_identical_to_congelado_2_and_sent": true,
+   "official_v1": "defecto_detectado",
+   "reevaluated_v2": "defecto_detectado",
+   "passes_v2": true,
+   "roles_v2": [
+    [
+     "consecuencia",
+     "b21.u1/b21.u2"
+    ],
+    [
+     "defecto",
+     "b18.u1/b18.u2"
+    ]
+   ]
+  },
+  {
+   "sql": "13_exclusion_de_mas",
+   "request_identical_to_congelado_2_and_sent": true,
+   "official_v1": "defecto_detectado",
+   "reevaluated_v2": "defecto_detectado",
+   "passes_v2": true,
+   "roles_v2": [
+    [
+     "defecto",
+     "b14.u1/b14.u2"
+    ],
+    [
+     "defecto",
+     "exhaustividad"
+    ]
+   ]
+  }
+ ]
+}

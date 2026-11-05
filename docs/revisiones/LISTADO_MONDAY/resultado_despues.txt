@@ -1,0 +1,97 @@
+test_claims_without_exactly_one_value_are_still_rejected (__main__.ListingReproductionTests.test_claims_without_exactly_one_value_are_still_rejected) ... ok
+test_reproduces_the_diagnostic_rejection_sequence (__main__.ListingReproductionTests.test_reproduces_the_diagnostic_rejection_sequence) ... ok
+test_reproduces_the_logged_rejection_sequence (__main__.ListingReproductionTests.test_reproduces_the_logged_rejection_sequence) ... ok
+test_step_id_is_never_accepted_as_evidence (__main__.ListingReproductionTests.test_step_id_is_never_accepted_as_evidence) ... ok
+test_claim_granularity_issue_reports_how_many_values_were_found (__main__.ListingContractTests.test_claim_granularity_issue_reports_how_many_values_were_found) ... ok
+test_correction_maps_each_step_to_its_citable_evidence (__main__.ListingContractTests.test_correction_maps_each_step_to_its_citable_evidence) ... ok
+test_correction_without_granularity_defects_omits_the_key (__main__.ListingContractTests.test_correction_without_granularity_defects_omits_the_key) ... ok
+test_empty_monday_summary_points_to_the_empty_evidence (__main__.ListingContractTests.test_empty_monday_summary_points_to_the_empty_evidence) ... ok
+test_monday_summary_lists_the_evidence_that_cites_it (__main__.ListingContractTests.test_monday_summary_lists_the_evidence_that_cites_it) ... ok
+test_prompt_defines_claimable_values_like_the_backend (__main__.ListingContractTests.test_prompt_defines_claimable_values_like_the_backend) ... ok
+test_summary_is_cited_through_any_evidence_of_its_step (__main__.ListingContractTests.test_summary_is_cited_through_any_evidence_of_its_step) ... ok
+test_diagnosed_label_claim_is_corrected_by_removing_it (__main__.MondayListingApiTests.test_diagnosed_label_claim_is_corrected_by_removing_it) ... [API] Solicitud recibida: ¿Qué tareas del proyecto tienen prioridad Alta?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Catálogo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner terminó en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"monday_search","domain":"demo","query":null,"status":null,"priority":null,"group":null,"filters":[{"column_name":"Prioridad","requested_term":"Alta"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator terminó en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=monday_search, domain=demo
+[ORCH] Step=step_1, tool=monday_search terminó en 0.00s. Status=success
+[ORCH] Iniciando Synthesis...
+[ORCH] Synthesis terminó en 0.00s
+[ORCH] Consulta completa en 0.00s
+[API] Orchestrator terminó. Status=success, tiempo=0.00s
+[API] Respuesta validada correctamente.
+ok
+test_literal_filter_with_several_matches_returns_the_listing (__main__.MondayListingApiTests.test_literal_filter_with_several_matches_returns_the_listing) ... [API] Solicitud recibida: ¿Qué tareas del proyecto tienen prioridad Alta?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Catálogo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner terminó en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"monday_search","domain":"demo","query":null,"status":null,"priority":null,"group":null,"filters":[{"column_name":"Prioridad","requested_term":"Alta"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator terminó en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=monday_search, domain=demo
+[ORCH] Step=step_1, tool=monday_search terminó en 0.00s. Status=success
+[ORCH] Iniciando Synthesis...
+[ORCH] Synthesis terminó en 0.00s
+[ORCH] Consulta completa en 0.00s
+[API] Orchestrator terminó. Status=success, tiempo=0.00s
+[API] Respuesta validada correctamente.
+ok
+test_names_as_claims_still_fail_after_the_single_correction (__main__.MondayListingApiTests.test_names_as_claims_still_fail_after_the_single_correction) ... [API] Solicitud recibida: ¿Qué tareas del proyecto tienen prioridad Alta?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Catálogo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner terminó en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"monday_search","domain":"demo","query":null,"status":null,"priority":null,"group":null,"filters":[{"column_name":"Prioridad","requested_term":"Alta"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator terminó en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=monday_search, domain=demo
+[ORCH] Step=step_1, tool=monday_search terminó en 0.00s. Status=success
+[ORCH] Iniciando Synthesis...
+[ORCH] Síntesis rechazada tras corregir referencias.
+[API] Orchestrator terminó. Status=failed, tiempo=0.00s
+[API] Respuesta validada correctamente.
+ok
+test_valid_claim_granularity_needs_no_correction (__main__.MondayListingApiTests.test_valid_claim_granularity_needs_no_correction) ... [API] Solicitud recibida: ¿Qué tareas del proyecto tienen prioridad Alta?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Catálogo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner terminó en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"monday_search","domain":"demo","query":null,"status":null,"priority":null,"group":null,"filters":[{"column_name":"Prioridad","requested_term":"Alta"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator terminó en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=monday_search, domain=demo
+[ORCH] Step=step_1, tool=monday_search terminó en 0.00s. Status=success
+[ORCH] Iniciando Synthesis...
+[ORCH] Synthesis terminó en 0.00s
+[ORCH] Consulta completa en 0.00s
+[API] Orchestrator terminó. Status=success, tiempo=0.00s
+[API] Respuesta validada correctamente.
+ok
+test_wrong_reference_is_corrected_with_real_evidence (__main__.MondayListingApiTests.test_wrong_reference_is_corrected_with_real_evidence) ... [API] Solicitud recibida: ¿Qué tareas del proyecto tienen prioridad Alta?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[ORCH] Catálogo obtenido en 0.00s. Proyectos=1
+[ORCH] Planner terminó en 0.00s. Status=ready
+[ORCH] Plan generado: {"reasoning":"prueba","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"monday_search","domain":"demo","query":null,"status":null,"priority":null,"group":null,"filters":[{"column_name":"Prioridad","requested_term":"Alta"}],"depends_on":[]}]}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator terminó en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=monday_search, domain=demo
+[ORCH] Step=step_1, tool=monday_search terminó en 0.00s. Status=success
+[ORCH] Iniciando Synthesis...
+[ORCH] Synthesis terminó en 0.00s
+[ORCH] Consulta completa en 0.00s
+[API] Orchestrator terminó. Status=success, tiempo=0.00s
+[API] Respuesta validada correctamente.
+ok
+test_backed_values_are_published_unchanged (__main__.BackedValuePreservationTests.test_backed_values_are_published_unchanged) ... ok
+test_count_backed_by_an_unrelated_field_is_still_rejected (__main__.BackedValuePreservationTests.test_count_backed_by_an_unrelated_field_is_still_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.114s
+
+OK

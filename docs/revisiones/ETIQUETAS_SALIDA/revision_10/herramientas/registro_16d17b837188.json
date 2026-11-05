@@ -1,0 +1,331 @@
+{
+ "trace": "16d17b837188",
+ "conversation_id": "936132cc-247f-435d-8fb7-d752e3a0372d",
+ "question": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+ "scope": {
+  "scope_id": "cobalto_cases_sla_high",
+  "domain": "cobalto",
+  "entity": "support.cases",
+  "criteria": {
+   "population": {
+    "statement": "Casos de soporte de Cobalto.",
+    "origin": "user",
+    "evidence_quote": "casos de prioridad HIGH han incumplido su SLA por cada agente asignado"
+   },
+   "priority": {
+    "statement": "Casos con prioridad HIGH.",
+    "origin": "user",
+    "evidence_quote": "casos de prioridad HIGH"
+   },
+   "sla_rule": {
+    "statement": "Casos que han incumplido su SLA documentado de Cobalto.",
+    "origin": "documentation",
+    "evidence_quote": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado?"
+   }
+  }
+ },
+ "schema": {
+  "domain": "cobalto",
+  "tables": [
+   {
+    "qualified_name": "support.cases",
+    "columns": [
+     {
+      "name": "case_id",
+      "type": "integer"
+     },
+     {
+      "name": "assigned_agent_id",
+      "type": "integer"
+     },
+     {
+      "name": "priority",
+      "type": "text"
+     },
+     {
+      "name": "status",
+      "type": "text"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp"
+     },
+     {
+      "name": "closed_at",
+      "type": "timestamp"
+     }
+    ],
+    "foreign_keys": [
+     {
+      "column": "assigned_agent_id",
+      "references": "support.agents.agent_id"
+     }
+    ]
+   },
+   {
+    "qualified_name": "support.agents",
+    "columns": [
+     {
+      "name": "agent_id",
+      "type": "integer"
+     },
+     {
+      "name": "agent_name",
+      "type": "text"
+     }
+    ],
+    "foreign_keys": []
+   }
+  ]
+ },
+ "dependency_context": "[{\"step_id\": \"step_1\", \"tool\": \"rag_search\", \"status\": \"success\", \"result\": [{\"text\": \"El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre, en horas corridas.\\nPara casos abiertos ( OPEN o IN_PROGRESS ), el tiempo transcurrido se calcula desde la fecha de creación hasta la fecha y hora actual de la consulta.\\nPara casos cerrados ( CLOSED ), se calcula desde la fecha de creación hasta la fecha de cierre.\\nUn caso incumple el SLA cuando el tiempo transcurrido es estrictamente mayor al SLA objetivo de su prioridad. Si ambos tiempos son iguales, todavía no existe incumplimiento.\\nLa fecha de última actualización registra cambios en el caso. No detiene ni reinicia el plazo del SLA y no debe utilizarse como sustituto de la fecha de cierre ni del momento actual.\\nSi faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.\\nEl SLA objetivo aplicable a cada prioridad corresponde a la tabla de niveles de servicio de esta página.\\nLos casos que superan el tiempo objetivo deben identificarse como casos con SLA vencido para facilitar su seguimiento.\"}, {\"text\": \"Niveles de servicio\\nCobalto utiliza niveles de servicio para establecer el tiempo objetivo de atención de las solicitudes.\\nEl SLA depende de la prioridad asignada al caso.\\nPrioridad: CRITICAL\\nSLA objetivo: 2 horas\\nPrioridad: HIGH\\nSLA objetivo: 8 horas\\nPrioridad: MEDIUM\\nSLA objetivo: 24 horas\\nPrioridad: LOW\\nSLA objetivo: 48 horas\\nLos casos de prioridad CRITICAL deben recibir atención prioritaria y tienen un SLA objetivo de 2 horas.\"}]}]",
+ "predicate_review": {
+  "key": "sla_rule",
+  "mode": "selection",
+  "document_quotes": [
+   "El SLA objetivo aplicable a cada prioridad corresponde a la tabla de niveles de servicio de esta página.",
+   "Prioridad: HIGH",
+   "SLA objetivo: 8 horas",
+   "El SLA depende de la prioridad asignada al caso."
+  ],
+  "applicability_columns": [
+   "support.cases.priority"
+  ],
+  "selection_criterion_keys": [
+   "priority"
+  ]
+ },
+ "candidate_1": "SELECT\n  CASE\n    WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END AS agent_name,\n  COUNT(*) AS overdue_cases\nFROM support.cases c\nLEFT JOIN support.agents a\n  ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND (\n    (c.status = 'CLOSED' AND c.closed_at IS NOT NULL AND c.closed_at > c.created_at + INTERVAL '8 hours')\n    OR\n    (c.status IN ('OPEN', 'IN_PROGRESS') AND CURRENT_TIMESTAMP > c.created_at + INTERVAL '8 hours')\n  )\nGROUP BY\n  c.assigned_agent_id,\n  a.agent_name\nORDER BY\n  agent_name ASC;",
+ "candidate_2": "WITH overdue_cases AS (\n  SELECT\n    c.case_id,\n    c.assigned_agent_id,\n    CASE\n      WHEN c.status = 'CLOSED' THEN c.closed_at > c.created_at + INTERVAL '8 hours'\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN CURRENT_TIMESTAMP > c.created_at + INTERVAL '8 hours'\n      ELSE FALSE\n    END AS is_overdue\n  FROM support.cases c\n  WHERE c.priority = 'HIGH'\n)\nSELECT\n  CASE\n    WHEN oc.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END AS agent_display_name,\n  COUNT(*) AS overdue_cases\nFROM overdue_cases oc\nLEFT JOIN support.agents a\n  ON a.agent_id = oc.assigned_agent_id\nWHERE oc.is_overdue\nGROUP BY\n  oc.assigned_agent_id,\n  a.agent_name\nORDER BY\n  a.agent_name ASC NULLS FIRST;",
+ "criteria_review_1": {
+  "checks": [
+   {
+    "key": "population",
+    "covered": true,
+    "sql_lines": [
+     {
+      "candidate_id": "sql-be504e43b6648436",
+      "line_from": 7,
+      "line_to": 7,
+      "code": "FROM support.cases c"
+     }
+    ],
+    "reason": "Población."
+   },
+   {
+    "key": "priority",
+    "covered": true,
+    "sql_lines": [
+     {
+      "candidate_id": "sql-be504e43b6648436",
+      "line_from": 10,
+      "line_to": 10,
+      "code": "WHERE c.priority = 'HIGH'"
+     }
+    ],
+    "reason": "HIGH."
+   },
+   {
+    "key": "sla_rule",
+    "covered": true,
+    "sql_lines": [
+     {
+      "candidate_id": "sql-be504e43b6648436",
+      "line_from": 12,
+      "line_to": 14,
+      "code": "(c.status = 'CLOSED' AND c.closed_at IS NOT NULL AND c.closed_at > c.created_at + INTERVAL '8 hours')\n    OR\n    (c.status IN ('OPEN', 'IN_PROGRESS') AND CURRENT_TIMESTAMP > c.created_at + INTERVAL '8 hours')"
+     }
+    ],
+    "reason": "SLA."
+   }
+  ]
+ },
+ "criteria_review_2": {
+  "checks": [
+   {
+    "key": "population",
+    "covered": true,
+    "sql_lines": [
+     {
+      "candidate_id": "sql-6847ee28daae87fd",
+      "line_from": 10,
+      "line_to": 11,
+      "code": "FROM support.cases c\n  WHERE c.priority = 'HIGH'"
+     }
+    ],
+    "reason": "Población."
+   },
+   {
+    "key": "priority",
+    "covered": true,
+    "sql_lines": [
+     {
+      "candidate_id": "sql-6847ee28daae87fd",
+      "line_from": 10,
+      "line_to": 11,
+      "code": "FROM support.cases c\n  WHERE c.priority = 'HIGH'"
+     }
+    ],
+    "reason": "HIGH."
+   },
+   {
+    "key": "sla_rule",
+    "covered": true,
+    "sql_lines": [
+     {
+      "candidate_id": "sql-6847ee28daae87fd",
+      "line_from": 5,
+      "line_to": 9,
+      "code": "CASE\n      WHEN c.status = 'CLOSED' THEN c.closed_at > c.created_at + INTERVAL '8 hours'\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN CURRENT_TIMESTAMP > c.created_at + INTERVAL '8 hours'\n      ELSE FALSE\n    END AS is_overdue"
+     },
+     {
+      "candidate_id": "sql-6847ee28daae87fd",
+      "line_from": 22,
+      "line_to": 22,
+      "code": "WHERE oc.is_overdue"
+     }
+    ],
+    "reason": "SLA."
+   }
+  ]
+ },
+ "operation_review_2": {
+  "valid": false,
+  "errors": [
+   "La agrupación pedida es por entidad (cada agente asignado), pero la partición de grupos no preserva la identidad del agente: se agrupa por `oc.assigned_agent_id` y `a.agent_name`, y el nombre visible no garantiza unicidad ni separa por sí solo agentes homónimos; además, la etiqueta 'Sin asignar' no está preservada como identidad independiente en la partición. Debe preservarse la identidad del agente mediante la clave técnica autorizada en la partición o una subconsulta equivalente, no solo en el JOIN.",
+   "La ordenación no respeta el criterio solicitado para mostrar por agente: `ORDER BY a.agent_name ASC NULLS FIRST` ordena por el nombre unido y no garantiza que el grupo 'Sin asignar' quede tratado como etiqueta de salida sin alterar la identidad agrupada. La solicitud pide listar por agente asignado; el ORDER BY debe apoyarse en la clave/etiqueta de agrupación sin introducir una dependencia que reordene o mezcle la salida respecto de la identidad del agente."
+  ],
+  "grouping_kind": "entity",
+  "entity_grouping_checks": [
+   {
+    "entity": "support.agents",
+    "identity_columns": [
+     "support.agents.agent_id"
+    ],
+    "identity_sql_lines": [
+     {
+      "candidate_id": "sql-6847ee28daae87fd",
+      "line_from": 20,
+      "line_to": 21,
+      "code": "a.agent_id = oc.assigned_agent_id"
+     },
+     {
+      "candidate_id": "sql-6847ee28daae87fd",
+      "line_from": 24,
+      "line_to": 25,
+      "code": "oc.assigned_agent_id,\n  a.agent_name"
+     }
+    ],
+    "preserved": false,
+    "reason": "La clave de identidad del agente aparece en el JOIN, pero la partición efectiva de grupos se define por `oc.assigned_agent_id` y `a.agent_name`. Ese grupo no preserva la identidad del agente en la salida porque el nombre puede no ser único y la etiqueta visible no es una identidad garantizada por el esquema."
+   }
+  ],
+  "documentary_applicability_checks": [
+   {
+    "key": "sla_rule",
+    "valid": true,
+    "reason": "Selección por prioridad.",
+    "mode": "selection",
+    "document_quotes": [
+     "El SLA objetivo aplicable a cada prioridad corresponde a la tabla de niveles de servicio de esta página.",
+     "Prioridad: HIGH",
+     "SLA objetivo: 8 horas",
+     "El SLA depende de la prioridad asignada al caso."
+    ],
+    "sql_lines": [
+     {
+      "candidate_id": "sql-6847ee28daae87fd",
+      "line_from": 11,
+      "line_to": 11,
+      "code": "WHERE c.priority = 'HIGH'"
+     },
+     {
+      "candidate_id": "sql-6847ee28daae87fd",
+      "line_from": 5,
+      "line_to": 9,
+      "code": "CASE\n      WHEN c.status = 'CLOSED' THEN c.closed_at > c.created_at + INTERVAL '8 hours'\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN CURRENT_TIMESTAMP > c.created_at + INTERVAL '8 hours'\n      ELSE FALSE\n    END AS is_overdue"
+     },
+     {
+      "candidate_id": "sql-6847ee28daae87fd",
+      "line_from": 22,
+      "line_to": 22,
+      "code": "WHERE oc.is_overdue"
+     }
+    ],
+    "applicability_columns": [
+     "support.cases.priority"
+    ],
+    "selection_criterion_keys": [
+     "priority"
+    ],
+    "formula_checks": [
+     {
+      "aspect": "branches",
+      "assessment": "verified",
+      "reason": "Las ramas cubren los estados documentados para evaluar el tiempo transcurrido: CLOSED y OPEN/IN_PROGRESS. La documentación no exige una rama distinta para otros estados; el ELSE FALSE los excluye de incumplimiento, lo que no amplía el conjunto documentado de casos vencidos.",
+      "document_quotes": [
+       "Para casos abiertos ( OPEN o IN_PROGRESS ), el tiempo transcurrido se calcula desde la fecha de creación hasta la fecha y hora actual de la consulta.",
+       "Para casos cerrados ( CLOSED ), se calcula desde la fecha de creación hasta la fecha de cierre."
+      ],
+      "sql_lines": [
+       {
+        "candidate_id": "sql-6847ee28daae87fd",
+        "line_from": 5,
+        "line_to": 9,
+        "code": "CASE\n      WHEN c.status = 'CLOSED' THEN c.closed_at > c.created_at + INTERVAL '8 hours'\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN CURRENT_TIMESTAMP > c.created_at + INTERVAL '8 hours'\n      ELSE FALSE\n    END AS is_overdue"
+       }
+      ]
+     },
+     {
+      "aspect": "default_behavior",
+      "assessment": "verified",
+      "reason": "La rama residual `ELSE FALSE` evita declarar incumplimiento cuando el estado no está cubierto por las ramas documentadas; eso es consistente con no afirmar vencimiento para estados no tratados por la regla de cálculo mostrada.",
+      "document_quotes": [
+       "Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso."
+      ],
+      "sql_lines": [
+       {
+        "candidate_id": "sql-6847ee28daae87fd",
+        "line_from": 5,
+        "line_to": 9,
+        "code": "CASE\n      WHEN c.status = 'CLOSED' THEN c.closed_at > c.created_at + INTERVAL '8 hours'\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN CURRENT_TIMESTAMP > c.created_at + INTERVAL '8 hours'\n      ELSE FALSE\n    END AS is_overdue"
+       }
+      ]
+     },
+     {
+      "aspect": "missing_data",
+      "assessment": "rejected",
+      "reason": "La documentación exige que si faltan las fechas necesarias no puede determinarse el cumplimiento del SLA. El SQL no protege explícitamente contra `closed_at` nulo en casos CLOSED ni contra otras fechas faltantes; la comparación con NULL no materializa una gestión explícita de indeterminación documentada.",
+      "document_quotes": [
+       "Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso."
+      ],
+      "sql_lines": [
+       {
+        "candidate_id": "sql-6847ee28daae87fd",
+        "line_from": 6,
+        "line_to": 7,
+        "code": "WHEN c.status = 'CLOSED' THEN c.closed_at > c.created_at + INTERVAL '8 hours'\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN CURRENT_TIMESTAMP > c.created_at + INTERVAL '8 hours'"
+       }
+      ]
+     },
+     {
+      "aspect": "inconsistent_data",
+      "assessment": "rejected",
+      "reason": "La documentación indica que con fechas inconsistentes no puede determinarse el cumplimiento del SLA. El SQL no contempla validación o exclusión explícita de inconsistencias temporales, por lo que no acredita el tratamiento documentado.",
+      "document_quotes": [
+       "Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso."
+      ],
+      "sql_lines": [
+       {
+        "candidate_id": "sql-6847ee28daae87fd",
+        "line_from": 5,
+        "line_to": 9,
+        "code": "CASE\n      WHEN c.status = 'CLOSED' THEN c.closed_at > c.created_at + INTERVAL '8 hours'\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN CURRENT_TIMESTAMP > c.created_at + INTERVAL '8 hours'\n      ELSE FALSE\n    END AS is_overdue"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

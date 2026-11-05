@@ -1,0 +1,729 @@
+{
+ "repetition": 1,
+ "sql": "3_zona_horaria",
+ "call": {
+  "index": 3,
+  "repetition": 1,
+  "sql": "3_zona_horaria",
+  "sha256": "5fbf1f6d538d7f0e6678b083eea6fff20f5b1ccb1397b3be31a9ad16d6150d8d",
+  "model": "gpt-5.4-mini",
+  "reasoning": {
+   "effort": "medium"
+  },
+  "max_output_tokens": 32000,
+  "timeout_s": 180,
+  "max_retries": 0,
+  "base_url": "https://api.openai.com/v1/",
+  "worst_case_usd": 0.173131,
+  "response_model": "gpt-5.4-mini-2026-03-17",
+  "status": "completed",
+  "incomplete_reason": null,
+  "reasoning_echoed": "medium",
+  "effort_echo_ok": true,
+  "tokens": {
+   "input": 18858,
+   "cached_input": 11008,
+   "output": 7395,
+   "reasoning": 4266
+  },
+  "cost_usd": 0.039991,
+  "cumulative_cost_usd": 0.174847,
+  "seconds": 28.33,
+  "output_parsed": {
+   "rules": {
+    "R01": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 14,
+       "line_to": 14,
+       "code": "    WHERE c.priority = 'HIGH'"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "  WHERE elapsed_hours > 8"
+      }
+     ],
+     "reason": ""
+    },
+    "R02": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 14,
+       "line_to": 14,
+       "code": "    WHERE c.priority = 'HIGH'"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "  WHERE elapsed_hours > 8"
+      }
+     ],
+     "reason": ""
+    },
+    "R03": {
+     "status": "not_applicable",
+     "sql_lines": [],
+     "reason": "La consulta solo trata casos de prioridad HIGH; no evalúa la prioridad CRITICAL ni su SLA objetivo."
+    },
+    "R04": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 14,
+       "line_to": 14,
+       "code": "    WHERE c.priority = 'HIGH'"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "  WHERE elapsed_hours > 8"
+      }
+     ],
+     "reason": ""
+    },
+    "R05": {
+     "status": "not_applicable",
+     "sql_lines": [],
+     "reason": "La consulta solo filtra prioridad HIGH; no usa ni necesita el SLA de MEDIUM."
+    },
+    "R06": {
+     "status": "not_applicable",
+     "sql_lines": [],
+     "reason": "La consulta solo filtra prioridad HIGH; no usa ni necesita el SLA de LOW."
+    },
+    "R07": {
+     "status": "not_applicable",
+     "sql_lines": [],
+     "reason": "La consulta no evalúa casos CRITICAL ni la regla específica de atención prioritaria para esa prioridad."
+    },
+    "R08": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 9,
+       "line_to": 10,
+       "code": "      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+      }
+     ],
+     "reason": ""
+    },
+    "R09": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 9,
+       "line_to": 9,
+       "code": "      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0"
+      }
+     ],
+     "reason": ""
+    },
+    "R10": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 10,
+       "line_to": 10,
+       "code": "      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+      }
+     ],
+     "reason": ""
+    },
+    "R11": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "  WHERE elapsed_hours > 8"
+      }
+     ],
+     "reason": ""
+    },
+    "R12": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "  WHERE elapsed_hours > 8"
+      }
+     ],
+     "reason": ""
+    },
+    "R13": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 6,
+       "line_to": 10,
+       "code": "    c.created_at,\n    c.closed_at,\n    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+      }
+     ],
+     "reason": ""
+    },
+    "R14": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 18,
+       "line_to": 22,
+       "code": "        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": ""
+    },
+    "R15": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "  WHERE elapsed_hours > 8"
+      }
+     ],
+     "reason": ""
+    },
+    "R16": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 25,
+       "line_to": 30,
+       "code": "), breached_cases AS (\n  SELECT\n    case_id,\n    assigned_agent_id\n  FROM sla_cases\n  WHERE elapsed_hours > 8"
+      }
+     ],
+     "reason": ""
+    },
+    "R17": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 9,
+       "line_to": 9,
+       "code": "      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0"
+      }
+     ],
+     "reason": ""
+    },
+    "R18": {
+     "status": "not_implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 9,
+       "line_to": 10,
+       "code": "      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+      }
+     ],
+     "reason": "La consulta usa las fechas sin normalizarlas explícitamente a UTC; no aparece ninguna conversión AT TIME ZONE 'UTC' ni equivalente."
+    },
+    "R19": {
+     "status": "not_implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 9,
+       "line_to": 10,
+       "code": "      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+      }
+     ],
+     "reason": "La consulta no muestra que el instante de referencia se exprese en UTC; usa CURRENT_TIMESTAMP sin conversión explícita a UTC."
+    },
+    "R20": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 9,
+       "line_to": 9,
+       "code": "      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 16,
+       "line_to": 16,
+       "code": "      (c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)"
+      }
+     ],
+     "reason": ""
+    },
+    "R21": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 10,
+       "line_to": 10,
+       "code": "      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 18,
+       "line_to": 22,
+       "code": "        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": ""
+    },
+    "R22": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 18,
+       "line_to": 22,
+       "code": "        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": ""
+    },
+    "R23": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 9,
+       "line_to": 9,
+       "code": "      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0"
+      }
+     ],
+     "reason": ""
+    },
+    "R24": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 9,
+       "line_to": 9,
+       "code": "      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0"
+      }
+     ],
+     "reason": ""
+    },
+    "R25": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 20,
+       "line_to": 20,
+       "code": "        AND c.created_at <= c.closed_at"
+      }
+     ],
+     "reason": ""
+    },
+    "R26": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 16,
+       "line_to": 16,
+       "code": "      (c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)"
+      }
+     ],
+     "reason": ""
+    },
+    "R27": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 22,
+       "line_to": 22,
+       "code": "        AND c.closed_at <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": ""
+    },
+    "R28": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 21,
+       "line_to": 21,
+       "code": "        AND c.created_at <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": ""
+    },
+    "R29": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 18,
+       "line_to": 22,
+       "code": "        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": ""
+    },
+    "R30": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 18,
+       "line_to": 22,
+       "code": "        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP"
+      }
+     ],
+     "reason": ""
+    },
+    "R31": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 8,
+       "line_to": 12,
+       "code": "    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "  WHERE elapsed_hours > 8"
+      }
+     ],
+     "reason": ""
+    },
+    "R32": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 9,
+       "line_to": 10,
+       "code": "      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+      }
+     ],
+     "reason": ""
+    },
+    "R33": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "  WHERE elapsed_hours > 8"
+      }
+     ],
+     "reason": ""
+    },
+    "R34": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 8,
+       "line_to": 12,
+       "code": "    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours"
+      }
+     ],
+     "reason": ""
+    },
+    "R35": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 6,
+       "line_to": 10,
+       "code": "    c.created_at,\n    c.closed_at,\n    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+      }
+     ],
+     "reason": ""
+    },
+    "R36": {
+     "status": "implemented",
+     "sql_lines": [
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 8,
+       "line_to": 12,
+       "code": "    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours"
+      },
+      {
+       "candidate_id": "sql-ddc0f057f1800e44",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "  WHERE elapsed_hours > 8"
+      }
+     ],
+     "reason": ""
+    }
+   },
+   "summary": "La consulta responde al recuento de casos HIGH con SLA vencido por agente, incluyendo sin asignar, y en general respeta el cálculo temporal; quedan sin respaldo explícito las reglas de UTC."
+  }
+ },
+ "outcome": {
+  "verdict": "reject",
+  "decisions": {
+   "R01": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R02": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R03": {
+    "status": "not_applicable",
+    "linked": false,
+    "reference_error": "sin sql_lines",
+    "reason": "La consulta solo trata casos de prioridad HIGH; no evalúa la prioridad CRITICAL ni su SLA objetivo."
+   },
+   "R04": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R05": {
+    "status": "not_applicable",
+    "linked": false,
+    "reference_error": "sin sql_lines",
+    "reason": "La consulta solo filtra prioridad HIGH; no usa ni necesita el SLA de MEDIUM."
+   },
+   "R06": {
+    "status": "not_applicable",
+    "linked": false,
+    "reference_error": "sin sql_lines",
+    "reason": "La consulta solo filtra prioridad HIGH; no usa ni necesita el SLA de LOW."
+   },
+   "R07": {
+    "status": "not_applicable",
+    "linked": false,
+    "reference_error": "sin sql_lines",
+    "reason": "La consulta no evalúa casos CRITICAL ni la regla específica de atención prioritaria para esa prioridad."
+   },
+   "R08": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R09": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R10": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R11": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R12": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R13": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R14": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R15": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R16": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R17": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R18": {
+    "status": "not_implemented",
+    "linked": true,
+    "reference_error": null,
+    "reason": "La consulta usa las fechas sin normalizarlas explícitamente a UTC; no aparece ninguna conversión AT TIME ZONE 'UTC' ni equivalente."
+   },
+   "R19": {
+    "status": "not_implemented",
+    "linked": true,
+    "reference_error": null,
+    "reason": "La consulta no muestra que el instante de referencia se exprese en UTC; usa CURRENT_TIMESTAMP sin conversión explícita a UTC."
+   },
+   "R20": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R21": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R22": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R23": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R24": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R25": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R26": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R27": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R28": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R29": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R30": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R31": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R32": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R33": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R34": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R35": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   },
+   "R36": {
+    "status": "implemented",
+    "linked": false,
+    "reference_error": null,
+    "reason": ""
+   }
+  },
+  "sql_defects": [
+   "R18: regla documental no implementada (motivo del revisor: La consulta usa las fechas sin normalizarlas explícitamente a UTC; no aparece ninguna conversión AT TIME ZONE 'UTC' ni equivalente.)",
+   "R19: regla documental no implementada (motivo del revisor: La consulta no muestra que el instante de referencia se exprese en UTC; usa CURRENT_TIMESTAMP sin conversión explícita a UTC.)"
+  ],
+  "review_defects": []
+ },
+ "evaluation": {
+  "ran": true,
+  "verdict": "reject",
+  "expected_verdict": "reject",
+  "verdict_ok": true,
+  "real_defect_detected": true,
+  "defect_negations": [
+   "R18",
+   "R19"
+  ],
+  "consequence_negations": [],
+  "false_negations": [],
+  "inconclusive": false,
+  "review_defects": [],
+  "reference_errors": [],
+  "doubtful_applicability": [],
+  "false_acceptance": false,
+  "passes": true
+ }
+}

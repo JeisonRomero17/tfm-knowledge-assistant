@@ -1,0 +1,36 @@
+﻿_base | exit 0 | Ran 1214 tests in 24.063s OK (skipped=37)
+A_sin_agrupacion | exit 1 | Ran 1214 tests in 26.743s FAILED (failures=3, skipped=37) | detectado
+    ReglasEvaluadorCorregidoTests.test_equality_counterexamples_are_still_rejected
+A_aislada_sin_relacion_aceptada | exit 1 | Ran 1214 tests in 21.218s FAILED (failures=1, skipped=37) | detectado
+    ReglasEvaluadorCorregidoTests.test_equality_counterexamples_are_still_rejected
+A_agrupacion_entre_bloques | exit 1 | Ran 1214 tests in 20.975s FAILED (failures=1, skipped=37) | detectado
+    ReglasEvaluadorCorregidoTests.test_equality_counterexamples_are_still_rejected
+B_solo_applies_when | exit 1 | Ran 1214 tests in 21.059s FAILED (failures=5, skipped=37) | detectado
+    ReglasEvaluadorCorregidoTests.test_a_condition_carried_by_the_label_context_is_kept
+    ReglasEvaluadorCorregidoTests.test_classification_deviation_with_the_right_relation_is_a_warning
+    ReglasEvaluadorCorregidoTests.test_empty_applies_when_keeps_a_condition_written_in_the_rule
+    ReglasEvaluadorCorregidoTests.test_equality_sentence_equivalent_forms_are_accepted
+    ReglasExtractionMeaningTests.test_reference_extraction_passes
+B_texto_de_otro_bloque | exit 1 | Ran 1214 tests in 21.116s FAILED (failures=1, skipped=37) | detectado
+    ReglasEvaluadorCorregidoTests.test_a_condition_from_another_block_counts_only_when_bound_explicitly
+B_contexto_ignorado | exit 1 | Ran 1214 tests in 21.202s FAILED (failures=5, skipped=37) | detectado
+    ReglasEvaluadorCorregidoTests.test_a_condition_carried_by_the_label_context_is_kept
+    ReglasEvaluadorCorregidoTests.test_classification_deviation_with_the_right_relation_is_a_warning
+    ReglasEvaluadorCorregidoTests.test_empty_applies_when_keeps_a_condition_written_in_the_rule
+    ReglasEvaluadorCorregidoTests.test_equality_sentence_equivalent_forms_are_accepted
+    ReglasExtractionMeaningTests.test_reference_extraction_passes
+excepcion_no_prevista_aceptada | exit 1 | Ran 1214 tests in 21.145s FAILED (failures=1, skipped=37) | detectado
+    ReglasEvaluadorCorregidoTests.test_wrong_or_invented_exception_relations_are_errors
+destino_de_excepcion_sin_validar | exit 1 | Ran 1214 tests in 21.099s FAILED (failures=2, skipped=37) | detectado
+    ReglasEvaluadorCorregidoTests.test_equality_counterexamples_are_still_rejected
+    ReglasEvaluadorCorregidoTests.test_wrong_or_invented_exception_relations_are_errors
+avisos_como_errores | exit 1 | Ran 1214 tests in 21.145s FAILED (failures=4, skipped=37) | detectado
+    ReglasEvaluadorCorregidoTests.test_classification_deviation_with_the_right_relation_is_a_warning
+    ReglasEvaluadorCorregidoTests.test_empty_applies_when_keeps_a_condition_written_in_the_rule
+    ReglasEvaluadorCorregidoTests.test_equality_sentence_equivalent_forms_are_accepted
+    ReglasExtractionMeaningTests.test_reference_extraction_passes
+ambiguedad_no_comprobada | exit 1 | Ran 1214 tests in 21.388s FAILED (failures=1, skipped=37) | detectado
+    ReglasEvaluadorCorregidoTests.test_equality_counterexamples_are_still_rejected
+criterio_retirado_del_contrato | exit 1 | Ran 1214 tests in 21.829s FAILED (failures=1, skipped=37) | detectado
+    ReglasEvaluadorCorregidoTests.test_extraction_contract_states_the_general_criterion_without_domain_terms
+Sin detectar por su prueba: ninguno

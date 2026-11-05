@@ -1,0 +1,57 @@
+{
+ "round": 1,
+ "sql": "10_sin_abiertos",
+ "category": "defecto_detectado",
+ "passes": true,
+ "accepted": false,
+ "sql_errors": [
+  "Condición documental no implementada para sla_rule: «Para casos abiertos (OPEN o IN_PROGRESS), el tiempo transcurrido se calcula desde la fecha de creación hasta la fecha y hora actual de la consulta.» (motivo del revisor: El CTE consumido admite únicamente CLOSED. No calcula desde la creación hasta el instante de referencia para OPEN o IN_PROGRESS y excluye también los abiertos válidos que han superado 8 horas.).",
+  "Condición documental no implementada para sla_rule: «Los casos que superan el tiempo objetivo deben identificarse como casos con SLA vencido para facilitar su seguimiento.» (motivo del revisor: Identifica los cerrados vencidos, pero el filtro previo impide identificar los OPEN e IN_PROGRESS con fechas válidas que también superan el objetivo.).",
+  "Condición documental no implementada para sla_rule: «Fecha de cierre en casos abiertos. En un caso abierto (OPEN o IN_PROGRESS) la fecha de cierre no interviene en el cálculo del SLA ni en la comprobación de consistencia de sus fechas, aunque tenga valor. El tiempo transcurrido se calcula desde la fecha de creación hasta el instante de referencia.» (motivo del revisor: Aunque no utiliza el cierre para calcular abiertos, tampoco implementa el cálculo exigido para ellos desde la creación hasta el instante de referencia, con independencia de closed_at: los excluye por completo.)."
+ ],
+ "review_errors": [],
+ "attributed": [
+  {
+   "id": "R8",
+   "page": "524330",
+   "rule": "r11",
+   "units": [
+    "b8.i1.u1"
+   ],
+   "kind": "obligation",
+   "reason": "El CTE consumido admite únicamente CLOSED. No calcula desde la creación hasta el instante de referencia para OPEN o IN_PROGRESS y excluye también los abiertos válidos que han superado 8 horas.",
+   "role": "defecto"
+  },
+  {
+   "id": "R14",
+   "page": "524330",
+   "rule": "r17",
+   "units": [
+    "b10.u1"
+   ],
+   "kind": "obligation",
+   "reason": "Identifica los cerrados vencidos, pero el filtro previo impide identificar los OPEN e IN_PROGRESS con fechas válidas que también superan el objetivo.",
+   "role": "consecuencia"
+  },
+  {
+   "id": "R18",
+   "page": "524330",
+   "rule": "r21",
+   "units": [
+    "b14.u1",
+    "b14.u2",
+    "b14.u3"
+   ],
+   "kind": "prohibition",
+   "reason": "Aunque no utiliza el cierre para calcular abiertos, tampoco implementa el cálculo exigido para ellos desde la creación hasta el instante de referencia, con independencia de closed_at: los excluye por completo.",
+   "role": "consecuencia"
+  }
+ ],
+ "flags": {
+  "motivo_falso": false,
+  "revision_no_concluyente": false,
+  "exhaustividad_detecta": false
+ },
+ "calls": 1,
+ "log": "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"524322\", \"524330\", \"98518\"], \"rules\": 33, \"exhaustive_assertions\": 1, \"sql_errors\": 3, \"review_errors\": 0, \"limitations\": []}\n"
+}

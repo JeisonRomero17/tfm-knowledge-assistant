@@ -1,0 +1,30 @@
+{
+ "check_request_identical_to_congelado_2": true,
+ "calls_by_format": [
+  "SQLCriteriaReview",
+  "SQLOperationReview",
+  "DocumentaryRuleReview"
+ ],
+ "sql_executed": false,
+ "repair_called": 1,
+ "repair_arguments": {
+  "question": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"scope_cobalto_cases_priority_high_sla\", \"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"statement\": \"Casos de soporte de Cobalto.\", \"origin\": \"user\", \"evidence_quote\": \"casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar»\"}, \"priority\": {\"statement\": \"Casos con prioridad HIGH.\", \"origin\": \"user\", \"evidence_quote\": \"casos de prioridad HIGH han incumplido su SLA por cada agente asignado?\"}, \"sla_rule\": {\"statement\": \"Casos que han incumplido el SLA documentado de Cobalto.\", \"origin\": \"documentation\", \"evidence_quote\": \"Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado?\"}}}",
+  "domain": "cobalto",
+  "failed_sql": "WITH sla_cases AS (\n  SELECT\n    c.case_id,\n    c.assigned_agent_id,\n    c.status,\n    c.created_at,\n    c.closed_at,\n    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM ((c.closed_at AT TIME ZONE 'UTC') - (c.created_at AT TIME ZONE 'UTC'))) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours\n  FROM support.cases c\n  WHERE c.priority = 'HIGH'\n    AND (\n      (c.status IN ('OPEN', 'IN_PROGRESS') AND c.closed_at IS NULL AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND (c.closed_at AT TIME ZONE 'UTC') IS NOT NULL\n        AND (c.created_at AT TIME ZONE 'UTC') <= (c.closed_at AT TIME ZONE 'UTC')\n        AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP\n        AND (c.closed_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP\n      )\n    )\n), breached_cases AS (\n  SELECT\n    case_id,\n    assigned_agent_id\n  FROM sla_cases\n  WHERE elapsed_hours > 8\n)\nSELECT\n  CASE\n    WHEN bc.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END AS agente,\n  COUNT(*) AS breached_case_count\nFROM breached_cases bc\nLEFT JOIN support.agents a\n  ON a.agent_id = bc.assigned_agent_id\nGROUP BY\n  bc.assigned_agent_id,\n  a.agent_name\nORDER BY\n  a.agent_name;",
+  "failed_structured_query": null,
+  "requires_full_sql": true
+ },
+ "repair_receives_sql_defect_b14": true,
+ "repair_receives_inconclusive_exhaustiveness": true,
+ "repair_error_full": "Validación semántica: Operación SQL rechazada: Condición documental no implementada para sla_rule: «Fecha de cierre en casos abiertos. En un caso abierto (OPEN o IN_PROGRESS) la fecha de cierre no interviene en el cálculo del SLA ni en la comprobación de consistencia de sus fechas, aunque tenga valor. El tiempo transcurrido se calcula desde la fecha de creación hasta el instante de referencia.» (motivo del revisor: Se exige closed_at IS NULL para admitir un caso abierto. La regla obliga a ignorar esa fecha aunque tenga valor, tanto en el cálculo como en la comprobación de consistencia. Se excluyen así abiertos evaluables que podrían haber incumplido.).; Revisión no concluyente (estos motivos no acreditan por sí solos un defecto del SQL; no cambies código correcto para atenderlos): Exhaustividad: la exclusión citada está dentro de código acreditado para filtros del usuario u otras reglas documentales y ninguna negación vinculada la acredita: falta evidencia para atribuirla, para sla_rule: «Esta lista es exhaustiva para las inconsistencias temporales de este cálculo.».",
+ "outcome_after_repair_none": "ValueError: No hay una consulta SQL respondible para ejecutar.",
+ "log_tags": [
+  "[PERF]",
+  "[SQL CANDIDATE]",
+  "[SQL DOCUMENTARY RULE CHECK]",
+  "[SQL OPERATION REVIEW]",
+  "[SQL REPAIR FAILED]",
+  "[SQL REPAIR REQUEST]",
+  "[SQL SEMANTIC REVIEW]"
+ ]
+}

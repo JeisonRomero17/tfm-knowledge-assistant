@@ -1,0 +1,13 @@
+{
+ "mode": "dry_run",
+ "local_checks": {
+  "section_heading_present_once": true,
+  "section_is_last_heading": true,
+  "fragment_normalizes_to_approved_text": true,
+  "previous_text_unchanged": true,
+  "no_history_markers": true
+ },
+ "fragment_chars": 2874,
+ "new_storage_chars": 6584,
+ "result": "dry_run: nothing sent"
+}

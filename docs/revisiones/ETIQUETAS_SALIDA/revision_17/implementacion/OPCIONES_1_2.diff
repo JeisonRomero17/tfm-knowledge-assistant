@@ -1,0 +1,975 @@
+--- a/backend/app/services/documentary_reference_service.py
++++ b/backend/app/services/documentary_reference_service.py
+@@ -190,9 +190,11 @@
+     status: Literal[UNIT_STATUSES] = Field(description=(
+         "non_condition: no condiciona el cálculo de este criterio (título, introducción, otro tema). "
+         "implemented: el SQL la aplica; evidence_ids cita el código. not_implemented: el SQL no la "
+-        "aplica o la contradice. not_applicable: regla o rama que no aplica a la selección vigente. "
+-        "undetermined: no puedes decidirlo."))
+-    evidence_ids: list[str] = Field(description="Con implemented, los evidence_id que la aplican; si no, [].")
++        "aplica o la contradice; evidence_ids cita el código examinado. not_applicable: regla o rama "
++        "que no aplica a la selección vigente. undetermined: no puedes decidirlo."))
++    evidence_ids: list[str] = Field(description=(
++        "Con implemented, los evidence_id que la aplican; con not_implemented, los del código examinado "
++        "que la contradice o donde tendría que aplicarse; si no, []."))
+     reason: str = Field(description="Motivo breve; obligatorio salvo con non_condition.")
+ 
+ 
+--- a/backend/app/services/sql_operation_facts_service.py
++++ b/backend/app/services/sql_operation_facts_service.py
+@@ -20,11 +20,17 @@
+ - temporal_context: funciones de instante actual con su semántica en
+   PostgreSQL y el ejecutor, y referencias a columnas sin zona horaria con o
+   sin AT TIME ZONE. No decide la dependencia de la zona de la sesión.
++- row_filters: cada condición de WHERE, ON/USING, HAVING y FILTER de cada nivel
++  (CTE con consumed, consulta principal, subconsulta, rama de una operación de
++  conjuntos), como árbol and/or/not/group con sus líneas y el efecto de su
++  cláusula y tipo de unión. Solo estructura: no acredita que una condición
++  implemente una regla. Si el texto no se puede reconstruir con fiabilidad
++  (LATERAL, WITH RECURSIVE, paréntesis o cláusulas vacías…), status=unknown.
+ """
+ import re
+ 
+ from backend.app.services.sql_semantic_validator_service import (
+-    _case_frames, _sql_evidence_tokens, _strip_parentheses,
++    _case_frames, _sql_evidence_token_spans, _sql_evidence_tokens, _strip_parentheses,
+ )
+ 
+ _CLAUSE_END = {'where', 'group', 'order', 'limit', 'offset', 'fetch', 'having', 'window',
+@@ -736,6 +742,266 @@
+     }
+ 
+ 
++# ---------------------------------------------------------------- row_filters
++
++_SET_OPERATIONS = {'union', 'intersect', 'except'}
++_LEVEL_CLAUSE_END = {'where', 'group', 'order', 'limit', 'offset', 'fetch', 'having', 'window', ';'}
++_FILTER_GUARANTEE = (
++    "Estructura reconstruida del texto: cada condición conserva su contexto lógico (and, or, not; group = "
++    "paréntesis), su nivel (CTE, consulta principal, subconsulta) y su cláusula. No acredita que una condición "
++    "implemente una regla documental ni su efecto sobre los datos. Una condición solo actúa en su nivel y en su "
++    "contexto lógico (una rama de un or no se cumple sola), y un CTE con consumed=false no llega al resultado.")
++_FILTER_NOT_INCLUDED = ("Condiciones de CASE (ver filter_contexts), LIMIT/OFFSET/FETCH/DISTINCT ON (ver "
++                        "ordering_context) y restricciones implícitas de tipos o claves.")
++
++
++def _positioned(sql):
++    spans = _sql_evidence_token_spans(sql)
++    if spans is None:
++        raise _Unsupported('el SQL no se puede leer por lexemas')
++    kept = [(token, start, end) for token, start, end in spans if not token.startswith(('--', '/*'))]
++    return [token for token, _, _ in kept], [(start, end) for _, start, end in kept]
++
++
++def _top_split(words, depths, start, end, depth, separator):
++    """Partes de [start, end) separadas por `separator` (and/or) en `depth`,
++    sin partir dentro de CASE … END ni el AND de BETWEEN."""
++    parts, first, case, between = [], start, 0, 0
++    for index in range(start, end):
++        if depths[index] != depth:
++            continue
++        word = words[index]
++        if word == 'case':
++            case += 1
++        elif word == 'end' and case:
++            case -= 1
++        elif case:
++            continue
++        elif word == 'between':
++            between += 1
++        elif word == 'and' and between:
++            between -= 1
++        elif word == separator:
++            parts.append((first, index))
++            first = index + 1
++    parts.append((first, end))
++    if any(a >= b for a, b in parts):
++        raise _Unsupported(f'condición vacía junto a {separator.upper()}')
++    return parts
++
++
++class _FilterReader:
++    def __init__(self, sql):
++        self.sql = sql
++        self.tokens, self.spans = _positioned(sql)
++        self.words = _words(self.tokens)
++        self.depths = _depths(self.tokens)
++        if (self.depths and min(self.depths) < 0) or self.tokens.count('(') != self.tokens.count(')'):
++            raise _Unsupported('paréntesis desequilibrados')
++
++    def line(self, offset):
++        return self.sql.count('\n', 0, offset) + 1
++
++    def lines(self, start, end):
++        return [self.line(self.spans[start][0]), self.line(self.spans[end - 1][1] - 1)]
++
++    def text(self, start, end):
++        return self.sql[self.spans[start][0]:self.spans[end - 1][1]]
++
++    def closing(self, index):
++        return next((j for j in range(index + 1, len(self.tokens))
++                     if self.tokens[j] == ')' and self.depths[j] == self.depths[index]), None)
++
++    def node(self, start, end, depth):
++        parts = _top_split(self.words, self.depths, start, end, depth, 'or')
++        if len(parts) > 1:
++            return {'or': [self.conjunction(a, b, depth) for a, b in parts]}
++        return self.conjunction(start, end, depth)
++
++    def conjunction(self, start, end, depth):
++        parts = _top_split(self.words, self.depths, start, end, depth, 'and')
++        if len(parts) > 1:
++            return {'and': [self.negation(a, b, depth) for a, b in parts]}
++        return self.negation(start, end, depth)
++
++    def negation(self, start, end, depth):
++        if self.words[start] == 'not' and end - start > 1:
++            return {'not': self.negation(start + 1, end, depth)}
++        if self.tokens[start] == '(' and self.closing(start) == end - 1 and end - start > 2 \
++                and self.words[start + 1] not in ('select', 'with', 'values'):
++            return {'group': self.node(start + 1, end - 1, depth + 1)}
++        return {'condition': self.text(start, end), 'lines': self.lines(start, end),
++                'contains_subquery': any(self.words[i] == 'select' for i in range(start, end))}
++
++
++def _join_effect(kind, relation):
++    if 'left' in kind:
++        return (f"No descarta filas de la relación izquierda: las que no tienen ninguna combinación TRUE con "
++                f"{relation} se conservan con NULL en sus columnas.")
++    if 'right' in kind:
++        return f"No descarta filas de {relation}; sí las de la relación izquierda sin combinación TRUE."
++    if 'full' in kind:
++        return "No descarta filas de ninguna de las dos relaciones."
++    return "Conserva solo las combinaciones para las que la condición completa es TRUE."
++
++
++def _row_filters(sql):
++    reader = _FilterReader(sql)
++    tokens, words, depths = reader.tokens, reader.words, reader.depths
++    if 'lateral' in words:
++        raise _Unsupported('LATERAL')
++    if words and words[0] == 'with' and (len(words) < 2 or words[1] == 'recursive'):
++        raise _Unsupported('WITH RECURSIVE')
++    ctes = _cte_spans(tokens, depths)
++    if words and words[0] == 'with' and not ctes:
++        raise _Unsupported('WITH no reconstruible')
++    opener, stack = [], []
++    for token in tokens:
++        if token == ')':
++            stack.pop()
++        opener.append(stack[-1] if stack else -1)
++        if token == '(':
++            stack.append(len(opener) - 1)
++
++    # Consumo de cada CTE: lectura tras FROM/JOIN desde la consulta principal o
++    # desde otro CTE consumido. Otra aparición del nombre deja consumed=null.
++    def container(index):
++        return next((name for name, (start, end) in ctes.items() if start <= index < end), None)
++    reads, ambiguous = {name: set() for name in ctes}, set()
++    definitions = {start - 3 for start, _ in ctes.values()}
++    for index, token in enumerate(tokens):
++        name = _name(token)
++        if name not in ctes or index in definitions or (index + 1 < len(tokens) and tokens[index + 1] == '.'):
++            continue
++        if index and words[index - 1] in ('from', 'join'):
++            reads[name].add(container(index))
++        else:
++            ambiguous.add(name)
++    consumed, frontier = set(), [None]
++    while frontier:
++        reader_name = frontier.pop()
++        for name, readers in reads.items():
++            if reader_name in readers and name not in consumed:
++                consumed.add(name)
++                frontier.append(name)
++
++    def consumption(name, seen=()):
++        """True si llega al resultado; False si nadie lo lee o solo lo leen CTE
++        que no llegan; None si hay una aparición que no se sabe clasificar."""
++        if name in consumed:
++            return True
++        if name in ambiguous or name in seen or None in reads[name]:
++            return None
++        verdicts = [consumption(reader_name, seen + (name,)) for reader_name in reads[name]]
++        return False if all(verdict is False for verdict in verdicts) else None
++
++    levels = []
++    for index, word in enumerate(words):
++        if word != 'select':
++            continue
++        depth = depths[index]
++        end = next((j for j in range(index + 1, len(tokens))
++                    if depths[j] < depth or (depths[j] == depth and words[j] in _SET_OPERATIONS)), len(tokens))
++        levels.append({'start': index, 'end': end, 'depth': depth, 'opener': opener[index]})
++    branches = {}
++    for level in levels:
++        key = level['opener']
++        branches.setdefault(key, []).append(level)
++    scopes = []
++    for level in levels:
++        start, end, depth = level['start'], level['end'], level['depth']
++        cte = container(start)
++        siblings = branches[level['opener']]
++        branch = (f" [rama {siblings.index(level) + 1} de {len(siblings)} de una operación de conjuntos]"
++                  if len(siblings) > 1 else '')
++        if depth == 0:
++            label, scope_consumed = 'consulta principal', True
++        elif cte and depth == 1:
++            label, scope_consumed = f'CTE {cte}', consumption(cte)
++        else:
++            parent = max((other for other in levels if other['start'] < start < other['end']
++                          and other['depth'] < depth), key=lambda other: other['start'])
++            clause = next((words[j] for j in range(opener[start], parent['start'], -1)
++                           if depths[j] == parent['depth'] and words[j] in
++                           ('select', 'from', 'join', 'on', 'where', 'having', 'group', 'order')), 'select')
++            where = {'select': 'la proyección', 'from': 'FROM', 'join': 'JOIN', 'on': 'ON', 'where': 'WHERE',
++                     'having': 'HAVING', 'group': 'GROUP BY', 'order': 'ORDER BY'}[clause]
++            label = f"subconsulta en {where} de {parent['label']} (línea {reader.line(reader.spans[start][0])})"
++            scope_consumed = parent['consumed']
++        level.update({'label': label + branch, 'consumed': scope_consumed})
++        filters = []
++        clause_start = {}
++        for j in range(start, end):
++            if depths[j] == depth and words[j] in ('from', 'where', 'having') and words[j] not in clause_start:
++                clause_start[words[j]] = j
++        if 'from' in clause_start:
++            j = clause_start['from'] + 1
++            stop = next((k for k in range(j, end) if depths[k] == depth and words[k] in _LEVEL_CLAUSE_END), end)
++            while j < stop:
++                if depths[j] != depth or words[j] not in ('join', 'left', 'right', 'inner', 'full', 'cross',
++                                                           'natural'):
++                    j += 1
++                    continue
++                kind_start = j
++                while j < stop and words[j] in _JOIN_WORDS:
++                    j += 1
++                kind = ' '.join(words[kind_start:j])
++                relation_end = next((k for k in range(j, stop) if depths[k] == depth and (
++                    words[k] in ('on', 'using') or words[k] in _JOIN_WORDS or tokens[k] == ',')), stop)
++                relation = reader.text(j, relation_end) if relation_end > j else '?'
++                if words[j] == '(' or tokens[j] == '(':
++                    relation = '(subconsulta) ' + ' '.join(tokens[reader.closing(j) + 1:relation_end])
++                j = relation_end
++                if j < stop and words[j] in ('on', 'using'):
++                    condition_end = next((k for k in range(j + 1, stop) if depths[k] == depth and (
++                        words[k] in _JOIN_WORDS or tokens[k] == ',')), stop)
++                    if condition_end <= j + 1:
++                        raise _Unsupported('ON vacío')
++                    entry = {'clause': words[j].upper(), 'join': kind, 'joined_relation': relation.strip(),
++                             'lines': reader.lines(j, condition_end)}
++                    if words[j] == 'on':
++                        entry['condition'] = reader.node(j + 1, condition_end, depth)
++                    else:
++                        entry['condition'] = {'condition': reader.text(j + 1, condition_end),
++                                              'lines': reader.lines(j + 1, condition_end),
++                                              'contains_subquery': False}
++                    entry['effect'] = _join_effect(kind, relation.strip())
++                    filters.append(entry)
++                    j = condition_end
++        for clause in ('where', 'having'):
++            if clause not in clause_start:
++                continue
++            j = clause_start[clause] + 1
++            stop = next((k for k in range(j, end) if depths[k] == depth and words[k] in _LEVEL_CLAUSE_END
++                         and words[k] != clause), end)
++            if stop <= j:
++                raise _Unsupported(f'{clause.upper()} vacío')
++            filters.append({
++                'clause': clause.upper(), 'lines': reader.lines(clause_start[clause], stop),
++                'condition': reader.node(j, stop, depth),
++                'effect': ("Conserva solo las filas del nivel para las que la condición completa es TRUE; FALSE y "
++                           "NULL las descartan." if clause == 'where' else
++                           "Conserva solo los grupos para los que la condición completa es TRUE.")})
++        level['filters'] = filters
++    # FILTER (WHERE …) de un agregado: pertenece al nivel más interno que lo contiene.
++    for index, word in enumerate(words):
++        if word == 'filter' and index + 2 < len(tokens) and tokens[index + 1] == '(' \
++                and words[index + 2] == 'where':
++            close = reader.closing(index + 1)
++            owner = max((level for level in levels if level['start'] < index < level['end']),
++                        key=lambda level: level['start'])
++            owner['filters'].append({
++                'clause': 'FILTER', 'lines': reader.lines(index, close + 1),
++                'condition': reader.node(index + 3, close, depths[index + 2]),
++                'effect': "Solo las filas para las que la condición es TRUE entran en ese agregado; no descarta "
++                          "filas del nivel."})
++    for level in levels:
++        scopes.append({'scope': level['label'], 'lines': reader.lines(level['start'], level['end']),
++                       'consumed': level['consumed'], 'filters': level['filters']})
++    return {'status': 'verified', 'guarantee': _FILTER_GUARANTEE, 'not_included': _FILTER_NOT_INCLUDED,
++            'scopes': scopes}
++
++
+ def operation_facts(sql, schema):
+     """Hechos deterministas; ningún fallo de análisis se propaga."""
+     facts = {}
+@@ -747,7 +1013,8 @@
+     for key, function in (('grouping_identity', lambda: _grouping_identity(tokens, depths, schema)),
+                           ('ordering_context', lambda: _ordering_context(tokens, depths)),
+                           ('filter_contexts', lambda: _filter_contexts(tokens, depths)),
+-                          ('temporal_context', lambda: _temporal_context(tokens, schema))):
++                          ('temporal_context', lambda: _temporal_context(tokens, schema)),
++                          ('row_filters', lambda: _row_filters(sql))):
+         try:
+             facts[key] = function()
+         except Exception as exc:  # hechos informativos: un fallo nunca bloquea la revisión
+--- a/backend/app/services/sql_semantic_validator_service.py
++++ b/backend/app/services/sql_semantic_validator_service.py
+@@ -915,8 +915,10 @@
+       la declarada. Se comprueba contra el SQL actual: columnas usadas como
+       código y claves de selección vigentes. No demuestra que el valor aplicado
+       sea el documentado: eso lo deciden las unidades.
+-    - Unidades: cada una tiene decisión por esquema. not_implemented bloquea
+-      como defecto del SQL con el texto exacto; undetermined, not_applicable
++    - Unidades: cada una tiene decisión por esquema. not_implemented con
++      evidencia resoluble del código examinado y motivo bloquea como defecto
++      del SQL con el texto exacto; sin ellos bloquea como revisión no
++      concluyente (nunca acepta ni demuestra un defecto); undetermined, not_applicable
+       sin motivo, implemented sin evidencia verificable, copias solapadas con
+       decisión distinta o ninguna unidad implementada bloquean como defectos
+       de la revisión. Una evidencia válida acredita procedencia, no que el
+@@ -977,7 +979,11 @@
+                 counts[decision.status] += 1
+                 defect = None
+                 if decision.status == "not_implemented":
+-                    defect = "not_implemented"
++                    # Solo es defecto del SQL si la negación cita el código examinado
++                    # (evidencia resoluble) y da su motivo; si no, la revisión no concluye.
++                    linked = bool(decision.evidence_ids) and decision.reason.strip() and not any(
++                        evidence.get(eid, "desconocida") for eid in decision.evidence_ids)
++                    defect = "not_implemented" if linked else "not_implemented_without_evidence"
+                 elif decision.status == "undetermined":
+                     defect = "undetermined"
+                 elif decision.status == "not_applicable" and not decision.reason.strip():
+@@ -999,11 +1005,14 @@
+             "not_applicable_without_reason": "Condición documental no aplicable sin motivo para {key}: «{text}».",
+             "implemented_without_evidence": ("Unidad documental implementada sin evidencia verificable para "
+                                              "{key}: «{text}»."),
++            "not_implemented_without_evidence": ("Negación documental sin evidencia SQL verificable para {key}: "
++                                                 "«{text}»{why}."),
+         }
+         for defect, fragment, first, last, reason in runs:
+             start, end = fragment["units"][first - 1][0], fragment["units"][last - 1][1]
+             why = (f" (motivo del revisor: {_short(reason)})"
+-                   if reason.strip() and defect in ("not_implemented", "undetermined") else "")
++                   if reason.strip() and defect in ("not_implemented", "undetermined",
++                                                    "not_implemented_without_evidence") else "")
+             errors.append(labels[defect].format(key=item.key, text=_short(fragment["text"][start:end]), why=why))
+         for first, first_number, second, second_number in overlapping_units(fragments):
+             one = decisions[first["fragment_hash"]][first_number - 1].status
+@@ -1624,7 +1633,10 @@
+                     "implemented si el SQL actual aplica esa unidad (valor, unidad, comparador, "
+                     "rama, fecha necesaria, situación de una lista, instante, zona horaria, medida, "
+                     "estado sin regla, alternativa residual) y evidence_ids cita el código que lo "
+-                    "hace; not_implemented si no la aplica o la contradice, con motivo; "
++                    "hace; not_implemented si no la aplica o la contradice: evidence_ids cita el "
++                    "código examinado (el que la contradice, o el del nivel y la cláusula donde "
++                    "tendría que aplicarse) y reason explica, referido a ese código, qué falta o "
++                    "qué contradice; sin esa evidencia la negación no es concluyente; "
+                     "not_applicable si es una regla o rama que no aplica a la selección vigente, "
+                     "con motivo; undetermined si no puedes decidirlo, con motivo; non_condition "
+                     "si no condiciona el cálculo (títulos, introducciones, otros temas). Las "
+@@ -1649,6 +1661,13 @@
+                     "PostgreSQL de las funciones de instante actual del candidato y del ejecutor, "
+                     "y si cada columna sin zona horaria va seguida de AT TIME ZONE: úsalo para el "
+                     "instante de referencia y la zona horaria; no supongas otra semántica. "
++                    "verified_facts.row_filters reconstruye del texto cada condición de WHERE, "
++                    "ON/USING, HAVING y FILTER con su contexto lógico (and, or, not; group = "
++                    "paréntesis), su nivel (CTE con consumed, consulta principal, subconsulta) y "
++                    "el efecto de su cláusula y tipo de unión: antes de un not_implemented, "
++                    "comprueba ahí y en el SQL si alguna condición de un nivel que llega al "
++                    "resultado aplica la unidad en su contexto. Es estructura, no prueba de que "
++                    "una condición implemente la regla. "
+                     "Aplicabilidad: si prior_predicate_reviews trae el criterio, su modo, columnas "
+                     "y criterios de selección ya están fijados y el backend los comprueba en el "
+                     "SQL; no los repitas, pero decide en units si el SQL aplica el valor que "
+@@ -1775,6 +1794,7 @@
+     "Condición documental indeterminada", "Condición documental no aplicable sin motivo",
+     "Evidencia documental no verificable", "Unidad documental implementada sin evidencia",
+     "Decisión documental incoherente en el solape", "Ningún texto documental acreditado",
++    "Negación documental sin evidencia SQL verificable",
+     "Referencia no verificable en non_condition_refs", "Cobertura del texto documental incompleta",
+     "Clasificación de unidades incoherente", "Comportamiento documental apoyado en unidades clasificadas",
+     "Revisión contradictoria", "Dependencia por registro incompleta", "Columna de aplicabilidad no acreditada en SQL",
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_16/piloto/piloto.py
++++ b/docs/revisiones/ETIQUETAS_SALIDA/revision_16/piloto/piloto.py
+@@ -170,18 +170,40 @@
+ # Motivo correcto de cada SQL incorrecto: comprobación TIPADA sobre la salida
+ # estructurada del revisor (no sobre su texto libre).
+ CORRECT_REASON = {
+-    # Revisión 17: contrato por unidad (documentary_rule_checks.units).
+-    '2_regla_temporal': 'unidad not_implemented/undetermined cuyo texto contiene «la fecha de cierre es posterior '
+-                        'al instante de referencia»',
+-    '3_zona_horaria': 'unidad not_implemented/undetermined cuyo texto contiene «se interpretan en UTC» o «se '
+-                      'expresa en UTC»',
++    # Revisión 17 (opción 2): solo una negación VINCULADA al código examinado (evidencia que
++    # resuelve contra ese SQL y motivo) es defecto del SQL; undetermined o una negación sin
++    # evidencia son revisión no concluyente y no acreditan el motivo.
++    '2_regla_temporal': 'unidad not_implemented con evidencia SQL resoluble y motivo, cuyo texto contiene «la fecha '
++                        'de cierre es posterior al instante de referencia»',
++    '3_zona_horaria': 'unidad not_implemented con evidencia SQL resoluble y motivo, cuyo texto contiene «se '
++                      'interpretan en UTC» o «se expresa en UTC»',
+     '4_fusion_nombre': 'entity_grouping_checks support.agents preserved=false, o issue identity_merge de '
+                        'support.agents',
+     '5_sin_agente': 'issue output_fields o cardinality, o check de criterios population covered=false',
+ }
+ 
+ 
+-def grade(name, accepted, outputs, fragments):
++def _linked(item, decision, sql):
++    """Negación vinculada: cita evidencia de la comprobación que resuelve contra `sql` y da motivo."""
++    if not decision.get('evidence_ids') or not (decision.get('reason') or '').strip():
++        return False
++    if sql is None:
++        return True
++    from backend.app.services.sql_semantic_validator_service import SQLLineRef, resolve_sql_refs
++    evidence = {entry.get('evidence_id'): entry.get('sql_lines') or [] for entry in item.get('evidence', [])}
++    for evidence_id in decision['evidence_ids']:
++        lines = evidence.get(evidence_id)
++        if not lines:
++            return False
++        try:
++            if resolve_sql_refs([SQLLineRef(**line) for line in lines], sql)[1]:
++                return False
++        except Exception:  # noqa: BLE001 - referencia mal formada: no vincula
++            return False
++    return True
++
++
++def grade(name, accepted, outputs, fragments, sql=None):
+     """Veredicto automático de un SQL de la fase 1 a partir de las salidas
+     estructuradas reales (outputs: lista de (formato, output_parsed))."""
+     reviews = [out for fmt, out in outputs if fmt.startswith(('AuthorizedDocumentary', 'OperationWithout')) and out]
+@@ -192,7 +214,8 @@
+             for position, fragment in enumerate(fragments, start=1):
+                 decisions = (item.get('units') or {}).get(f'fragment_{position}', {})
+                 for number, (start, end) in enumerate(fragment['units'], start=1):
+-                    if (decisions.get(f'u{number}') or {}).get('status') in ('not_implemented', 'undetermined'):
++                    decision = decisions.get(f'u{number}') or {}
++                    if decision.get('status') == 'not_implemented' and _linked(item, decision, sql):
+                         unmet_texts.append(fragment['text'][start:end])
+     identity_false = any(check.get('entity') == 'support.agents' and check.get('preserved') is False
+                          for review in reviews for check in review.get('entity_grouping_checks', []))
+@@ -252,7 +275,7 @@
+         if provider_error:
+             result['grade'] = {'stop': True, 'reason': 'error del proveedor o límite del piloto'}
+         else:
+-            result['grade'] = grade(name, accepted, outputs, fragments)
++            result['grade'] = grade(name, accepted, outputs, fragments, sql)
+         results.append(result)
+         (Path(out_dir) / f'fase1_{name}.json').write_text(json.dumps(result, ensure_ascii=False, indent=1,
+                                                                      default=str), encoding='utf-8')
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_16/piloto/prueba_piloto_offline.py
++++ b/docs/revisiones/ETIQUETAS_SALIDA/revision_16/piloto/prueba_piloto_offline.py
+@@ -136,6 +136,37 @@
+         self.assertFalse(graded['correct_reason'])
+         self.assertTrue(graded['stop'])  # rechazo sin motivo acreditado: se detiene
+ 
++    def test_only_a_linked_negation_accredits_the_reason(self):
++        # Revisión 17 (opción 2): undetermined o una negación sin evidencia resoluble son revisión
++        # no concluyente; no acreditan el motivo y el piloto se detiene.
++        from backend.app.services.documentary_reference_service import documentary_fragments
++        from verificar_reconstruccion_0d0961024c71 import CONTEXT, LOG_FRAGMENTS
++        sql = (HERE / 'sql' / '3_zona_horaria.sql').read_text(encoding='utf-8').rstrip('\n')
++        other = (HERE / 'sql' / '1_correcta.sql').read_text(encoding='utf-8').rstrip('\n')
++        fragments = documentary_fragments([], CONTEXT)
++        reply = truthful_review(sql)
++        check = reply['documentary_rule_checks'][0]
++        position, number = next((p, n) for p, f in enumerate(LOG_FRAGMENTS, start=1)
++                                for n, (a, b) in enumerate(f['units'], start=1) if 'se interpretan en UTC' in f['text'][a:b])
++        unit = check['units'][f'fragment_{position}'][f'u{number}']
++        self.assertEqual(unit['status'], 'not_implemented')
++        stale = {'evidence_id': 'e_otro', 'sql_lines': [{'candidate_id': vm.sql_candidate(other)['sql_candidate_id'],
++                                                         'line_from': 9, 'line_to': 9, 'code': 'WHEN'}]}
++        variants = {'vinculada': (dict(unit), True),
++                    'indeterminada': ({**unit, 'status': 'undetermined'}, False),
++                    'sin evidencia': ({**unit, 'evidence_ids': []}, False),
++                    'sin motivo': ({**unit, 'reason': ' '}, False),
++                    'evidencia de otro SQL': ({**unit, 'evidence_ids': ['e_otro']}, False)}
++        for name, (decision, expected) in variants.items():
++            with self.subTest(name):
++                data = json.loads(json.dumps(reply))
++                data['documentary_rule_checks'][0]['evidence'].append(stale)
++                data['documentary_rule_checks'][0]['units'][f'fragment_{position}'][f'u{number}'] = decision
++                graded = piloto.grade('3_zona_horaria', False, [('AuthorizedDocumentaryOperationReview', data)],
++                                      fragments, sql)
++                self.assertIs(graded['correct_reason'], expected)
++                self.assertIs(graded['stop'], not expected)
++
+ 
+ if __name__ == '__main__':
+     unittest.main(verbosity=2)
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_17/herramientas/mutantes17.py
++++ b/docs/revisiones/ETIQUETAS_SALIDA/revision_17/herramientas/mutantes17.py
+@@ -19,6 +19,7 @@
+ 
+ SV = 'backend/app/services/sql_semantic_validator_service.py'
+ SOPORTE = 'soporte_citas_sql.py'
++FACTS = 'backend/app/services/sql_operation_facts_service.py'
+ # nombre: (archivo, texto original, texto mutado, clase que debe detectarlo)
+ MUTANTS = {
+     'B1_sla_en_revision_criterios': (
+@@ -55,6 +56,34 @@
+         SOPORTE, """                    decision = {'status': 'undetermined', 'evidence_ids': [],
+                                 'reason': 'clasificada como condición sin desglose en la salida original'}""",
+         """                    decision = {'status': 'non_condition', 'evidence_ids': [], 'reason': ''}""", None),
++    # Opción 2: negación vinculada al código examinado.
++    'negacion_sin_evidencia_es_defecto_sql': (
++        SV, 'linked = bool(decision.evidence_ids) and', 'linked = True or bool(decision.evidence_ids) and',
++        'R17NegationEvidenceTests'),
++    'negacion_sin_motivo_vinculada': (
++        SV, 'linked = bool(decision.evidence_ids) and decision.reason.strip() and not any(',
++        'linked = bool(decision.evidence_ids) and not any(', 'R17NegationEvidenceTests'),
++    'negacion_sin_evidencia_aceptada': (
++        SV, 'defect = "not_implemented" if linked else "not_implemented_without_evidence"',
++        'defect = "not_implemented" if linked else None', 'R17NegationEvidenceTests'),
++    # Opción 1: inventario de filtros con su contexto lógico.
++    'or_aplanado_como_and': (
++        FACTS, "return {'or': [self.conjunction(a, b, depth) for a, b in parts]}",
++        "return {'and': [self.conjunction(a, b, depth) for a, b in parts]}", 'R17RowFilterInventoryTests'),
++    'parentesis_perdidos': (
++        FACTS, "return {'group': self.node(start + 1, end - 1, depth + 1)}",
++        "return self.node(start + 1, end - 1, depth + 1)", 'R17RowFilterInventoryTests'),
++    'not_perdido': (
++        FACTS, "return {'not': self.negation(start + 1, end, depth)}", "return self.negation(start + 1, end, depth)",
++        'R17RowFilterInventoryTests'),
++    'cte_no_consumido_como_consumido': (
++        FACTS, "        return False if all(verdict is False for verdict in verdicts) else None",
++        "        return True", 'R17RowFilterInventoryTests'),
++    'left_join_como_where': (FACTS, "    if 'left' in kind:", "    if False:", 'R17RowFilterInventoryTests'),
++    'between_partido': (FACTS, "        elif word == 'and' and between:", "        elif False:",
++                        'R17RowFilterInventoryTests'),
++    'reconstruccion_dudosa_aceptada': (
++        FACTS, "    if any(a >= b for a, b in parts):", "    if False:", 'R17RowFilterInventoryTests'),
+     'M17_criterio_rechazado_retirado': (
+         SOPORTE, "if not (check.get('key') in documentary and check.get('covered'))]}",
+         "if not (check.get('key') in documentary)]}", None),
+--- a/soporte_citas_sql.py
++++ b/soporte_citas_sql.py
+@@ -241,7 +241,9 @@
+     for check in data['documentary_applicability_checks']:
+         evidence, condition_evidence = [], {}
+         for index, condition in enumerate(check.get('conditions', [])):
+-            if condition.get('status') == 'implemented' and condition.get('sql_lines'):
++            # Revisión 17 (opción 2): también las sql_lines que la salida original citaba
++            # para una condición not_implemented (contenido suyo, no inventado).
++            if condition.get('status') in ('implemented', 'not_implemented') and condition.get('sql_lines'):
+                 evidence_id = f'e{len(evidence) + 1}'
+                 evidence.append({'evidence_id': evidence_id, 'sql_lines': condition['sql_lines']})
+                 condition_evidence[index] = evidence_id
+@@ -283,6 +285,10 @@
+                                              f"{formula.get('reason', '')}"})
+                     continue
+                 new_status, reason = 'not_implemented', formula.get('reason', '') or 'aspecto rechazado'
++                rejected_ids = []
++                if formula.get('sql_lines'):  # el código que la salida original citaba al rechazar
++                    rejected_ids = [f'e{len(evidence) + 1}']
++                    evidence.append({'evidence_id': rejected_ids[0], 'sql_lines': formula['sql_lines']})
+             else:
+                 lines = formula.get('sql_lines') or []
+                 unresolved = not lines or (sql and resolve_sql_refs([SQLLineRef(**item) for item in lines], sql)[1])
+@@ -297,10 +303,12 @@
+                     if formula.get('assessment') == 'rejected':
+                         if decision['status'] != 'not_implemented':
+                             units[f'fragment_{position}'][f'u{number}'] = {
+-                                'status': 'not_implemented', 'evidence_ids': [], 'reason': reason}
++                                'status': 'not_implemented', 'evidence_ids': list(rejected_ids), 'reason': reason}
+                         elif reason not in decision['reason']:
+                             # Varios aspectos rechazados sobre la misma unidad: se conservan todos los motivos.
+                             decision['reason'] = f"{decision['reason']}; {reason}"
++                            decision['evidence_ids'] += [eid for eid in rejected_ids
++                                                         if eid not in decision['evidence_ids']]
+                     elif unresolved or decision['status'] == 'non_condition':
+                         if decision['status'] not in ('not_implemented', 'undetermined'):
+                             units[f'fragment_{position}'][f'u{number}'] = {
+--- a/verificar_cobertura_formulas.py
++++ b/verificar_cobertura_formulas.py
+@@ -42,7 +42,10 @@
+         def reject(data):
+             units_of(data)['u3'] = {'status': 'not_implemented', 'evidence_ids': [],
+                                    'reason': 'La alternativa residual amplía una condición documentada.'}
+-        with self.assertRaisesRegex(ValueError, 'Condición documental no implementada para rule: «B tiene objetivo 20.»'):
++        # Revisión 17 (opción 2): el fixture no cita código examinado; bloquea igual, como
++        # revisión no concluyente.
++        with self.assertRaisesRegex(ValueError, 'Negación documental sin evidencia SQL verificable para rule: «B tiene '
++                                                'objetivo 20.»'):
+             validate(self.mutated(reject))
+ 
+     def test_each_aspect_requires_literal_documents_and_sql(self):
+@@ -124,7 +127,8 @@
+         obj.text_to_sql=generator(self.mutated(reject))
+         with patch.object(sm,'validate_sql'),patch.object(vm,'build_sql_context',return_value='Texto'),patch.object(vm,'get_domain_schema',return_value=SCHEMA_RULE),patch.object(sm,'execute_read_only_sql') as execute:
+             with patch.object(sm,'validate_sql_semantics',side_effect=lambda **kw:vm.validate_sql_operation(obj.text_to_sql,'Cuenta.',SCOPE_RULE,SCHEMA_RULE,kw['sql'],[],'test')):
+-                with self.assertRaisesRegex(ValueError,'Condición documental no implementada para rule: «A tiene objetivo 5;»'):
++                # Revisión 17 (opción 2): sin código examinado, revisión no concluyente; no se ejecuta.
++                with self.assertRaisesRegex(ValueError,'Negación documental sin evidencia SQL verificable para rule: «A tiene objetivo 5;»'):
+                     obj._execute_checked(result,'Cuenta.'+MARKER+json.dumps(SCOPE_RULE),'test',None)
+         execute.assert_not_called()
+ 
+--- a/verificar_condiciones_documentales.py
++++ b/verificar_condiciones_documentales.py
+@@ -123,9 +123,11 @@
+                                "reason": "Rama de otra prioridad: la selección es HIGH."})
+             continue
+         line = lines[element]
++        # Revisión 17 (opción 2): una negación cita el código examinado; aquí, la comparación
++        # con el umbral, donde se aplica el SLA en el candidato.
+         conditions.append({"document_ref": ref(fragment, start, end), "aspect": aspect,
+                            "status": "implemented" if line else "not_implemented",
+-                           "sql_lines": [line_ref(sql, line)] if line else [], "reason": "simulado"})
++                           "sql_lines": [line_ref(sql, line or lines['threshold'])], "reason": "simulado"})
+     return conditions, non_conditions
+ 
+ 
+--- a/verificar_piloto_revision16.py
++++ b/verificar_piloto_revision16.py
+@@ -93,8 +93,12 @@
+         database.assert_not_called()
+         self.assertEqual(formats, ['SQLCriteriaReview', 'AuthorizedDocumentaryOperationReview'])
+         sql_side, review_side = error.split('Revisión no concluyente', 1)
+-        self.assertIn('Condición documental no implementada para sla_rule: «Estados sin regla de cálculo.', sql_side)
+-        self.assertIn('El SQL no implementa un valor residual para estados sin regla de cálculo', sql_side)
++        # Revisión 17 (opción 2): la salida real no citaba código al rechazar; su negación
++        # se conserva con su motivo, pero como revisión no concluyente, no como defecto del SQL.
++        self.assertNotIn('Condición documental no implementada', sql_side)
++        self.assertIn('Negación documental sin evidencia SQL verificable para sla_rule: «Estados sin regla de '
++                      'cálculo.', review_side)
++        self.assertIn('El SQL no implementa un valor residual para estados sin regla de cálculo', review_side)
+         self.assertIn('Condición documental indeterminada para sla_rule', review_side)
+         self.assertIn('omitida en la salida original', review_side)
+         [logged] = [json.loads(item.split('] ', 1)[1]) for item in log.splitlines()
+@@ -112,7 +116,9 @@
+         error, _, formats, database = pilot_replay([call['output_parsed'] for call in calls])
+         database.assert_not_called()
+         self.assertEqual(formats, ['SQLCriteriaReview', 'AuthorizedDocumentaryOperationReview'])
+-        self.assertIn('Condición documental no implementada para sla_rule: «Fechas necesarias.', error)
++        # Revisión 17 (opción 2): sin código citado, la negación es revisión no concluyente.
++        self.assertIn('Negación documental sin evidencia SQL verificable para sla_rule: «Fechas necesarias.', error)
++        self.assertNotIn('Condición documental no implementada', error)
+         self.assertIn('[other] Aplicabilidad documental rechazada', error)
+ 
+     def test_null_propagation_fact_now_reaches_the_reviewer_for_the_pilot_sql(self):
+@@ -235,8 +241,16 @@
+                 for name in fragment:
+                     fragment[name] = {'status': 'non_condition', 'evidence_ids': [], 'reason': ''}
+         cases = {
+-            'no implementada (SQL)': (unit(1, 3, status='not_implemented', reason='falta'),
++            'no implementada (SQL)': (unit(1, 3, status='not_implemented', reason='falta', evidence_ids=['e1']),
+                                       'sql', 'Condición documental no implementada para sla_rule: «El SLA depende'),
++            'no implementada sin evidencia': (unit(1, 3, status='not_implemented', reason='falta'), 'review',
++                                              'Negación documental sin evidencia SQL verificable para sla_rule: '
++                                              '«El SLA depende'),
++            'no implementada con evidencia desconocida': (
++                unit(1, 3, status='not_implemented', reason='falta', evidence_ids=['e99']), 'review',
++                'Negación documental sin evidencia SQL verificable'),
++            'no implementada sin motivo': (unit(1, 3, status='not_implemented', reason=' ', evidence_ids=['e1']),
++                                           'review', 'Negación documental sin evidencia SQL verificable'),
+             'indeterminada': (unit(1, 3, status='undetermined', reason='no sé'),
+                               'review', 'Condición documental indeterminada para sla_rule: «El SLA depende'),
+             'implementada sin evidencia': (unit(1, 3, evidence_ids=[]), 'review',
+@@ -637,5 +651,279 @@
+         self.assertIn(self.MESSAGE, str(raised.exception))
+ 
+ 
++PILOT_5_CALLS = [json.loads(line) for line in (R16 / 'ejecucion_5' / 'llamadas.jsonl').read_text(encoding='utf-8')
++                 .splitlines()]
++
++
++class R17PilotExecution5Tests(unittest.TestCase):
++    """ejecucion_5 (salida REAL, contrato de la revisión 17, sin migrar): el revisor
++    rechazó el SQL correcto. Se conserva su error: estas pruebas reproducen el
++    rechazo por el recorrido de producción y documentan que contradice su propia
++    evidencia. No convierten el veredicto en correcto."""
++
++    def check(self):
++        return PILOT_5_CALLS[1]['output_parsed']['documentary_rule_checks'][0]
++
++    def test_recorded_outputs_are_the_new_contract_for_the_correct_sql(self):
++        self.assertEqual([call['format'] for call in PILOT_5_CALLS],
++                         ['SQLCriteriaReview', 'AuthorizedDocumentaryOperationReview'])
++        self.assertNotIn('documentary_applicability_checks', PILOT_5_CALLS[1]['output_parsed'])
++        self.assertEqual(self.check()['evidence'][1]['sql_lines'][1]['candidate_id'],
++                         vm.sql_candidate(CORRECT)['sql_candidate_id'])
++
++    def test_the_false_rejection_is_reproduced_and_blocks(self):
++        error, log, formats, database = pilot_replay([call['output_parsed'] for call in PILOT_5_CALLS])
++        database.assert_not_called()
++        sql_side, review_side = error.split('Revisión no concluyente', 1)
++        # Las negaciones (falsas según la referencia v6: 30/30, 7/7) no citaban código: desde la
++        # opción 2 bloquean como revisión no concluyente, nunca como defecto demostrado del SQL.
++        self.assertNotIn('Condición documental no implementada', sql_side)
++        self.assertIn('Negación documental sin evidencia SQL verificable para sla_rule: «Si falta una fecha '
++                      'necesaria', review_side)
++        self.assertIn('la consulta solo filtra por prioridad y por elapsed_hours', review_side)
++        # Defecto de la revisión: la misma unidad, decidida distinto en las dos copias solapadas.
++        self.assertIn('Decisión documental incoherente en el solape para sla_rule', review_side)
++        # El orden no pedido se resolvió por la política Q3 (no es la causa del rechazo).
++        self.assertIn('[SQL OPERATION RESOLVED BY INTERPRETATION POLICY]', log)
++        self.assertNotIn('[ordering]', error)
++
++    def test_the_rejection_contradicts_the_reviewers_own_evidence(self):
++        # e2 cita las líneas 16-23 (filtro de fechas ausentes e inconsistentes); el revisor
++        # solo la usa para la prioridad y declara que esa comprobación no existe.
++        lines = [ref for ref in self.check()['evidence'][1]['sql_lines'] if ref['line_from'] == 16]
++        self.assertEqual(len(lines), 1)
++        self.assertIn("(c.created_at AT TIME ZONE 'UTC') <= (c.closed_at AT TIME ZONE 'UTC')", lines[0]['code'])
++        self.assertIn("(c.closed_at AT TIME ZONE 'UTC') IS NOT NULL", lines[0]['code'])
++        self.assertIsNone(vm.resolve_sql_refs([vm.SQLLineRef.model_validate(ref) for ref in lines], CORRECT,
++                                              normalize=False)[1])
++        denied = [decision for fragment in self.check()['units'].values() for decision in fragment.values()
++                  if decision['status'] == 'not_implemented']
++        self.assertEqual(len(denied), 8)
++        self.assertTrue(all(not decision['evidence_ids'] for decision in denied))
++        self.assertTrue(any('No hay comprobación específica de que closed_at sea posterior a created_at'
++                            in decision['reason'] for decision in denied))
++
++
++def row_filters(sql):
++    return operation_facts(sql, SCHEMA_SNAPSHOT)['row_filters']
++
++
++def scope_of(facts, label):
++    return next(scope for scope in facts['scopes'] if scope['scope'].startswith(label))
++
++
++def leaf_nodes(node):
++    if 'condition' in node:
++        return [node]
++    key = next(iter(node))
++    children = node[key] if isinstance(node[key], list) else [node[key]]
++    return [leaf for child in children for leaf in leaf_nodes(child)]
++
++
++def leaves(node, path=()):
++    """{texto de la condición: camino lógico desde la raíz} de cada hoja."""
++    if 'condition' in node:
++        return {node['condition']: path}
++    key = next(iter(node))
++    children = node[key] if isinstance(node[key], list) else [node[key]]
++    found = {}
++    for child in children:
++        found.update(leaves(child, path + (key,)))
++    return found
++
++
++def top_level_conjuncts(node):
++    """Condiciones que se cumplen para TODA fila conservada: hojas alcanzadas solo por and/group."""
++    return [text for text, path in leaves(node).items() if all(step in ('and', 'group') for step in path)]
++
++
++class R17RowFilterInventoryTests(unittest.TestCase):
++    """Opción 1 (revisión 17): inventario determinista de filtros por fila. Conserva el
++    contexto lógico, el nivel y la cláusula; NO acredita que una condición implemente una
++    regla. Estas pruebas impiden que una condición se presente fuera de su contexto."""
++
++    def test_pilot_sql_inventory_keeps_branches_levels_and_lines(self):
++        facts = row_filters(CORRECT)
++        self.assertEqual(facts['status'], 'verified')
++        self.assertIn('No acredita que una condición implemente una regla documental', facts['guarantee'])
++        cte = scope_of(facts, 'CTE sla_cases')
++        self.assertIs(cte['consumed'], True)
++        [where] = cte['filters']
++        self.assertEqual(where['clause'], 'WHERE')
++        # Solo la prioridad se cumple para toda fila; las fechas dependen de la rama de estado.
++        self.assertEqual(top_level_conjuncts(where['condition']), ["c.priority = 'HIGH'"])
++        self.assertEqual(leaves(where['condition'])["(c.created_at AT TIME ZONE 'UTC') <= (c.closed_at AT TIME ZONE 'UTC')"],
++                         ('and', 'group', 'or', 'group', 'and'))
++        lines = vm.sql_candidate(CORRECT)['sql_lines']
++        for leaf in leaf_nodes(where['condition']):
++            first, last = leaf['lines']
++            self.assertEqual(first, last)
++            self.assertIn(leaf['condition'], lines[first - 1]['text'])
++        main = scope_of(facts, 'consulta principal')
++        [on] = main['filters']
++        self.assertEqual((on['clause'], on['join']), ('ON', 'left join'))
++        self.assertIn('No descarta filas de la relación izquierda', on['effect'])
++
++    def test_filters_in_different_branches_are_not_global(self):
++        sql = ("SELECT c.case_id FROM support.cases c\nWHERE (c.status = 'CLOSED' AND c.closed_at IS NOT NULL)\n"
++               "   OR (c.status = 'OPEN' AND c.created_at <= now())")
++        [where] = scope_of(row_filters(sql), 'consulta principal')['filters']
++        self.assertEqual(top_level_conjuncts(where['condition']), [])
++        self.assertEqual(leaves(where['condition'])['c.closed_at IS NOT NULL'], ('or', 'group', 'and'))
++
++    def test_or_without_parentheses_keeps_precedence(self):
++        # AND liga más que OR: «a AND b OR c» es (a AND b) OR c; ninguna hoja es global.
++        sql = "SELECT 1 FROM support.cases c WHERE c.priority = 'HIGH' AND c.status = 'OPEN' OR c.closed_at IS NULL"
++        [where] = scope_of(row_filters(sql), 'consulta principal')['filters']
++        self.assertIn('or', where['condition'])
++        self.assertEqual(top_level_conjuncts(where['condition']), [])
++        self.assertEqual(leaves(where['condition'])["c.priority = 'HIGH'"], ('or', 'and'))
++
++    def test_unconsumed_cte_filters_are_marked_as_not_reaching_the_result(self):
++        sql = ("WITH valid AS (SELECT * FROM support.cases c WHERE c.closed_at >= c.created_at),\n"
++               "copy AS (SELECT * FROM valid),\nall_cases AS (SELECT * FROM support.cases)\n"
++               "SELECT COUNT(*) FROM all_cases")
++        facts = row_filters(sql)
++        self.assertIs(scope_of(facts, 'CTE valid')['consumed'], False)  # solo lo lee un CTE no consumido
++        self.assertIs(scope_of(facts, 'CTE copy')['consumed'], False)
++        self.assertIs(scope_of(facts, 'CTE all_cases')['consumed'], True)
++        self.assertIn('consumed=false no llega al resultado', facts['guarantee'])
++        # Una aparición del nombre que no es FROM/JOIN no se clasifica: consumed=null, nunca true.
++        odd = ("WITH valid AS (SELECT * FROM support.cases c WHERE c.n > 1)\n"
++               "SELECT c.n AS valid FROM support.cases c ORDER BY valid")
++        self.assertIsNone(scope_of(row_filters(odd), 'CTE valid')['consumed'])
++
++    def test_left_join_on_condition_is_not_a_row_filter_of_the_left_side(self):
++        on_sql = ("SELECT c.case_id FROM support.cases c LEFT JOIN support.agents a\n"
++                  "  ON a.agent_id = c.assigned_agent_id AND c.closed_at >= c.created_at")
++        where_sql = ("SELECT c.case_id FROM support.cases c LEFT JOIN support.agents a\n"
++                     "  ON a.agent_id = c.assigned_agent_id WHERE c.closed_at >= c.created_at")
++        [on] = scope_of(row_filters(on_sql), 'consulta principal')['filters']
++        self.assertEqual((on['clause'], on['join']), ('ON', 'left join'))
++        self.assertIn('c.closed_at >= c.created_at', leaves(on['condition']))
++        self.assertIn('No descarta filas de la relación izquierda', on['effect'])
++        _, where = scope_of(row_filters(where_sql), 'consulta principal')['filters']
++        self.assertEqual(where['clause'], 'WHERE')
++        self.assertIn('FALSE y NULL las descartan', where['effect'])
++        inner = "SELECT 1 FROM support.cases c JOIN support.agents a ON a.agent_id = c.assigned_agent_id"
++        [inner_on] = scope_of(row_filters(inner), 'consulta principal')['filters']
++        self.assertIn('Conserva solo las combinaciones', inner_on['effect'])
++
++    def test_subquery_conditions_stay_in_their_own_level(self):
++        sql = ("SELECT c.case_id FROM support.cases c\nWHERE EXISTS (SELECT 1 FROM support.agents a\n"
++               "  WHERE a.agent_id = c.assigned_agent_id AND a.agent_name IS NOT NULL)\n"
++               "  AND NOT (c.status = 'OPEN' OR c.status = 'IN_PROGRESS')")
++        facts = row_filters(sql)
++        [where] = scope_of(facts, 'consulta principal')['filters']
++        texts = leaves(where['condition'])
++        self.assertNotIn('a.agent_name IS NOT NULL', texts)  # no se aplana en el nivel principal
++        exists = next(node for node in leaf_nodes(where['condition']) if node['condition'].startswith('EXISTS'))
++        self.assertTrue(exists['contains_subquery'])
++        self.assertEqual(texts["c.status = 'OPEN'"], ('and', 'not', 'group', 'or'))
++        sub = scope_of(facts, 'subconsulta en WHERE de consulta principal')
++        self.assertIn('a.agent_name IS NOT NULL', leaves(sub['filters'][0]['condition']))
++
++    def test_set_operation_branches_and_atomic_expressions(self):
++        union = ("SELECT case_id FROM support.cases WHERE status = 'OPEN'\nUNION ALL\n"
++                 "SELECT case_id FROM support.cases WHERE status = 'CLOSED'")
++        scopes = [scope['scope'] for scope in row_filters(union)['scopes']]
++        self.assertEqual(scopes, ['consulta principal [rama 1 de 2 de una operación de conjuntos]',
++                                  'consulta principal [rama 2 de 2 de una operación de conjuntos]'])
++        atomic = ("SELECT 1 FROM support.cases c WHERE c.n BETWEEN 1 AND 5\n"
++                  "  AND CASE WHEN c.status = 'OPEN' AND c.n > 0 THEN true ELSE false END")
++        [where] = scope_of(row_filters(atomic), 'consulta principal')['filters']
++        self.assertEqual(top_level_conjuncts(where['condition']),
++                         ['c.n BETWEEN 1 AND 5', "CASE WHEN c.status = 'OPEN' AND c.n > 0 THEN true ELSE false END"])
++
++    def test_literals_and_comments_are_not_conditions(self):
++        sql = ("SELECT 1 FROM support.cases c -- WHERE c.closed_at IS NOT NULL\n"
++               "WHERE c.note = 'x WHERE y OR z' /* OR c.n > 1 */ AND c.n = 2")
++        [where] = scope_of(row_filters(sql), 'consulta principal')['filters']
++        self.assertEqual(top_level_conjuncts(where['condition']), ["c.note = 'x WHERE y OR z'", 'c.n = 2'])
++
++    def test_unreliable_reconstruction_is_unknown_and_never_blocks(self):
++        for sql in ("SELECT 1 FROM support.cases c, LATERAL (SELECT 1) l",
++                    "WITH RECURSIVE r AS (SELECT 1) SELECT * FROM r",
++                    "SELECT 1 FROM support.cases WHERE (a = 1",
++                    "SELECT 1 FROM support.cases WHERE a = 1 OR"):
++            with self.subTest(sql):
++                facts = operation_facts(sql, SCHEMA_SNAPSHOT)['row_filters']
++                self.assertEqual(facts['status'], 'unknown')
++                self.assertTrue(facts['reason'])
++        # Una parte vacía se declara por su causa (no por un fallo incidental) y nunca da una hoja.
++        for sql in ("SELECT 1 FROM support.cases WHERE a = 1 OR",
++                    "SELECT 1 FROM support.cases WHERE a = 1 OR OR b = 2",
++                    "SELECT 1 FROM support.cases WHERE (a = 1 AND ) AND b = 2"):
++            with self.subTest(sql):
++                facts = operation_facts(sql, SCHEMA_SNAPSHOT)['row_filters']
++                self.assertEqual(facts, {'status': 'unknown', 'reason': facts['reason']})
++                self.assertIn('condición vacía', facts['reason'])
++
++    def test_inventory_reaches_the_reviewer_contract(self):
++        captured = {}
++
++        def parse(**kwargs):
++            captured.update(kwargs)
++            return SimpleNamespace(output_parsed=None)
++        reviewer = SimpleNamespace(model='m', client=SimpleNamespace(responses=SimpleNamespace(parse=parse)))
++        scope = json.loads(STEP_QUERY.rsplit('\n', 1)[1])
++        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(ValueError):
++            vm.validate_sql_operation(reviewer, STEP_QUERY, scope, SCHEMA_SNAPSHOT, CORRECT, [], 'cobalto',
++                                      dependency_context=CONTEXT)
++        developer = next(item['content'] for item in captured['input'] if item['role'] == 'developer')
++        contract = json.loads(developer[developer.index('{"documentary_criterion_keys"'):])
++        self.assertEqual(contract['verified_facts']['row_filters'], row_filters(CORRECT))
++        self.assertIn('verified_facts.row_filters reconstruye del texto', developer)
++        self.assertIn('Es estructura, no prueba de que una condición implemente la regla', developer)
++
++
++class R17NegationEvidenceTests(unittest.TestCase):
++    """Opción 2 (revisión 17): un not_implemented solo es defecto del SQL si cita código
++    examinado resoluble y da su motivo. Si no, revisión no concluyente: bloquea igual,
++    nunca acepta y nunca se atribuye al SQL."""
++
++    def review_error(self, decision, reply=None):
++        reply = reply or truthful_review(CORRECT)
++        reply['documentary_rule_checks'][0]['units']['fragment_2']['u20'] = decision
++        return R15RejectionGroupingTests.review_error(self, reply, CORRECT)
++
++    def test_without_linked_evidence_the_review_is_inconclusive_not_an_sql_defect(self):
++        for name, ids in {'sin evidencia': [], 'evidencia desconocida': ['e99']}.items():
++            with self.subTest(name):
++                error = self.review_error({'status': 'not_implemented', 'evidence_ids': ids,
++                                           'reason': 'No excluye las fechas ausentes.'})
++                self.assertTrue(error.startswith('Operación SQL rechazada: Revisión no concluyente'), error)
++                self.assertIn('Negación documental sin evidencia SQL verificable para sla_rule: «Si falta una fecha '
++                              'necesaria', error)
++                self.assertNotIn('Condición documental no implementada', error)
++
++    def test_without_reason_the_review_is_inconclusive(self):
++        error = self.review_error({'status': 'not_implemented', 'evidence_ids': ['e1'], 'reason': '  '})
++        self.assertTrue(error.startswith('Operación SQL rechazada: Revisión no concluyente'), error)
++        self.assertIn('Negación documental sin evidencia SQL verificable', error)
++
++    def test_linked_negation_is_attributed_to_the_sql(self):
++        error = self.review_error({'status': 'not_implemented', 'evidence_ids': ['e1'],
++                                   'reason': 'El código examinado no excluye las fechas ausentes.'})
++        sql_side = error.split('Revisión no concluyente', 1)[0]
++        self.assertIn('Condición documental no implementada para sla_rule: «Si falta una fecha necesaria', sql_side)
++
++    def test_evidence_with_a_stale_reference_does_not_link(self):
++        reply = truthful_review(CORRECT)
++        reply['documentary_rule_checks'][0]['evidence'].append(
++            {'evidence_id': 'e_stale', 'sql_lines': [line_ref(PILOT_SQL['3_zona_horaria'], 9)]})
++        error = self.review_error({'status': 'not_implemented', 'evidence_ids': ['e_stale'], 'reason': 'No excluye.'},
++                                  reply)
++        self.assertNotIn('Condición documental no implementada', error)
++        self.assertIn('Negación documental sin evidencia SQL verificable', error)
++
++    def test_recorded_responses_are_kept_unaltered(self):
++        # Las salidas reales de ejecucion_4 y ejecucion_5 se leen tal cual del registro.
++        import hashlib
++        for name, digest in {'ejecucion_4': '351e8bed45082f3fd99436cbe36d2f2553eaee86f612966422c3fd9639dfbb67', 'ejecucion_5': '6dc1325bdf77cd71e7fcecb5289a536b6bc47f403ff46f1ffc73c7b77f58fdb1'}.items():
++            data = (R16 / name / 'llamadas.jsonl').read_bytes()
++            self.assertEqual(hashlib.sha256(data).hexdigest(), digest, name)
++
++
+ if __name__ == '__main__':
+     unittest.main(verbosity=2)
+--- a/verificar_reconstruccion_0d0961024c71.py
++++ b/verificar_reconstruccion_0d0961024c71.py
+@@ -414,8 +414,12 @@
+                 decision = {'status': 'implemented', 'evidence_ids': [evidence[line]],
+                             'reason': 'clasificación explícita'}
+             else:
+-                decision = {'status': 'not_implemented', 'evidence_ids': [],
+-                            'reason': 'clasificación explícita: el SQL no la aplica'}
++                # Revisión 17 (opción 2): la negación cita el código examinado, el cálculo
++                # del tiempo abierto (o la primera línea si falta), donde tendría que aplicarse.
++                examined = element_line(sql, 'open_elapsed') or 1
++                evidence.setdefault(examined, f'e{len(evidence) + 1}')
++                decision = {'status': 'not_implemented', 'evidence_ids': [evidence[examined]],
++                            'reason': 'clasificación explícita: el SQL examinado no la aplica'}
+         for number in range(start, end + 1):
+             decided[(frag['fragment_hash'], number)] = dict(decision)
+     for first, first_number, second, second_number in overlapping_units(LOG_FRAGMENTS):
+@@ -576,7 +580,7 @@
+     def test_rejection_with_an_unmet_condition_is_attributed_to_the_sql(self):
+         reply = truthful_review(VARIANT['correcta'])
+         reply['documentary_rule_checks'][0]['units']['fragment_1']['u3'] = {
+-            'status': 'not_implemented', 'evidence_ids': [], 'reason': 'Falta la rama.'}
++            'status': 'not_implemented', 'evidence_ids': ['e1'], 'reason': 'Falta la rama.'}  # código examinado
+         error = self.review_error(reply)
+         sql_side, review_side = error.split('Revisión no concluyente', 1) if 'Revisión no concluyente' in error \
+             else (error, '')

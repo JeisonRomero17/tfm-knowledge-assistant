@@ -1,0 +1,51 @@
+[
+ {
+  "board_id": "18434996412",
+  "board_name": "Crea la app Vibe",
+  "project_domain": null,
+  "columns": 4,
+  "collisions": []
+ },
+ {
+  "board_id": "18434318550",
+  "board_name": "Transformación Digital 2027",
+  "project_domain": "delta",
+  "columns": 7,
+  "collisions": []
+ },
+ {
+  "board_id": "18433805259",
+  "board_name": "Planificación ERP Corporativo",
+  "project_domain": "atlas",
+  "columns": 8,
+  "collisions": []
+ },
+ {
+  "board_id": "18433805133",
+  "board_name": "Proyecto Boreal",
+  "project_domain": "boreal",
+  "columns": 7,
+  "collisions": []
+ },
+ {
+  "board_id": "18433805069",
+  "board_name": "Proyecto Cobalto",
+  "project_domain": "cobalto",
+  "columns": 7,
+  "collisions": []
+ },
+ {
+  "board_id": "18433803487",
+  "board_name": "Proyecto Orion",
+  "project_domain": "orion",
+  "columns": 7,
+  "collisions": []
+ },
+ {
+  "board_id": "18433802559",
+  "board_name": "Welcome to your developer account",
+  "project_domain": null,
+  "columns": 2,
+  "collisions": []
+ }
+]

@@ -1,0 +1,68 @@
+{
+ "phase": "E3b (repetición única tras la opción 1)",
+ "passes": true,
+ "checks": {
+  "sin_error": true,
+  "estado_success": true,
+  "sin_paso_fallido": true,
+  "sin_llamadas_documentales": true,
+  "resultado_igual_referencia": true,
+  "respuesta_contiene_cada_fila": true
+ },
+ "calls": 8,
+ "cost_usd": 0.059639,
+ "seconds": 35.6,
+ "error": null,
+ "captured_in_memory": {
+  "turns": [
+   {
+    "args": 3,
+    "keys": []
+   }
+  ],
+  "pending": []
+ },
+ "executed_sql": "SELECT c.status, COUNT(*) AS case_count\nFROM support.cases AS c\nWHERE c.priority = 'HIGH'\nGROUP BY c.status;",
+ "repaired": false,
+ "repair_error": null,
+ "calls_by_format": [
+  [
+   "gpt-5.4-mini",
+   "QueryPlan"
+  ],
+  [
+   "gpt-5.4-mini",
+   "AnalysisChange"
+  ],
+  [
+   "gpt-5.4-mini",
+   "AnalysisStateReview"
+  ],
+  [
+   "gpt-5.4-mini",
+   "AuthorizedOutputPlan"
+  ],
+  [
+   "gpt-6.1-sol",
+   "RelatedSQLGenerationResult"
+  ],
+  [
+   "gpt-5.4-mini",
+   "SQLCriteriaReview"
+  ],
+  [
+   "gpt-5.4-mini",
+   "SQLOperationReview"
+  ],
+  [
+   "gpt-5.4-mini",
+   "SynthesisGeneration"
+  ]
+ ],
+ "generation_mode": [
+  "[SQL GENERATION MODE] sql"
+ ],
+ "structured_capability": [],
+ "code_sha256": "c71c2c22868b11c9106e2570d97c9618636756f0195344edb900cc7c5ea8ff8d",
+ "e3a": "no ejecutada (se conserva la validación de la 2.ª E3)"
+}

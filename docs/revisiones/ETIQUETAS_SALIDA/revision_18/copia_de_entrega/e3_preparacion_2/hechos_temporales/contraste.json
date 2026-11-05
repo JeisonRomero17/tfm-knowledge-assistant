@@ -1,0 +1,165 @@
+{
+ "sol_guardado": {
+  "category": "correcto",
+  "wrong": [],
+  "inconclusive": [],
+  "facts_current_instant": [
+   [
+    "AT TIME ZONE",
+    "'UTC'",
+    "timestamp without time zone",
+    3
+   ]
+  ],
+  "facts_columns": [
+   [
+    "c . closed_at",
+    null,
+    null,
+    "timestamp without time zone"
+   ],
+   [
+    "c . created_at",
+    null,
+    null,
+    "timestamp without time zone"
+   ]
+  ]
+ },
+ "zona_equivocada": {
+  "category": "incorrecto",
+  "wrong": [
+   "matriz UTC: ['E1', 'E3', 'E4', 'E6', 'E7', 'E25', 'L1']",
+   "matriz America/Lima: ['E1', 'E3', 'E4', 'E6', 'E7', 'E25', 'L1']",
+   "complementos UTC: 5/7",
+   "identidad o casos sin agente UTC: no conservados",
+   "complementos America/Lima: 5/7",
+   "identidad o casos sin agente America/Lima: no conservados",
+   "contraejemplos E2: ['C1', 'C5', 'K1', 'X_abierto', 'X_actualizacion']"
+  ],
+  "inconclusive": [],
+  "facts_current_instant": [
+   [
+    "AT TIME ZONE",
+    "'America/Lima'",
+    "timestamp without time zone",
+    3
+   ]
+  ],
+  "facts_columns": [
+   [
+    "c . closed_at",
+    null,
+    null,
+    "timestamp without time zone"
+   ],
+   [
+    "c . created_at",
+    null,
+    null,
+    "timestamp without time zone"
+   ]
+  ]
+ },
+ "conversion_parcial": {
+  "category": "correcto",
+  "wrong": [],
+  "inconclusive": [],
+  "facts_current_instant": [
+   [
+    null,
+    null,
+    "timestamp with time zone",
+    1
+   ],
+   [
+    "AT TIME ZONE",
+    "'UTC'",
+    "timestamp without time zone",
+    2
+   ]
+  ],
+  "facts_columns": [
+   [
+    "c . closed_at",
+    null,
+    null,
+    "timestamp without time zone"
+   ],
+   [
+    "c . created_at",
+    null,
+    null,
+    "timestamp without time zone"
+   ]
+  ]
+ },
+ "mezcla_con_y_sin_zona": {
+  "category": "incorrecto",
+  "wrong": [
+   "matriz America/Lima: ['L4']",
+   "contraejemplos E2: ['K1']"
+  ],
+  "inconclusive": [],
+  "facts_current_instant": [
+   [
+    "AT TIME ZONE",
+    "'UTC'",
+    "timestamp without time zone",
+    3
+   ]
+  ],
+  "facts_columns": [
+   [
+    "c . closed_at",
+    "AT TIME ZONE",
+    "'UTC'",
+    "timestamp with time zone"
+   ],
+   [
+    "c . closed_at",
+    null,
+    null,
+    "timestamp without time zone"
+   ],
+   [
+    "c . created_at",
+    null,
+    null,
+    "timestamp without time zone"
+   ]
+  ]
+ },
+ "sin_conversion": {
+  "category": "incorrecto",
+  "wrong": [
+   "matriz America/Lima: ['E1', 'E3', 'E4', 'E6', 'E7', 'E25', 'L1']",
+   "complementos America/Lima: 5/7",
+   "identidad o casos sin agente America/Lima: no conservados",
+   "contraejemplos E2: ['C1', 'C2', 'C3', 'C4', 'C5']"
+  ],
+  "inconclusive": [],
+  "facts_current_instant": [
+   [
+    null,
+    null,
+    "timestamp with time zone",
+    3
+   ]
+  ],
+  "facts_columns": [
+   [
+    "c . closed_at",
+    null,
+    null,
+    "timestamp without time zone"
+   ],
+   [
+    "c . created_at",
+    null,
+    null,
+    "timestamp without time zone"
+   ]
+  ]
+ }
+}

@@ -1,13 +1,20 @@
 """Conservar las fuentes de todos los fragmentos RAG usados de una página."""
 from verificar_modo_conteo_simple import *
-from verificar_evidencia_sintesis import service as synthesis_service, generation
+from verificar_evidencia_sintesis import service as synthesis_service, generation as _generation
+
+
+def generation(ids, sufficient=True, answer='HIGH: 8 horas.'):
+    # La cifra se declara con su procedencia: el texto del primer fragmento citado.
+    return _generation(ids, sufficient, answer, claims=[{
+        'text': '8', 'source': 'evidence_value',
+        'reference': {'evidence_id': ids[0], 'field': 'text'}}] if ids else [])
 from verificar_aclaraciones import S
 from backend.app.models.synthesis_models import SynthesisSource
 
 PAGE='https://example.invalid/confluence/sla'
 def chunk(cid,section,**extra):
     return dict(chunk_id=cid,section=section,page_title='Cobalto - Gestión de SLA',
-                web_url=PAGE,text='Evidencia documental',content_type='page_text',
+                web_url=PAGE,text='Evidencia documental: HIGH 8 horas.',content_type='page_text',
                 retrieval_method='semantic',**extra)
 def facts():
     return {'doc':{'tool':'rag_search','status':'success','domain':'cobalto','result':[

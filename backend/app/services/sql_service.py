@@ -4,6 +4,7 @@ from backend.app.services.structured_sql_service import (
     compile_structured_query,
     cached_count_query,
     is_simple_count_query,
+    ConditionalRuleRequired,
 )
 from backend.app.services.text_to_sql_service import (
     TextToSQLService,
@@ -41,7 +42,7 @@ class SQLService:
 
         structured = generation.structured_query
 
-        if structured is None:
+        if structured is None and not getattr(generation, "_requires_full_sql", False):
             payload = build_sql_request_payload(
                 question,
                 domain,
@@ -99,17 +100,29 @@ class SQLService:
             except ValueError as exc:
                 from backend.app.services.structured_sql_service import SQLCompilationError
                 print("[SQL COMPILE FAILURE]", type(exc).__name__, str(exc))
+                if isinstance(exc, SQLCompilationError):
+                    raise
                 raise SQLCompilationError(str(exc)) from exc
             generation.sql = compiled["sql"]
             generation.tables_used = compiled["tables"]
-            generation.explanation = (
-                f"Operación {structured.operation} sobre {scope['entity']}. "
-                "Criterios aplicados: " + "; ".join(
-                    criterion["statement"]
-                    for key, criterion in scope["criteria"].items()
-                    if key != "output"
+            # La identificación (entidad y population) no es una restricción:
+            # population solo figura como criterio si ejecuta condiciones.
+            bound = compiled["selection_contract"]["bindings"]
+            population = scope["criteria"].get("population") or {}
+            applied = [
+                criterion["statement"]
+                for key, criterion in scope["criteria"].items()
+                if key != "output" and (
+                    key != "population"
+                    or (bound.get(key) or {}).get("binding", {}).get("conditions")
                 )
-            )
+            ]
+            generation.explanation = (
+                f"Operación {structured.operation} sobre {scope['entity']}"
+                + (f" ({population['statement']})" if population.get("statement") else "")
+                + ". Criterios aplicados: "
+                + ("; ".join(applied) if applied else "ninguno además de la entidad")
+            ).rstrip(".") + "."
             print("[SQL STRUCTURED]", generation.sql)
             validate_sql(sql=generation.sql, domain=domain)
             validate_sql_operation(
@@ -117,6 +130,9 @@ class SQLService:
                 current_question=payload["current_question"],
                 scope=scope, schema=schema, sql=generation.sql,
                 checks=compiled["checks"], domain=domain,
+                dependency_context=dependency_context,
+                documentary_predicate_reviews=getattr(generation, "_documentary_predicate_reviews", []),
+                ordering_decision=getattr(generation, "_ordering_decision", None),
             )
         else:
             if not generation.sql.strip():
@@ -131,6 +147,8 @@ class SQLService:
                     generator=self.text_to_sql,
                     question=question, domain=domain, sql=generation.sql,
                     dependency_context=dependency_context,
+                    documentary_predicate_reviews=getattr(generation, "_documentary_predicate_reviews", []),
+                    ordering_decision=getattr(generation, "_ordering_decision", None),
                 )
             except ValueError as exc:
                 validation_errors.append(f"Validación semántica: {exc}")
@@ -230,6 +248,9 @@ class SQLService:
                 ),
                 database_error=repair_error,
                 dependency_context=dependency_context,
+                requires_full_sql=(isinstance(exc, ConditionalRuleRequired)
+                                   or getattr(generation, "_requires_full_sql", False)),
+                documentary_predicate_reviews=getattr(generation, "_documentary_predicate_reviews", []),
             )
 
             if (
@@ -244,15 +265,79 @@ class SQLService:
                     "el conteo no se ejecutará."
                 )
 
+            if ((isinstance(exc, ConditionalRuleRequired) or getattr(generation, "_requires_full_sql", False))
+                    and repaired_generation is not None
+                    and repaired_generation.structured_query is not None):
+                raise ConditionalRuleRequired(
+                    "La reparación volvió a un binding escalar; no se ejecutará. "
+                    "Debe conservar las condiciones documentales en SQL completo."
+                )
+
+            # La reparación no vuelve a planificar la salida: conserva la
+            # decisión sobre el orden de la generación original.
+            if repaired_generation is not None:
+                object.__setattr__(repaired_generation, "_ordering_decision",
+                                   getattr(generation, "_ordering_decision", None))
+
+            # Una reparación estructurada debe conservar cada comparación
+            # solicitada con su operando; retirarlo no corrige la consulta.
+            # Diagnóstico del candidato reparado antes de cualquier rechazo,
+            # con el mismo contenido que los registros de SQL existentes.
+            if repaired_generation is not None:
+                print("[SQL REPAIR CANDIDATE]", json.dumps({
+                    "domain": domain,
+                    "answerable": repaired_generation.answerable,
+                    **(
+                        {"query": repaired_generation.structured_query.model_dump(mode="json")}
+                        if repaired_generation.structured_query is not None
+                        else {"sql": repaired_generation.sql}
+                    ),
+                }, ensure_ascii=False))
+
+            # También al cambiar de representación: la vía elegida puede
+            # cambiar, los campos, el orden, el límite y los filtros no.
+            if (generation.structured_query is not None
+                    and repaired_generation is not None
+                    and repaired_generation.answerable):
+                from backend.app.services.structured_sql_service import (
+                    assert_repair_preserves_conditions,
+                    assert_repair_preserves_output,
+                )
+                failed_query = generation.structured_query.model_dump(mode="json")
+                try:
+                    if repaired_generation.structured_query is not None:
+                        repaired_query = repaired_generation.structured_query.model_dump(mode="json")
+                        assert_repair_preserves_conditions(failed_query, repaired_query)
+                        assert_repair_preserves_output(failed_query, repaired_query=repaired_query)
+                    else:
+                        assert_repair_preserves_output(
+                            failed_query, repaired_sql=repaired_generation.sql,
+                            check_filters=not (
+                                isinstance(exc, ConditionalRuleRequired)
+                                or getattr(generation, "_requires_full_sql", False)
+                            ),
+                        )
+                except ValueError as repair_exc:
+                    print("[SQL REPAIR REJECTED]", str(repair_exc))
+                    raise
+
             # La consulta reparada vuelve a pasar por
             # execute_read_only_sql, por lo que será validada
             # nuevamente antes de llegar a PostgreSQL.
-            execution = self._execute_checked(
-                generation=repaired_generation,
-                question=question,
-                domain=domain,
-                dependency_context=dependency_context,
-            )
+            try:
+                execution = self._execute_checked(
+                    generation=repaired_generation,
+                    question=question,
+                    domain=domain,
+                    dependency_context=dependency_context,
+                )
+            except Exception as repaired_exc:
+                # Diagnóstico interno: el motivo concreto del rechazo de la
+                # reparación no debe quedar solo como un error genérico.
+                from openai import APIError
+                if not isinstance(repaired_exc, APIError):
+                    print("[SQL REPAIR FAILED]", type(repaired_exc).__name__, str(repaired_exc))
+                raise
 
             generation = (
                 repaired_generation
@@ -309,6 +394,14 @@ class SQLService:
 
             "row_count": (
                 execution["row_count"]
+            ),
+
+            "returned_row_count": (
+                execution.get("returned_row_count")
+            ),
+
+            "total_row_count": (
+                execution.get("total_row_count")
             ),
 
             "truncated": (

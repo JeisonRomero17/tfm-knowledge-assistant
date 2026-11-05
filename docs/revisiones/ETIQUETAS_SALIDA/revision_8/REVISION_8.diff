@@ -1,0 +1,449 @@
+diff --git backend/app/services/sql_semantic_validator_service.py backend/app/services/sql_semantic_validator_service.py
+index 85aafaf..92981cd 100644
+--- backend/app/services/sql_semantic_validator_service.py
++++ backend/app/services/sql_semantic_validator_service.py	
+@@ -13,10 +13,16 @@ from backend.app.services.schema_registry_service import get_domain_schema
+ 
+ 
+ class SQLLineRef(BaseModel):
+-    """Referencia a líneas del candidato SQL revisado (no texto copiado)."""
++    """Referencia a líneas del candidato SQL revisado y expresión ejecutable
++    que el revisor afirma dentro de ellas."""
+     candidate_id: str = Field(description="sql_candidate_id del SQL revisado.")
+     line_from: StrictInt = Field(description="Primera línea citada de sql_lines (desde 1).")
+     line_to: StrictInt = Field(description="Última línea citada de sql_lines, inclusive.")
++    code: str = Field(description=(
++        "Expresión ejecutable exacta, dentro de esas líneas, en la que se apoya "
++        "la evidencia. No es código lo que solo aparece dentro de un literal o "
++        "un comentario."
++    ))
+ 
+ 
+ class CriterionSQLCheck(BaseModel):
+@@ -87,7 +93,15 @@ def _sql_evidence_tokens(text):
+     No interpreta ni valida SQL: sirve únicamente para cotejar citas.
+     Cadenas, identificadores entre comillas y comentarios quedan opacos.
+     """
++    spans = _sql_evidence_token_spans(text)
++    return None if spans is None else [token for token, _, _ in spans]
++
++
++def _sql_evidence_token_spans(text):
++    """Los mismos lexemas que _sql_evidence_tokens, con su posición
++    (lexema, inicio, fin) en el texto."""
+     tokens = []
++    spans = []
+     i = 0
+     while i < len(text):
+         if text[i].isspace():
+@@ -146,7 +160,8 @@ def _sql_evidence_tokens(text):
+                 )
+                 i += len(lexeme.group()) if lexeme else 1
+         tokens.append(text[start:i])
+-    return tokens
++        spans.append((text[start:i], start, i))
++    return spans
+ 
+ 
+ def _strip_parentheses(tokens):
+@@ -697,15 +712,34 @@ def sql_candidate(sql):
+     }
+ 
+ 
++def _opaque_token(token):
++    """Comentario o literal de texto: contenido que no es código ejecutable."""
++    return token.startswith(("--", "/*", "'", "$"))
++
++
+ def resolve_sql_refs(refs, sql):
+     """Fragmentos del candidato reconstruidos por el backend desde sus líneas.
+ 
+-    Devuelve (fragmentos, error). Rechaza referencias de otro candidato, fuera
+-    de rango, invertidas o a líneas sin código SQL. Una referencia válida solo
+-    acredita procedencia literal, no respaldo semántico.
++    Devuelve (fragmentos, error). Cada referencia indica líneas del candidato
++    y la expresión ejecutable (`code`) en la que se apoya. La expresión se
++    coteja por lexemas con el candidato completo, de modo que literales y
++    comentarios (aunque ocupen varias líneas) son opacos: lo que solo aparece
++    dentro de ellos no puede presentarse como código. Debe quedar dentro de
++    las líneas citadas y contener algún lexema ejecutable. El fragmento
++    devuelto es el tramo exacto del candidato que ocupa esa expresión.
++
++    Rechaza referencias de otro candidato, fuera de rango, invertidas, a
++    líneas sin código o con una expresión ausente. Una referencia válida solo
++    acredita procedencia, no respaldo semántico.
+     """
+     candidate_id = sql_candidate(sql)["sql_candidate_id"]
+     lines = sql.split("\n")
++    starts = [0]
++    for line in lines[:-1]:
++        starts.append(starts[-1] + len(line) + 1)
++    spans = _sql_evidence_token_spans(sql)
++    if spans is None:
++        return None, "el candidato no se puede leer por lexemas"
+     fragments = []
+     for ref in refs:
+         if ref.candidate_id != candidate_id:
+@@ -715,11 +749,21 @@ def resolve_sql_refs(refs, sql):
+             return None, "líneas no enteras"
+         if not 1 <= start <= end <= len(lines):
+             return None, f"líneas {start}-{end} fuera del candidato (1-{len(lines)})"
+-        text = "\n".join(lines[start - 1:end])
+-        tokens = _sql_evidence_tokens(text)
+-        if not tokens or all(token.startswith(("--", "/*")) for token in tokens):
++        low, high = starts[start - 1], starts[end - 1] + len(lines[end - 1])
++        # Lexemas completos dentro de las líneas; uno que cruza el límite
++        # (comentario o literal de varias líneas) no cuenta como contenido.
++        inside = [span for span in spans if span[1] >= low and span[2] <= high]
++        if not any(not _opaque_token(token) for token, _, _ in inside):
+             return None, f"líneas {start}-{end} sin código SQL"
+-        fragments.append(text)
++        claimed = _sql_evidence_tokens(ref.code or "")
++        if not claimed or all(_opaque_token(token) for token in claimed):
++            return None, f"la expresión citada en las líneas {start}-{end} no contiene código ejecutable"
++        size = len(claimed)
++        match = next((index for index in range(len(inside) - size + 1)
++                      if [token for token, _, _ in inside[index:index + size]] == claimed), None)
++        if match is None:
++            return None, (f"la expresión citada no aparece como código en las líneas {start}-{end}")
++        fragments.append(sql[inside[match][1]:inside[match + size - 1][2]])
+     return fragments, None
+ 
+ 
+@@ -762,9 +806,10 @@ Comentarios, alias y cálculos que no afectan al resultado no acreditan
+ la condición de selección.
+ 
+ Cada comprobación debe incluir covered, reason y sql_lines: referencias
+-{candidate_id, line_from, line_to} a las líneas numeradas de sql_lines, con
+-candidate_id igual a sql_candidate_id, que demuestren el criterio. No copies
+-texto del SQL: el backend reconstruye el fragmento desde esas líneas.
++{candidate_id, line_from, line_to, code} a las líneas numeradas de sql_lines,
++con candidate_id igual a sql_candidate_id. code es la expresión ejecutable
++exacta de esas líneas que demuestra el criterio; lo que solo aparece dentro de
++un literal o de un comentario no es código.
+ Si falta o es incorrecto, devuelve covered=false y explica el defecto.
+ No inventes evidencia.
+ 
+@@ -792,8 +837,9 @@ es entity. En entity incluye un entity_grouping_checks por entidad agrupada.
+ La población correcta y una suma correcta NO demuestran identidad preservada.
+ Para cada comprobación identifica entity, identity_columns físicas autorizadas,
+ preserved, reason e identity_sql_lines: referencias a las líneas de sql_lines
+-(con candidate_id igual a sql_candidate_id) que acrediten cómo la agrupación
+-conserva las claves, no solo que aparecen en ON. Si la clave no forma parte de
++(con candidate_id igual a sql_candidate_id y code, la expresión ejecutable de
++esas líneas) que acrediten cómo la agrupación conserva las claves, no solo que
++aparecen en ON. Si la clave no forma parte de
+ la partición de grupos ni está preservada por una subconsulta equivalente,
+ preserved=false. No inventes referencias ni unicidad.
+ 
+@@ -1243,8 +1289,9 @@ def validate_sql_operation(generator, current_question, scope, schema, sql, chec
+                     "No basta una conclusión afirmativa: declara mode y cita "
+                     "document_quotes LITERALES con el valor Y sus condiciones "
+                     "documentales completas, además de sql_lines: referencias a las "
+-                    "líneas de sql_lines (candidate_id igual a sql_candidate_id) que "
+-                    "prueben su implementación; no copies texto del SQL. universal solo si la evidencia "
++                    "líneas de sql_lines (candidate_id igual a sql_candidate_id) con "
++                    "code, la expresión ejecutable de esas líneas que prueba su "
++                    "implementación; un literal o un comentario no es código. universal solo si la evidencia "
+                     "define una regla independiente de atributos; selection si "
+                     "criterios vigentes garantizan su condición, identificados "
+                     "en selection_criterion_keys; row_dependent si cambia entre "
+diff --git soporte_citas_sql.py soporte_citas_sql.py
+index 21727a0..0643e59 100644
+--- soporte_citas_sql.py
++++ soporte_citas_sql.py	
+@@ -1,21 +1,29 @@
+-"""Apoyo de pruebas: citas SQL de revisores simulados como referencias a líneas.
+-
+-No es una suite. Los revisores LLM ya no copian texto del SQL: devuelven
+-referencias {candidate_id, line_from, line_to} a las líneas numeradas del
+-candidato que reciben, y el backend reconstruye el fragmento. Los fixtures
+-anteriores expresaban la cita como texto; aquí se traduce a la referencia que
+-daría el revisor simulado sobre ese candidato:
+-- un fragmento presente se cita con el menor tramo de líneas que lo contiene;
+-- un fragmento ausente del candidato (cita inventada o de otro SQL) se
+-  representa como una referencia a otro candidato, que el backend rechaza.
++"""Apoyo de pruebas: citas SQL de revisores simulados como referencias.
++
++No es una suite. Los revisores LLM citan referencias {candidate_id,
++line_from, line_to, code} a las líneas numeradas del candidato que reciben,
++con la expresión ejecutable en la que se apoyan. Los fixtures anteriores
++expresaban la cita como texto; aquí se traduce a la referencia que daría el
++revisor simulado sobre ese candidato, sin decidir su validez:
++- la referencia siempre es del candidato recibido y `code` es la cita;
++- las líneas son el menor tramo en el que el backend (resolve_sql_refs, la
++  misma función de producción) acepta esa expresión como código;
++- si no hay ninguno (cita inventada, alterada o que solo aparece dentro de un
++  literal o un comentario), las líneas señalan dónde aparece el texto, o todo
++  el candidato, y el backend la rechaza por su motivo real.
++Así una cita inválida nunca se convierte en una referencia válida.
+ """
+ import json
+ 
+-from backend.app.services.sql_semantic_validator_service import sql_candidate, sql_fragment_matches
++from backend.app.services.sql_semantic_validator_service import SQLLineRef, resolve_sql_refs, sql_candidate
+ 
+ FOREIGN_CANDIDATE = 'sql-otro-candidato'
+ 
+ 
++def _ref(candidate_id, start, end, code):
++    return {'candidate_id': candidate_id, 'line_from': start, 'line_to': end, 'code': code}
++
++
+ def sql_refs(sql, *fragments):
+     candidate_id = sql_candidate(sql)['sql_candidate_id']
+     lines = sql.split('\n')
+@@ -24,9 +32,15 @@ def sql_refs(sql, *fragments):
+         span = next(((start + 1, start + length)
+                      for length in range(1, len(lines) + 1)
+                      for start in range(len(lines) - length + 1)
+-                     if sql_fragment_matches(fragment, '\n'.join(lines[start:start + length]))), None)
+-        refs.append({'candidate_id': candidate_id, 'line_from': span[0], 'line_to': span[1]} if span
+-                    else {'candidate_id': FOREIGN_CANDIDATE, 'line_from': 1, 'line_to': 1})
++                     if resolve_sql_refs([SQLLineRef(**_ref(candidate_id, start + 1, start + length, fragment))],
++                                         sql)[1] is None), None)
++        if span is None:
++            # Sin respaldo como código: se cita donde aparece el texto (p. ej.
++            # dentro de un literal o comentario) o todo el candidato.
++            where = next((number for number, line in enumerate(lines, start=1)
++                          if fragment and fragment in line), None)
++            span = (where, where) if where else (1, len(lines))
++        refs.append(_ref(candidate_id, span[0], span[1], fragment))
+     return refs
+ 
+ 
+diff --git verificar_cobertura_formulas.py verificar_cobertura_formulas.py
+index a9a0599..91f0c02 100644
+--- verificar_cobertura_formulas.py
++++ verificar_cobertura_formulas.py	
+@@ -1,6 +1,7 @@
+ """Cobertura documental de fórmulas completas y regresión acumulada."""
+ from verificar_revision_documental_coherente import *
+ from verificar_aplicabilidad_documental import vm, generator, op_review, validate, DOC, GOOD
++from soporte_citas_sql import sql_refs
+ import sqlite3
+ 
+ class FormulaCoverageTests(unittest.TestCase):
+@@ -20,7 +21,7 @@ class FormulaCoverageTests(unittest.TestCase):
+     def test_each_aspect_requires_literal_documents_and_sql(self):
+         for aspect in ['branches','default_behavior','missing_data','inconsistent_data']:
+             for changes in [{'document_quotes':[]},{'document_quotes':['Paráfrasis sin respaldo']},
+-                            {'sql_lines':[]},{'sql_lines':[vm.SQLLineRef(candidate_id='sql-otro-candidato',line_from=1,line_to=1)]},{'reason':''}]:
++                            {'sql_lines':[]},{'sql_lines':[vm.SQLLineRef(**sql_refs(GOOD,'SQL inventado')[0])]},{'reason':''}]:
+                 with self.subTest(aspect=aspect,changes=changes),self.assertRaisesRegex(ValueError,'sin evidencia verificable'):
+                     validate(self.proof(aspect,**changes))
+     def test_not_applicable_is_not_an_evidence_bypass(self):
+diff --git verificar_evidencia_criterios_sql.py verificar_evidencia_criterios_sql.py
+index 35bb447..b1339a4 100644
+--- verificar_evidencia_criterios_sql.py
++++ verificar_evidencia_criterios_sql.py	
+@@ -1,6 +1,7 @@
+ """Validación semántica completa: citas de criterios con formato diferente."""
+ from verificar_revision_grupos_empates import *
+ from verificar_identidad_agrupacion import vm, SCOPE, RS, GROUP_Q, MARKER, identity_review, good, RelatedSQLTests, sm
++from soporte_citas_sql import sql_refs
+ 
+ MULTILINE_SQL="""SELECT COALESCE(a.agent_name, 'Sin asignar') AS agent_name,
+ COUNT(*) AS case_count
+@@ -29,27 +30,22 @@ class CriteriaEvidenceFormatTests(unittest.TestCase):
+     def test_multiline_population_evidence_reaches_operation_review(self):
+         g=self.validate([criterion('GROUP BY c.assigned_agent_id, a.agent_name')])
+         self.assertEqual(g.client.responses.parse.call_count,2)
+-    def test_line_reference_does_not_depend_on_copied_spacing(self):
+-        # Ajuste (citas por referencia): el revisor ya no copia texto; cita las
+-        # líneas que contienen la agrupación, sea cual sea su formato.
++    def test_tabs_and_punctuation_spacing_are_accepted_for_criteria(self):
++        # La expresión citada (code) se coteja por lexemas: el espaciado no cuenta.
+         self.validate([criterion('GROUP\tBY c . assigned_agent_id , a . agent_name')])
+-    def test_all_references_are_checked(self):
++    def test_all_fragments_are_checked(self):
+         check=criterion('FROM support.cases c')
+-        check.sql_lines.append(vm.SQLLineRef(candidate_id='sql-otro-candidato',line_from=1,line_to=1))
++        check.sql_lines.append(vm.SQLLineRef(**sql_refs(MULTILINE_SQL,'FROM invented.table')[0]))
+         with self.assertRaisesRegex(ValueError,'evidencia SQL no verificable'):self.validate([check])
+-    def test_comment_only_lines_are_not_criterion_evidence(self):
+-        # Ajuste: con referencias, citar código dentro de un comentario es citar
+-        # líneas sin código SQL, que se rechaza. (Una línea con código y un
+-        # literal de texto es una referencia válida; su lectura es semántica.)
+-        for suffix in ["\n-- WHERE c.priority = 1","\n/* WHERE c.priority = 1 */"]:
+-            sql=MULTILINE_SQL+suffix;last=len(sql.split('\n'))
+-            check=vm.CriterionSQLCheck(key='population',covered=True,reason='Comentario.',sql_lines=[
+-                vm.SQLLineRef(candidate_id=vm.sql_candidate(sql)['sql_candidate_id'],line_from=last,line_to=last)])
+-            with self.subTest(suffix=suffix),self.assertRaisesRegex(ValueError,'sin código SQL'):
+-                self.validate([check],sql)
+-    def test_text_absent_from_the_candidate_cannot_be_cited(self):
+-        # Ajuste: lo que antes era una cita no literal es ahora una referencia
+-        # que no pertenece al candidato.
++    def test_code_inside_comment_or_string_is_not_criterion_evidence(self):
++        # Mismo rechazo que antes del contrato por referencias, incluido el
++        # caso del literal en una línea que también tiene código.
++        fragment='WHERE c.priority = 1'
++        for suffix in [" -- WHERE c.priority = 1"," /* WHERE c.priority = 1 */"," SELECT 'WHERE c.priority = 1';"]:
++            sql=MULTILINE_SQL+suffix
++            with self.subTest(suffix=suffix),self.assertRaisesRegex(ValueError,'no aparece como código'):
++                self.validate([criterion(fragment,sql=sql)],sql)
++    def test_quoted_values_and_identifiers_remain_exact(self):
+         for fragment in ["'Sin  asignar'",'"agent_name"',"COUNT(*) AS other_count"]:
+             with self.subTest(fragment=fragment),self.assertRaisesRegex(ValueError,'evidencia SQL no verificable'):
+                 self.validate([criterion(fragment)])
+diff --git verificar_evidencia_revisor_sla.py verificar_evidencia_revisor_sla.py
+index 677a487..f02a4b0 100644
+--- verificar_evidencia_revisor_sla.py
++++ verificar_evidencia_revisor_sla.py	
+@@ -135,8 +135,9 @@ def failed_line(log):
+     return next(line for line in log.splitlines() if line.startswith('[SQL REPAIR FAILED]'))
+ 
+ 
+-def ref(sql, start, end):
+-    return vm.SQLLineRef(candidate_id=vm.sql_candidate(sql)['sql_candidate_id'], line_from=start, line_to=end)
++def ref(sql, start, end, code='SELECT'):
++    return vm.SQLLineRef(candidate_id=vm.sql_candidate(sql)['sql_candidate_id'], line_from=start, line_to=end,
++                         code=code)
+ 
+ 
+ class RecordedEvidenceTests(unittest.TestCase):
+@@ -152,7 +153,8 @@ class RecordedEvidenceTests(unittest.TestCase):
+             refs = [vm.SQLLineRef(**item) for item in sql_refs(sql, LINES_INTENT)]
+             fragments, error = vm.resolve_sql_refs(refs, sql)
+             self.assertIsNone(error)
+-            self.assertEqual(fragments, ["    END\n  ) > INTERVAL '8 hours'"])
++            # El fragmento es el tramo exacto de la expresión citada, con el paréntesis.
++            self.assertEqual(fragments, ["END\n  ) > INTERVAL '8 hours'"])
+             self.assertIn(fragments[0], sql)
+             self.assertEqual(refs[0].line_to - refs[0].line_from, 1)
+ 
+@@ -240,7 +242,8 @@ class LineReferenceValidationTests(unittest.TestCase):
+             'negativa': ([ref(ADMITTED, -2, 1)], 'fuera del candidato'),
+             'invertida': ([ref(ADMITTED, 5, 4)], 'fuera del candidato'),
+             'otro_candidato': ([ref(CAND_1, 1, 1)], 'otro candidato'),
+-            'inventado': ([vm.SQLLineRef(candidate_id=FOREIGN_CANDIDATE, line_from=1, line_to=1)], 'otro candidato'),
++            'inventado': ([vm.SQLLineRef(candidate_id=FOREIGN_CANDIDATE, line_from=1, line_to=1, code='SELECT')],
++                          'otro candidato'),
+             'una_mala_entre_buenas': ([ref(ADMITTED, 1, 1), ref(ADMITTED, total + 3, total + 3)], 'fuera del candidato'),
+         }
+         for name, (refs, reason) in cases.items():
+@@ -295,7 +298,7 @@ class LineReferenceContractTests(unittest.TestCase):
+                 self.assertIn('line_from', text)
+         ref_schema = to_strict_json_schema(vm.SQLLineRef)
+         self.assertEqual(ref_schema['properties']['line_from']['type'], 'integer')
+-        self.assertEqual(sorted(ref_schema['required']), ['candidate_id', 'line_from', 'line_to'])
++        self.assertEqual(sorted(ref_schema['required']), ['candidate_id', 'code', 'line_from', 'line_to'])
+ 
+     def test_reviewer_instructions_no_longer_ask_for_copied_sql(self):
+         for prompt in (vm.CRITERION_REVIEW_PROMPT, vm.OPERATION_REVIEW_PROMPT):
+@@ -314,6 +317,104 @@ class LineReferenceContractTests(unittest.TestCase):
+         self.assertEqual(payload['sql_candidate_id'], vm.sql_candidate(ADMITTED)['sql_candidate_id'])
+ 
+ 
++MIXED_SQL = ("SELECT c.case_id\nFROM support.cases c\n"
++             "WHERE c.priority = 'HIGH' AND c.title <> 'c.status = ''OPEN''' -- AND c.status = 'CLOSED'\n"
++             "/* bloque\nAND c.status = 'OPEN'\n*/\nAND c.title <> 'x\nAND c.status = ''OPEN''\ny'")
++
++
++def resolve(sql, start, end, code):
++    return vm.resolve_sql_refs([ref(sql, start, end, code)], sql)
++
++
++class LiteralAndCommentEvidenceTests(unittest.TestCase):
++    """Lo que solo aparece dentro de un literal o un comentario no es código,
++    aunque comparta línea con código ejecutable; las comparaciones con
++    literales siguen siendo evidencia válida."""
++
++    def test_previous_literal_counterexample_is_rejected(self):
++        sql = "SELECT COUNT(*) FROM support.cases c\nORDER BY 1; SELECT 'WHERE c.priority = 1';"
++        fragments, error = resolve(sql, 2, 2, 'WHERE c.priority = 1')
++        self.assertIsNone(fragments)
++        self.assertIn('no aparece como código', error)
++
++    def test_legitimate_condition_with_a_literal_is_accepted(self):
++        fragments, error = resolve(MIXED_SQL, 3, 3, "c.priority = 'HIGH'")
++        self.assertIsNone(error)
++        self.assertEqual(fragments, ["c.priority = 'HIGH'"])
++
++    def test_code_and_literal_content_are_distinguished_in_the_same_line(self):
++        self.assertIsNone(resolve(MIXED_SQL, 3, 3, "c.title <> 'c.status = ''OPEN'''")[1])
++        for code in ["c.status = 'OPEN'", "c.status = ''OPEN''"]:
++            with self.subTest(code=code):
++                self.assertIn('no aparece como código', resolve(MIXED_SQL, 3, 3, code)[1])
++        # Un literal solo no es una expresión ejecutable.
++        self.assertIn('no contiene código ejecutable', resolve(MIXED_SQL, 3, 3, "'c.status = ''OPEN'''")[1])
++
++    def test_comments_on_the_same_line_or_across_lines_are_not_code(self):
++        self.assertIn('no aparece como código', resolve(MIXED_SQL, 3, 3, "c.status = 'CLOSED'")[1])
++        # La línea 5 sola parecería código, pero está dentro de un comentario de bloque.
++        self.assertIn('sin código SQL', resolve(MIXED_SQL, 5, 5, "c.status = 'OPEN'")[1])
++        self.assertIn('sin código SQL', resolve(MIXED_SQL, 4, 6, "c.status = 'OPEN'")[1])
++        self.assertIn('no aparece como código', resolve(MIXED_SQL, 3, 6, "c.status = 'OPEN'")[1])
++        # Y la línea 8 está dentro de un literal de varias líneas.
++        self.assertIn('sin código SQL', resolve(MIXED_SQL, 8, 8, "c.status = 'OPEN'")[1])
++        self.assertIn('no aparece como código', resolve(MIXED_SQL, 7, 9, "c.status = ''OPEN''")[1])
++
++    def test_expression_must_be_inside_the_cited_lines(self):
++        self.assertIn('no aparece como código', resolve(MIXED_SQL, 1, 1, "c.priority = 'HIGH'")[1])
++
++    def test_stale_reference_with_valid_code_is_rejected(self):
++        fragments, error = vm.resolve_sql_refs([ref(CAND_1, 2, 2, "WHEN c.assigned_agent_id IS NULL")], ADMITTED)
++        self.assertIsNone(fragments)
++        self.assertIn('otro candidato', error)
++
++    def test_recorded_copy_without_the_parenthesis_is_still_rejected(self):
++        """La literalidad no se flexibiliza: la cita registrada, aunque apunte
++        a las líneas correctas, no es la expresión del candidato."""
++        good = vm.SQLLineRef(**sql_refs(CAND_2, LINES_INTENT)[0])
++        self.assertIsNone(vm.resolve_sql_refs([good], CAND_2)[1])
++        recorded = good.model_copy(update={'code': "END > INTERVAL '8 hours'"})
++        self.assertIn('no aparece como código', vm.resolve_sql_refs([recorded], CAND_2)[1])
++
++    def test_non_literal_citation_on_an_admitted_sql_is_still_rejected(self):
++        """Recorrido completo (prueba de la revisión 6, conservada): la copia
++        sin paréntesis sigue rechazándose y agota la única reparación."""
++        copied = copy.deepcopy(REVIEW_ADMITTED)
++        copied['checks'][2]['sql_fragments'] = ["END > INTERVAL '8 hours'"]
++        result, database, _, log, _, _ = recorded_path(ADMITTED, ADMITTED, [copied, copied])
++        self.assertIsInstance(result, ValueError)
++        database.assert_not_called()
++        failed = failed_line(log)
++        self.assertIn('Evidencia del revisor: sla_rule: evidencia SQL no verificable', failed)
++        self.assertNotIn('Estructura:', failed)
++
++    def test_test_helper_never_turns_an_invalid_citation_into_a_valid_reference(self):
++        invalid = {MIXED_SQL: ["c.status = 'OPEN'", "c.status = 'CLOSED'", 'WHERE c.priority = 1', ''],
++                   CAND_2: ["END > INTERVAL '8 hours'", "c.status = 'RESOLVED'"]}
++        for sql, fragments in invalid.items():
++            for fragment in fragments:
++                with self.subTest(fragment=fragment):
++                    item = sql_refs(sql, fragment)[0]
++                    self.assertEqual(item['candidate_id'], vm.sql_candidate(sql)['sql_candidate_id'])
++                    self.assertEqual(item['code'], fragment)
++                    self.assertIsNotNone(vm.resolve_sql_refs([vm.SQLLineRef(**item)], sql)[1])
++        for fragment in ["c.priority = 'HIGH'", "c.title <> 'c.status = ''OPEN'''"]:
++            with self.subTest(fragment=fragment):
++                item = sql_refs(MIXED_SQL, fragment)[0]
++                self.assertIsNone(vm.resolve_sql_refs([vm.SQLLineRef(**item)], MIXED_SQL)[1])
++
++    def test_literal_presented_as_code_fails_the_full_review(self):
++        literal_sql = ADMITTED + "\n-- c.priority = 'HIGH'"
++        review = copy.deepcopy(REVIEW_ADMITTED)
++        review['checks'][1]['sql_lines'] = [ref(literal_sql, len(literal_sql.split('\n')) - 1,
++                                                len(literal_sql.split('\n')), "c.priority = 'LOW'").model_dump()]
++        del review['checks'][1]['sql_fragments']
++        result, database, _, log, _, _ = recorded_path(literal_sql, literal_sql, [review, review])
++        self.assertIsInstance(result, ValueError)
++        database.assert_not_called()
++        self.assertIn('Evidencia del revisor: priority: evidencia SQL no verificable', failed_line(log))
++
++
+ class SLAEvidenceRejectionsKeptTests(unittest.TestCase):
+     """Se conservan los rechazos de citas inventadas, de ampliaciones y de cobertura."""
+ 
+@@ -323,7 +424,9 @@ class SLAEvidenceRejectionsKeptTests(unittest.TestCase):
+         result, database, _, log, _, _ = recorded_path(ADMITTED, ADMITTED, [invented, invented])
+         self.assertIsInstance(result, ValueError)
+         database.assert_not_called()
+-        self.assertIn('sla_rule: evidencia SQL no verificable (referencia de otro candidato SQL)', failed_line(log))
++        # Se rechaza por su motivo real: la expresión no existe como código.
++        self.assertIn('sla_rule: evidencia SQL no verificable (la expresión citada no aparece como código',
++                      failed_line(log))
+ 
+     def test_documentary_amplification_is_rejected_even_with_valid_references(self):
+         result, database, _, log, _, _ = recorded_path(CAND_2, CAND_2, [REVIEW_2_LINES, REVIEW_2_LINES])

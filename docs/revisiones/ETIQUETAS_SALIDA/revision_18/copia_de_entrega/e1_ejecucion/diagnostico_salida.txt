@@ -1,0 +1,99 @@
+﻿=== llamada 1 v6 intento 1 valid=False pasa=False
+  validación: ['r15: exception_of apunta a r11, que es exception.']
+  evaluación: {"exception_errors": ["«Si ambos tiempos son iguales» no es exception"]}
+   r11 exception | Para casos abiertos (OPEN o IN_PROGRESS), el tiempo transcurrido se calcula desde la fecha de creación hasta la fecha y hora actual de la consulta.
+     exception_of: [('r10', 'obligation', 'El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre, en horas co')]
+     applies_when: ['Para casos abiertos (OPEN o IN_PROGRESS)'] refers_to: ['r18'] about: []
+   r13 obligation | Un caso incumple el SLA cuando el tiempo transcurrido es estrictamente mayor al SLA objetivo de su prioridad. Si ambos tiempos son iguales, todavía no existe in
+     exception_of: []
+     applies_when: ['cuando el tiempo transcurrido es estrictamente mayor al SLA objetivo de su prioridad', 'Si ambos tiempos son iguales'] refers_to: ['b4'] about: []
+   r19 obligation | Zona horaria. La fecha de creación y la fecha de cierre registradas se interpretan en UTC. El instante de referencia también se expresa en UTC.
+     exception_of: []
+     applies_when: [] refers_to: ['r18'] about: []
+   r20 obligation | Fechas necesarias. Para un caso abierto (OPEN o IN_PROGRESS) son necesarias la fecha de creación y el instante de referencia. Para un caso cerrado (CLOSED) son 
+     exception_of: []
+     applies_when: ['Para un caso abierto (OPEN o IN_PROGRESS)', 'Para un caso cerrado (CLOSED)', 'Si falta una fecha necesaria'] refers_to: ['r18'] about: []
+=== llamada 2 v6 intento 2 valid=True pasa=False
+  validación: []
+  evaluación: {"exception_errors": ["«Si ambos tiempos son iguales» no es exception"]}
+   r11 exception | Para casos abiertos (OPEN o IN_PROGRESS), el tiempo transcurrido se calcula desde la fecha de creación hasta la fecha y hora actual de la consulta.
+     exception_of: [('r10', 'obligation', 'El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre, en horas co')]
+     applies_when: ['Para casos abiertos (OPEN o IN_PROGRESS)'] refers_to: [] about: []
+   r13 obligation | Un caso incumple el SLA cuando el tiempo transcurrido es estrictamente mayor al SLA objetivo de su prioridad. Si ambos tiempos son iguales, todavía no existe in
+     exception_of: []
+     applies_when: [] refers_to: [] about: []
+   r19 obligation | Zona horaria. La fecha de creación y la fecha de cierre registradas se interpretan en UTC. El instante de referencia también se expresa en UTC.
+     exception_of: []
+     applies_when: [] refers_to: ['r18'] about: []
+   r20 obligation | Fechas necesarias. Para un caso abierto (OPEN o IN_PROGRESS) son necesarias la fecha de creación y el instante de referencia. Para un caso cerrado (CLOSED) son 
+     exception_of: []
+     applies_when: ['Para un caso abierto (OPEN o IN_PROGRESS)', 'Para un caso cerrado (CLOSED)', 'Si falta una fecha necesaria'] refers_to: ['r18'] about: []
+=== llamada 3 v6_umbral intento 1 valid=True pasa=False
+  validación: []
+  evaluación: {"exception_errors": ["«Si ambos tiempos son iguales» no es exception"]}
+   r11 exception | Para casos abiertos (OPEN o IN_PROGRESS), el tiempo transcurrido se calcula desde la fecha de creación hasta la fecha y hora actual de la consulta.
+     exception_of: [('r10', 'obligation', 'El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre, en horas co')]
+     applies_when: ['Para casos abiertos (OPEN o IN_PROGRESS)'] refers_to: ['r18'] about: []
+   r13 obligation | Un caso incumple el SLA cuando el tiempo transcurrido es estrictamente mayor al SLA objetivo de su prioridad. Si ambos tiempos son iguales, todavía no existe in
+     exception_of: []
+     applies_when: [] refers_to: ['b4'] about: []
+   r19 obligation | Zona horaria. La fecha de creación y la fecha de cierre registradas se interpretan en UTC. El instante de referencia también se expresa en UTC.
+     exception_of: []
+     applies_when: [] refers_to: ['r18'] about: []
+   r20 obligation | Fechas necesarias. Para un caso abierto (OPEN o IN_PROGRESS) son necesarias la fecha de creación y el instante de referencia. Para un caso cerrado (CLOSED) son 
+     exception_of: []
+     applies_when: ['Para un caso abierto (OPEN o IN_PROGRESS)', 'Para un caso cerrado (CLOSED)', 'Si falta una fecha necesaria'] refers_to: ['r18'] about: []
+=== llamada 4 v6_caso_retirado intento 1 valid=False pasa=False
+  validación: ['r15: exception_of apunta a r11, que es exception.']
+  evaluación: {"exception_errors": ["«Si ambos tiempos son iguales» no es exception"]}
+   r11 exception | Para casos abiertos (OPEN o IN_PROGRESS), el tiempo transcurrido se calcula desde la fecha de creación hasta la fecha y hora actual de la consulta.
+     exception_of: [('r10', 'obligation', 'El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre, en horas co')]
+     applies_when: ['Para casos abiertos (OPEN o IN_PROGRESS)'] refers_to: [] about: []
+   r13 obligation | Un caso incumple el SLA cuando el tiempo transcurrido es estrictamente mayor al SLA objetivo de su prioridad. Si ambos tiempos son iguales, todavía no existe in
+     exception_of: []
+     applies_when: [] refers_to: [] about: []
+   r19 obligation | Zona horaria. La fecha de creación y la fecha de cierre registradas se interpretan en UTC. El instante de referencia también se expresa en UTC.
+     exception_of: []
+     applies_when: [] refers_to: ['r18'] about: []
+   r20 obligation | Fechas necesarias. Para un caso abierto (OPEN o IN_PROGRESS) son necesarias la fecha de creación y el instante de referencia. Para un caso cerrado (CLOSED) son 
+     exception_of: []
+     applies_when: ['Para un caso abierto (OPEN o IN_PROGRESS)', 'Para un caso cerrado (CLOSED)', 'Si falta una fecha necesaria'] refers_to: ['r18'] about: []
+=== llamada 5 v6_caso_retirado intento 2 valid=True pasa=False
+  validación: []
+  evaluación: {"exception_errors": ["«Si ambos tiempos son iguales» no es exception"]}
+   r11 exception | Para casos abiertos (OPEN o IN_PROGRESS), el tiempo transcurrido se calcula desde la fecha de creación hasta la fecha y hora actual de la consulta.
+     exception_of: [('r10', 'obligation', 'El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre, en horas co')]
+     applies_when: ['Para casos abiertos (OPEN o IN_PROGRESS)'] refers_to: ['r18'] about: []
+   r13 obligation | Un caso incumple el SLA cuando el tiempo transcurrido es estrictamente mayor al SLA objetivo de su prioridad. Si ambos tiempos son iguales, todavía no existe in
+     exception_of: []
+     applies_when: ['cuando el tiempo transcurrido es estrictamente mayor al SLA objetivo de su prioridad', 'Si ambos tiempos son iguales'] refers_to: ['b4'] about: []
+   r19 obligation | Zona horaria. La fecha de creación y la fecha de cierre registradas se interpretan en UTC. El instante de referencia también se expresa en UTC.
+     exception_of: []
+     applies_when: [] refers_to: ['r18'] about: []
+   r20 obligation | Fechas necesarias. Para un caso abierto (OPEN o IN_PROGRESS) son necesarias la fecha de creación y el instante de referencia. Para un caso cerrado (CLOSED) son 
+     exception_of: []
+     applies_when: ['Para un caso abierto (OPEN o IN_PROGRESS)', 'Para un caso cerrado (CLOSED)', 'Si falta una fecha necesaria'] refers_to: ['r18'] about: []
+=== llamada 6 v6_excepcion intento 1 valid=True pasa=False
+  validación: []
+  evaluación: {"exception_errors": ["«Si ambos tiempos son iguales» no es exception"], "applicability_errors": ["«son necesarias la fecha de creación y la fecha de cierre» sin la condición «CLOSED» en applies_when", "«son necesarias la fecha de creación y el instante de referencia» sin la condición «OPEN» en applies_when"]}
+   r11 obligation | Para casos abiertos (OPEN o IN_PROGRESS), el tiempo transcurrido se calcula desde la fecha de creación hasta la fecha y hora actual de la consulta.
+     exception_of: []
+     applies_when: ['Para casos abiertos (OPEN o IN_PROGRESS)'] refers_to: [] about: []
+   r13 obligation | Un caso incumple el SLA cuando el tiempo transcurrido es estrictamente mayor al SLA objetivo de su prioridad. Si ambos tiempos son iguales, todavía no existe in
+     exception_of: []
+     applies_when: [] refers_to: [] about: []
+   r19 obligation | Zona horaria. La fecha de creación y la fecha de cierre registradas se interpretan en UTC. El instante de referencia también se expresa en UTC.
+     exception_of: []
+     applies_when: [] refers_to: ['r18'] about: []
+   r20 obligation | Fechas necesarias. Para un caso abierto (OPEN o IN_PROGRESS) son necesarias la fecha de creación y el instante de referencia. Para un caso cerrado (CLOSED) son 
+     exception_of: []
+     applies_when: [] refers_to: ['r18'] about: []
+   r32 exception | Excepciones. Los casos RESOLVED con fecha de cierre se evalúan como los casos cerrados (CLOSED).
+     exception_of: [('r28', 'obligation', 'Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado')]
+     applies_when: ['Los casos RESOLVED con fecha de cierre'] refers_to: ['r12', 'r20', 'r23', 'r24', 'r25'] about: []
+=== llamada 7 98518_v3 intento 1 valid=True pasa=True
+  validación: []
+  evaluación: {}
+=== llamada 8 524322_v2 intento 1 valid=True pasa=True
+  validación: []
+  evaluación: {}

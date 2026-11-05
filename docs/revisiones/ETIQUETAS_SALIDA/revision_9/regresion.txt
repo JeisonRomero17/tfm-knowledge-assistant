@@ -1,0 +1,10 @@
+Cadena (hoja verificar_revision_predicados_sla.py, run_offline):
+Ran 986 tests in 19.554s
+OK
+
+Todas las clases una vez (run_all_verificar.py, run_offline):
+Ran 986 tests in 12.239s
+OK
+
+Nombres de TestCase duplicados entre suites:
+(ninguno si no hay líneas entre esta y la anterior)

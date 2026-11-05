@@ -8,9 +8,16 @@ from verificar_metadata_monday import PreviousTests, SelectionTests, MetadataTes
 from verificar_aclaraciones import S, O, plan, SynthesisGeneration, QueryResponse
 
 
-def generation(ids, sufficient=True, answer='5 tareas.'):
+def generation(ids, sufficient=True, answer='Tareas encontradas.', claims=()):
+    # Toda cifra de answer declara su procedencia (contrato value_claims).
     return SimpleNamespace(output_parsed=SynthesisGeneration(
-        answer=answer, used_evidence_ids=ids, evidence_sufficient=sufficient))
+        answer=answer, used_evidence_ids=ids, evidence_sufficient=sufficient,
+        value_claims=list(claims)))
+
+
+def claim(text, evidence_id, field):
+    return {'text': text, 'source': 'evidence_value',
+            'reference': {'evidence_id': evidence_id, 'field': field}}
 
 
 def monday(n=5):
@@ -57,12 +64,16 @@ class SynthesisEvidenceTests(unittest.TestCase):
     def test_mixed_sources_remain_separate_after_retry(self):
         facts=monday(1)
         facts['sql']={'tool':'sql_query','status':'success','domain':'cobalto',
-            'result':{'rows':[{'count':40}],'tables':['support.cases']}}
+            'result':{'rows':[{'count':40}],'tables':['support.cases'],
+                      'returned_row_count':1,'total_row_count':1,'truncated':False}}
         facts['doc']={'tool':'rag_search','status':'success','domain':'cobalto',
             'result':[{'text':'HIGH: 8 horas','page_title':'SLA',
                        'web_url':'https://example.com/sla','chunk_id':'chunk-1'}]}
-        obj=service(generation(['step_1','sql','doc']),
-            generation(['step_1_monday_1','sql_sql','doc_rag_1']))
+        answer='1 tarea, 40 casos y SLA HIGH de 8 horas.'
+        claims=[claim('1','step_1_monday_1','result_summary.total_count'),
+                claim('40','sql_sql','count'), claim('8','doc_rag_1','text')]
+        obj=service(generation(['step_1','sql','doc'],answer=answer),
+            generation(['step_1_monday_1','sql_sql','doc_rag_1'],answer=answer,claims=claims))
         result=obj.synthesize('Tareas, casos y SLA',facts)
         self.assertEqual({s.source for s in result.sources},{'monday','postgresql','confluence'})
         self.assertEqual(len(result.sources),3)
@@ -152,7 +163,8 @@ class SynthesisEvidenceTests(unittest.TestCase):
         self.assertEqual(obj.client.responses.parse.call_count,2)
 
     def test_empty_monday_evidence_can_still_support_zero(self):
-        obj=service(generation(['step_1_monday_empty'],answer='0 tareas.'))
+        obj=service(generation(['step_1_monday_empty'],answer='0 tareas.',
+            claims=[claim('0','step_1_monday_empty','result_summary.total_count')]))
         result=obj.synthesize('Cuenta',monday(0))
         self.assertTrue(result.evidence_sufficient)
         self.assertEqual(result.answer.splitlines()[0],'0 tareas.')

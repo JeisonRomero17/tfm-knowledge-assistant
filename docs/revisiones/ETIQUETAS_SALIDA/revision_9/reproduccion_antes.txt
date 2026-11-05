@@ -1,0 +1,4 @@
+Código anterior a la revisión 9, candidato exacto del log (trace 7bce64a8f44d):
+- El formato anterior aceptó el candidato (se imprimió [SQL PREDICATE REVIEW CANDIDATE]): True
+- Resultado: EXCEPCION ValueError Una regla universal no puede declarar dependencias de selección.
+- Diagnóstico del motivo en el log: False

@@ -4,7 +4,10 @@ from backend.app.models.planner_models import (
 
 from backend.app.services.project_catalog_service import (
     ProjectCatalogService,
+    SOURCE_LABELS,
+    catalog_sources,
     normalize_project_key,
+    source_failure,
 )
 
 
@@ -55,6 +58,15 @@ class PlanValidatorService:
 
         issues = []
 
+        # Pasos que necesitan una fuente no consultable en esta solicitud.
+        # No invalidan el plan: se bloquean y el resto puede ejecutarse.
+        blocked = []
+        failed_sources = {
+            name: source
+            for name, source in catalog_sources(catalog).items()
+            if source["status"] != "available"
+        }
+
         for step in plan.steps:
 
             # Las consultas documentales generales pueden
@@ -89,6 +101,42 @@ class PlanValidatorService:
             # ------------------------------------------------
             # Proyecto desconocido
             # ------------------------------------------------
+
+            if project is None and failed_sources:
+
+                # Un catálogo parcial no acredita que el proyecto no exista.
+                own_source = failed_sources.get(
+                    TOOL_CAPABILITIES.get(step.tool)
+                )
+                names = ", ".join(
+                    SOURCE_LABELS.get(name, name)
+                    for name in sorted(failed_sources)
+                )
+                blocked.append({
+                    "step_id": step.step_id,
+                    "domain": step.domain,
+                    "tool": step.tool,
+                    "type": "project_unverified",
+                    "capability": TOOL_CAPABILITIES.get(step.tool),
+                    "error": {
+                        "type": "project_unverified",
+                        "message": (
+                            f"No se pudo verificar el proyecto "
+                            f"'{step.domain}': {names} no pudieron "
+                            "consultarse en esta solicitud."
+                        ),
+                        "retryable": all(
+                            source["retryable"]
+                            for source in failed_sources.values()
+                        ),
+                        "service": (
+                            own_source["service"] if own_source else None
+                        ),
+                        "status_code": None,
+                    },
+                })
+
+                continue
 
             if project is None:
 
@@ -134,6 +182,26 @@ class PlanValidatorService:
             # Capacidad no disponible
             # ------------------------------------------------
 
+            source = failed_sources.get(capability)
+
+            if source is not None and not (
+                capability in ("confluence", "monday")
+                and project[capability]["detected"]
+            ):
+                # La fuente que necesita el paso no pudo consultarse:
+                # no se afirma que el proyecto carezca de ella.
+                failure = source_failure(source)
+                blocked.append({
+                    "step_id": step.step_id,
+                    "domain": step.domain,
+                    "tool": step.tool,
+                    "type": failure["type"],
+                    "capability": capability,
+                    "error": failure,
+                })
+
+                continue
+
             if capability == "confluence":
                 has_capability = project["confluence"]["detected"]
 
@@ -165,4 +233,5 @@ class PlanValidatorService:
         return {
             "valid": len(issues) == 0,
             "issues": issues,
+            "blocked": blocked,
         }

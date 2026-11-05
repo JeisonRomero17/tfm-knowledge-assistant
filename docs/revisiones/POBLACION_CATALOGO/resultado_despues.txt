@@ -1,0 +1,51 @@
+test_original_fixture_question_resolves_the_entity_from_the_registry (__main__.IdentificationTests.test_original_fixture_question_resolves_the_entity_from_the_registry) ... [ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"sla","domain":"cobalto","entity":"support.cases","changes":[{"action":"set","key":"population","statement":"Casos de soporte de Cobalto.","origin":"user","evidence_quote":"Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad ULTRA han incumplido su SLA?","kind":"membership"},{"action":"set","key":"sla_rule","statement":"Casos que han incumplido el SLA documentado de Cobalto.","origin":"documentation","evidence_quote":"Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad ULTRA han incumplido su SLA?","kind":"membership"},{"action":"set","key":"priority","statement":"Casos con prioridad ULTRA.","origin":"user","evidence_quote":"Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad ULTRA han incumplido su SLA?","kind":"membership"}]}],"execute_scope_ids":["sla"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "4d2e8a7aa6c2", "stage": "state.review", "ms": 0.11, "outcome": "returned"}
+[PERF] {"trace": "4d2e8a7aa6c2", "stage": "state.resolve_total", "ms": 1.08, "outcome": "returned"}
+ok
+test_recorded_real_population_identifies_the_entity_without_restricting (__main__.IdentificationTests.test_recorded_real_population_identifies_the_entity_without_restricting) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[PERF] {"trace": "70a932483377", "stage": "sql.compile", "ms": 0.58, "outcome": "returned"}
+ok
+test_registry_description_reaches_the_interpreter (__main__.IdentificationTests.test_registry_description_reaches_the_interpreter) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+ok
+test_unambiguous_context_reference_to_another_entity (__main__.IdentificationTests.test_unambiguous_context_reference_to_another_entity) ... ok
+test_words_without_any_source_are_rejected (__main__.IdentificationTests.test_words_without_any_source_are_rejected) ... ok
+test_catalog_text_cannot_accredit_a_condition (__main__.RestrictionTests.test_catalog_text_cannot_accredit_a_condition) ... [PERF] {"trace": "b5e4bd4352e3", "stage": "sql.compile", "ms": 0.21, "outcome": "raised"}
+ok
+test_changing_the_description_does_not_change_the_restrictions (__main__.RestrictionTests.test_changing_the_description_does_not_change_the_restrictions) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[PERF] {"trace": "20f1d030ade4", "stage": "sql.compile", "ms": 0.18, "outcome": "returned"}
+[PERF] {"trace": "430b658ebbc8", "stage": "sql.compile", "ms": 0.17, "outcome": "raised"}
+[CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[PERF] {"trace": "3a916748ee17", "stage": "sql.compile", "ms": 0.16, "outcome": "returned"}
+[PERF] {"trace": "cbd1e4882100", "stage": "sql.compile", "ms": 0.07, "outcome": "raised"}
+ok
+test_documentary_rules_keep_their_wording_and_origin (__main__.RestrictionTests.test_documentary_rules_keep_their_wording_and_origin) ... ok
+test_explicit_filter_and_follow_up_keep_the_selection (__main__.RestrictionTests.test_explicit_filter_and_follow_up_keep_the_selection) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[PERF] {"trace": "daf4c38478c2", "stage": "sql.compile", "ms": 0.15, "outcome": "returned"}
+[CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"follow_up","message":null,"scopes":[{"scope_id":"invoices","domain":"atlas","entity":"public.invoices","changes":[]}],"execute_scope_ids":["invoices"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "7914ff0569c1", "stage": "state.review", "ms": 0.13, "outcome": "returned"}
+[PERF] {"trace": "7914ff0569c1", "stage": "state.resolve_total", "ms": 0.36, "outcome": "returned"}
+[PERF] {"trace": "e635756634aa", "stage": "sql.compile", "ms": 0.15, "outcome": "returned"}
+ok
+test_limitation_omitted_condition_without_key_is_not_detected_deterministically (__main__.RestrictionTests.test_limitation_omitted_condition_without_key_is_not_detected_deterministically)
+LIMITACIÓN documentada: si el intérprete omite la exclusión y no crea ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[PERF] {"trace": "49f9fc326b92", "stage": "sql.compile", "ms": 0.08, "outcome": "returned"}
+ok
+test_negated_value_cannot_become_a_positive_condition (__main__.RestrictionTests.test_negated_value_cannot_become_a_positive_condition) ... [PERF] {"trace": "4f959cefcaef", "stage": "sql.compile", "ms": 0.42, "outcome": "raised"}
+ok
+test_negation_in_its_own_key_is_executed (__main__.RestrictionTests.test_negation_in_its_own_key_is_executed) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+[PERF] {"trace": "1a5e857b6cc7", "stage": "sql.compile", "ms": 0.21, "outcome": "returned"}
+ok
+test_user_text_accredits_a_condition_inside_population (__main__.RestrictionTests.test_user_text_accredits_a_condition_inside_population) ... [PERF] {"trace": "2d8b0baf76ff", "stage": "sql.compile", "ms": 0.14, "outcome": "returned"}
+ok
+test_identification_only_has_no_applied_criteria (__main__.ExplanationTests.test_identification_only_has_no_applied_criteria) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+ok
+test_restrictions_listed_apart_from_identification (__main__.ExplanationTests.test_restrictions_listed_apart_from_identification) ... [CONTEXT] Fragmento SQL validado: step=sql source=resolved_question
+ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.024s
+
+OK

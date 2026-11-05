@@ -1,0 +1,1090 @@
+[
+ {
+  "line": 94,
+  "tag": "ANALYSIS STATE Decisión",
+  "json": {
+   "mode": "new",
+   "message": null,
+   "scopes": [
+    {
+     "scope_id": "scope_cobalto_cases_priority_high_sla",
+     "domain": "cobalto",
+     "entity": "support.cases",
+     "changes": [
+      {
+       "action": "set",
+       "key": "population",
+       "statement": "Casos de soporte de Cobalto.",
+       "origin": "user",
+       "evidence_quote": "casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar»",
+       "kind": "membership"
+      },
+      {
+       "action": "set",
+       "key": "priority",
+       "statement": "Casos con prioridad HIGH.",
+       "origin": "user",
+       "evidence_quote": "casos de prioridad HIGH han incumplido su SLA por cada agente asignado?",
+       "kind": "membership"
+      },
+      {
+       "action": "set",
+       "key": "sla_rule",
+       "statement": "Casos que han incumplido el SLA documentado de Cobalto.",
+       "origin": "documentation",
+       "evidence_quote": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado?",
+       "kind": "membership"
+      }
+     ]
+    }
+   ],
+   "execute_scope_ids": [
+    "scope_cobalto_cases_priority_high_sla"
+   ]
+  },
+  "tail": ""
+ },
+ {
+  "line": 95,
+  "tag": "ANALYSIS STATE Revisión",
+  "json": {
+   "valid": true,
+   "errors": [],
+   "population_composition": "base_only",
+   "normalization_preserves_selection": true,
+   "population_issues": []
+  },
+  "tail": ""
+ },
+ {
+  "line": 99,
+  "tag": "ANALYSIS STATE",
+  "json": {
+   "request_mode": "new",
+   "scopes": [
+    {
+     "scope_id": "scope_cobalto_cases_priority_high_sla",
+     "domain": "cobalto",
+     "entity": "support.cases",
+     "criteria": {
+      "population": {
+       "statement": "Casos de soporte de Cobalto.",
+       "origin": "user",
+       "evidence_quote": "casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar»"
+      },
+      "priority": {
+       "statement": "Casos con prioridad HIGH.",
+       "origin": "user",
+       "evidence_quote": "casos de prioridad HIGH han incumplido su SLA por cada agente asignado?"
+      },
+      "sla_rule": {
+       "statement": "Casos que han incumplido el SLA documentado de Cobalto.",
+       "origin": "documentation",
+       "evidence_quote": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado?"
+      }
+     }
+    }
+   ],
+   "execute_scope_ids": [
+    "scope_cobalto_cases_priority_high_sla"
+   ]
+  },
+  "tail": ""
+ },
+ {
+  "line": 111,
+  "tag": "SQL ENTRADA",
+  "text": "step=step_2 domain=cobalto question=Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar»."
+ },
+ {
+  "line": 116,
+  "tag": "SQL SCHEMA CACHE",
+  "text": "miss domain=cobalto"
+ },
+ {
+  "line": 118,
+  "tag": "SQL CONTEXTO DEPENDENCIAS",
+  "text": "["
+ },
+ {
+  "line": 268,
+  "tag": "SQL SCHEMA CACHE",
+  "text": "hit domain=cobalto"
+ },
+ {
+  "line": 270,
+  "tag": "SQL PREDICATE REVIEW CANDIDATE",
+  "json": {
+   "reviews": [
+    {
+     "key": "sla_rule",
+     "mode": "selection",
+     "document_quotes": [
+      "El SLA depende de la prioridad asignada al caso.",
+      "Prioridad: HIGH",
+      "SLA objetivo: 8 horas",
+      "El SLA objetivo aplicable a cada prioridad corresponde a la tabla de niveles de servicio de esta página."
+     ],
+     "applicability_columns": [
+      "support.cases.priority"
+     ],
+     "selection_criterion_keys": [
+      "priority"
+     ],
+     "reason": "El objetivo documental del SLA se fija por la prioridad del caso; para HIGH el documento define 8 horas. No depende de otros atributos del caso para elegir el objetivo aplicable."
+    }
+   ]
+  },
+  "tail": ""
+ },
+ {
+  "line": 271,
+  "tag": "SQL PREDICATE REVIEW",
+  "json": [
+   {
+    "key": "sla_rule",
+    "mode": "selection",
+    "document_quotes": [
+     "El SLA depende de la prioridad asignada al caso.",
+     "Prioridad: HIGH",
+     "SLA objetivo: 8 horas",
+     "El SLA objetivo aplicable a cada prioridad corresponde a la tabla de niveles de servicio de esta página."
+    ],
+    "applicability_columns": [
+     "support.cases.priority"
+    ],
+    "selection_criterion_keys": [
+     "priority"
+    ],
+    "reason": "El objetivo documental del SLA se fija por la prioridad del caso; para HIGH el documento define 8 horas. No depende de otros atributos del caso para elegir el objetivo aplicable."
+   }
+  ],
+  "tail": ""
+ },
+ {
+  "line": 273,
+  "tag": "SQL OUTPUT PLAN",
+  "json": {
+   "count_target": "rows",
+   "operation": "count",
+   "fields": [
+    {
+     "request_quote": "¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado?",
+     "columns": [],
+     "resolved": true,
+     "derivation": "aggregate"
+    },
+    {
+     "request_quote": "Muestra el nombre del agente",
+     "columns": [
+      "support.agents.agent_name"
+     ],
+     "resolved": true,
+     "derivation": "none"
+    },
+    {
+     "request_quote": "incluye los casos sin agente como «Sin asignar»",
+     "columns": [
+      "support.cases.assigned_agent_id"
+     ],
+     "resolved": true,
+     "derivation": "null_label"
+    }
+   ],
+   "unsupported_features": [
+    "group_by"
+   ],
+   "explanation": "La petición solicita contar casos incumplidos del SLA para prioridad HIGH y mostrar el nombre del agente, incluyendo una etiqueta literal para los casos sin agente. El conteo es por filas de casos; el nombre del agente y la etiqueta 'Sin asignar' requieren salida adicional. La agrupación por agente es necesaria para presentar el resultado por agente.",
+   "ordering": {
+    "kind": "none_by_interpretation",
+    "evidence": [],
+    "rationale": "La petición no pide un orden de presentación ni un subconjunto dependiente de orden; solo solicita el conteo por agente."
+   }
+  },
+  "tail": ""
+ },
+ {
+  "line": 275,
+  "tag": "SQL ORDERING DECISION",
+  "json": {
+   "declared": "none_by_interpretation",
+   "effective": "none_by_interpretation",
+   "basis": "llm_interpretation",
+   "evidence": [],
+   "consistency_checks": {
+    "ordering_terms_in_question": [],
+    "ordering_terms_in_current_output": [],
+    "previous_request_output": false,
+    "context_available": true
+   },
+   "demoted_reason": null
+  },
+  "tail": ""
+ },
+ {
+  "line": 276,
+  "tag": "SQL GENERATION MODE",
+  "text": "sql"
+ },
+ {
+  "line": 278,
+  "tag": "SQL SCHEMA CACHE",
+  "text": "hit domain=cobalto"
+ },
+ {
+  "line": 280,
+  "tag": "SQL CANDIDATE",
+  "json": {
+   "domain": "cobalto",
+   "sql": "WITH sla_cases AS (\n  SELECT\n    c.case_id,\n    c.assigned_agent_id,\n    c.status,\n    c.created_at,\n    c.closed_at,\n    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours\n  FROM support.cases c\n  WHERE c.priority = 'HIGH'\n    AND (\n      (c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP\n      )\n    )\n), breached_cases AS (\n  SELECT\n    case_id,\n    assigned_agent_id\n  FROM sla_cases\n  WHERE elapsed_hours > 8\n)\nSELECT\n  CASE\n    WHEN a.agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END AS agent_name,\n  COUNT(*) AS breached_case_count\nFROM breached_cases bc\nLEFT JOIN support.agents a\n  ON a.agent_id = bc.assigned_agent_id\nGROUP BY\n  a.agent_id,\n  a.agent_name,\n  CASE\n    WHEN a.agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END\nORDER BY\n  agent_name;"
+  },
+  "tail": ""
+ },
+ {
+  "line": 281,
+  "tag": "SQL SCHEMA CACHE",
+  "text": "hit domain=cobalto"
+ },
+ {
+  "line": 283,
+  "tag": "SQL DOCUMENTARY CONDITIONS",
+  "json": {
+   "key": "sla_rule",
+   "conditions": [
+    {
+     "aspect": "branches",
+     "status": "implemented",
+     "fragment_id": "confluence_524330_0000",
+     "sentences": [
+      3,
+      11
+     ]
+    },
+    {
+     "aspect": "calculation",
+     "status": "implemented",
+     "fragment_id": "confluence_524330_0001",
+     "sentences": [
+      1,
+      5
+     ]
+    },
+    {
+     "aspect": "default_behavior",
+     "status": "implemented",
+     "fragment_id": "confluence_524330_0001",
+     "sentences": [
+      11,
+      23
+     ]
+    },
+    {
+     "aspect": "missing_data",
+     "status": "implemented",
+     "fragment_id": "confluence_524330_0001",
+     "sentences": [
+      17,
+      31
+     ]
+    },
+    {
+     "aspect": "inconsistent_data",
+     "status": "implemented",
+     "fragment_id": "confluence_524330_0002",
+     "sentences": [
+      8,
+      19
+     ]
+    }
+   ],
+   "text_coverage": {
+    "fragments": [
+     "confluence_524330_0000",
+     "confluence_524330_0001",
+     "confluence_524330_0002"
+    ],
+    "uncovered_units": 15,
+    "status": "incomplete"
+   },
+   "guarantees": {
+    "text_coverage": "incomplete",
+    "extraction_exhaustiveness": "not_demonstrated (depende del revisor)",
+    "implementation": "procedencia de sql_lines comprobada; corrección semántica no demostrada"
+   }
+  },
+  "tail": ""
+ },
+ {
+  "line": 284,
+  "tag": "SQL OPERATION REVIEW",
+  "json": {
+   "valid": false,
+   "errors": [
+    "Comportamiento documental sin evidencia verificable para sla_rule/inconsistent_data.",
+    "Condición documental sin implementación verificable para sla_rule/inconsistent_data: «Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cá…».",
+    "Cobertura del texto documental incompleta para sla_rule: 15 unidad(es) sin clasificar, p. ej. «Niveles de servicio»."
+   ],
+   "issues": [],
+   "grouping_kind": "entity",
+   "entity_grouping_checks": [
+    {
+     "entity": "support.agents",
+     "identity_columns": [
+      "support.agents.agent_id"
+     ],
+     "identity_sql_lines": [
+      {
+       "candidate_id": "sql-0c662b5a0c57cc33",
+       "line_from": 40,
+       "line_to": 43,
+       "code": "a.agent_id"
+      }
+     ],
+     "preserved": true,
+     "reason": "La solicitud es “por cada agente asignado”, y la partición conserva la identidad del agente mediante a.agent_id, enlazado a support.agents.agent_id por el LEFT JOIN autorizado. El nombre del agente solo etiqueta la salida; no fusiona identidades porque la clave técnica está en la partición de GROUP BY. El caso sin agente queda separado por la clave NULL."
+    }
+   ],
+   "documentary_applicability_checks": [
+    {
+     "key": "sla_rule",
+     "valid": true,
+     "reason": "El criterio documental SLA aplica a esta selección de casos HIGH y su evaluación depende del valor documental específico de HIGH (8 horas).",
+     "mode": "selection",
+     "document_refs": [
+      {
+       "fragment_id": "confluence_524330_0000",
+       "fragment_hash": "doc-dad567772aa2add3",
+       "sentence_from": 3,
+       "sentence_to": 11
+      },
+      {
+       "fragment_id": "confluence_524330_0001",
+       "fragment_hash": "doc-9bd5eb076eada928",
+       "sentence_from": 1,
+       "sentence_to": 5
+      },
+      {
+       "fragment_id": "confluence_524330_0002",
+       "fragment_hash": "doc-144e965de28f8419",
+       "sentence_from": 11,
+       "sentence_to": 19
+      }
+     ],
+     "sql_lines": [
+      {
+       "candidate_id": "sql-0c662b5a0c57cc33",
+       "line_from": 14,
+       "line_to": 30,
+       "code": "c.priority = 'HIGH' AND ((c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP) OR (c.status = 'CLOSED' AND c.closed_at IS NOT NULL AND c.created_at <= c.closed_at AND c.created_at <= CURRENT_TIMESTAMP AND c.closed_at <= CURRENT_TIMESTAMP))"
+      },
+      {
+       "candidate_id": "sql-0c662b5a0c57cc33",
+       "line_from": 9,
+       "line_to": 10,
+       "code": "WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0 WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+      },
+      {
+       "candidate_id": "sql-0c662b5a0c57cc33",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "elapsed_hours > 8"
+      }
+     ],
+     "conditions": [
+      {
+       "document_ref": {
+        "fragment_id": "confluence_524330_0000",
+        "fragment_hash": "doc-dad567772aa2add3",
+        "sentence_from": 3,
+        "sentence_to": 11
+       },
+       "aspect": "branches",
+       "status": "implemented",
+       "sql_lines": [
+        {
+         "candidate_id": "sql-0c662b5a0c57cc33",
+         "line_from": 14,
+         "line_to": 30,
+         "code": "c.priority = 'HIGH' AND ((c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP) OR (c.status = 'CLOSED' AND c.closed_at IS NOT NULL AND c.created_at <= c.closed_at AND c.created_at <= CURRENT_TIMESTAMP AND c.closed_at <= CURRENT_TIMESTAMP))"
+        }
+       ],
+       "reason": "La prioridad HIGH es la rama documental elegida y se evalúa con umbral de 8 horas."
+      },
+      {
+       "document_ref": {
+        "fragment_id": "confluence_524330_0001",
+        "fragment_hash": "doc-9bd5eb076eada928",
+        "sentence_from": 1,
+        "sentence_to": 5
+       },
+       "aspect": "calculation",
+       "status": "implemented",
+       "sql_lines": [
+        {
+         "candidate_id": "sql-0c662b5a0c57cc33",
+         "line_from": 9,
+         "line_to": 10,
+         "code": "WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0 WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+        },
+        {
+         "candidate_id": "sql-0c662b5a0c57cc33",
+         "line_from": 30,
+         "line_to": 30,
+         "code": "elapsed_hours > 8"
+        }
+       ],
+       "reason": "El cálculo usa el intervalo correcto y compara con el objetivo documental de 8 horas; el incumplimiento se define como tiempo transcurrido estrictamente mayor."
+      },
+      {
+       "document_ref": {
+        "fragment_id": "confluence_524330_0001",
+        "fragment_hash": "doc-9bd5eb076eada928",
+        "sentence_from": 11,
+        "sentence_to": 23
+       },
+       "aspect": "default_behavior",
+       "status": "implemented",
+       "sql_lines": [
+        {
+         "candidate_id": "sql-0c662b5a0c57cc33",
+         "line_from": 9,
+         "line_to": 10,
+         "code": "WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0 WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+        }
+       ],
+       "reason": "La consulta distingue el instante de referencia para abiertos y la fecha de cierre para cerrados, conforme a la documentación."
+      },
+      {
+       "document_ref": {
+        "fragment_id": "confluence_524330_0001",
+        "fragment_hash": "doc-9bd5eb076eada928",
+        "sentence_from": 17,
+        "sentence_to": 31
+       },
+       "aspect": "missing_data",
+       "status": "implemented",
+       "sql_lines": [
+        {
+         "candidate_id": "sql-0c662b5a0c57cc33",
+         "line_from": 18,
+         "line_to": 22,
+         "code": "c.status = 'CLOSED' AND c.closed_at IS NOT NULL AND c.created_at <= c.closed_at AND c.created_at <= CURRENT_TIMESTAMP AND c.closed_at <= CURRENT_TIMESTAMP"
+        }
+       ],
+       "reason": "Para cerrados exige closed_at no nulo y consistencia temporal; si faltan fechas necesarias no se cuenta el caso."
+      },
+      {
+       "document_ref": {
+        "fragment_id": "confluence_524330_0002",
+        "fragment_hash": "doc-144e965de28f8419",
+        "sentence_from": 8,
+        "sentence_to": 19
+       },
+       "aspect": "inconsistent_data",
+       "status": "implemented",
+       "sql_lines": [
+        {
+         "candidate_id": "sql-0c662b5a0c57cc33",
+         "line_from": 16,
+         "line_to": 22,
+         "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP) OR (c.status = 'CLOSED' AND c.closed_at IS NOT NULL AND c.created_at <= c.closed_at AND c.created_at <= CURRENT_TIMESTAMP AND c.closed_at <= CURRENT_TIMESTAMP)"
+        }
+       ],
+       "reason": "Las condiciones temporales excluyen los casos inconsistentes documentados para abiertos y cerrados, evitando que entren en el recuento de incumplidos."
+      }
+     ],
+     "non_condition_refs": [
+      {
+       "fragment_id": "confluence_98518_0000",
+       "fragment_hash": "doc-5c15ce080f1561f1",
+       "sentence_from": 1,
+       "sentence_to": 32
+      },
+      {
+       "fragment_id": "confluence_524322_0001",
+       "fragment_hash": "doc-a9123bff7262eacf",
+       "sentence_from": 1,
+       "sentence_to": 12
+      },
+      {
+       "fragment_id": "confluence_524322_0000",
+       "fragment_hash": "doc-67dd3128aa9a06f0",
+       "sentence_from": 1,
+       "sentence_to": 2
+      }
+     ],
+     "applicability_columns": [
+      "support.cases.priority"
+     ],
+     "selection_criterion_keys": [
+      "priority"
+     ],
+     "formula_checks": [
+      {
+       "aspect": "branches",
+       "assessment": "verified",
+       "reason": "La consulta implementa la rama documental de prioridad HIGH y el umbral correspondiente de 8 horas.",
+       "document_refs": [
+        {
+         "fragment_id": "confluence_524330_0000",
+         "fragment_hash": "doc-dad567772aa2add3",
+         "sentence_from": 3,
+         "sentence_to": 11
+        }
+       ],
+       "sql_lines": [
+        {
+         "candidate_id": "sql-0c662b5a0c57cc33",
+         "line_from": 14,
+         "line_to": 30,
+         "code": "c.priority = 'HIGH' AND ((c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP) OR (c.status = 'CLOSED' AND c.closed_at IS NOT NULL AND c.created_at <= c.closed_at AND c.created_at <= CURRENT_TIMESTAMP AND c.closed_at <= CURRENT_TIMESTAMP))"
+        },
+        {
+         "candidate_id": "sql-0c662b5a0c57cc33",
+         "line_from": 30,
+         "line_to": 30,
+         "code": "elapsed_hours > 8"
+        }
+       ],
+       "claim": null
+      },
+      {
+       "aspect": "default_behavior",
+       "assessment": "verified",
+       "reason": "Para OPEN/IN_PROGRESS usa CURRENT_TIMESTAMP y para CLOSED usa closed_at, que coincide con la regla documental del cálculo.",
+       "document_refs": [
+        {
+         "fragment_id": "confluence_524330_0001",
+         "fragment_hash": "doc-9bd5eb076eada928",
+         "sentence_from": 1,
+         "sentence_to": 3
+        },
+        {
+         "fragment_id": "confluence_524330_0001",
+         "fragment_hash": "doc-9bd5eb076eada928",
+         "sentence_from": 11,
+         "sentence_to": 16
+        }
+       ],
+       "sql_lines": [
+        {
+         "candidate_id": "sql-0c662b5a0c57cc33",
+         "line_from": 9,
+         "line_to": 10,
+         "code": "WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0 WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+        }
+       ],
+       "claim": null
+      },
+      {
+       "aspect": "missing_data",
+       "assessment": "verified",
+       "reason": "El SQL exige closed_at no nulo en casos CLOSED y evita contar filas sin la fecha necesaria para ese estado.",
+       "document_refs": [
+        {
+         "fragment_id": "confluence_524330_0001",
+         "fragment_hash": "doc-9bd5eb076eada928",
+         "sentence_from": 17,
+         "sentence_to": 20
+        },
+        {
+         "fragment_id": "confluence_524330_0002",
+         "fragment_hash": "doc-144e965de28f8419",
+         "sentence_from": 14,
+         "sentence_to": 19
+        }
+       ],
+       "sql_lines": [
+        {
+         "candidate_id": "sql-0c662b5a0c57cc33",
+         "line_from": 18,
+         "line_to": 22,
+         "code": "c.status = 'CLOSED' AND c.closed_at IS NOT NULL AND c.created_at <= c.closed_at AND c.created_at <= CURRENT_TIMESTAMP AND c.closed_at <= CURRENT_TIMESTAMP"
+        }
+       ],
+       "claim": null
+      },
+      {
+       "aspect": "inconsistent_data",
+       "assessment": "verified",
+       "reason": "Las condiciones de fecha impiden que entren casos cerrados con fechas inconsistentes y los abiertos con created_at posterior al instante de referencia.",
+       "document_refs": [
+        {
+         "fragment_id": "confluence_524330_0001",
+         "fragment_hash": "doc-9bd5eb076eada928",
+         "sentence_from": 24,
+         "sentence_to": 31
+        },
+        {
+         "fragment_id": "confluence_524330_0002",
+         "fragment_hash": "doc-144e965de28f8419",
+         "sentence_from": 1,
+         "sentence_to": 7
+        }
+       ],
+       "sql_lines": [
+        {
+         "candidate_id": "sql-0c662b5a0c57cc33",
+         "line_from": 16,
+         "line_to": 22,
+         "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP) OR (c.status = 'CLOSED' AND c.closed_at IS NOT NULL AND c.created_at <= c.closed_at AND c.created_at <= CURRENT_TIMESTAMP AND c.closed_at <= CURRENT_TIMESTAMP)"
+        }
+       ],
+       "claim": null
+      }
+     ]
+    }
+   ]
+  },
+  "tail": ""
+ },
+ {
+  "line": 286,
+  "tag": "SQL SEMANTIC REVIEW",
+  "json": {
+   "checks": [],
+   "errors": [
+    "Operación SQL rechazada: Comportamiento documental sin evidencia verificable para sla_rule/inconsistent_data.; Condición documental sin implementación verificable para sla_rule/inconsistent_data: «Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cá…».; Cobertura del texto documental incompleta para sla_rule: 15 unidad(es) sin clasificar, p. ej. «Niveles de servicio»."
+   ],
+   "structural_rejection": true,
+   "review": "documentary_operation_review"
+  },
+  "tail": ""
+ },
+ {
+  "line": 289,
+  "tag": "SQL REPAIR REQUEST",
+  "text": "Validación semántica: SQL semánticamente rechazado: Estructura: Cobertura estructural no acreditada en 2 expresión(es) CASE. [1] `CASE WHEN a . agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta de valor nulo cuyo residuo no es la columna evaluada ni una columna de una relación unida con LEFT JOIN cuyo ON es exactamente <alias>.<columna> = <clave evaluada>. Conserva la etiqueta como elemento del SELECT; no la sustituyas por NULL ni la elimines. [2] `CASE WHEN a . agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta de valor nulo fuera de un elemento completo de la proyección principal (por ejemplo, repetida en GROUP BY u ORDER BY, en un filtro o dentro de otra expresión). Agrupa u ordena por sus columnas de origen cualificadas. Conserva la etiqueta como elemento del SELECT; no la sustituyas por NULL ni la elimines.; Documental: Operación SQL rechazada: Comportamiento documental sin evidencia verificable para sla_rule/inconsistent_data.; Condición documental sin implementación verificable para sla_rule/inconsistent_data: «Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cá…».; Cobertura del texto documental incompleta para sla_rule: 15 unidad(es) sin clasificar, p. ej. «Niveles de servicio»."
+ },
+ {
+  "line": 290,
+  "tag": "SQL SCHEMA CACHE",
+  "text": "hit domain=cobalto"
+ },
+ {
+  "line": 292,
+  "tag": "SQL SCHEMA CACHE",
+  "text": "hit domain=cobalto"
+ },
+ {
+  "line": 295,
+  "tag": "SQL REPAIR CANDIDATE",
+  "json": {
+   "domain": "cobalto",
+   "answerable": true,
+   "sql": "WITH sla_cases AS (\n  SELECT\n    c.case_id,\n    c.assigned_agent_id,\n    c.status,\n    c.created_at,\n    c.closed_at,\n    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours\n  FROM support.cases c\n  WHERE c.priority = 'HIGH'\n    AND (\n      (c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP\n      )\n    )\n), breached_cases AS (\n  SELECT\n    case_id,\n    assigned_agent_id\n  FROM sla_cases\n  WHERE elapsed_hours > 8\n)\nSELECT\n  CASE\n    WHEN bc.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END AS agent_name,\n  COUNT(*) AS breached_case_count\nFROM breached_cases bc\nLEFT JOIN support.agents a\n  ON a.agent_id = bc.assigned_agent_id\nGROUP BY\n  bc.assigned_agent_id,\n  a.agent_name\nORDER BY\n  agent_name;"
+  },
+  "tail": ""
+ },
+ {
+  "line": 296,
+  "tag": "SQL SCHEMA CACHE",
+  "text": "hit domain=cobalto"
+ },
+ {
+  "line": 298,
+  "tag": "SQL CANDIDATE",
+  "json": {
+   "domain": "cobalto",
+   "sql": "WITH sla_cases AS (\n  SELECT\n    c.case_id,\n    c.assigned_agent_id,\n    c.status,\n    c.created_at,\n    c.closed_at,\n    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours\n  FROM support.cases c\n  WHERE c.priority = 'HIGH'\n    AND (\n      (c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP\n      )\n    )\n), breached_cases AS (\n  SELECT\n    case_id,\n    assigned_agent_id\n  FROM sla_cases\n  WHERE elapsed_hours > 8\n)\nSELECT\n  CASE\n    WHEN bc.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END AS agent_name,\n  COUNT(*) AS breached_case_count\nFROM breached_cases bc\nLEFT JOIN support.agents a\n  ON a.agent_id = bc.assigned_agent_id\nGROUP BY\n  bc.assigned_agent_id,\n  a.agent_name\nORDER BY\n  agent_name;"
+  },
+  "tail": ""
+ },
+ {
+  "line": 299,
+  "tag": "SQL SCHEMA CACHE",
+  "text": "hit domain=cobalto"
+ },
+ {
+  "line": 301,
+  "tag": "SQL OPERATION REVIEW",
+  "json": {
+   "valid": false,
+   "errors": [
+    "[operation] La consulta calcula casos incumplidos por agente, pero no filtra por la regla documental de SLA para HIGH con la semántica completa del incumplimiento indeterminada en los casos abiertos/cerrados: usa un umbral fijo de 8 horas sin respaldar documentalmente toda la derivación del valor aplicable en el SQL actual.",
+    "[schema] El SQL usa CURRENT_TIMESTAMP para evaluar tiempo transcurrido en casos abiertos, pero el contrato documental exige una única fecha/hora de referencia de la consulta; no queda acreditado en el SQL actual que ese instante sea el de inicio de la transacción ni que se mantenga como referencia documental completa.",
+    "Aplicabilidad documental rechazada para sla_rule: La documentación define un SLA documentalmente dependiente de la prioridad y, para HIGH, el objetivo es 8 horas; sin embargo, la comprobación documental completa del incumplimiento y sus casos indeterminados no queda implementada y demostrada íntegramente en el SQL actual para esta revisión."
+   ],
+   "issues": [
+    {
+     "aspect": "operation",
+     "entity": null,
+     "reason": "La consulta calcula casos incumplidos por agente, pero no filtra por la regla documental de SLA para HIGH con la semántica completa del incumplimiento indeterminada en los casos abiertos/cerrados: usa un umbral fijo de 8 horas sin respaldar documentalmente toda la derivación del valor aplicable en el SQL actual.",
+     "ordering_claim": null,
+     "request_quote": null
+    },
+    {
+     "aspect": "schema",
+     "entity": null,
+     "reason": "El SQL usa CURRENT_TIMESTAMP para evaluar tiempo transcurrido en casos abiertos, pero el contrato documental exige una única fecha/hora de referencia de la consulta; no queda acreditado en el SQL actual que ese instante sea el de inicio de la transacción ni que se mantenga como referencia documental completa.",
+     "ordering_claim": null,
+     "request_quote": null
+    }
+   ],
+   "grouping_kind": "entity",
+   "entity_grouping_checks": [
+    {
+     "entity": "support.agents",
+     "identity_columns": [
+      "support.agents.agent_id"
+     ],
+     "identity_sql_lines": [
+      {
+       "candidate_id": "sql-da98bda8c6d28004",
+       "line_from": 39,
+       "line_to": 43,
+       "code": "ON a.agent_id = bc.assigned_agent_id"
+      },
+      {
+       "candidate_id": "sql-da98bda8c6d28004",
+       "line_from": 41,
+       "line_to": 43,
+       "code": "GROUP BY\n  bc.assigned_agent_id,\n  a.agent_name"
+      }
+     ],
+     "preserved": true,
+     "reason": "La partición por bc.assigned_agent_id y a.agent_name separa cada asignación y, con el LEFT JOIN autorizado support.cases.assigned_agent_id = support.agents.agent_id, preserva la identidad de agente para la agrupación solicitada."
+    }
+   ],
+   "documentary_applicability_checks": [
+    {
+     "key": "sla_rule",
+     "valid": false,
+     "reason": "La documentación define un SLA documentalmente dependiente de la prioridad y, para HIGH, el objetivo es 8 horas; sin embargo, la comprobación documental completa del incumplimiento y sus casos indeterminados no queda implementada y demostrada íntegramente en el SQL actual para esta revisión.",
+     "mode": "selection",
+     "document_refs": [
+      {
+       "fragment_id": "confluence_524330_0000",
+       "fragment_hash": "doc-dad567772aa2add3",
+       "sentence_from": 3,
+       "sentence_to": 11
+      },
+      {
+       "fragment_id": "confluence_524330_0001",
+       "fragment_hash": "doc-9bd5eb076eada928",
+       "sentence_from": 1,
+       "sentence_to": 5
+      },
+      {
+       "fragment_id": "confluence_524330_0001",
+       "fragment_hash": "doc-9bd5eb076eada928",
+       "sentence_from": 12,
+       "sentence_to": 20
+      },
+      {
+       "fragment_id": "confluence_524330_0002",
+       "fragment_hash": "doc-144e965de28f8419",
+       "sentence_from": 11,
+       "sentence_to": 19
+      }
+     ],
+     "sql_lines": [
+      {
+       "candidate_id": "sql-da98bda8c6d28004",
+       "line_from": 14,
+       "line_to": 14,
+       "code": "WHERE c.priority = 'HIGH'"
+      },
+      {
+       "candidate_id": "sql-da98bda8c6d28004",
+       "line_from": 30,
+       "line_to": 30,
+       "code": "WHERE elapsed_hours > 8"
+      }
+     ],
+     "conditions": [
+      {
+       "document_ref": {
+        "fragment_id": "confluence_524330_0000",
+        "fragment_hash": "doc-dad567772aa2add3",
+        "sentence_from": 3,
+        "sentence_to": 11
+       },
+       "aspect": "branches",
+       "status": "implemented",
+       "sql_lines": [
+        {
+         "candidate_id": "sql-da98bda8c6d28004",
+         "line_from": 14,
+         "line_to": 14,
+         "code": "WHERE c.priority = 'HIGH'"
+        },
+        {
+         "candidate_id": "sql-da98bda8c6d28004",
+         "line_from": 30,
+         "line_to": 30,
+         "code": "WHERE elapsed_hours > 8"
+        }
+       ],
+       "reason": "La selección vigente limita el SLA documentado a la prioridad HIGH y compara contra 8 horas, que es el objetivo documental para HIGH."
+      },
+      {
+       "document_ref": {
+        "fragment_id": "confluence_524330_0001",
+        "fragment_hash": "doc-9bd5eb076eada928",
+        "sentence_from": 1,
+        "sentence_to": 5
+       },
+       "aspect": "calculation",
+       "status": "implemented",
+       "sql_lines": [
+        {
+         "candidate_id": "sql-da98bda8c6d28004",
+         "line_from": 8,
+         "line_to": 12,
+         "code": "CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours"
+        },
+        {
+         "candidate_id": "sql-da98bda8c6d28004",
+         "line_from": 30,
+         "line_to": 30,
+         "code": "WHERE elapsed_hours > 8"
+        }
+       ],
+       "reason": "El tiempo transcurrido se calcula en horas y se compara estrictamente con el objetivo, lo que implementa la definición de incumplimiento por exceso estricto."
+      },
+      {
+       "document_ref": {
+        "fragment_id": "confluence_524330_0001",
+        "fragment_hash": "doc-9bd5eb076eada928",
+        "sentence_from": 12,
+        "sentence_to": 16
+       },
+       "aspect": "calculation",
+       "status": "implemented",
+       "sql_lines": [
+        {
+         "candidate_id": "sql-da98bda8c6d28004",
+         "line_from": 9,
+         "line_to": 10,
+         "code": "WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+        }
+       ],
+       "reason": "El SQL usa un único instante de referencia para abiertos y el cierre para cerrados, pero no acredita documentalmente toda la semántica del instante de lectura ni su condición de transacción completa."
+      },
+      {
+       "document_ref": {
+        "fragment_id": "confluence_524330_0001",
+        "fragment_hash": "doc-9bd5eb076eada928",
+        "sentence_from": 17,
+        "sentence_to": 20
+       },
+       "aspect": "missing_data",
+       "status": "implemented",
+       "sql_lines": [
+        {
+         "candidate_id": "sql-da98bda8c6d28004",
+         "line_from": 19,
+         "line_to": 22,
+         "code": "AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP"
+        }
+       ],
+       "reason": "Para casos cerrados exige fecha de cierre no nula y consistencia temporal básica, evitando evaluar como incumplidos los casos sin fecha necesaria."
+      },
+      {
+       "document_ref": {
+        "fragment_id": "confluence_524330_0002",
+        "fragment_hash": "doc-144e965de28f8419",
+        "sentence_from": 11,
+        "sentence_to": 19
+       },
+       "aspect": "inconsistent_data",
+       "status": "implemented",
+       "sql_lines": [
+        {
+         "candidate_id": "sql-da98bda8c6d28004",
+         "line_from": 16,
+         "line_to": 23,
+         "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP\n      )"
+        },
+        {
+         "candidate_id": "sql-da98bda8c6d28004",
+         "line_from": 30,
+         "line_to": 30,
+         "code": "WHERE elapsed_hours > 8"
+        }
+       ],
+       "reason": "El SQL filtra varias inconsistencias temporales relevantes antes de contar incumplimientos, aunque no demuestra exhaustivamente todas las reglas documentales de exclusión para todos los estados sin regla."
+      }
+     ],
+     "non_condition_refs": [
+      {
+       "fragment_id": "confluence_98518_0000",
+       "fragment_hash": "doc-5c15ce080f1561f1",
+       "sentence_from": 1,
+       "sentence_to": 32
+      },
+      {
+       "fragment_id": "confluence_524322_0001",
+       "fragment_hash": "doc-a9123bff7262eacf",
+       "sentence_from": 1,
+       "sentence_to": 12
+      },
+      {
+       "fragment_id": "confluence_524322_0000",
+       "fragment_hash": "doc-67dd3128aa9a06f0",
+       "sentence_from": 1,
+       "sentence_to": 2
+      }
+     ],
+     "applicability_columns": [
+      "support.cases.priority"
+     ],
+     "selection_criterion_keys": [
+      "priority"
+     ],
+     "formula_checks": [
+      {
+       "aspect": "branches",
+       "assessment": "verified",
+       "reason": "La consulta restringe a prioridad HIGH y usa el umbral de 8 horas, coincidente con el objetivo documental para HIGH.",
+       "document_refs": [
+        {
+         "fragment_id": "confluence_524330_0000",
+         "fragment_hash": "doc-dad567772aa2add3",
+         "sentence_from": 3,
+         "sentence_to": 11
+        }
+       ],
+       "sql_lines": [
+        {
+         "candidate_id": "sql-da98bda8c6d28004",
+         "line_from": 14,
+         "line_to": 14,
+         "code": "WHERE c.priority = 'HIGH'"
+        },
+        {
+         "candidate_id": "sql-da98bda8c6d28004",
+         "line_from": 30,
+         "line_to": 30,
+         "code": "WHERE elapsed_hours > 8"
+        }
+       ],
+       "claim": null
+      },
+      {
+       "aspect": "default_behavior",
+       "assessment": "rejected",
+       "reason": "La documentación exige que los casos indeterminados no se cuenten como incumplidos ni cumplidos; el SQL no acredita de forma completa el tratamiento residual para todos los estados y fechas posibles, en especial para la referencia temporal de abiertos y la exclusión exhaustiva de estados sin regla.",
+       "document_refs": [
+        {
+         "fragment_id": "confluence_524330_0001",
+         "fragment_hash": "doc-9bd5eb076eada928",
+         "sentence_from": 8,
+         "sentence_to": 8
+        },
+        {
+         "fragment_id": "confluence_524330_0002",
+         "fragment_hash": "doc-144e965de28f8419",
+         "sentence_from": 17,
+         "sentence_to": 19
+        }
+       ],
+       "sql_lines": [
+        {
+         "candidate_id": "sql-da98bda8c6d28004",
+         "line_from": 8,
+         "line_to": 12,
+         "code": "CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours"
+        },
+        {
+         "candidate_id": "sql-da98bda8c6d28004",
+         "line_from": 30,
+         "line_to": 30,
+         "code": "WHERE elapsed_hours > 8"
+        }
+       ],
+       "claim": "treatment_differs"
+      },
+      {
+       "aspect": "missing_data",
+       "assessment": "rejected",
+       "reason": "El SQL no demuestra que cualquier ausencia de fechas necesarias siempre excluya el registro según la documentación; además, el uso de CURRENT_TIMESTAMP no acredita por sí mismo el instante documental de referencia exigido.",
+       "document_refs": [
+        {
+         "fragment_id": "confluence_524330_0001",
+         "fragment_hash": "doc-9bd5eb076eada928",
+         "sentence_from": 17,
+         "sentence_to": 20
+        },
+        {
+         "fragment_id": "confluence_524330_0001",
+         "fragment_hash": "doc-9bd5eb076eada928",
+         "sentence_from": 12,
+         "sentence_to": 13
+        }
+       ],
+       "sql_lines": [
+        {
+         "candidate_id": "sql-da98bda8c6d28004",
+         "line_from": 9,
+         "line_to": 10,
+         "code": "WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0"
+        },
+        {
+         "candidate_id": "sql-da98bda8c6d28004",
+         "line_from": 19,
+         "line_to": 22,
+         "code": "AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP"
+        }
+       ],
+       "claim": "other"
+      },
+      {
+       "aspect": "inconsistent_data",
+       "assessment": "rejected",
+       "reason": "La documentación excluye todas las inconsistencias temporales listadas y los estados sin regla; el SQL solo cubre parte de esas condiciones y no acredita la exclusión exhaustiva de todos los casos inconsistentes o sin regla.",
+       "document_refs": [
+        {
+         "fragment_id": "confluence_524330_0001",
+         "fragment_hash": "doc-9bd5eb076eada928",
+         "sentence_from": 24,
+         "sentence_to": 31
+        },
+        {
+         "fragment_id": "confluence_524330_0002",
+         "fragment_hash": "doc-144e965de28f8419",
+         "sentence_from": 8,
+         "sentence_to": 16
+        }
+       ],
+       "sql_lines": [
+        {
+         "candidate_id": "sql-da98bda8c6d28004",
+         "line_from": 16,
+         "line_to": 23,
+         "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP\n      )"
+        }
+       ],
+       "claim": "other"
+      }
+     ]
+    }
+   ]
+  },
+  "tail": ""
+ },
+ {
+  "line": 303,
+  "tag": "SQL SEMANTIC REVIEW",
+  "json": {
+   "checks": [],
+   "errors": [
+    "Operación SQL rechazada: [operation] La consulta calcula casos incumplidos por agente, pero no filtra por la regla documental de SLA para HIGH con la semántica completa del incumplimiento indeterminada en los casos abiertos/cerrados: usa un umbral fijo de 8 horas sin respaldar documentalmente toda la derivación del valor aplicable en el SQL actual.; [schema] El SQL usa CURRENT_TIMESTAMP para evaluar tiempo transcurrido en casos abiertos, pero el contrato documental exige una única fecha/hora de referencia de la consulta; no queda acreditado en el SQL actual que ese instante sea el de inicio de la transacción ni que se mantenga como referencia documental completa.; Aplicabilidad documental rechazada para sla_rule: La documentación define un SLA documentalmente dependiente de la prioridad y, para HIGH, el objetivo es 8 horas; sin embargo, la comprobación documental completa del incumplimiento y sus casos indeterminados no queda implementada y demostrada íntegramente en el SQL actual para esta revisión."
+   ],
+   "structural_rejection": true,
+   "review": "documentary_operation_review"
+  },
+  "tail": ""
+ },
+ {
+  "line": 306,
+  "tag": "SQL REPAIR FAILED",
+  "text": "ValueError Validación semántica: SQL semánticamente rechazado: Estructura: Cobertura estructural no acreditada en 1 expresión(es) CASE. [1] `CASE WHEN bc . assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta de valor nulo cuyo resultado se reutiliza (su alias agent_name aparece sin cualificar fuera del elemento). Ordena o agrupa por las columnas de origen cualificadas (<alias>.<columna>), sin usar el alias de la etiqueta, su posición ni DISTINCT; usa un alias distinto de los nombres de columna. Conserva la etiqueta como elemento del SELECT; no la sustituyas por NULL ni la elimines.; Documental: Operación SQL rechazada: [operation] La consulta calcula casos incumplidos por agente, pero no filtra por la regla documental de SLA para HIGH con la semántica completa del incumplimiento indeterminada en los casos abiertos/cerrados: usa un umbral fijo de 8 horas sin respaldar documentalmente toda la derivación del valor aplicable en el SQL actual.; [schema] El SQL usa CURRENT_TIMESTAMP para evaluar tiempo transcurrido en casos abiertos, pero el contrato documental exige una única fecha/hora de referencia de la consulta; no queda acreditado en el SQL actual que ese instante sea el de inicio de la transacción ni que se mantenga como referencia documental completa.; Aplicabilidad documental rechazada para sla_rule: La documentación define un SLA documentalmente dependiente de la prioridad y, para HIGH, el objetivo es 8 horas; sin embargo, la comprobación documental completa del incumplimiento y sus casos indeterminados no queda implementada y demostrada íntegramente en el SQL actual para esta revisión."
+ },
+ {
+  "line": 307,
+  "tag": "ORCH STEP ERROR",
+  "text": "step=step_2 tool=sql_query error_class=ValueError type=tool_execution_error"
+ }
+]

@@ -1,0 +1,56 @@
+{
+ "session_read_only": "on",
+ "t_ref": "2026-10-30 00:49:03.308114+00",
+ "session_timezone": "Etc/UTC",
+ "rules": "documentación v6: UTC explícito, instante único (inicio de la transacción), fechas futuras y duraciones negativas indeterminadas, estados sin regla indeterminados, closed_at ignorado en abiertos",
+ "breached_by_agent": [
+  {
+   "assigned_agent_id": 2,
+   "label": "Luis Mendoza",
+   "breached": 4,
+   "compliant": 0,
+   "undetermined": 0
+  },
+  {
+   "assigned_agent_id": 4,
+   "label": "Diego Salazar",
+   "breached": 3,
+   "compliant": 0,
+   "undetermined": 0
+  },
+  {
+   "assigned_agent_id": 6,
+   "label": "José Castro",
+   "breached": 3,
+   "compliant": 0,
+   "undetermined": 0
+  }
+ ],
+ "breached_total": 10,
+ "compliant_total": 0,
+ "undetermined_total": 0,
+ "high_by_status_outcome_reason": [
+  {
+   "status": "CLOSED",
+   "outcome": "breached",
+   "reason": "-",
+   "cases": 2
+  },
+  {
+   "status": "IN_PROGRESS",
+   "outcome": "breached",
+   "reason": "-",
+   "cases": 4
+  },
+  {
+   "status": "OPEN",
+   "outcome": "breached",
+   "reason": "-",
+   "cases": 4
+  }
+ ],
+ "open_cases_with_closed_at_ignored": 0,
+ "high_without_agent": 0,
+ "boundary_window_minutes": 120,
+ "open_cases_near_threshold": 0
+}

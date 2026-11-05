@@ -1,0 +1,680 @@
+--- /dev/null
++++ b/backend/app/services/literal_quote_service.py
+@@ -0,0 +1,117 @@
++"""Comprobación común de citas literales, con políticas explícitas por contexto.
++
++Una cita es literal si su contenido aparece en la fuente. Cada política fija
++qué diferencias de PRESENTACIÓN se toleran; nunca se tolera una paráfrasis:
++- no se cambian palabras, orden, acentos ni puntuación interior;
++- una cifra no puede formar parte de un número mayor de la fuente: "4 horas"
++  no es una cita de "24 horas";
++- cuando la cita se conserva como dato, se devuelve el tramo exacto de la
++  fuente, no la versión del modelo.
++
++Las citas de SQL no usan este módulo: sql_fragment_matches compara lexemas
++exactos, porque en literales e identificadores entre comillas un cambio de
++mayúsculas o espacios altera el significado.
++"""
++
++import json
++import re
++from dataclasses import dataclass
++
++
++@dataclass(frozen=True)
++class QuotePolicy:
++    name: str
++    # Mayúsculas: solo para texto natural del usuario.
++    case_insensitive: bool
++    # Comillas envolventes y cita codificada como cadena JSON.
++    strip_wrappers: bool
++    # ¿…? añadidos al separar una subpregunta.
++    question_marks: bool
++    # Escapes \n, \r y \t escritos literalmente por el modelo.
++    escaped_whitespace: bool
++
++
++# Texto escrito por el usuario (pregunta, fragmentos y declaraciones derivadas).
++USER_TEXT = QuotePolicy("user_text", case_insensitive=True, strip_wrappers=True,
++                        question_marks=True, escaped_whitespace=False)
++# Evidencia documental recuperada: las mayúsculas pueden distinguir códigos.
++DOCUMENT = QuotePolicy("document", case_insensitive=False, strip_wrappers=True,
++                       question_marks=False, escaped_whitespace=True)
++# Texto redactado por el modelo y citado por otro revisor.
++MODEL_TEXT = QuotePolicy("model_text", case_insensitive=False, strip_wrappers=False,
++                         question_marks=False, escaped_whitespace=False)
++
++_WRAPPERS = {'"': '"', "'": "'", "“": "”", "‘": "’", "«": "»"}
++
++
++def _candidates(quote, policy):
++    text = (quote or "").strip()
++    if policy.strip_wrappers and len(text) >= 2 and text[0] == '"' and text[-1] == '"':
++        try:
++            decoded = json.loads(text)
++            if isinstance(decoded, str):
++                text = decoded.strip()
++        except (ValueError, TypeError):
++            pass
++    if policy.escaped_whitespace:
++        for escaped, whitespace in (("\\n", "\n"), ("\\r", "\r"), ("\\t", "\t")):
++            text = text.replace(escaped, whitespace)
++    if policy.strip_wrappers:
++        while len(text) >= 2 and _WRAPPERS.get(text[0]) == text[-1]:
++            text = text[1:-1].strip()
++    candidates = [text]
++    if policy.question_marks:
++        unwrapped = text.removeprefix("¿").removesuffix("?").strip()
++        if unwrapped != text:
++            candidates.append(unwrapped)
++    return [candidate for candidate in candidates if candidate]
++
++
++def _pattern(candidate):
++    """Mismas palabras y puntuación, separadas por cualquier espacio. Una cifra
++    en un extremo no puede continuar un número de la fuente."""
++    body = r"\s+".join(re.escape(word) for word in candidate.split())
++    before = r"(?<![\d.,])" if candidate[0].isdigit() else ""
++    after = r"(?![\d])(?![.,]\d)" if candidate[-1].isdigit() else ""
++    return before + body + after
++
++
++def _spans(quote, source, policy):
++    """Tramos exactos de la fuente que coinciden, por orden de candidato."""
++    if not isinstance(source, str) or not source:
++        return []
++    for candidate in _candidates(quote, policy):
++        pattern = _pattern(candidate)
++        exact = re.search(pattern, source)
++        if exact:
++            return [exact.group(0)]
++        if policy.case_insensitive:
++            spans = list(dict.fromkeys(
++                match.group(0) for match in re.finditer(pattern, source, re.IGNORECASE)))
++            if spans:
++                return spans
++    return []
++
++
++def find_literal(quote, source, policy):
++    """Tramo exacto de la fuente que corresponde a la cita, o None.
++
++    Si solo coincide sin distinguir mayúsculas y hay varios tramos distintos,
++    la cita es ambigua y devuelve None: no se elige uno.
++    """
++    spans = _spans(quote, source, policy)
++    return spans[0] if len(spans) == 1 else None
++
++
++def presentation_text(quote, policy):
++    """La cita sin la presentación que la política tolera (comillas, cadena
++    JSON, espacios repetidos), para registrarla o mostrarla."""
++    candidates = _candidates(quote, policy)
++    return " ".join(candidates[0].split()) if candidates else ""
++
++
++def is_literal(quote, sources, policy):
++    """La cita aparece en alguna de las fuentes según la política."""
++    if isinstance(sources, str):
++        sources = [sources]
++    return any(_spans(quote, source, policy) for source in sources)
+--- a/backend/app/services/orchestrator_service.py
++++ b/backend/app/services/orchestrator_service.py
+@@ -98,37 +98,21 @@
+ 
+ 
+ def normalize_user_fragment(value, question):
+-    fragment = (value or "").strip()
+-
+-    # Conservar el texto si ya coincide literalmente.
+-    if fragment and fragment in question:
+-        return fragment
+-
+-    # Admitir interrogación envolvente añadida por el modelo.
+-    candidate = (
+-        fragment
+-        .removeprefix("¿")
+-        .removesuffix("?")
+-        .strip()
+-    )
+-
+-    # El contenido interior debe seguir siendo literal.
+-    if candidate and candidate in question:
+-        return candidate
+-
+-    # El Planner puede capitalizar una subpregunta al separarla. Se admite
+-    # solo esa diferencia y se restaura el tramo exacto de la pregunta original:
+-    # no se introducen palabras, filtros, cambios de acentos ni paráfrasis.
+-    if candidate:
+-        import re
+-        matches = list(re.finditer(re.escape(candidate), question, re.IGNORECASE))
+-        original_spans = {match.group(0) for match in matches}
+-        if len(original_spans) == 1:
+-            return matches[0].group(0)
+-
+-    raise ValueError(
+-        "Falta un fragmento literal de la solicitud SQL."
+-    )
++    """Tramo exacto de la pregunta citado por el Planner.
++
++    Política USER_TEXT: se toleran espacios, mayúsculas (si el tramo es
++    único), comillas envolventes y ¿…? añadidos al separar una subpregunta;
++    se devuelve el texto original, sin palabras, filtros, acentos ni
++    paráfrasis nuevos.
++    """
++    from backend.app.services.literal_quote_service import USER_TEXT, find_literal
++
++    fragment = find_literal(value, question, USER_TEXT)
++    if fragment is None:
++        raise ValueError(
++            "Falta un fragmento literal de la solicitud SQL."
++        )
++    return fragment
+ 
+ from backend.app.services.conversation_clarification_service import (
+     clarification_result, latest_pending, last_analysis, ScopeClarificationRequired,
+--- a/backend/app/services/analysis_state_service.py
++++ b/backend/app/services/analysis_state_service.py
+@@ -1003,36 +1003,18 @@
+         raise error
+ 
+ def normalize_evidence_quote(value, question):
+-    quote = value.strip()
+-
+-    # Conservar cualquier cita que ya sea literal.
+-    if quote and quote in question:
+-        return quote
+-
+-    wrappers = {
+-        '"': '"',
+-        "'": "'",
+-        "“": "”",
+-        "‘": "’",
+-        "«": "»",
+-    }
+-
+-    # Admitir un único par de comillas envolventes,
+-    # solo si el contenido interior coincide exactamente.
+-    if (
+-        len(quote) >= 2
+-        and wrappers.get(quote[0]) == quote[-1]
+-    ):
+-        inner = quote[1:-1]
+-
+-        if inner and inner in question:
+-            return inner
+-
+-    raise ValueError(
+-        "Un criterio no tiene una cita literal válida "
+-        "en la pregunta actual. Corrige la cita sin "
+-        "cambiar el significado de la solicitud."
+-    )
++    """Tramo exacto de la pregunta que respalda un criterio (política
++    USER_TEXT). Se conserva el texto del usuario, no el del modelo."""
++    from backend.app.services.literal_quote_service import USER_TEXT, find_literal
++
++    quote = find_literal(value, question, USER_TEXT)
++    if quote is None:
++        raise ValueError(
++            "Un criterio no tiene una cita literal válida "
++            "en la pregunta actual. Corrige la cita sin "
++            "cambiar el significado de la solicitud."
++        )
++    return quote
+ 
+ def merge_analysis_change(
+     previous,
+@@ -1895,10 +1877,10 @@
+         # La salida de esta petición llega a SQL por la consulta del paso,
+         # no como criterio: su cita literal debe estar en esa consulta.
+         output = (state.get("request_output") or {}).get(scope_id) or {}
++        from backend.app.services.literal_quote_service import USER_TEXT, is_literal
+         if any(
+             not isinstance(item.get("evidence_quote"), str)
+-            or not item["evidence_quote"]
+-            or item["evidence_quote"] not in (step.query or "")
++            or not is_literal(item["evidence_quote"], step.query or "", USER_TEXT)
+             for item in output.values()
+         ):
+             raise ValueError(
+--- a/backend/app/services/conversation_scope_review_service.py
++++ b/backend/app/services/conversation_scope_review_service.py
+@@ -175,29 +175,10 @@
+ 
+ 
+ def _literal_quote(quote, question):
+-    quote = quote.strip()
+-
+-    # Admite comillas envolventes añadidas al presentar una cita.
+-    # El contenido interior debe seguir siendo literal.
+-    quote_pairs = {
+-        '"': '"',
+-        "'": "'",
+-        "“": "”",
+-        "‘": "’",
+-        "«": "»",
+-    }
+-
+-    while (
+-        len(quote) >= 2
+-        and quote[0] in quote_pairs
+-        and quote[-1] == quote_pairs[quote[0]]
+-    ):
+-        quote = quote[1:-1].strip()
+-
+-    quote = " ".join(quote.split()).casefold()
+-    question = " ".join(question.split()).casefold()
+-
+-    return bool(quote) and quote in question
++    """Cita del mensaje del usuario o de un alias de proyecto (USER_TEXT)."""
++    from backend.app.services.literal_quote_service import USER_TEXT, is_literal
++
++    return is_literal(quote, question, USER_TEXT)
+ 
+ 
+ def review_scope(client, model, question, context, catalog=None):
+--- a/backend/app/services/conversation_clarification_service.py
++++ b/backend/app/services/conversation_clarification_service.py
+@@ -222,19 +222,12 @@
+     review = response.output_parsed
+     if not isinstance(review, FreeTextClarificationReview):
+         raise ValueError("No fue posible revisar la respuesta libre de aclaración.")
++    from backend.app.services.literal_quote_service import (
++        USER_TEXT, find_literal, is_literal, presentation_text,
++    )
++
+     def literal_text(quote):
+-        quote = quote.strip()
+-        if len(quote) >= 2 and quote[0] == '"' and quote[-1] == '"':
+-            try:
+-                value = json.loads(quote)
+-                if isinstance(value, str):
+-                    quote = value.strip()
+-            except (ValueError, TypeError):
+-                pass
+-        pairs = {'"':'"', "'":"'", '“':'”', '‘':'’', '«':'»'}
+-        while len(quote) >= 2 and quote[0] in pairs and quote[-1] == pairs[quote[0]]:
+-            quote = quote[1:-1].strip()
+-        return " ".join(quote.split())
++        return presentation_text(quote, USER_TEXT)
+ 
+     def values(value):
+         if isinstance(value, str):
+@@ -247,16 +240,17 @@
+ 
+     sources = {source: values(context.get(source))
+                for source in ("active_analysis", "pending_clarification")}
+-    normalized = " ".join(question.split())
+     current_quotes = []; contextual = list(review.context_evidence); invalid_quotes = []
+     reclassified = []
+     for raw_quote in review.evidence_quotes:
+         quote = literal_text(raw_quote)
+-        if quote and quote in normalized:
+-            current_quotes.append(quote)
++        if is_literal(raw_quote, question, USER_TEXT):
++            # Se registra el texto del usuario cuando el tramo es único.
++            span = find_literal(raw_quote, question, USER_TEXT)
++            current_quotes.append(" ".join(span.split()) if span else quote)
+         else:
+             matches = [source for source, texts in sources.items()
+-                       if quote and any(quote in text for text in texts)]
++                       if is_literal(raw_quote, texts, USER_TEXT)]
+             if matches:
+                 for source in matches:
+                     contextual.append(ClarificationContextEvidence(source=source, quote=quote))
+@@ -264,8 +258,7 @@
+             else:
+                 invalid_quotes.append(raw_quote)
+     for reference in contextual:
+-        quote = literal_text(reference.quote)
+-        if not quote or not any(quote in text for text in sources[reference.source]):
++        if not is_literal(reference.quote, sources[reference.source], USER_TEXT):
+             invalid_quotes.append(reference.quote)
+     # Reubicar una cita histórica verificable no acredita la instrucción actual:
+     # siempre se exige al menos una cita del mensaje actual y ninguna inventada.
+--- a/backend/app/services/synthesis_service.py
++++ b/backend/app/services/synthesis_service.py
+@@ -651,8 +651,7 @@
+         """
+         from backend.app.models.synthesis_models import RetrievalAssertionReview
+ 
+-        def plain(text):
+-            return " ".join((text or "").split())
++        from backend.app.services.literal_quote_service import MODEL_TEXT, is_literal
+ 
+         outcome, assertions = "failed", []
+         try:
+@@ -664,7 +663,7 @@
+             )
+             review = response.output_parsed
+             if isinstance(review, RetrievalAssertionReview) and all(
+-                plain(item.quote) and plain(item.quote) in plain(body)
++                is_literal(item.quote, body, MODEL_TEXT)
+                 for item in review.assertions
+             ):
+                 outcome = "ok"
+@@ -1024,15 +1023,12 @@
+         diagnóstico: referencias a posiciones, evidencias, pasos y campos.
+         """
+         defects = defects if defects is not None else []
+-
+-        def plain(text):
+-            return " ".join((text or "").casefold().split())
++        from backend.app.services.literal_quote_service import USER_TEXT, is_literal
+ 
+         operations = generation.operations
+         invalid_quotes = [
+             operation.request_quote for operation in operations
+-            if not plain(operation.request_quote)
+-            or plain(operation.request_quote) not in plain(question)
++            if not is_literal(operation.request_quote, question, USER_TEXT)
+         ]
+         invalid_operation_ids = sorted({
+             evidence_id
+@@ -1061,8 +1057,7 @@
+             for evidence_id in operation.evidence_ids
+         }
+         for index, operation in enumerate(operations):
+-            if (not plain(operation.request_quote)
+-                    or plain(operation.request_quote) not in plain(question)):
++            if not is_literal(operation.request_quote, question, USER_TEXT):
+                 defects.append({"code": "operation_quote_not_literal",
+                                 "refs": [f"operations[{index}]"]})
+             for evidence_id in operation.evidence_ids:
+--- a/backend/app/services/text_to_sql_service.py
++++ b/backend/app/services/text_to_sql_service.py
+@@ -606,12 +606,11 @@
+         if response.output_parsed is None:
+             raise ValueError("No se pudo identificar la salida solicitada.")
+         plan = plan_format.model_validate(response.output_parsed.model_dump())
+-        question = " ".join(payload["current_question"].split()).casefold()
++        from backend.app.services.literal_quote_service import USER_TEXT, is_literal
+         if plan.operation == "list" and not plan.fields:
+             raise ValueError("El listado no identifica los campos de salida solicitados.")
+         for field in plan.fields:
+-            quote = " ".join(field.request_quote.split()).casefold()
+-            if not quote or quote not in question:
++            if not is_literal(field.request_quote, payload["current_question"], USER_TEXT):
+                 raise ValueError("Un campo de salida no tiene una cita literal de la pregunta actual.")
+             if field.resolved and not field.columns and field.derivation not in ("aggregate", "expression"):
+                 raise ValueError("Un campo resuelto no identifica sus columnas físicas.")
+--- a/backend/app/services/structured_sql_service.py
++++ b/backend/app/services/structured_sql_service.py
+@@ -95,9 +95,10 @@
+     column_type = str(columns[condition['column']].get('type', ''))
+     if not re.search(NUMERIC_TYPE, column_type, re.I):
+         raise ValueError(f'{key}: una constante derivada solo se compara con columnas numéricas.')
++    from backend.app.services.literal_quote_service import USER_TEXT, is_literal
+     meaning, quote = derivation['meaning'], _plain(derivation['expression_quote'])
+     statement = criterion.get('statement', '')
+-    if not quote or quote not in _plain(statement):
++    if not is_literal(derivation['expression_quote'], statement, USER_TEXT):
+         raise ValueError(
+             f'{key}: expression_quote debe ser un fragmento literal de la statement del criterio.'
+         )
+@@ -212,26 +213,12 @@
+ 
+ 
+ def has_documentary_quote(quote, texts):
+-    # Tolerar presentación de citas, nunca paráfrasis ni cambios de contenido.
+-    quote = (quote or "").strip()
+-    if len(quote) >= 2 and quote.startswith('"') and quote.endswith('"'):
+-        try:
+-            decoded = json.loads(quote)
+-            if isinstance(decoded, str):
+-                quote = decoded.strip()
+-        except (ValueError, TypeError):
+-            pass
+-    pairs = {'"': '"', "'": "'", "“": "”", "‘": "’", "«": "»"}
+-    while len(quote) >= 2 and quote[0] in pairs and quote[-1] == pairs[quote[0]]:
+-        quote = quote[1:-1].strip()
+-    # Solo escapes de espacio: no decodificar Unicode ni otros caracteres.
+-    for escaped, whitespace in (("\\n", "\n"), ("\\r", "\r"), ("\\t", "\t")):
+-        quote = quote.replace(escaped, whitespace)
+-    normalized_quote = " ".join(quote.split())
+-    return bool(normalized_quote) and any(
+-        normalized_quote in " ".join(text.split())
+-        for text in texts
+-    )
++    # Política DOCUMENT: presentación de la cita (comillas, cadena JSON,
++    # escapes de espacio y espacios), nunca paráfrasis, mayúsculas ni cifras
++    # truncadas.
++    from backend.app.services.literal_quote_service import DOCUMENT, is_literal
++
++    return is_literal(quote, texts, DOCUMENT)
+ 
+ def evidence_texts(scope, dependency_context):
+     texts = []
+--- /dev/null
++++ b/verificar_citas_literales.py
+@@ -0,0 +1,230 @@
++"""Regresión acumulada: criterio común de cita literal con políticas explícitas (R2).
++
++Cada comprobación de cita literal del backend usaba su propio criterio:
++- unas toleraban espacios y mayúsculas, otras ni espacios;
++- unas retiraban comillas envolventes y otras no;
++- ninguna impedía que una cifra se citara dentro de un número mayor
++  ("4 horas" dentro de "24 horas").
++
++literal_quote_service fija una lógica común y tres políticas:
++- USER_TEXT: texto del usuario;
++- DOCUMENT: evidencia documental;
++- MODEL_TEXT: texto del modelo.
++Las citas SQL mantienen su comparación por lexemas exactos.
++
++Real: el módulo común y cada comprobación del backend. Simulado: respuestas
++LLM donde la comprobación las recibe.
++"""
++from verificar_concepto_propuesto import *
++import verificar_salida_peticion as salida
++from backend.app.services.literal_quote_service import DOCUMENT, MODEL_TEXT, USER_TEXT, find_literal, is_literal
++from backend.app.services.orchestrator_service import normalize_user_fragment
++from backend.app.services.analysis_state_service import normalize_evidence_quote, bind_analysis_criteria
++from backend.app.services.conversation_scope_review_service import _literal_quote
++from backend.app.services.conversation_clarification_service import FreeTextClarificationReview, review_free_text_clarification
++from backend.app.services.structured_sql_service import has_documentary_quote, validate_derived_constant
++from backend.app.services.text_to_sql_service import plan_requested_output
++from backend.app.services.sql_semantic_validator_service import sql_fragment_matches
++
++SOURCE = 'Muéstrame los casos con prioridad alta abiertos\nhace más de 24 horas, por favor.'
++ACCEPT = [  # (cita, motivo): diferencias de presentación
++    ('prioridad alta', 'exacta'),
++    ('prioridad   alta abiertos hace', 'espacios y salto de línea'),
++    ('Prioridad Alta', 'mayúsculas'),
++    ('"prioridad alta"', 'comillas envolventes'),
++    ('«prioridad alta»', 'comillas angulares'),
++    ('más de 24 horas', 'cifra completa'),
++]
++REJECT = [  # (cita, motivo): paráfrasis o cambio de valor
++    ('prioridad baja', 'otra palabra'),
++    ('alta prioridad', 'orden'),
++    ('priorídad alta', 'acento'),
++    ('prioridad-alta', 'puntuación'),
++    ('4 horas', 'cifra dentro de un número mayor'),
++    ('más de 2', 'número truncado'),
++    ('casos urgentes', 'paráfrasis'),
++    ('', 'vacía'),
++]
++
++
++def check_a1(quote, source):
++    try:
++        return normalize_user_fragment(quote, source) is not None
++    except ValueError:
++        return False
++
++
++def check_a2(quote, source):
++    try:
++        return normalize_evidence_quote(quote, source) is not None
++    except ValueError:
++        return False
++
++
++def check_a4(quote, source):
++    return _literal_quote(quote, source)
++
++
++def check_a5(quote, source):
++    review = FreeTextClarificationReview(status='complete', evidence_quotes=[quote], reason='ok')
++    client = SimpleNamespace(responses=SimpleNamespace(parse=Mock(return_value=SimpleNamespace(output_parsed=review))))
++    with contextlib.redirect_stdout(io.StringIO()):
++        return review_free_text_clarification(client, 'mock', source, {}, SimpleNamespace(model_dump=lambda **k: {})) is not None
++
++
++def check_a6(quote, source):
++    generation = gen('Respuesta.', [], [op(quote, [], False)])
++    return not SynthesisService._generation_issues(source, generation, {}, {})['invalid_quotes']
++
++
++def check_a7(quote, source):
++    def parse(**kwargs):
++        return SimpleNamespace(output_parsed=kwargs['text_format'].model_validate({
++            'operation': 'list', 'count_target': 'rows', 'unsupported_features': [], 'explanation': 'x',
++            'fields': [{'request_quote': quote, 'columns': ['public.invoices.status'], 'resolved': True,
++                        'derivation': 'none'}]}))
++    client = SimpleNamespace(responses=SimpleNamespace(parse=Mock(side_effect=parse)))
++    try:
++        with contextlib.redirect_stdout(io.StringIO()):
++            plan_requested_output(client, 'mock', {'current_question': source}, salida.ATLAS_SCHEMA)
++        return True
++    except ValueError:
++        return False
++
++
++USER_TEXT_CHECKS = {
++    'A1 fragmento SQL (orquestador)': check_a1,
++    'A2 cita de criterio (estado de análisis)': check_a2,
++    'A4 revisión de alcance': check_a4,
++    'A5 aclaración libre': check_a5,
++    'A6 operación de síntesis': check_a6,
++    'A7 campo de salida SQL': check_a7,
++}
++
++
++class PolicyTests(unittest.TestCase):
++    """Lógica común: presentación tolerada, contenido intacto."""
++
++    def test_user_text_accepts_presentation_and_rejects_paraphrase(self):
++        for quote, reason in ACCEPT:
++            with self.subTest(accept=reason):
++                self.assertTrue(is_literal(quote, SOURCE, USER_TEXT))
++        for quote, reason in REJECT:
++            with self.subTest(reject=reason):
++                self.assertFalse(is_literal(quote, SOURCE, USER_TEXT))
++
++    def test_kept_value_is_the_exact_source_span(self):
++        self.assertEqual(find_literal('PRIORIDAD   ALTA', SOURCE, USER_TEXT), 'prioridad alta')
++        self.assertEqual(find_literal('alta abiertos hace', SOURCE, USER_TEXT), 'alta abiertos\nhace')
++        self.assertEqual(find_literal('¿Cuántos casos hay?', 'Dime: cuántos casos hay en total', USER_TEXT), 'cuántos casos hay')
++
++    def test_ambiguous_case_is_not_chosen(self):
++        source = 'El SLA y el sla del anexo'
++        self.assertIsNone(find_literal('Sla', source, USER_TEXT))
++        self.assertTrue(is_literal('Sla', source, USER_TEXT))
++        self.assertEqual(find_literal('SLA', source, USER_TEXT), 'SLA')  # coincidencia exacta primero
++
++    def test_numeric_boundaries(self):
++        for quote, source, expected in [
++            ('4 horas', 'en 4 horas', True), ('4 horas', 'en 24 horas', False),
++            ('1.5', 'factor 1.5 aplicado', True), ('1.5', 'factor 1.50', False), ('1.5', 'factor 11.5', False),
++            ('5', 'nivel 5, luego', True), ('5', 'nivel 5,5', False), ('P1', 'prioridad P1', True),
++        ]:
++            with self.subTest(quote=quote, source=source):
++                self.assertEqual(is_literal(quote, source, USER_TEXT), expected)
++
++    def test_document_policy_keeps_case_and_decodes_presentation(self):
++        texts = ['Prioridad P1:\n  objetivo de 4 horas.']
++        self.assertTrue(is_literal('Prioridad P1: objetivo de 4 horas.', texts, DOCUMENT))
++        self.assertTrue(is_literal('"Prioridad P1:\\n objetivo"', texts, DOCUMENT))
++        self.assertFalse(is_literal('prioridad p1', texts, DOCUMENT))
++        self.assertFalse(is_literal('objetivo de 24 horas', ['objetivo de 4 horas'], DOCUMENT))
++        self.assertFalse(is_literal('4 horas', ['objetivo de 24 horas'], DOCUMENT))
++
++    def test_model_text_policy_only_tolerates_whitespace(self):
++        body = 'Se recuperaron 5 de\n 12 registros.'
++        self.assertTrue(is_literal('recuperaron 5 de 12', body, MODEL_TEXT))
++        self.assertFalse(is_literal('Recuperaron 5 de 12', body, MODEL_TEXT))
++        self.assertFalse(is_literal('"recuperaron 5 de 12"', body, MODEL_TEXT))
++
++
++class UserTextConsistencyTests(unittest.TestCase):
++    """Todas las comprobaciones de texto del usuario deciden igual."""
++
++    def test_same_decision_in_every_check(self):
++        for name, check in USER_TEXT_CHECKS.items():
++            for quote, reason in ACCEPT:
++                with self.subTest(check=name, accept=reason):
++                    self.assertTrue(check(quote, SOURCE))
++            for quote, reason in REJECT:
++                with self.subTest(check=name, reject=reason):
++                    self.assertFalse(check(quote, SOURCE))
++
++    def test_value_bearing_checks_keep_the_source_span(self):
++        self.assertEqual(normalize_user_fragment('Prioridad  ALTA', SOURCE), 'prioridad alta')
++        self.assertEqual(normalize_evidence_quote('"Prioridad  ALTA"', SOURCE), 'prioridad alta')
++
++    def test_output_quote_reaches_the_step_query(self):
++        state, _, _ = salida.first_listing()
++        for query, expected in [
++            ('Muéstrame las 3 facturas de Atlas con la fecha de emisión más reciente.', True),
++            ('Muéstrame LAS 3 FACTURAS de Atlas con la fecha de\nemisión más reciente.', True),
++            ('Muéstrame las tres facturas de Atlas más recientes.', False),
++            ('Muéstrame las 13 facturas de Atlas con la fecha de emisión más reciente.', False),
++        ]:
++            step = {'step_id': 'sql', 'tool': 'sql_query', 'domain': 'atlas',
++                    'analysis_scope_id': 'invoices', 'query': query}
++            with self.subTest(query=query):
++                if expected:
++                    bind_analysis_criteria(salida.plan(steps=[step]), copy.deepcopy(state))
++                else:
++                    with self.assertRaises(ValueError):
++                        bind_analysis_criteria(salida.plan(steps=[step]), copy.deepcopy(state))
++
++    def test_derived_constant_quote(self):
++        columns = {'total_amount': {'type': 'numeric'}}
++        criterion = {'statement': 'Facturas con importe  negativo.', 'origin': 'user'}
++        for quote, expected in [('importe negativo', True), ('Importe NEGATIVO', True),
++                                ('importe menor que cero', False), ('negativos', False)]:
++            condition = {'kind': 'column', 'column': 'total_amount', 'operator': 'lt', 'values': ['0'],
++                         'value_source': 'derived', 'derivation': {'meaning': 'negative', 'expression_quote': quote}}
++            with self.subTest(quote=quote):
++                if expected:
++                    validate_derived_constant('k', condition, criterion, columns)
++                else:
++                    with self.assertRaises(ValueError):
++                        validate_derived_constant('k', condition, criterion, columns)
++
++
++class OtherPoliciesTests(unittest.TestCase):
++    """Las políticas distintas se conservan donde el contexto lo exige."""
++
++    def test_documentary_quotes(self):
++        texts = ['Objetivo: 4 horas para prioridad P1.']
++        self.assertTrue(has_documentary_quote('"Objetivo:  4 horas"', texts))
++        self.assertFalse(has_documentary_quote('objetivo: 4 horas', texts))
++        self.assertFalse(has_documentary_quote('4 horas', ['Objetivo: 24 horas.']))
++
++    def test_sql_fragments_keep_exact_lexemes(self):
++        sql = "SELECT * FROM t WHERE status = 'Closed' AND \"Name\" = 'x'"
++        self.assertTrue(sql_fragment_matches("status   =   'Closed'", sql))
++        self.assertFalse(sql_fragment_matches("status = 'closed'", sql))
++        self.assertFalse(sql_fragment_matches('"name" = \'x\'', sql))
++
++    def test_retrieval_reviewer_quotes_stay_case_sensitive(self):
++        from backend.app.models.synthesis_models import RetrievalAssertionReview
++        body = 'Se muestran 5 registros.'
++        for quote, accepted in [('muestran  5 registros', True), ('Muestran 5 registros', False)]:
++            review = RetrievalAssertionReview(assertions=[{'quote': quote, 'kind': 'retrieved_count'}])
++            service = SynthesisService.__new__(SynthesisService)
++            service.client = Mock(responses=Mock(parse=Mock(return_value=SimpleNamespace(output_parsed=review))))
++            with self.subTest(quote=quote), contextlib.redirect_stdout(io.StringIO()):
++                if accepted:
++                    self.assertEqual(len(service._review_retrieval_assertions(body, 1)), 1)
++                else:
++                    with self.assertRaises(SynthesisEvidenceError):
++                        service._review_retrieval_assertions(body, 1)
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=2)

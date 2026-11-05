@@ -1,0 +1,81 @@
+{
+ "1": {
+  "current_equal": true,
+  "executed": {
+   "Diego Salazar": 3,
+   "José Castro": 3,
+   "Luis Mendoza": 4
+  },
+  "reference": {
+   "Luis Mendoza": 4,
+   "Diego Salazar": 3,
+   "José Castro": 3
+  },
+  "matrix": {
+   "UTC": [
+    27,
+    [
+     "E17",
+     "E18",
+     "L4"
+    ]
+   ],
+   "America/Lima": [
+    24,
+    [
+     "E7",
+     "E17",
+     "E18",
+     "E25",
+     "L1",
+     "L4"
+    ]
+   ]
+  },
+  "e2_disagreements": [
+   "C1",
+   "C2",
+   "C3",
+   "C4",
+   "X_cierre_posterior"
+  ]
+ },
+ "2": {
+  "current_equal": true,
+  "executed": {
+   "Diego Salazar": 3,
+   "José Castro": 3,
+   "Luis Mendoza": 4
+  },
+  "reference": {
+   "Luis Mendoza": 4,
+   "Diego Salazar": 3,
+   "José Castro": 3
+  },
+  "matrix": {
+   "UTC": [
+    30,
+    []
+   ],
+   "America/Lima": [
+    23,
+    [
+     "E1",
+     "E3",
+     "E4",
+     "E6",
+     "E7",
+     "E25",
+     "L1"
+    ]
+   ]
+  },
+  "e2_disagreements": [
+   "C1",
+   "C2",
+   "C3",
+   "C4",
+   "C5"
+  ]
+ }
+}

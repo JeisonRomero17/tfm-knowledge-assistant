@@ -1,0 +1,20 @@
+Cadena (hoja verificar_declaraciones_palabras.py, run_offline):
+Ran 923 tests in 5.560s
+OK
+
+Todas las clases una vez (run_all_verificar.py, run_offline):
+Ran 923 tests in 5.200s
+OK
+
+Pruebas nuevas:
+(__main__.CorrectionAndContractTests.test_contract_and_prompt_state_the_rule) ... ok
+(__main__.CorrectionAndContractTests.test_granularity_lists_only_rejected_claims) ... ok
+(__main__.DocumentWordTests.test_literal_and_non_literal) ... ok
+(__main__.NonValueRejectionsTests.test_uncited_evidence_is_not_support) ... ok
+(__main__.NonValueRejectionsTests.test_unsupported_word_still_fails_after_the_single_correction) ... ok
+(__main__.NonValueRejectionsTests.test_unsupported_words) ... ok
+(__main__.NonValueRejectionsTests.test_value_rejections_are_unchanged) ... ok
+(__main__.NonValueRejectionsTests.test_words_never_cover_values) ... ok
+(__main__.ObservedRunTests.test_observed_attempts_have_no_defects) ... ok
+(__main__.ObservedRunTests.test_observed_first_attempt_is_accepted_without_correction) ... ok
+(__main__.ObservedRunTests.test_status_words_are_not_values) ... ok

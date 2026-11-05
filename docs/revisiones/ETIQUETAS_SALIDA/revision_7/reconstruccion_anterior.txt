@@ -1,0 +1,3 @@
+Estado anterior a la revisión 7, reconstruido (copia temporal con backend, scripts, suites y frontend/src/App.tsx), cadena con run_offline:
+Ran 956 tests in 5.746s
+OK

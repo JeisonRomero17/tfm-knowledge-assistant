@@ -26,6 +26,9 @@ from backend.app.services.conversation_clarification_service import (
 )
 from backend.app.services.execution_scope_service import append_scope, scope_descriptions
 from backend.app.services.conversation_scope_review_service import ScopeReview, review_scope, needs_scope_review
+from backend.app.services.ordering_request_service import (
+    ordering_context_scope, remember_step_context, step_context_from_state, step_ordering_context,
+)
 
 
 def load_code(filename, names, extra=None):
@@ -46,6 +49,9 @@ def load_code(filename, names, extra=None):
                clarification_result=clarification_result, last_analysis=last_analysis, ScopeClarificationRequired=ScopeClarificationRequired, resolve_clarification_reply=resolve_clarification_reply,
                review_scope=review_scope, logger=logging.getLogger('test'), measure_stage=lambda name: lambda f: f,
                schema_snapshot_scope=lambda f:f, append_scope=append_scope,
+               # Contexto de orden (Q3): funciones reales, sin efectos externos.
+               ordering_context_scope=ordering_context_scope, remember_step_context=remember_step_context,
+               step_context_from_state=step_context_from_state, step_ordering_context=step_ordering_context,
                SynthesisResult=SynthesisResult, SynthesisGeneration=SynthesisGeneration, SynthesisSource=SynthesisSource)
     env.update(extra or {})
     exec(compile(module, str(path), 'exec'), env)

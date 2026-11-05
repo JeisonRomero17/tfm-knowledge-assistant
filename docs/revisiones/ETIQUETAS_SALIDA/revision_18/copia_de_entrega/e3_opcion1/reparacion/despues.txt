@@ -1,0 +1,29 @@
+{
+ "repair_reply": "structured",
+ "formats": [
+  "AuthorizedOutputPlan",
+  "RelatedSQLGenerationResult",
+  "RelatedSQLGenerationResult"
+ ],
+ "generation_mode": [
+  "[SQL GENERATION MODE] sql"
+ ],
+ "status": "rejected",
+ "error": "RuntimeError: contrato RelatedSQLGenerationResult rechaza la respuesta: ValidationError",
+ "grouping_kept": false
+}
+{
+ "repair_reply": "sql",
+ "formats": [
+  "AuthorizedOutputPlan",
+  "RelatedSQLGenerationResult",
+  "RelatedSQLGenerationResult"
+ ],
+ "generation_mode": [
+  "[SQL GENERATION MODE] sql"
+ ],
+ "status": "executed",
+ "executed_sql": "SELECT c.status, COUNT(*) AS casos\nFROM support.cases AS c\nWHERE c.priority = 'HIGH'\nGROUP BY c.status\nORDER BY c.status;",
+ "repaired": true,
+ "grouping_kept": true
+}

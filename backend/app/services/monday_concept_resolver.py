@@ -14,6 +14,48 @@ def normalize_label(value: str) -> str:
     return " ".join(normalized.casefold().split())
 
 
+# Tipos de columna que el backend sabe filtrar por etiquetas. Cualquier otro
+# tipo es una capacidad no implementada, no una ambigüedad.
+OPTION_COLUMN_TYPES = frozenset({"status", "dropdown"})
+
+
+def resolve_requested_column(
+    metadata: dict,
+    column_name: str,
+) -> dict:
+    """
+    Identifica la columna solicitada con la misma normalización en todo el
+    flujo de filtros (resolutor, reglas empresariales y confirmación).
+
+    Exige una coincidencia única; nunca elige la primera. Devuelve status:
+    - option_column: única y de un tipo filtrable por etiquetas;
+    - unsupported_column_type: única, pero de otro tipo;
+    - column_not_found: ninguna columna con ese nombre;
+    - ambiguous_column: varias columnas coinciden tras normalizar.
+    """
+
+    requested = normalize_label(column_name or "")
+
+    matches = [
+        column
+        for column in metadata.get("columns", [])
+        if normalize_label(column.get("name") or "") == requested
+    ]
+
+    if not matches:
+        return {"status": "column_not_found", "column": None, "candidates": []}
+
+    if len(matches) > 1:
+        return {"status": "ambiguous_column", "column": None, "candidates": matches}
+
+    column = matches[0]
+
+    if column.get("type") not in OPTION_COLUMN_TYPES:
+        return {"status": "unsupported_column_type", "column": column, "candidates": matches}
+
+    return {"status": "option_column", "column": column, "candidates": matches}
+
+
 def resolve_literal_label(
     metadata: dict,
     column_name: str,
@@ -26,27 +68,17 @@ def resolve_literal_label(
     No usa nombres ni IDs hardcodeados.
     """
 
-    requested_column = normalize_label(column_name)
     requested_label = normalize_label(label_name)
 
-    matching_columns = [
-        column
-        for column in metadata.get("columns", [])
-        if normalize_label(column.get("name") or "")
-        == requested_column
-    ]
+    # Solo una columna única y filtrable por etiquetas; nunca se elige
+    # arbitrariamente entre varias coincidencias.
+    requested_column = resolve_requested_column(metadata, column_name)
 
-    # Si no existe una columna única, evitamos
-    # seleccionar una arbitrariamente.
-    if len(matching_columns) != 1:
+    if requested_column["status"] != "option_column":
         return None
-    
-    column = matching_columns[0]
 
-    # Resolver etiquetas únicamente para tipos compatibles.
-    if column.get("type") not in {"status", "dropdown"}:
-        return None
-    
+    column = requested_column["column"]
+
     matching_labels = [
         label
         for label in column.get("labels", [])

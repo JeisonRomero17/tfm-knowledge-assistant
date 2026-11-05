@@ -1,0 +1,13 @@
+# Mutantes de la síntesis configurable (2026-11-03), uno por invocación con su base sin mutar
+_base | exit 0 | Ran 1270 tests in 24.129s OK (skipped=37)
+sintesis_inicial_con_modelo_fijo | exit 1 | Ran 1270 tests in 23.758s FAILED (errors=1, skipped=37) | detectado
+    ReglasModeloSintesisTests.test_configured_sol_changes_only_model_and_reasoning_of_synthesis_calls
+Sin detectar por su prueba: ninguno
+_base | exit 0 | Ran 1270 tests in 23.849s OK (skipped=37)
+correccion_de_sintesis_con_modelo_fijo | exit 1 | Ran 1270 tests in 24.010s FAILED (errors=1, skipped=37) | detectado
+    ReglasModeloSintesisTests.test_configured_sol_changes_only_model_and_reasoning_of_synthesis_calls
+Sin detectar por su prueba: ninguno
+_base | exit 0 | Ran 1270 tests in 23.794s OK (skipped=37)
+revisor_con_modelo_de_sintesis | exit 1 | Ran 1270 tests in 23.810s FAILED (failures=1, skipped=37) | detectado
+    ReglasModeloSintesisTests.test_configured_sol_changes_only_model_and_reasoning_of_synthesis_calls
+Sin detectar por su prueba: ninguno

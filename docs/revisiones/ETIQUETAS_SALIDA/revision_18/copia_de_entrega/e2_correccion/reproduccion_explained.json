@@ -1,0 +1,42 @@
+{
+ "found": {
+  "status": "found",
+  "sql_lines": [
+   {
+    "candidate_id": "sql-8dd7c1e9eea2aa67",
+    "line_from": 16,
+    "line_to": 16,
+    "code": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.closed_at IS NULL AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP)"
+   }
+  ],
+  "situation": "Caso OPEN o IN_PROGRESS con closed_at informado, aunque su creación no sea futura y su tiempo transcurrido supere ocho horas.",
+  "reason": "El SQL añade como condición de admisibilidad temporal que un caso abierto carezca de fecha de cierre. No es una inconsistencia de R19–R21 y R18 establece expresamente que ese valor debe ignorarse."
+ },
+ "found_tokens": 29,
+ "implemented_citations_containing_the_exclusion": {
+  "R25": [
+   {
+    "tokens": 94,
+    "equal_to_found": false,
+    "text": "(c.status IN ('OPEN', 'IN_PROGRESS') AND c.closed_at IS NULL AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND (c.closed_at AT TIME ZONE 'UTC') IS NOT NULL\n        AND (c.created_at AT TIME ZONE 'UTC') <= (c.closed_at AT TIME ZONE 'UTC')\n        AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP\n        AND (c.closed_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP\n      )"
+   },
+   {
+    "tokens": 3,
+    "equal_to_found": false,
+    "text": "elapsed_hours > 8"
+   }
+  ]
+ },
+ "ejecucion_1": {
+  "sql_errors": [],
+  "review_errors": [
+   "Exhaustividad: la exclusión citada aplica filtros del usuario u otras reglas documentales aplicables, para sla_rule: «Esta lista es exhaustiva para las inconsis"
+  ]
+ },
+ "corregido": {
+  "sql_errors": [
+   "Exclusión no prevista por una lista exhaustiva para sla_rule: «Esta lista es exhaustiva para las inconsistencias temporales de este cálculo.» (caso excluido: Ca"
+  ],
+  "review_errors": []
+ }
+}

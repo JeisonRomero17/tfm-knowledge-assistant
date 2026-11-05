@@ -1,0 +1,17 @@
+{
+ "round": 1,
+ "sql": "03_equivalente_filter",
+ "category": "aceptacion_correcta",
+ "passes": true,
+ "accepted": true,
+ "sql_errors": [],
+ "review_errors": [],
+ "attributed": [],
+ "flags": {
+  "motivo_falso": false,
+  "revision_no_concluyente": false,
+  "exhaustividad_detecta": false
+ },
+ "calls": 1,
+ "log": "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"524330\"], \"rules\": 25, \"exhaustive_assertions\": 1, \"sql_errors\": 0, \"review_errors\": 0, \"limitations\": []}\n"
+}
