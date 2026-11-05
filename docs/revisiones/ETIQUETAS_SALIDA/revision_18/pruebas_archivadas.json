@@ -1,0 +1,224 @@
+[
+ {
+  "file": "verificar_cobertura_formulas.py",
+  "test": "test_formula_checks_are_required_in_strict_sdk_contract",
+  "reason": "esquema por unidad de fragmento (UnitsFragment) retirado",
+  "substitute": "ReglasCheckFormatTests"
+ },
+ {
+  "file": "verificar_cobertura_formulas.py",
+  "test": "test_missing_duplicate_or_partial_aspects_block_approval",
+  "reason": "comprobaciones documentales duplicadas u omitidas: imposibles con el formato cerrado por regla",
+  "substitute": "ReglasCheckFormatTests"
+ },
+ {
+  "file": "verificar_condiciones_documentales.py",
+  "test": "test_reviewer_receives_numbered_fragments_and_no_quote_contract",
+  "reason": "la revisión de la operación ya no recibe fragmentos numerados; la comprobación recibe reglas",
+  "substitute": "ReglasCheckRequestTests"
+ },
+ {
+  "file": "verificar_condiciones_documentales.py",
+  "test": "test_corrected_sql_with_complete_explicit_classification_is_accepted",
+  "reason": "cobertura de texto por unidades de fragmento y su registro [SQL DOCUMENTARY CONDITIONS] retirados",
+  "substitute": "ReglasExtractionValidationTests"
+ },
+ {
+  "file": "verificar_condiciones_documentales.py",
+  "test": "test_coverage_is_not_extraction_exhaustiveness",
+  "reason": "cobertura de texto por unidades de fragmento retirada; la cobertura es de la extracción",
+  "substitute": "ReglasExtractionValidationTests"
+ },
+ {
+  "file": "verificar_condiciones_documentales.py",
+  "test": "test_omitting_a_condition_prevents_coverage",
+  "reason": "cobertura de texto por unidades de fragmento retirada; omisiones medidas por E1",
+  "substitute": "ReglasExtractionMeaningTests"
+ },
+ {
+  "file": "verificar_condiciones_documentales.py",
+  "test": "test_recorded_candidate_is_rejected_even_with_valid_citations",
+  "reason": "registro [SQL DOCUMENTARY CONDITIONS] del contrato por unidad retirado",
+  "substitute": "ReglasDecideTests"
+ },
+ {
+  "file": "verificar_piloto_revision16.py",
+  "test": "test_recorded_review_is_rejected_by_its_own_incoherence",
+  "reason": "incoherencia entre clasificación de unidades y veredicto: contrato por unidad retirado",
+  "substitute": "ReglasDecideTests"
+ },
+ {
+  "file": "verificar_piloto_revision16.py",
+  "test": "test_schema_asks_for_evidence_before_the_verdict",
+  "reason": "orden de propiedades del contrato documental de la operación retirado",
+  "substitute": "ReglasCheckFormatTests"
+ },
+ {
+  "file": "verificar_piloto_revision16.py",
+  "test": "test_schema_requires_a_decision_for_every_unit_of_every_fragment",
+  "reason": "lista de decisiones por unidad retirada; una decisión por regla",
+  "substitute": "ReglasCheckFormatTests"
+ },
+ {
+  "file": "verificar_piloto_revision16.py",
+  "test": "test_old_contract_fields_are_not_in_the_review_schema",
+  "reason": "la revisión de la operación ya no tiene parte documental",
+  "substitute": "ReglasOperationContractTests"
+ },
+ {
+  "file": "verificar_piloto_revision16.py",
+  "test": "test_each_defect_blocks_on_its_side",
+  "reason": "_documentary_rule_errors retirado",
+  "substitute": "ReglasDecideTests"
+ },
+ {
+  "file": "verificar_piloto_revision16.py",
+  "test": "test_invalid_evidence_blocks_even_when_units_cite_it",
+  "reason": "evidencia compartida por id retirada; cada regla cita su código",
+  "substitute": "ReglasDecideTests"
+ },
+ {
+  "file": "verificar_piloto_revision16.py",
+  "test": "test_prior_applicability_does_not_prove_the_sql",
+  "reason": "_documentary_rule_errors retirado",
+  "substitute": "ReglasPriorApplicabilityTests"
+ },
+ {
+  "file": "verificar_piloto_revision16.py",
+  "test": "test_where_the_sla_rule_is_now_verified",
+  "reason": "una comprobación por criterio en la operación retirada; comprobación por regla obligatoria",
+  "substitute": "ReglasValidatorIntegrationTests"
+ },
+ {
+  "file": "verificar_piloto_revision16.py",
+  "test": "test_ineligible_or_inactive_keys_do_not_accredit_the_selection",
+  "reason": "_documentary_rule_errors retirado",
+  "substitute": "ReglasPriorApplicabilityTests"
+ },
+ {
+  "file": "verificar_piloto_revision16.py",
+  "test": "test_valid_selection_key_is_accepted",
+  "reason": "_documentary_rule_errors retirado",
+  "substitute": "ReglasPriorApplicabilityTests"
+ },
+ {
+  "file": "verificar_piloto_revision16.py",
+  "test": "test_production_path_blocks_a_prior_with_an_inactive_key",
+  "reason": "construía la revisión con DocumentaryEvidence (retirado)",
+  "substitute": "ReglasPriorApplicabilityTests"
+ },
+ {
+  "file": "verificar_reconstruccion_0d0961024c71.py",
+  "test": "test_no_overlap_across_pages_or_below_the_minimum",
+  "reason": "cobertura posicional entre fragmentos (uncovered_units) retirada; la estructura de página no tiene copias",
+  "substitute": "ReglasStructureTests"
+ },
+ {
+  "file": "verificar_reconstruccion_0d0961024c71.py",
+  "test": "test_overlap_is_positional_and_directional",
+  "reason": "cobertura posicional entre fragmentos retirada",
+  "substitute": "ReglasStructureTests"
+ },
+ {
+  "file": "verificar_reconstruccion_0d0961024c71.py",
+  "test": "test_repeated_table_labels_are_not_covered_by_equal_text",
+  "reason": "cobertura posicional entre fragmentos retirada; filas de tabla con su contexto",
+  "substitute": "ReglasStructureTests"
+ },
+ {
+  "file": "verificar_reconstruccion_0d0961024c71.py",
+  "test": "test_invalid_applicability_still_checks_and_logs_conditions",
+  "reason": "registro [SQL DOCUMENTARY CONDITIONS] retirado",
+  "substitute": "ReglasValidatorIntegrationTests"
+ },
+ {
+  "file": "verificar_revision_documental_coherente.py",
+  "test": "test_row_mode_cannot_contain_population_or_self_keys",
+  "reason": "modo declarado por la revisión de la operación (sin revisión de predicados) retirado",
+  "substitute": "ReglasPriorApplicabilityTests"
+ },
+ {
+  "file": "verificar_revision_documental_coherente.py",
+  "test": "test_selection_mode_unavailable_without_independent_filter",
+  "reason": "modo declarado por la revisión de la operación retirado",
+  "substitute": "ReglasPriorApplicabilityTests"
+ },
+ {
+  "file": "verificar_revision_documental_coherente.py",
+  "test": "test_strict_sdk_schema_supports_mode_variants",
+  "reason": "variantes de modo en el esquema de la operación retiradas",
+  "substitute": "ReglasCheckFormatTests"
+ },
+ {
+  "file": "verificar_revision_documental_coherente.py",
+  "test": "test_universal_cannot_contain_attribute_dependencies",
+  "reason": "modo declarado por la revisión de la operación retirado",
+  "substitute": "ReglasPriorApplicabilityTests"
+ },
+ {
+  "file": "verificar_aplicabilidad_documental.py",
+  "test": "test_applicability_contract_is_required_by_strict_sdk_schema",
+  "reason": "contrato de aplicabilidad en el esquema de la operación retirado",
+  "substitute": "ReglasCheckFormatTests"
+ },
+ {
+  "file": "verificar_aplicabilidad_documental.py",
+  "test": "test_missing_duplicate_or_wrong_criterion_checks_are_rejected",
+  "reason": "comprobaciones por criterio duplicadas u omitidas: imposibles con el formato cerrado",
+  "substitute": "ReglasCheckFormatTests"
+ },
+ {
+  "file": "verificar_sin_criterios_documentales.py",
+  "test": "test_empty_list_is_required_by_strict_sdk_schema",
+  "reason": "campo documentary_rule_checks retirado de la operación",
+  "substitute": "ReglasOperationContractTests"
+ },
+ {
+  "file": "verificar_sin_criterios_documentales.py",
+  "test": "test_format_is_per_request_and_does_not_mutate_global_model",
+  "reason": "formato documental por petición de la operación retirado",
+  "substitute": "ReglasOperationContractTests"
+ },
+ {
+  "file": "verificar_sin_criterios_documentales.py",
+  "test": "test_forged_check_still_rejected_if_provider_contract_is_bypassed",
+  "reason": "DocumentaryRuleCheck retirado",
+  "substitute": "ReglasOperationContractTests"
+ },
+ {
+  "file": "verificar_sin_criterios_documentales.py",
+  "test": "test_current_documentary_criteria_still_require_their_checks",
+  "reason": "una comprobación por criterio retirada; la comprobación por regla es obligatoria",
+  "substitute": "ReglasValidatorIntegrationTests"
+ },
+ {
+  "file": "verificar_revision_predicados_sla.py",
+  "test": "test_operation_review_variants_keep_the_column_description",
+  "reason": "variantes de la operación con applicability_columns retiradas",
+  "substitute": "ReglasOperationContractTests"
+ },
+ {
+  "file": "verificar_reparacion_reglas_condicionales.py",
+  "test": "test_documentary_review_contract_only_accepts_documentary_keys_and_qualified_columns",
+  "reason": "contrato documental de la operación retirado",
+  "substitute": "ReglasOperationContractTests"
+ },
+ {
+  "file": "verificar_retiro_ausente_y_prueba_documental.py",
+  "test": "test_claimed_governing_column_absent_in_sql_is_rejected",
+  "reason": "columna de aplicabilidad declarada por la operación (sin revisión de predicados) retirada",
+  "substitute": "ReglasPriorApplicabilityTests"
+ },
+ {
+  "file": "verificar_retiro_ausente_y_prueba_documental.py",
+  "test": "test_column_name_in_literal_is_not_a_column_reference",
+  "reason": "columna de aplicabilidad declarada por la operación retirada",
+  "substitute": "ReglasPriorApplicabilityTests"
+ },
+ {
+  "file": "verificar_retiro_ausente_y_prueba_documental.py",
+  "test": "test_selection_proof_cannot_use_removed_criterion",
+  "reason": "selección declarada por la operación retirada",
+  "substitute": "ReglasPriorApplicabilityTests"
+ }
+]

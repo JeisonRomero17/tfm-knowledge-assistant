@@ -465,7 +465,8 @@ _NULL_REJECTING = {'=', '<>', '!=', '<', '>', '<=', '>='}
 def _null_strict_columns(expression):
     """Columnas cualificadas de una expresión que es NULL si cualquiera de
     ellas lo es, o None fuera del subconjunto: columnas `alias.col`, números,
-    + - * /, paréntesis, EXTRACT(EPOCH FROM …) y CURRENT_TIMESTAMP."""
+    + - * /, paréntesis, EXTRACT(EPOCH FROM …), CURRENT_TIMESTAMP, x AT TIME ZONE '<zona>' y
+    timezone('<zona>', x) (STRICT en pg_catalog; no cualificada por otro esquema)."""
     columns, index = [], 0
     while index < len(expression):
         token, word = expression[index], expression[index].lower()
@@ -476,6 +477,9 @@ def _null_strict_columns(expression):
         elif (_words(expression[index:index + 3]) == ['at', 'time', 'zone'] and index + 3 < len(expression)
               and expression[index + 3].startswith("'")):
             index += 4  # x AT TIME ZONE '<zona>' es NULL si x es NULL
+        elif (word == 'timezone' and (index == 0 or expression[index - 1] != '.') and index + 3 < len(expression)
+              and expression[index + 1] == '(' and expression[index + 2].startswith("'") and expression[index + 3] == ','):
+            index += 4  # timezone('<zona>', x): función STRICT de pg_catalog, NULL si x es NULL; queda «x )»
         elif (index + 2 < len(expression) and expression[index + 1] == '.'
               and _IDENTIFIER.fullmatch(token) and _IDENTIFIER.fullmatch(expression[index + 2])
               and (index + 3 >= len(expression) or expression[index + 3] not in ('(', '.'))):
@@ -705,10 +709,18 @@ def _temporal_context(tokens, schema):
                      and _NUMBER.fullmatch(tokens[index + 2]) and tokens[index + 3] == ')' else None)
         entry = functions.setdefault((word, precision), {
             'function': word.upper() if word not in _CALLED_ONLY else word + '()', 'semantics': semantics,
-            'type': kind, 'occurrences': 0})
+            'type': kind, 'occurrences': 0, 'conversions': []})
         if precision is not None:
             entry['precision'] = int(precision)  # redondea a esa precisión fraccionaria
         entry['occurrences'] += 1
+        end = _call_end(tokens, index) if called else index
+        form = _zone_form(tokens, words, index, end) if end is not None else None
+        zone = _zone_text(tokens, words, index, end, form)
+        conversion = next((c for c in entry['conversions'] if (c['form'], c['zone']) == (form, zone)), None)
+        if conversion is None:
+            conversion = {'form': form, 'zone': zone, 'result_type': _converted_type(kind, form), 'occurrences': 0}
+            entry['conversions'].append(conversion)
+        conversion['occurrences'] += 1
     naive = {}
     for table in (schema or {}).get('tables', []):
         for column in table.get('columns', []):
@@ -720,11 +732,15 @@ def _temporal_context(tokens, schema):
         if (name not in naive or (index + 1 < len(tokens) and tokens[index + 1] in ('.', '('))
                 or (index > 0 and words[index - 1] == 'as')):  # alias declarado, no una referencia
             continue
-        reference = ' '.join(tokens[index - 2:index + 1]) if index >= 2 and tokens[index - 1] == '.' else token
-        converted = words[index + 1:index + 4] == ['at', 'time', 'zone']
-        entry = references.setdefault((reference, converted), {
+        start = index - 2 if index >= 2 and tokens[index - 1] == '.' else index
+        reference = ' '.join(tokens[start:index + 1])
+        form = _zone_form(tokens, words, start, index)
+        zone = _zone_text(tokens, words, start, index, form)
+        entry = references.setdefault((reference, form, zone), {
             'reference': reference, 'columns_with_this_name': sorted(naive[name]),
-            'followed_by_at_time_zone': converted, 'occurrences': 0})
+            'followed_by_at_time_zone': form == 'AT TIME ZONE', 'zone_applied': form is not None,
+            'zone_form': form, 'zone': zone, 'result_type': _converted_type('timestamp without time zone', form),
+            'occurrences': 0})
         entry['occurrences'] += 1
     return {
         'current_time_functions': list(functions.values()),
@@ -738,8 +754,80 @@ def _temporal_context(tokens, schema):
         'naive_timestamp_references': list(references.values()),
         'postgresql_rule': ('Comparar o restar un valor timestamp without time zone con uno timestamp with time '
                             'zone convierte el primero con la zona horaria de la sesión. Entre dos valores sin '
-                            'zona no interviene la zona. AT TIME ZONE \'<zona>\' fija la interpretación.'),
+                            'zona no interviene la zona. x AT TIME ZONE \'<zona>\' y timezone(\'<zona>\', x) son '
+                            'equivalentes: sobre timestamp without time zone interpretan x en esa zona y dan '
+                            'timestamp with time zone (zone_applied); sobre timestamp with time zone (p. ej. '
+                            'CURRENT_TIMESTAMP) dan la hora de esa zona como timestamp without time zone. '
+                            'timezone(x) con un solo argumento usa la zona de la sesión. result_type es el tipo de '
+                            'cada operando tras su conversión; estos hechos no dicen qué zona exige la documentación '
+                            'ni si la consulta es correcta.'),
     }
+
+
+_CONVERTED = {'timestamp without time zone': 'timestamp with time zone',
+              'timestamp with time zone': 'timestamp without time zone'}
+
+
+def _converted_type(kind, form):
+    """Tipo de PostgreSQL tras la conversión de zona (sin conversión, el mismo); 'unknown' fuera de timestamp."""
+    if form is None:
+        return kind
+    return _CONVERTED.get(kind, 'unknown')
+
+
+def _call_end(tokens, index):
+    """Índice del ')' que cierra la llamada tokens[index](…), o None si no se cierra."""
+    depth = 0
+    for cursor in range(index + 1, len(tokens)):
+        if tokens[cursor] == '(':
+            depth += 1
+        elif tokens[cursor] == ')':
+            depth -= 1
+            if depth == 0:
+                return cursor
+    return None
+
+
+def _zone_text(tokens, words, start, index, form):
+    """Texto exacto del argumento de zona de la conversión `form` de tokens[start:index + 1], o None."""
+    if form == 'AT TIME ZONE':
+        return tokens[index + 4] if index + 4 < len(tokens) else None
+    if form == 'timezone()':
+        depth, cursor = 0, start - 2
+        while cursor >= 0 and not (tokens[cursor] == '(' and depth == 0):
+            depth += tokens[cursor] == ')'
+            depth -= tokens[cursor] == '(' and depth > 0
+            cursor -= 1
+        return ' '.join(tokens[cursor + 1:start - 1]) or None
+    return None
+
+
+def _zone_form(tokens, words, start, index):
+    """Cómo se fija la zona de la referencia tokens[start:index + 1]: 'AT TIME ZONE' si la sigue; 'timezone()'
+    si es el segundo y último argumento completo de timezone(<zona>, x) de pg_catalog (equivalente en
+    PostgreSQL para timestamp without time zone); None en otro caso (también timezone(x) de un argumento, que
+    usa la zona de la sesión, la columna como argumento de zona, la columna dentro de otra expresión o una
+    función timezone de otro esquema)."""
+    if words[index + 1:index + 4] == ['at', 'time', 'zone']:
+        return 'AT TIME ZONE'
+    if not (start >= 3 and tokens[start - 1] == ',' and index + 1 < len(tokens) and tokens[index + 1] == ')'):
+        return None
+    depth, cursor = 0, start - 2
+    while cursor >= 0:
+        if tokens[cursor] == ')':
+            depth += 1
+        elif tokens[cursor] == '(':
+            if depth == 0:
+                break
+            depth -= 1
+        elif tokens[cursor] == ',' and depth == 0:
+            return None  # más de dos argumentos
+        cursor -= 1
+    if cursor < 1 or cursor + 1 > start - 2 or words[cursor - 1] != 'timezone':
+        return None
+    if cursor >= 2 and tokens[cursor - 2] == '.' and not (cursor >= 3 and words[cursor - 3] == 'pg_catalog'):
+        return None
+    return 'timezone()'
 
 
 # ---------------------------------------------------------------- row_filters

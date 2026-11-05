@@ -1,0 +1,91 @@
+{
+ "question": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?",
+ "plan": {
+  "reasoning": "La pregunta solicita un conteo y desagregación por estado de casos del proyecto Cobalto, que corresponde a registros operacionales PostgreSQL de support.cases. No requiere documentación ni Monday. Se debe planificar una única consulta SQL autosuficiente sobre esa población, conservando el filtro de prioridad HIGH y el agrupamiento por estado.",
+  "status": "ready",
+  "message": null,
+  "resolved_question": null,
+  "clarification_options": [],
+  "steps": [
+   {
+    "step_id": "step_1",
+    "analysis_scope_id": "cobalto_support_cases",
+    "user_fragment": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?",
+    "preparation_error": null,
+    "tool": "sql_query",
+    "domain": "cobalto",
+    "query": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"cobalto_support_cases\", \"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"statement\": \"Casos de soporte de Cobalto.\", \"origin\": \"user\", \"evidence_quote\": \"casos de prioridad HIGH hay en Cobalto\"}, \"priority\": {\"statement\": \"Casos con prioridad HIGH.\", \"origin\": \"user\", \"evidence_quote\": \"prioridad HIGH\"}}}",
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [],
+    "depends_on": []
+   }
+  ]
+ },
+ "steps": {
+  "step_1": {
+   "step_id": "step_1",
+   "tool": "sql_query",
+   "domain": "cobalto",
+   "query": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"cobalto_support_cases\", \"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"statement\": \"Casos de soporte de Cobalto.\", \"origin\": \"user\", \"evidence_quote\": \"casos de prioridad HIGH hay en Cobalto\"}, \"priority\": {\"statement\": \"Casos con prioridad HIGH.\", \"origin\": \"user\", \"evidence_quote\": \"prioridad HIGH\"}}}",
+   "depends_on": [],
+   "status": "success",
+   "result": {
+    "source": "postgresql",
+    "domain": "cobalto",
+    "question": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"cobalto_support_cases\", \"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"statement\": \"Casos de soporte de Cobalto.\", \"origin\": \"user\", \"evidence_quote\": \"casos de prioridad HIGH hay en Cobalto\"}, \"priority\": {\"statement\": \"Casos con prioridad HIGH.\", \"origin\": \"user\", \"evidence_quote\": \"prioridad HIGH\"}}}",
+    "status": "not_answerable",
+    "generated_sql": null,
+    "original_sql": null,
+    "sql_repaired": false,
+    "repair_error": null,
+    "declared_tables": [],
+    "validated_tables": [],
+    "explanation": "El esquema permite contar los casos de prioridad HIGH por estado, pero el modo exigido (structured) no admite agrupaciones. Para responder fielmente se necesita habilitar el modo SQL y utilizar GROUP BY por prioridad y estado.",
+    "columns": [],
+    "rows": [],
+    "row_count": 0,
+    "truncated": false
+   },
+   "error": null
+  }
+ },
+ "answer": "No dispongo de la distribución por estado de los casos de prioridad HIGH en Cobalto con la evidencia disponible. La información autorizada no incluye el agrupamiento necesario para contar esos casos por estado.\n\n**Respuesta incompleta**\n\n- Una parte de la solicitud no puede responderse con los datos autorizados.",
+ "sources": [],
+ "evidence_sufficient": false,
+ "status": "success",
+ "error": null,
+ "insufficiency_causes": [
+  "unanswerable_part",
+  "unresolved_operation"
+ ],
+ "context_reliable": true,
+ "analysis_state": {
+  "request_mode": "new",
+  "scopes": [
+   {
+    "scope_id": "cobalto_support_cases",
+    "domain": "cobalto",
+    "entity": "support.cases",
+    "criteria": {
+     "population": {
+      "statement": "Casos de soporte de Cobalto.",
+      "origin": "user",
+      "evidence_quote": "casos de prioridad HIGH hay en Cobalto"
+     },
+     "priority": {
+      "statement": "Casos con prioridad HIGH.",
+      "origin": "user",
+      "evidence_quote": "prioridad HIGH"
+     }
+    }
+   }
+  ],
+  "execute_scope_ids": [
+   "cobalto_support_cases"
+  ]
+ },
+ "resolved_question": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?",
+ "pending_clarification": null
+}

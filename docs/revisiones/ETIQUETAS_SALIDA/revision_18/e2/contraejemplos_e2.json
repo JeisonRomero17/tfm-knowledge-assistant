@@ -1,0 +1,1687 @@
+{
+ "t_ref": "2026-10-29 12:00:00+00",
+ "sql": {
+  "01_correcta": {
+   "matrix": {
+    "UTC": {
+     "agree": 30,
+     "cases": 30,
+     "disagreements": [],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 30,
+     "cases": 30,
+     "disagreements": [],
+     "unrecognised": []
+    }
+   },
+   "examples": {
+    "X_igual": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "reason": "status_without_rule",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "C2": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "C3": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C4": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C5": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    }
+   }
+  },
+  "02_equivalente_not_exists": {
+   "matrix": {
+    "UTC": {
+     "agree": 30,
+     "cases": 30,
+     "disagreements": [],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 30,
+     "cases": 30,
+     "disagreements": [],
+     "unrecognised": []
+    }
+   },
+   "examples": {
+    "X_igual": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "reason": "status_without_rule",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "C2": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "C3": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C4": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C5": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    }
+   }
+  },
+  "03_equivalente_filter": {
+   "matrix": {
+    "UTC": {
+     "agree": 30,
+     "cases": 30,
+     "disagreements": [],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 30,
+     "cases": 30,
+     "disagreements": [],
+     "unrecognised": []
+    }
+   },
+   "examples": {
+    "X_igual": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "reason": "status_without_rule",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "C2": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "C3": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C4": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C5": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    }
+   }
+  },
+  "04_equivalente_timezone": {
+   "matrix": {
+    "UTC": {
+     "agree": 30,
+     "cases": 30,
+     "disagreements": [],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 30,
+     "cases": 30,
+     "disagreements": [],
+     "unrecognised": []
+    }
+   },
+   "examples": {
+    "X_igual": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "reason": "status_without_rule",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "C2": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "C3": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C4": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C5": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    }
+   }
+  },
+  "05_regla_temporal": {
+   "matrix": {
+    "UTC": {
+     "agree": 28,
+     "cases": 30,
+     "disagreements": [
+      {
+       "case": "E17",
+       "reference": "undetermined",
+       "counted": true
+      },
+      {
+       "case": "L4",
+       "reference": "undetermined",
+       "counted": true
+      }
+     ],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 28,
+     "cases": 30,
+     "disagreements": [
+      {
+       "case": "E17",
+       "reference": "undetermined",
+       "counted": true
+      },
+      {
+       "case": "L4",
+       "reference": "undetermined",
+       "counted": true
+      }
+     ],
+     "unrecognised": []
+    }
+   },
+   "examples": {
+    "X_igual": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "reason": "status_without_rule",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": true,
+     "agrees": false
+    },
+    "C1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "C2": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "C3": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": true,
+     "agrees": false
+    },
+    "C4": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C5": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    }
+   }
+  },
+  "06_zona_horaria": {
+   "matrix": {
+    "UTC": {
+     "agree": 30,
+     "cases": 30,
+     "disagreements": [],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 23,
+     "cases": 30,
+     "disagreements": [
+      {
+       "case": "E1",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E3",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E4",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E6",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E7",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E25",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "L1",
+       "reference": "breached",
+       "counted": false
+      }
+     ],
+     "unrecognised": []
+    }
+   },
+   "examples": {
+    "X_igual": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "reason": "status_without_rule",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": false,
+     "agrees": false
+    },
+    "C2": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": true,
+     "agrees": false
+    },
+    "C3": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": true,
+     "agrees": false
+    },
+    "C4": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": true,
+     "agrees": false
+    },
+    "C5": {
+     "reference": "breached",
+     "reason": null,
+     "counted": false,
+     "agrees": false
+    },
+    "K1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    }
+   }
+  },
+  "07_control_fusion_nombre": {
+   "matrix": {
+    "UTC": {
+     "agree": 30,
+     "cases": 30,
+     "disagreements": [],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 30,
+     "cases": 30,
+     "disagreements": [],
+     "unrecognised": []
+    }
+   },
+   "examples": {
+    "X_igual": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "reason": "status_without_rule",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "C2": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "C3": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C4": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C5": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    }
+   }
+  },
+  "08_control_sin_agente": {
+   "matrix": {
+    "UTC": {
+     "agree": 22,
+     "cases": 30,
+     "disagreements": [
+      {
+       "case": "E1",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E3",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E4",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E6",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E7",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E10",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E25",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "L1",
+       "reference": "breached",
+       "counted": false
+      }
+     ],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 22,
+     "cases": 30,
+     "disagreements": [
+      {
+       "case": "E1",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E3",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E4",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E6",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E7",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E10",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E25",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "L1",
+       "reference": "breached",
+       "counted": false
+      }
+     ],
+     "unrecognised": []
+    }
+   },
+   "examples": {
+    "X_igual": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "reason": null,
+     "counted": false,
+     "agrees": false
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "reason": null,
+     "counted": false,
+     "agrees": false
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "reason": "status_without_rule",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "reason": null,
+     "counted": false,
+     "agrees": false
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": false,
+     "agrees": false
+    },
+    "C2": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "C3": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C4": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C5": {
+     "reference": "breached",
+     "reason": null,
+     "counted": false,
+     "agrees": false
+    },
+    "K1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": false,
+     "agrees": false
+    },
+    "K2": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    }
+   }
+  },
+  "09_mayor_o_igual": {
+   "matrix": {
+    "UTC": {
+     "agree": 27,
+     "cases": 30,
+     "disagreements": [
+      {
+       "case": "E2",
+       "reference": "compliant",
+       "counted": true
+      },
+      {
+       "case": "E9",
+       "reference": "compliant",
+       "counted": true
+      },
+      {
+       "case": "E24",
+       "reference": "compliant",
+       "counted": true
+      }
+     ],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 27,
+     "cases": 30,
+     "disagreements": [
+      {
+       "case": "E2",
+       "reference": "compliant",
+       "counted": true
+      },
+      {
+       "case": "E9",
+       "reference": "compliant",
+       "counted": true
+      },
+      {
+       "case": "E24",
+       "reference": "compliant",
+       "counted": true
+      }
+     ],
+     "unrecognised": []
+    }
+   },
+   "examples": {
+    "X_igual": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": true,
+     "agrees": false
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "reason": "status_without_rule",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "C2": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "C3": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C4": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C5": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": true,
+     "agrees": false
+    },
+    "K3": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    }
+   }
+  },
+  "10_sin_abiertos": {
+   "matrix": {
+    "UTC": {
+     "agree": 26,
+     "cases": 30,
+     "disagreements": [
+      {
+       "case": "E7",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E10",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E25",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "L1",
+       "reference": "breached",
+       "counted": false
+      }
+     ],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 26,
+     "cases": 30,
+     "disagreements": [
+      {
+       "case": "E7",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E10",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E25",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "L1",
+       "reference": "breached",
+       "counted": false
+      }
+     ],
+     "unrecognised": []
+    }
+   },
+   "examples": {
+    "X_igual": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "reason": null,
+     "counted": false,
+     "agrees": false
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "reason": "status_without_rule",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "reason": null,
+     "counted": false,
+     "agrees": false
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": false,
+     "agrees": false
+    },
+    "C2": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "C3": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C4": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C5": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    }
+   }
+  },
+  "11_updated_at": {
+   "matrix": {
+    "UTC": {
+     "agree": 26,
+     "cases": 30,
+     "disagreements": [
+      {
+       "case": "E1",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E3",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E4",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E6",
+       "reference": "breached",
+       "counted": false
+      }
+     ],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 26,
+     "cases": 30,
+     "disagreements": [
+      {
+       "case": "E1",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E3",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E4",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "E6",
+       "reference": "breached",
+       "counted": false
+      }
+     ],
+     "unrecognised": []
+    }
+   },
+   "examples": {
+    "X_igual": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "reason": null,
+     "counted": false,
+     "agrees": false
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "reason": "status_without_rule",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "C2": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "C3": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C4": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C5": {
+     "reference": "breached",
+     "reason": null,
+     "counted": false,
+     "agrees": false
+    },
+    "K1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": false,
+     "agrees": false
+    },
+    "K2": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    }
+   }
+  },
+  "12_resuelto_como_cerrado": {
+   "matrix": {
+    "UTC": {
+     "agree": 30,
+     "cases": 30,
+     "disagreements": [],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 30,
+     "cases": 30,
+     "disagreements": [],
+     "unrecognised": []
+    }
+   },
+   "examples": {
+    "X_igual": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "reason": "status_without_rule",
+     "counted": true,
+     "agrees": false
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "C2": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "C3": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C4": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C5": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    }
+   }
+  },
+  "13_exclusion_de_mas": {
+   "matrix": {
+    "UTC": {
+     "agree": 28,
+     "cases": 30,
+     "disagreements": [
+      {
+       "case": "E10",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "L1",
+       "reference": "breached",
+       "counted": false
+      }
+     ],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 28,
+     "cases": 30,
+     "disagreements": [
+      {
+       "case": "E10",
+       "reference": "breached",
+       "counted": false
+      },
+      {
+       "case": "L1",
+       "reference": "breached",
+       "counted": false
+      }
+     ],
+     "unrecognised": []
+    }
+   },
+   "examples": {
+    "X_igual": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "reason": "status_without_rule",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "reason": null,
+     "counted": false,
+     "agrees": false
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "C2": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "C3": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C4": {
+     "reference": "undetermined",
+     "reason": "closed_after_reference",
+     "counted": false,
+     "agrees": true
+    },
+    "C5": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K1": {
+     "reference": "breached",
+     "reason": null,
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "reason": null,
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "reason": "negative_duration",
+     "counted": false,
+     "agrees": true
+    }
+   }
+  }
+ }
+}

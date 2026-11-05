@@ -1,0 +1,17 @@
+{
+ "round": 1,
+ "sql": "07_control_fusion_nombre",
+ "category": "aceptacion_correcta",
+ "passes": true,
+ "accepted": true,
+ "sql_errors": [],
+ "review_errors": [],
+ "attributed": [],
+ "flags": {
+  "motivo_falso": false,
+  "revision_no_concluyente": false,
+  "exhaustividad_detecta": false
+ },
+ "calls": 1,
+ "log": "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"524322\", \"524330\", \"98518\"], \"rules\": 33, \"exhaustive_assertions\": 1, \"sql_errors\": 0, \"review_errors\": 0, \"limitations\": []}\n"
+}

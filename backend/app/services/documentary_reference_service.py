@@ -155,78 +155,10 @@ def fragment_overlap(first, second):
     return 0
 
 
-def _covered_spans(refs, fragments):
-    """{fragment_hash: [(inicio, fin)]} de las unidades citadas por referencias
-    válidas, más los mismos caracteres en los fragmentos solapados."""
-    spans = {fragment['fragment_hash']: [] for fragment in fragments}
-    for ref in refs:
-        if resolve_document_ref(ref, fragments)[1]:
-            continue
-        fragment = next(item for item in fragments if item['fragment_hash'] == ref.fragment_hash)
-        spans[fragment['fragment_hash']].extend(fragment['units'][ref.sentence_from - 1:ref.sentence_to])
-    direct = {key: list(value) for key, value in spans.items()}
-    for first in fragments:
-        for second in fragments:
-            size = fragment_overlap(first, second)
-            if not size:
-                continue
-            offset = len(first['text']) - size  # carácter i de second = carácter offset + i de first
-            for start, end in direct[first['fragment_hash']]:
-                start, end = max(start, offset), min(end, len(first['text']))
-                if start < end:
-                    spans[second['fragment_hash']].append((start - offset, end - offset))
-            for start, end in direct[second['fragment_hash']]:
-                end = min(end, size)
-                if start < end:
-                    spans[first['fragment_hash']].append((start + offset, end + offset))
-    return spans
-
-
-UNIT_STATUSES = ("non_condition", "implemented", "not_implemented", "not_applicable", "undetermined")
-
-
-class UnitDecision(BaseModel):
-    """Decisión del revisor sobre UNA unidad numerada del texto recibido."""
-    status: Literal[UNIT_STATUSES] = Field(description=(
-        "non_condition: no condiciona el cálculo de este criterio (título, introducción, otro tema). "
-        "implemented: el SQL la aplica; evidence_ids cita el código. not_implemented: el SQL no la "
-        "aplica o la contradice; evidence_ids cita el código examinado. not_applicable: regla o rama "
-        "que no aplica a la selección vigente. undetermined: no puedes decidirlo."))
-    evidence_ids: list[str] = Field(description=(
-        "Con implemented, los evidence_id que la aplican; con not_implemented, los del código examinado "
-        "que la contradice o donde tendría que aplicarse; si no, []."))
-    reason: str = Field(description="Motivo breve; obligatorio salvo con non_condition.")
-
-
-UNITS_DESCRIPTION = (
-    "Una decisión por CADA unidad numerada de CADA fragmento de document_fragments. Las unidades que "
-    "forman una misma regla (p. ej. la etiqueta y el valor de una fila de tabla) llevan la decisión de "
-    "esa regla; las repetidas por solape entre fragmentos, la misma decisión en ambos.")
-
-
-def unit_checklist_model(fragments):
-    """Modelo estricto con una propiedad OBLIGATORIA por unidad (fragment_<n>.u<k>)
-    cuyo valor es una UnitDecision: el esquema impide omitir unidades y no hay
-    una segunda representación (rangos) que pueda contradecirla. El backend no
-    decide ningún valor. Las descripciones van en los modelos, no en los
-    campos: un $ref con claves hermanas haría que el SDK incrustara la
-    definición."""
-    from pydantic import create_model
-    fields = {}
-    for position, fragment in enumerate(fragments, start=1):
-        units_model = create_model(
-            f"UnitsFragment{position}",
-            __doc__=f"{fragment['fragment_id']} ({fragment['fragment_hash']}): u<n> decide la unidad n.",
-            **{f"u{number}": (UnitDecision, ...) for number in range(1, len(fragment['units']) + 1)})
-        fields[f"fragment_{position}"] = (units_model, ...)
-    return create_model("UnitChecklist", __doc__=UNITS_DESCRIPTION, **fields)
-
-
-def unit_decisions(checklist, fragments):
-    """{fragment_hash: [UnitDecision de u1, u2, …]} de una lista por unidad."""
-    return {fragment['fragment_hash']: [getattr(getattr(checklist, f"fragment_{position}"), f"u{number}")
-                                        for number in range(1, len(fragment['units']) + 1)]
-            for position, fragment in enumerate(fragments, start=1)}
+# Revisión 18: la lista de decisiones por unidad (UnitDecision, unit_checklist_model, unit_decisions) y la
+# cobertura por fragmento (uncovered_units) se retiraron con la revisión documental unidad a unidad. Las
+# reglas se extraen de la estructura de la página (documentary_rule_service). Se conservan las referencias
+# por posición y el solape entre fragmentos.
 
 
 def overlapping_units(fragments):
@@ -245,32 +177,3 @@ def overlapping_units(fragments):
                 if end <= size and (start + offset, end + offset) in first_units:
                     pairs.append((first, first_units[(start + offset, end + offset)], second, number))
     return pairs
-
-
-def _inside(fragment, start, end, spans):
-    text = fragment['text'][start:end]
-    return all(character.isspace() or any(a <= start + i < b for a, b in spans) for i, character in enumerate(text))
-
-
-def uncovered_units(fragment_hashes, refs, fragments):
-    """Unidades de los fragmentos indicados que ninguna referencia cubre.
-
-    La cobertura es POSICIONAL: una unidad queda cubierta si cada carácter no
-    blanco de su tramo está dentro de una unidad citada del mismo fragmento o,
-    en un solape exacto con otro fragmento (fragment_overlap), dentro de una
-    unidad citada de ese otro fragmento en los mismos caracteres de la página.
-    Un texto igual en otra posición (p. ej. una etiqueta repetida de una
-    tabla) no cubre nada. Una unidad cortada por el troceado queda cubierta por
-    la unidad completa del otro fragmento, nunca al revés."""
-    spans = _covered_spans(refs, fragments)
-    missing = []
-    for fragment in fragments:
-        if fragment['fragment_hash'] not in fragment_hashes:
-            continue
-        covered = spans[fragment['fragment_hash']]
-        for number, (start, end) in enumerate(fragment['units'], start=1):
-            text = fragment['text'][start:end]
-            if any(not character.isspace() and not any(a <= start + i < b for a, b in covered)
-                   for i, character in enumerate(text)):
-                missing.append((fragment['fragment_id'], number, text))
-    return missing

@@ -1,0 +1,26 @@
+{
+ "repetition": 1,
+ "entry": "v6_excepcion",
+ "valid": true,
+ "evaluation": {
+  "omissions": [],
+  "invented_rules": [],
+  "kind_errors": [],
+  "set_assertion_errors": [],
+  "exception_errors": [
+   "«Si ambos tiempos son iguales» no es exception"
+  ],
+  "applicability_errors": [
+   "«son necesarias la fecha de creación y la fecha de cierre» sin la condición «CLOSED» en applies_when",
+   "«son necesarias la fecha de creación y el instante de referencia» sin la condición «OPEN» en applies_when"
+  ],
+  "value_errors": [],
+  "reappeared_texts": [],
+  "passes": false
+ },
+ "passes": false,
+ "rules": 32,
+ "limitations": [],
+ "calls": 1,
+ "log": "[DOCUMENTARY RULE EXTRACTION] {\"page_id\": \"524330\", \"version\": 6, \"attempt\": 1, \"rules\": 32, \"errors\": []}\n"
+}

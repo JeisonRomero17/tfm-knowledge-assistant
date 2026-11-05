@@ -28,6 +28,8 @@ from pathlib import Path
 from backend.app.services.sql_operation_facts_service import operation_facts
 from soporte_citas_sql import request_fragments, with_document_refs
 from soporte_citas_sql import validating, with_unit_classification  # revisión 16 (M16)
+from backend.app.services.documentary_rule_check_service import CHECK_PROMPT as CHECK_PROMPT_R18  # revisión 18
+import soporte_citas_sql as SOPORTE_R18  # revisión 18: fragmentos y respuesta que recibe la comprobación
 
 RECORD = json.loads(Path('docs/revisiones/ETIQUETAS_SALIDA/revision_10/herramientas/registro_16d17b837188.json')
                     .read_text(encoding='utf-8'))
@@ -206,13 +208,14 @@ class GroupingIdentityFactsTests(unittest.TestCase):
                     for check in item['formula_checks'] if check['assessment'] == 'rejected']
         self.assertEqual({check['aspect'] for check in rejected}, {'missing_data', 'inconsistent_data'})
         # Cada motivo grabado sigue en la salida migrada que recibe el backend.
-        reasons = json.dumps(captured['parsed'].model_dump(), ensure_ascii=False)
+        # Revisión 18: la parte documental la recibe la comprobación por regla (M18), no la operación.
+        reasons = json.dumps(SOPORTE_R18._M18['operation_reply'], ensure_ascii=False)
         for check in rejected:
             self.assertIn(check['reason'], reasons)
         self.assertNotIn('Agrupación sin identidad preservada', message)
         self.assertIn('[SQL OPERATION CONTRADICTION RESOLVED]', log.getvalue())
         developer = next(item['content'] for item in captured['input'] if item['role'] == 'developer')
-        contract = json.loads(developer[developer.index('{"documentary_criterion_keys"'):])
+        contract = json.loads(developer[developer.index('{"domain_entity_binding"'):])
         self.assertEqual(contract['verified_facts']['grouping_identity']['status'], 'verified')
 
 
@@ -417,7 +420,7 @@ class ReviewerContractFactsTests(unittest.TestCase):
                                       'cobalto', dependency_context=RECORD['dependency_context'])
         developer = next(item['content'] for item in captured['input'] if item['role'] == 'developer')
         self.assertIn('"verified_facts"', developer)
-        self.assertIn('filter_contexts lo marca positive_filter', developer)
+        self.assertIn('filter_contexts lo marca positive_filter', CHECK_PROMPT_R18)
         prompt = vm.OPERATION_REVIEW_PROMPT
         self.assertIn('verified_facts.grouping_identity lo calcula el backend', prompt)
         self.assertIn('Agrupar ("por cada agente") no es ordenar', prompt)

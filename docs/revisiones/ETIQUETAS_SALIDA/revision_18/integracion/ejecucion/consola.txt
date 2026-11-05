@@ -1,0 +1,74 @@
+credenciales: cargadas desde /.env
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 8500.44it/s]
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 6781.82it/s]
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 7980.44it/s]
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 7378.26it/s]
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 7819.82it/s]
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 8467.04it/s]
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 7519.22it/s]
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 8047.45it/s]
+[MONDAY HTTP] Duración=3.37s, Status=200
+[MONDAY HTTP] Duración=1.76s, Status=200
+{
+ "passes": false,
+ "calls": 49,
+ "cost_usd": 0.378952,
+ "stopped": null,
+ "turns": {
+  "V1_e6_extraccion": {
+   "passes": false,
+   "calls": 5,
+   "cost_usd": 0.068342,
+   "skipped": null
+  },
+  "V2_e6_cache": {
+   "passes": null,
+   "calls": null,
+   "cost_usd": null,
+   "skipped": "no ejecutado: V1_e6_extraccion no pasa"
+  },
+  "E3b": {
+   "passes": true,
+   "calls": 8,
+   "cost_usd": 0.052356,
+   "skipped": null
+  },
+  "C1_sql_atlas": {
+   "passes": true,
+   "calls": 7,
+   "cost_usd": 0.053861,
+   "skipped": null
+  },
+  "C2_sql_boreal": {
+   "passes": true,
+   "calls": 7,
+   "cost_usd": 0.050914,
+   "skipped": null
+  },
+  "C3_monday_filtro": {
+   "passes": true,
+   "calls": 3,
+   "cost_usd": 0.012172,
+   "skipped": null
+  },
+  "C4_rag_general": {
+   "passes": true,
+   "calls": 2,
+   "cost_usd": 0.00946,
+   "skipped": null
+  },
+  "C5a_seguimiento_listado": {
+   "passes": true,
+   "calls": 9,
+   "cost_usd": 0.070148,
+   "skipped": null
+  },
+  "C5b_seguimiento_total": {
+   "passes": true,
+   "calls": 8,
+   "cost_usd": 0.061699,
+   "skipped": null
+  }
+ }
+}

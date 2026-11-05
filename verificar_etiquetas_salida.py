@@ -43,6 +43,7 @@ from backend.app.services.sql_semantic_validator_service import assert_documenta
 from soporte_citas_sql import (sql_refs, request_refs, request_sql, with_sql_refs, FOREIGN_CANDIDATE,
                                request_fragments, with_document_refs)
 from soporte_citas_sql import validating, with_unit_classification  # revisión 16 (M16)
+import soporte_citas_sql as SOPORTE_R18  # revisión 18: fragmentos y respuesta que recibe la comprobación
 
 LABEL = "CASE WHEN c.assignee IS NULL THEN 'Sin asignar' ELSE c.assignee END"
 FORMULA = ("CASE WHEN c.priority = 'HIGH' THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0 "
@@ -217,7 +218,9 @@ class FullPathTests(unittest.TestCase):
         self.assertIs(formats[0], vm.SQLCriteriaReview)
         self.assertEqual(len(formats), 2)
         payload = obj.text_to_sql.client.responses.parse.call_args_list[1].kwargs['input'][-1]['content']
-        self.assertIn(DOC, payload)  # la evidencia documental llega a la revisión de operación
+        # Revisión 18: la evidencia documental llega a la comprobación por regla, no a la operación.
+        self.assertNotIn(DOC, payload)
+        self.assertIn(DOC, [fragment['text'] for fragment in SOPORTE_R18._M18['fragments']])
 
     def test_same_path_blocks_a_nullity_rule_before_the_database(self):
         sql = SQL_WITH_LABEL.replace("ELSE r.owner END", "ELSE 'Asignado' END")

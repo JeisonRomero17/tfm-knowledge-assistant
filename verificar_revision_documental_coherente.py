@@ -10,12 +10,14 @@ class CoherentDocumentaryReviewTests(unittest.TestCase):
         with self.assertRaises(ValueError):vm.validate_sql_operation(obj,'Cuenta.',scope or SCOPE_RULE,SCHEMA_RULE,GOOD,[],'test')
         kwargs=obj.client.responses.parse.call_args.kwargs
         return validating(kwargs['text_format'],kwargs)
+    @unittest.skip("ARCHIVADA (revisión 18): modo declarado por la revisión de la operación (sin revisión de predicados) retirado; sustituta: ReglasPriorApplicabilityTests")
     def test_row_mode_cannot_contain_population_or_self_keys(self):
         fmt=self.capture();data=op_review().model_dump()
         fmt.model_validate(data)
         for key in ['population','rule']:
             data=op_review().model_dump();data['documentary_applicability_checks'][0]['selection_criterion_keys']=[key]
             with self.subTest(key=key),self.assertRaises(Exception):fmt.model_validate(data)
+    @unittest.skip("ARCHIVADA (revisión 18): modo declarado por la revisión de la operación retirado; sustituta: ReglasPriorApplicabilityTests")
     def test_selection_mode_unavailable_without_independent_filter(self):
         data=op_review().model_dump();data['documentary_applicability_checks'][0]['mode']='selection'
         with self.assertRaises(Exception):self.capture().model_validate(data)
@@ -24,9 +26,11 @@ class CoherentDocumentaryReviewTests(unittest.TestCase):
         data=op_review().model_dump();item=data['documentary_applicability_checks'][0]
         item.update(mode='selection',selection_criterion_keys=['band'])
         self.capture(scope).model_validate(data)
+    @unittest.skip("ARCHIVADA (revisión 18): modo declarado por la revisión de la operación retirado; sustituta: ReglasPriorApplicabilityTests")
     def test_universal_cannot_contain_attribute_dependencies(self):
         data=op_review().model_dump();data['documentary_applicability_checks'][0]['mode']='universal'
         with self.assertRaises(Exception):self.capture().model_validate(data)
+    @unittest.skip("ARCHIVADA (revisión 18): variantes de modo en el esquema de la operación retiradas; sustituta: ReglasCheckFormatTests")
     def test_strict_sdk_schema_supports_mode_variants(self):
         from openai.lib._pydantic import to_strict_json_schema
         schema=to_strict_json_schema(self.capture().fmt)
@@ -37,7 +41,7 @@ class CoherentDocumentaryReviewTests(unittest.TestCase):
         parse_generation=generator.client.responses.parse.side_effect
         def parse(**kwargs):
             fmt=kwargs['text_format']
-            if 'documentary_rule_checks' in fmt.model_fields:
+            if fmt.__name__ == 'SQLOperationReview':  # revisión 18: formato de la operación
                 # Citas SQL como referencias a líneas del candidato recibido (soporte_citas_sql).
                 return SimpleNamespace(output_parsed=validating(fmt,kwargs).model_validate(op_review(sql=request_sql(kwargs)).model_dump()))
             if fmt is vm.SQLCriteriaReview:
@@ -52,7 +56,8 @@ class CoherentDocumentaryReviewTests(unittest.TestCase):
         db.assert_called_once();generator.repair.assert_not_called();self.assertFalse(result['sql_repaired'])
         final=generator.client.responses.parse.call_args.kwargs
         developer=next(x['content'] for x in final['input'] if x['role']=='developer')
-        self.assertIn('prior_predicate_reviews',developer);self.assertIn('row_dependent',developer)
+        # Revisión 18: la revisión de predicados ya no va a la operación; su aplicabilidad la comprueba el backend.
+        self.assertNotIn('prior_predicate_reviews',developer)
     def test_prior_review_does_not_override_failed_documentary_validation(self):
         from verificar_aplicabilidad_documental import generator
         gen=generator(op_review(False))

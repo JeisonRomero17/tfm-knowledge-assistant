@@ -1,0 +1,10 @@
+destino: localhost 5433 tfm_prototype
+esquema assistant_config existe: True
+assistant_config.confluence_page_structure: existe=True filas=36
+assistant_config.documentary_rules: existe=True filas=0
+assistant_config.conversation_turns: existe=True filas=374
+assistant_config.monday_pending_queries: existe=True filas=42
+assistant_config.monday_board_semantics: existe=True filas=1
+public.knowledge_chunks: existe=True filas=89
+public.confluence_sync_pages: existe=True filas=36
+confluence_sync_pages total/synced: (36, 36)

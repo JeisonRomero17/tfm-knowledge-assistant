@@ -9,7 +9,7 @@ class SchemaBoundaryTests(unittest.TestCase):
         def parse(**kwargs):
             fmt=kwargs['text_format']
             # Citas SQL como referencias a líneas del candidato recibido (soporte_citas_sql).
-            if 'documentary_rule_checks' in fmt.model_fields:
+            if fmt.__name__ == 'SQLOperationReview':  # revisión 18: formato de la operación
                 data=op_review(sql=request_sql(kwargs)).model_dump()
             else:
                 data=with_sql_refs({'checks':[{'key':key,'covered':True,'sql_fragments':['FROM ops.records'],

@@ -1,0 +1,386 @@
+--- a/backend/app/services/sql_semantic_validator_service.py
++++ b/backend/app/services/sql_semantic_validator_service.py
+@@ -1493,6 +1493,7 @@
+     facts = operation_contract["verified_facts"]
+     resolved = []
+     issue_errors = []
++    unresolved_issues = []  # issues tipificados no refutados: los recibe la reparación (sql_service)
+     for issue in operation.issues:
+         proof = _identity_proof(facts, issue.entity) if issue.aspect == "identity_merge" else None
+         policy = _ordering_policy_basis(issue, facts, ordering_decision) if issue.aspect == "ordering" else None
+@@ -1505,6 +1506,7 @@
+                              "not_a_proof": "no demuestra que el usuario no pidiera orden", "basis": policy})
+         else:
+             issue_errors.append(f"[{issue.aspect}{' ' + issue.entity if issue.entity else ''}] {issue.reason}")
++            unresolved_issues.append(issue.model_dump(mode="json"))
+     if required_documentary:
+         priors = {item.get("key"): item for item in (documentary_predicate_reviews or []) if isinstance(item, dict)}
+         for key in sorted(required_documentary):
+@@ -1555,7 +1557,9 @@
+         print("[SQL OPERATION REVIEW] Rechazo del revisor resuelto en todos sus defectos declarados "
+               "(pruebas o política de interpretación).")
+     if operation.errors or (not operation.valid and not resolved):
+-        raise ValueError(rejection_message(operation.errors))
++        error = ValueError(rejection_message(operation.errors))
++        error.operation_issues = unresolved_issues
++        raise error
+ 
+ 
+ # Defectos de la SALIDA del revisor (referencias, cobertura, contradicciones,
+--- a/backend/app/services/structured_sql_service.py
++++ b/backend/app/services/structured_sql_service.py
+@@ -135,8 +135,67 @@
+     return items
+ 
+ 
++def _unique_span(quote, question):
++    """(inicio, fin) del tramo literal único de la cita en la pregunta, o None (no literal, ambigua o repetida)."""
++    from backend.app.services.literal_quote_service import USER_TEXT, find_literal
++    span = find_literal(quote, question, USER_TEXT) if isinstance(quote, str) and quote.strip() else None
++    if not span:
++        return None
++    starts = [match.start() for match in re.finditer(re.escape(span), question)]
++    return (starts[0], starts[0] + len(span)) if len(starts) == 1 else None
++
++
++def removable_output_columns(failed_query, issues, requested_output, scope, question):
++    """Columnas del intento fallido que la única reparación puede retirar sin cambiar la salida pedida.
++
++    Determinista y genérico. Una columna c es retirable solo si se cumplen todas estas condiciones:
++    - la revisión de la operación la identifica: un issue tipificado `output_fields`, no refutado, cuyo motivo
++      nombra c como identificador exacto;
++    - el plan de salida la respalda con exactamente un campo, cuyas columnas son solo esa columna de la entidad;
++    - la cita de ese campo es un tramo único de la pregunta, no se solapa con la cita de otro campo y cada uno de
++      sus caracteres alfanuméricos cae en tramos de selección (citas únicas de criterios de pertenencia del
++      contrato) o en el valor del límite del intento fallido, escrito como número en la pregunta.
++
++    Si la cita también pide el campo (texto fuera de selección o límite), es ambigua o el revisor no nombra la
++    columna, se conserva. No usa palabras de la pregunta ni reglas de dominio.
++    """
++    if not isinstance(failed_query, dict) or not isinstance(scope, dict) or not isinstance(question, str):
++        return []
++    entity = scope.get('entity')
++    fields = [field for field in ((requested_output or {}).get('fields') or []) if isinstance(field, dict)]
++    spans = []
++    for key, criterion in (scope.get('criteria') or {}).items():
++        if key != 'output' and isinstance(criterion, dict) and criterion.get('kind', 'membership') == 'membership':
++            position = _unique_span(criterion.get('evidence_quote'), question)
++            if position:
++                spans.append(position)
++    limit = failed_query.get('limit')
++    if type(limit) is int:
++        found = [(m.start(), m.end()) for m in re.finditer(rf'(?<!\d){limit}(?!\d)', question)]
++        if len(found) == 1:
++            spans.append(found[0])
++    field_spans = [(field, _unique_span(field.get('request_quote'), question)) for field in fields]
++    removable = []
++    for column in failed_query.get('columns') or []:
++        named = any(isinstance(issue, dict) and issue.get('aspect') == 'output_fields'
++                    and re.search(rf'(?<!\w){re.escape(column)}(?!\w)', issue.get('reason') or '')
++                    for issue in issues or [])
++        qualified = f'{entity}.{column}'
++        supporting = [(field, span) for field, span in field_spans if qualified in (field.get('columns') or [])]
++        if not named or len(supporting) != 1 or supporting[0][0].get('columns') != [qualified]:
++            continue
++        field, own = supporting[0]
++        if own is None or any(span and other is not field and span[0] < own[1] and own[0] < span[1]
++                              for other, span in field_spans):
++            continue
++        covered = [index for index in range(*own) if question[index].isalnum()]
++        if covered and all(any(start <= index < end for start, end in spans) for index in covered):
++            removable.append(column)
++    return removable
++
++
+ def assert_repair_preserves_output(failed_query, repaired_query=None, repaired_sql=None,
+-                                   check_filters=True):
++                                   check_filters=True, allowed_removals=()):
+     """Una reparación puede cambiar de representación, no la salida pedida.
+ 
+     Conserva los campos, las columnas de ordenación y el límite del intento
+@@ -146,7 +205,8 @@
+     representación infiel (regla condicional): sus columnas no son la condición.
+     """
+     failed_query = failed_query or {}
+-    columns = list(failed_query.get('columns') or [])
++    # allowed_removals: solo las columnas acreditadas por removable_output_columns.
++    columns = [name for name in (failed_query.get('columns') or []) if name not in set(allowed_removals or ())]
+     order_columns = [name for name, _ in order_items(failed_query.get('order_by'))]
+     limit = failed_query.get('limit')
+     if repaired_query is not None:
+--- a/backend/app/services/sql_service.py
++++ b/backend/app/services/sql_service.py
+@@ -320,11 +320,25 @@
+                     assert_repair_preserves_output,
+                 )
+                 failed_query = generation.structured_query.model_dump(mode="json")
++                # Campos que la revisión de la operación señaló y cuya cita del plan de salida es solo selección o
++                # límite: la reparación puede retirarlos. El resto de la salida se conserva igual que antes.
++                removable = []
++                if getattr(exc, "operation_issues", None):
++                    from backend.app.services.structured_sql_service import removable_output_columns
++                    context = build_sql_request_payload(question, domain, dependency_context, schema_context=None)
++                    removable = removable_output_columns(
++                        failed_query, exc.operation_issues, getattr(generation, "_requested_output", None),
++                        context.get("analysis_scope"), context.get("current_question"))
++                    if removable:
++                        print("[SQL REPAIR FIELD REMOVAL ALLOWED]", json.dumps(
++                            {"columns": removable, "basis": "output_fields_issue_and_selection_or_limit_quote"},
++                            ensure_ascii=False))
+                 try:
+                     if repaired_generation.structured_query is not None:
+                         repaired_query = repaired_generation.structured_query.model_dump(mode="json")
+                         assert_repair_preserves_conditions(failed_query, repaired_query)
+-                        assert_repair_preserves_output(failed_query, repaired_query=repaired_query)
++                        assert_repair_preserves_output(failed_query, repaired_query=repaired_query,
++                                                       allowed_removals=removable)
+                     else:
+                         assert_repair_preserves_output(
+                             failed_query, repaired_sql=repaired_generation.sql,
+@@ -332,6 +346,7 @@
+                                 isinstance(exc, ConditionalRuleRequired)
+                                 or getattr(generation, "_requires_full_sql", False)
+                             ),
++                            allowed_removals=removable,
+                         )
+                 except ValueError as repair_exc:
+                     print("[SQL REPAIR REJECTED]", str(repair_exc))
+--- a/backend/app/services/text_to_sql_service.py
++++ b/backend/app/services/text_to_sql_service.py
+@@ -1084,6 +1084,8 @@
+             object.__setattr__(result, "_ordering_decision", ordering)
+             # Vía exigida por las capacidades ('sql' o 'structured'; None sin ámbito): la reparación la conserva.
+             object.__setattr__(result, "_generation_mode", payload.get("generation_mode"))
++            # Plan de salida de la generación: la reparación lo usa para acreditar campos retirables.
++            object.__setattr__(result, "_requested_output", payload.get("requested_output"))
+         return result
+ 
+     @measure_stage("sql.repair")
+--- a/verificar_reglas_automaticas.py
++++ b/verificar_reglas_automaticas.py
+@@ -1784,6 +1784,187 @@
+         self.assertFalse(any(m.get('content') == self.asm.SAME_SELECTION_REVIEW_NOTE for m in reviews[0]['input']))
+ 
+ 
++C5A_RUN = Path('docs/revisiones/ETIQUETAS_SALIDA/revision_18/e4/seguimiento_c5b/ejecucion/salida/C5a_seguimiento_listado')
++
++
++def _atlas_schema():
++    """Esquema de atlas para las pruebas: columnas del registro más invoice_id (clave técnica que añade la
++    introspección en producción y que el plan grabado cita). Sin red ni base de datos."""
++    from backend.app.core.schema_registry import SCHEMA_REGISTRY
++    tables = []
++    for name, table in SCHEMA_REGISTRY['atlas']['tables'].items():
++        columns = ([{'name': 'invoice_id', 'type': 'integer'}] if name == 'public.invoices' else []) + [
++            {'name': column, 'type': 'text'} for column in table['columns']]
++        tables.append({'qualified_name': name, 'columns': columns,
++                       'categorical_values': table.get('categorical_values', {})})
++    return {'domain': 'atlas', 'name': SCHEMA_REGISTRY['atlas']['name'],
++            'description': SCHEMA_REGISTRY['atlas']['description'], 'tables': tables}
++
++
++class ReglasReparacionCampoNoPedidoTests(unittest.TestCase):
++    """C5a (secuencia del 2026-11-03): la reparación puede retirar un campo solo si la revisión de la operación lo
++    nombra en un issue `output_fields` y la cita del plan que lo respalda es solo selección o límite. Si la cita
++    también pide el campo, es ambigua o el revisor no lo nombra, se conserva."""
++
++    def setUp(self):
++        read = lambda name: {r['index']: r for r in map(json.loads, (C5A_RUN / name).read_text(
++            encoding='utf-8').splitlines())}
++        self.ins, self.outs = read('entradas.jsonl'), read('llamadas.jsonl')
++        self.by_format = {}
++        for index, record in sorted(self.outs.items()):
++            self.by_format.setdefault(record['format'], []).append(index)
++        log = (C5A_RUN / 'log.txt').read_text(encoding='utf-8').splitlines()
++        start = next(i for i, line in enumerate(log) if line.startswith('[SQL ENTRADA] '))
++        end = next(i for i in range(start + 1, len(log)) if log[i].startswith('['))
++        self.question = '\n'.join([log[start]] + log[start + 1:end]).split(' question=', 1)[1]
++        plan_input = next(r for r in self.ins.values() if r['format'] == 'AuthorizedOutputPlan')['input']
++        payload = json.loads(plan_input[-1]['content'])
++        self.schema_text, self.current, self.scope = payload['authorized_schema'], payload['current_question'], \
++            payload['analysis_scope']
++        self.plan = self.reply('AuthorizedOutputPlan')
++        self.issues = self.reply('SQLOperationReview')['issues']
++        self.failed = self.reply('EntitySQLGenerationResult', 0)['structured_query']
++        self.repaired = self.reply('EntitySQLGenerationResult', 1)['structured_query']
++
++    def reply(self, fmt, position=0):
++        return copy.deepcopy(self.outs[self.by_format[fmt][position]]['output_parsed'])
++
++    def removable(self, plan=None, issues=None, question=None, failed=None, scope=None):
++        from backend.app.services.structured_sql_service import removable_output_columns
++        return removable_output_columns(failed or self.failed, self.issues if issues is None else issues,
++                                        plan or self.plan, scope or self.scope, question or self.current)
++
++    def ask(self, operation_review=None):
++        import sqlite3
++        import backend.app.services.text_to_sql_service as tsm
++        replies = [self.reply('AuthorizedOutputPlan'), self.reply('EntitySQLGenerationResult', 0),
++                   operation_review or self.reply('SQLOperationReview'), self.reply('EntitySQLGenerationResult', 1),
++                   # 2.ª revisión de la operación: no grabada (la ejecución real se detuvo antes); sustituto explícito.
++                   {'valid': True, 'errors': [], 'issues': [], 'grouping_kind': 'none', 'entity_grouping_checks': []}]
++        sent = []
++
++        def parse(**kwargs):
++            sent.append(kwargs)
++            return SimpleNamespace(output_parsed=kwargs['text_format'].model_validate(replies[len(sent) - 1]))
++        generator = tsm.TextToSQLService.__new__(tsm.TextToSQLService)
++        generator.client, generator.model = SimpleNamespace(responses=SimpleNamespace(parse=parse)), 'gpt-5.4-mini'
++        service = sm.SQLService.__new__(sm.SQLService)
++        service.text_to_sql = generator
++        references = json.loads(E4_FROZEN.read_text(encoding='utf-8'))['references']
++        rows = references['C5a_seguimiento_listado']['rows'] + [[f'R-{i}', 'REJECTED']
++                                                                for i in range(references['C1_sql_atlas']['count'])]
++        executed = []
++
++        def execute(sql, domain):
++            db = sqlite3.connect(':memory:')
++            db.execute("ATTACH DATABASE ':memory:' AS public")
++            db.execute('CREATE TABLE public.invoices (invoice_id INTEGER, invoice_number TEXT, status TEXT)')
++            db.executemany('INSERT INTO public.invoices VALUES (?, ?, ?)', [(i, n, s) for i, (n, s) in enumerate(rows)])
++            cursor = db.execute(sql.rstrip(';'))
++            columns = [c[0] for c in cursor.description]
++            found = [dict(zip(columns, r)) for r in cursor.fetchall()]
++            executed.append(sql)
++            return {'domain': domain, 'sql': sql, 'tables_used': ['public.invoices'], 'columns': columns,
++                    'rows': found, 'row_count': len(found), 'returned_row_count': len(found),
++                    'total_row_count': None, 'truncated': None}
++        schema = _atlas_schema()
++        out, result, error = io.StringIO(), None, None
++        with contextlib.redirect_stdout(out), \
++                patch.object(tsm, 'build_sql_context', lambda domain: self.schema_text), \
++                patch.object(tsm, 'get_domain_schema', lambda domain: copy.deepcopy(schema)), \
++                patch.object(sm, 'get_domain_schema', lambda domain: copy.deepcopy(schema)), \
++                patch.object(vm, 'get_domain_schema', lambda domain: copy.deepcopy(schema)), \
++                patch.object(sm, 'execute_read_only_sql', execute):
++            try:
++                result = service.ask(question=self.question, domain='atlas', dependency_context=None)
++            except Exception as exc:  # noqa: BLE001
++                error = exc
++        return result, error, sent, executed, out.getvalue(), rows
++
++    def test_recorded_c5a_repair_now_removes_only_invoice_id_and_runs(self):
++        self.assertEqual(self.removable(), ['invoice_id'])
++        result, error, sent, executed, log, rows = self.ask()
++        self.assertIsNone(error, log[-1500:])
++        # Peticiones previas a la reparación iguales a las grabadas (generación).
++        recorded = [r for r in self.ins.values() if r['format'] == 'EntitySQLGenerationResult']
++        self.assertEqual(sent[1]['input'], recorded[0]['input'])
++        self.assertIn('[SQL REPAIR FIELD REMOVAL ALLOWED] {"columns": ["invoice_id"]', log)
++        self.assertNotIn('[SQL REPAIR REJECTED]', log)
++        sql = executed[-1]
++        self.assertIn('"invoice_number"', sql)
++        self.assertIn('"status"', sql)
++        self.assertNotIn('invoice_id', sql)
++        self.assertIn("\"status\" <> 'REJECTED'", sql)
++        self.assertIn('LIMIT 5', sql)
++        self.assertTrue(result['sql_repaired'])
++        reference = {tuple(r) for r in rows if r[1] != 'REJECTED'}
++        self.assertEqual(len(result['rows']), 5)
++        self.assertTrue(all((r['invoice_number'], r['status']) in reference for r in result['rows']))
++        # Los demás controles se ejecutaron sobre la reparación antes de ejecutar: 2.ª revisión de la operación.
++        self.assertEqual([c['text_format'].__name__ for c in sent][-1], 'SQLOperationReview')
++
++    def test_explicitly_requested_identifier_is_kept(self):
++        question = 'Muéstrame 5 facturas de Atlas que no estén rechazadas, con su identificador, su número y su estado.'
++        plan = copy.deepcopy(self.plan)
++        plan['fields'][0]['request_quote'] = 'con su identificador'
++        self.assertEqual(self.removable(plan=plan, question=question), [])
++        # La cita mixta (selección + petición del campo) tampoco basta.
++        plan['fields'][0]['request_quote'] = '5 facturas de Atlas que no estén rechazadas, con su identificador'
++        self.assertEqual(self.removable(plan=plan, question=question), [])
++        from backend.app.services.structured_sql_service import SQLCompilationError, assert_repair_preserves_output
++        with self.assertRaisesRegex(SQLCompilationError, 'campo invoice_id'):
++            assert_repair_preserves_output(self.failed, repaired_query=self.repaired,
++                                           allowed_removals=self.removable(plan=plan, question=question))
++
++    def test_reviewer_not_identifying_the_field_keeps_it(self):
++        for issues in ([{**self.issues[0], 'reason': 'La consulta devuelve un campo que no se pidió.'}],
++                       [{**self.issues[0], 'aspect': 'presentation'}], []):
++            with self.subTest(issues=issues):
++                self.assertEqual(self.removable(issues=issues), [])
++        review = self.reply('SQLOperationReview')
++        review['issues'][0]['reason'] = 'La consulta devuelve un campo que no se pidió.'
++        result, error, sent, executed, log, _ = self.ask(operation_review=review)
++        self.assertIsNone(result)
++        self.assertIn('La reparación cambió la salida solicitada: campo invoice_id', str(error))
++        self.assertEqual(executed, [])  # nada se ejecuta
++
++    def test_ambiguous_or_shared_quotes_keep_the_field(self):
++        plan = copy.deepcopy(self.plan)
++        cases = {
++            'cita_no_literal': ('5 facturas del sistema', None),
++            'cita_repetida': ('facturas',
++                              'Muéstrame 5 facturas de Atlas que no estén rechazadas; de esas facturas, su número y su estado.'),
++            'solapa_otro_campo': ('5 facturas de Atlas que no estén rechazadas, con su número', None),
++            'limite_en_palabras': ('cinco facturas de Atlas',
++                                   'Muéstrame cinco facturas de Atlas que no estén rechazadas, con su número y su estado.'),
++        }
++        for name, (quote, question) in cases.items():
++            with self.subTest(name):
++                plan['fields'][0]['request_quote'] = quote
++                self.assertEqual(self.removable(plan=plan, question=question), [])
++        multi = copy.deepcopy(self.plan)
++        multi['fields'][0]['columns'] = ['public.invoices.invoice_id', 'public.invoices.invoice_number']
++        self.assertEqual(self.removable(plan=multi), [])
++        # Solape puro: otro campo reclama parte del mismo texto de selección; sin la regla del solape sería retirable.
++        shared = copy.deepcopy(self.plan)
++        shared['fields'][1]['request_quote'] = 'facturas de Atlas'
++        self.assertEqual(self.removable(plan=shared), [])
++
++    def test_only_the_accredited_field_may_be_removed(self):
++        from backend.app.services.structured_sql_service import SQLCompilationError, assert_repair_preserves_output
++        too_much = copy.deepcopy(self.repaired)
++        too_much['columns'] = ['status']  # quita además invoice_number, que sí se pide
++        with self.assertRaisesRegex(SQLCompilationError, 'campo invoice_number'):
++            assert_repair_preserves_output(self.failed, repaired_query=too_much, allowed_removals=self.removable())
++        no_limit = copy.deepcopy(self.repaired)
++        no_limit['limit'] = None
++        with self.assertRaisesRegex(SQLCompilationError, 'límite'):
++            assert_repair_preserves_output(self.failed, repaired_query=no_limit, allowed_removals=self.removable())
++        assert_repair_preserves_output(self.failed, repaired_query=self.repaired, allowed_removals=self.removable())
++        with self.assertRaisesRegex(SQLCompilationError, 'campo invoice_id'):
++            assert_repair_preserves_output(self.failed, repaired_query=self.repaired)  # sin acreditación: igual que antes
++
++
+ class ReglasPriorApplicabilityTests(unittest.TestCase):
+     """Se conserva: la aplicabilidad de la revisión de predicados se comprueba contra el SQL actual."""
+     SCHEMA = {'tables': [{'qualified_name': 'ops.records', 'columns': [{'name': 'band'}, {'name': 'elapsed'}]}]}
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/herramientas/mutantes18.py
++++ b/docs/revisiones/ETIQUETAS_SALIDA/revision_18/herramientas/mutantes18.py
+@@ -21,6 +21,7 @@
+ SV = 'backend/app/services/sql_semantic_validator_service.py'
+ TS = 'backend/app/services/text_to_sql_service.py'
+ AS = 'backend/app/services/analysis_state_service.py'
++SS = 'backend/app/services/structured_sql_service.py'
+ EV = 'docs/revisiones/ETIQUETAS_SALIDA/revision_18/evaluacion/evaluar_extraccion.py'
+ MUTANTS = {
+     'listas_aplanadas': (ST, "            elif name in LISTS:\n", "            elif False:\n", 'ReglasStructureTests'),
+@@ -195,6 +196,27 @@
+                                          'ReglasSeguimientoMismaSeleccionTests'),
+     'contrato_tipificado_en_todas_las_vias': (AS, '                            and (selection_policy or {}).get("intent") == "same_selection")\n',
+                                               '                            or True)\n', 'ReglasSeguimientoMismaSeleccionTests'),
++    # C5a: la reparación solo retira campos acreditados (revisión + cita de selección o límite).
++    'retirada_sin_issue': (SS, "        named = any(isinstance(issue, dict) and issue.get('aspect') == 'output_fields'\n",
++                           "        named = True or any(isinstance(issue, dict) and issue.get('aspect') == 'output_fields'\n",
++                           'ReglasReparacionCampoNoPedidoTests'),
++    'cualquier_aspecto_acredita': (SS, "        named = any(isinstance(issue, dict) and issue.get('aspect') == 'output_fields'\n",
++                                   "        named = any(isinstance(issue, dict) and True\n", 'ReglasReparacionCampoNoPedidoTests'),
++    'cita_parcial_acredita': (SS, '        if covered and all(any(start <= index < end for start, end in spans) for index in covered):\n',
++                              '        if covered and any(any(start <= index < end for start, end in spans) for index in covered):\n',
++                              'ReglasReparacionCampoNoPedidoTests'),
++    'solape_con_otro_campo_aceptado': (SS, '        if own is None or any(span and other is not field and span[0] < own[1] and own[0] < span[1]\n',
++                                       '        if own is None or any(False\n', 'ReglasReparacionCampoNoPedidoTests'),
++    'limite_no_acreditado': (SS, '        if len(found) == 1:\n', '        if False:\n', 'ReglasReparacionCampoNoPedidoTests'),
++    'campo_multicolumna_retirable': (SS, "        if not named or len(supporting) != 1 or supporting[0][0].get('columns') != [qualified]:\n",
++                                     "        if not named or len(supporting) != 1:\n", 'ReglasReparacionCampoNoPedidoTests'),
++    'barrera_ignora_permiso': (SS, "    columns = [name for name in (failed_query.get('columns') or []) if name not in set(allowed_removals or ())]\n",
++                               "    columns = list(failed_query.get('columns') or [])\n", 'ReglasReparacionCampoNoPedidoTests'),
++    'issues_no_transmitidos': (SV, '        error.operation_issues = unresolved_issues\n', '        error.operation_issues = []\n',
++                               'ReglasReparacionCampoNoPedidoTests'),
++    'plan_de_salida_no_registrado': (TS, '            object.__setattr__(result, "_requested_output", payload.get("requested_output"))\n',
++                                     '            object.__setattr__(result, "_requested_output", None)\n',
++                                     'ReglasReparacionCampoNoPedidoTests'),
+ }
+ 
+ 

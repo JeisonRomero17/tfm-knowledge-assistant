@@ -1,0 +1,64 @@
+Cargando modelo de embeddings: BAAI/bge-m3
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Modelo de embeddings cargado.
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.73s, Status=200
+[CATALOG] Monday: 1.73s, proyectos=5
+[CATALOG] Confluence: 2.95s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.95s, dominios=5
+[ORCH] Catálogo obtenido en 2.95s. Proyectos=5
+[PERF] {"trace": "2ad4c1b97603", "stage": "conversation.load", "ms": 0.04, "outcome": "returned"}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 3.37s
+[ORCH] Planner terminó en 3.37s. Status=ready
+[ORCH] Plan generado: {"reasoning":"La solicitud corresponde a registros operacionales de PostgreSQL del proyecto Atlas, específicamente facturas. No requiere documentación ni Monday. Se pide un listado acotado de 5 facturas con número y estado, excluyendo las rechazadas.","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":"Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.","preparation_error":null,"tool":"sql_query","domain":"atlas","query":"Listar 5 facturas de Atlas que no estén rechazadas, mostrando su número y su estado.","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]}]}
+[CONTEXT] Fragmento SQL validado: step=step_1 source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"atlas.invoices","domain":"atlas","entity":"public.invoices","changes":[{"action":"set","key":"population","statement":"Facturas electrónicas de Atlas.","origin":"user","evidence_quote":"facturas de Atlas","kind":"membership"},{"action":"set","key":"status_exclusion","statement":"Facturas que no estén rechazadas.","origin":"user","evidence_quote":"que no estén rechazadas","kind":"membership"}]}],"execute_scope_ids":["atlas.invoices"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "2ad4c1b97603", "stage": "state.review", "ms": 1547.3, "outcome": "returned"}
+[PERF] {"trace": "2ad4c1b97603", "stage": "state.resolve_total", "ms": 3693.1, "outcome": "returned"}
+[PERF] {"trace": "2ad4c1b97603", "stage": "state.prepare_total", "ms": 3693.94, "outcome": "returned"}
+[ANALYSIS STATE] {"request_mode": "new", "scopes": [{"scope_id": "atlas.invoices", "domain": "atlas", "entity": "public.invoices", "criteria": {"population": {"statement": "Facturas electrónicas de Atlas.", "origin": "user", "evidence_quote": "facturas de Atlas"}, "status_exclusion": {"statement": "Facturas que no estén rechazadas.", "origin": "user", "evidence_quote": "que no estén rechazadas"}}}], "execute_scope_ids": ["atlas.invoices"]}
+[ORCH] Validator terminó en 0.0001s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=sql_query, domain=atlas
+[SQL ENTRADA] step=step_1 domain=atlas question=Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.
+
+CRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:
+Aplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.
+{"scope_id": "atlas.invoices", "domain": "atlas", "entity": "public.invoices", "criteria": {"population": {"statement": "Facturas electrónicas de Atlas.", "origin": "user", "evidence_quote": "facturas de Atlas"}, "status_exclusion": {"statement": "Facturas que no estén rechazadas.", "origin": "user", "evidence_quote": "que no estén rechazadas"}}}
+[SQL SCHEMA CACHE] miss domain=atlas
+[PERF] {"trace": "2ad4c1b97603", "stage": "sql.schema_total", "ms": 1999.34, "outcome": "returned"}
+[SQL CONTEXTO DEPENDENCIAS] None
+[SQL SCHEMA CACHE] hit domain=atlas
+[PERF] {"trace": "2ad4c1b97603", "stage": "sql.schema_total", "ms": 0.4, "outcome": "returned"}
+[PERF] {"trace": "2ad4c1b97603", "stage": "sql.predicate_review", "ms": 0.01, "outcome": "returned"}
+[SQL OUTPUT PLAN] {"count_target":"none","operation":"list","fields":[{"request_quote":"5 facturas de Atlas","columns":["public.invoices.invoice_id"],"resolved":true,"derivation":"none"},{"request_quote":"con su número","columns":["public.invoices.invoice_number"],"resolved":true,"derivation":"none"},{"request_quote":"y su estado","columns":["public.invoices.status"],"resolved":true,"derivation":"none"}],"unsupported_features":[],"explanation":"Se pide un listado de 5 facturas no rechazadas, mostrando su número y su estado. La selección usa la entidad public.invoices y el filtro de estado ya está resuelto en analysis_scope; el límite de 5 forma parte de la petición de listado. Incluyo invoice_id como identificador disponible para el listado.","ordering":{"kind":"none_by_interpretation","evidence":[],"rationale":"La frase pide ‘5 facturas’ pero no especifica un criterio temporal o de ranking que obligue a ordenar para seleccionar registros concretos; por tanto no se asume un orden de selección."}}
+[PERF] {"trace": "2ad4c1b97603", "stage": "sql.output_plan", "ms": 2108.46, "outcome": "returned"}
+[SQL ORDERING DECISION] {"declared": "none_by_interpretation", "effective": "none_by_interpretation", "basis": "llm_interpretation", "evidence": [], "consistency_checks": {"ordering_terms_in_question": [], "ordering_terms_in_current_output": [], "previous_request_output": false, "context_available": true}, "demoted_reason": null}
+[SQL GENERATION MODE] structured
+[PERF] {"trace": "2ad4c1b97603", "stage": "sql.generate", "ms": 7056.91, "outcome": "returned"}
+[SQL SCHEMA CACHE] hit domain=atlas
+[PERF] {"trace": "2ad4c1b97603", "stage": "sql.schema_total", "ms": 0.29, "outcome": "returned"}
+[SQL STRUCTURED INPUT] {"domain": "atlas", "query": {"operation": "list", "columns": ["invoice_id", "invoice_number", "status"], "order_by": [], "criteria": [{"key": "population", "conditions": []}, {"key": "status_exclusion", "conditions": [{"kind": "column", "column": "status", "duration": null, "operator": "ne", "values": ["REJECTED"], "value_quote": "", "value_source": "literal", "derivation": null}]}], "limit": 5}}
+[PERF] {"trace": "2ad4c1b97603", "stage": "sql.compile", "ms": 1.0, "outcome": "returned"}
+[SQL STRUCTURED] SELECT "invoice_id", "invoice_number", "status"
+FROM public.invoices
+WHERE ("status" <> 'REJECTED')
+LIMIT 5;
+[SQL OPERATION REVIEW] {"valid":false,"errors":["[output_fields] La consulta devuelve invoice_id, invoice_number y status, pero la petición solo solicita el número y el estado de la factura."],"issues":[{"aspect":"output_fields","entity":null,"reason":"La consulta devuelve invoice_id, invoice_number y status, pero la petición solo solicita el número y el estado de la factura.","ordering_claim":null,"request_quote":null}],"grouping_kind":"none","entity_grouping_checks":[]}
+[PERF] {"trace": "2ad4c1b97603", "stage": "sql.operation_review", "ms": 1854.32, "outcome": "raised"}
+[PERF] {"trace": "2ad4c1b97603", "stage": "sql.checked_attempt", "ms": 1857.31, "outcome": "raised"}
+[SQL REPAIR REQUEST] Operación SQL rechazada: [output_fields] La consulta devuelve invoice_id, invoice_number y status, pero la petición solo solicita el número y el estado de la factura.
+[SQL SCHEMA CACHE] hit domain=atlas
+[PERF] {"trace": "2ad4c1b97603", "stage": "sql.schema_total", "ms": 0.31, "outcome": "returned"}
+[SQL SCHEMA CACHE] hit domain=atlas
+[PERF] {"trace": "2ad4c1b97603", "stage": "sql.schema_total", "ms": 0.25, "outcome": "returned"}
+[PERF] {"trace": "2ad4c1b97603", "stage": "sql.repair", "ms": 2953.4, "outcome": "returned"}
+[SQL REPAIR CANDIDATE] {"domain": "atlas", "answerable": true, "query": {"operation": "list", "columns": ["invoice_number", "status"], "order_by": [], "criteria": [{"key": "population", "conditions": []}, {"key": "status_exclusion", "conditions": [{"kind": "column", "column": "status", "duration": null, "operator": "ne", "values": ["REJECTED"], "value_quote": "", "value_source": "literal", "derivation": null}]}], "limit": 5}}
+[SQL REPAIR REJECTED] La reparación cambió la salida solicitada: campo invoice_id. Cambiar de representación debe conservar campos, orden y límite.
+[ORCH STEP ERROR] step=step_1 tool=sql_query error_class=SQLCompilationError type=sql_compilation_error
+[ORCH] Step=step_1, tool=sql_query terminó en 11.87s. Status=failed
+[PERF] {"trace": "2ad4c1b97603", "stage": "conversation.save_total", "ms": 0.46, "outcome": "returned"}
+[PERF] {"trace": "2ad4c1b97603", "stage": "request.total", "ms": 21884.56, "outcome": "returned"}

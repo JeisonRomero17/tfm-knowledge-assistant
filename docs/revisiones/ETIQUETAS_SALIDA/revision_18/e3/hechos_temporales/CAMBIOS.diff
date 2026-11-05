@@ -1,0 +1,190 @@
+﻿# Diff respecto del código congelado en la 1.ª E3 (e3/congelado), bases verificadas por sha256.
+diff --git a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e3/hechos_temporales/base/llm_config.py b/backend/app/core/llm_config.py
+index 34d0d8a..97b83d3 100644
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e3/hechos_temporales/base/llm_config.py
++++ b/backend/app/core/llm_config.py
+@@ -1,8 +1,13 @@
+-"""Modelos configurables de la revisión documental (revisión 18).
++"""Modelos configurables por etapa (revisión 18).
+ 
+-Solo afectan a la extracción de reglas documentales y a su comprobación contra el SQL. El planificador, la
+-generación y la síntesis conservan su modelo. Se leen del entorno del proceso; sin valor, se usa el modelo
+-de producción actual y el esfuerzo por defecto del modelo (no se envía `reasoning`).
++- 'extraction' y 'check': extracción de reglas documentales y su comprobación contra el SQL.
++- 'sql_generation': la llamada final de generación de SQL y la de reparación (TextToSQLService.generate y
++  repair). No afecta a la revisión de predicados ni al plan de salida previos a la generación, ni a las revisiones
++  de criterios y de operación, que conservan su modelo.
++
++El planificador, el estado de análisis y la síntesis conservan su modelo. Se leen del entorno del proceso; sin
++valor, se usa el modelo de producción actual y el esfuerzo por defecto del modelo (no se envía `reasoning`), de
++modo que las peticiones son las mismas que sin esta configuración.
+ """
+ import os
+ 
+@@ -10,12 +15,13 @@ DEFAULT_MODEL = "gpt-5.4-mini"
+ SETTINGS = {
+     "extraction": ("DOCUMENTARY_EXTRACTION_MODEL", "DOCUMENTARY_EXTRACTION_EFFORT"),
+     "check": ("DOCUMENTARY_CHECK_MODEL", "DOCUMENTARY_CHECK_EFFORT"),
++    "sql_generation": ("SQL_GENERATION_MODEL", "SQL_GENERATION_EFFORT"),
+ }
+ EFFORTS = {"none", "minimal", "low", "medium", "high", "xhigh", "max"}
+ 
+ 
+ def documentary_model(stage):
+-    """(modelo, esfuerzo o None) para 'extraction' o 'check'."""
++    """(modelo, esfuerzo o None) de la etapa ('extraction', 'check' o 'sql_generation')."""
+     model_name, effort_name = SETTINGS[stage]
+     model = (os.environ.get(model_name) or DEFAULT_MODEL).strip()
+     effort = (os.environ.get(effort_name) or "").strip() or None
+diff --git a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e3/hechos_temporales/base/text_to_sql_service.py b/backend/app/services/text_to_sql_service.py
+index a60348f..c5c4626 100644
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e3/hechos_temporales/base/text_to_sql_service.py
++++ b/backend/app/services/text_to_sql_service.py
+@@ -10,6 +10,7 @@ from backend.app.models.sql_models import (
+ from backend.app.services.sql_context_builder import (
+     build_sql_context,
+ )
++from backend.app.core.llm_config import request_options
+ from backend.app.services.performance_service import measure_stage
+ from backend.app.services.selection_criteria_service import assert_selection_criteria
+ import re
+@@ -983,9 +984,10 @@ class TextToSQLService:
+                 else "structured"
+             )
+             print("[SQL GENERATION MODE]", payload["generation_mode"])
++        # Modelo de la generación configurable (llm_config 'sql_generation'; por defecto, el de self.model).
+         response = (
+             self.client.responses.parse(
+-                model=self.model,
++                **request_options("sql_generation"),
+ 
+                 input=build_sql_messages(payload),
+ 
+@@ -1118,9 +1120,10 @@ class TextToSQLService:
+                 "indispensable, answerable=false con plantilla vacía y lista vacía."
+             )
+ 
++        # Mismo modelo configurable que la generación (llm_config 'sql_generation').
+         response = (
+             self.client.responses.parse(
+-                model=self.model,
++                **request_options("sql_generation"),
+                 input=build_sql_messages(payload),
+                 text_format=repair_format,
+             )
+diff --git a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e3/hechos_temporales/base/sql_operation_facts_service.py b/backend/app/services/sql_operation_facts_service.py
+index debbbcf..42a306e 100644
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e3/hechos_temporales/base/sql_operation_facts_service.py
++++ b/backend/app/services/sql_operation_facts_service.py
+@@ -709,10 +709,18 @@ def _temporal_context(tokens, schema):
+                      and _NUMBER.fullmatch(tokens[index + 2]) and tokens[index + 3] == ')' else None)
+         entry = functions.setdefault((word, precision), {
+             'function': word.upper() if word not in _CALLED_ONLY else word + '()', 'semantics': semantics,
+-            'type': kind, 'occurrences': 0})
++            'type': kind, 'occurrences': 0, 'conversions': []})
+         if precision is not None:
+             entry['precision'] = int(precision)  # redondea a esa precisión fraccionaria
+         entry['occurrences'] += 1
++        end = _call_end(tokens, index) if called else index
++        form = _zone_form(tokens, words, index, end) if end is not None else None
++        zone = _zone_text(tokens, words, index, end, form)
++        conversion = next((c for c in entry['conversions'] if (c['form'], c['zone']) == (form, zone)), None)
++        if conversion is None:
++            conversion = {'form': form, 'zone': zone, 'result_type': _converted_type(kind, form), 'occurrences': 0}
++            entry['conversions'].append(conversion)
++        conversion['occurrences'] += 1
+     naive = {}
+     for table in (schema or {}).get('tables', []):
+         for column in table.get('columns', []):
+@@ -727,10 +735,12 @@ def _temporal_context(tokens, schema):
+         start = index - 2 if index >= 2 and tokens[index - 1] == '.' else index
+         reference = ' '.join(tokens[start:index + 1])
+         form = _zone_form(tokens, words, start, index)
+-        entry = references.setdefault((reference, form), {
++        zone = _zone_text(tokens, words, start, index, form)
++        entry = references.setdefault((reference, form, zone), {
+             'reference': reference, 'columns_with_this_name': sorted(naive[name]),
+             'followed_by_at_time_zone': form == 'AT TIME ZONE', 'zone_applied': form is not None,
+-            'zone_form': form, 'occurrences': 0})
++            'zone_form': form, 'zone': zone, 'result_type': _converted_type('timestamp without time zone', form),
++            'occurrences': 0})
+         entry['occurrences'] += 1
+     return {
+         'current_time_functions': list(functions.values()),
+@@ -745,11 +755,53 @@ def _temporal_context(tokens, schema):
+         'postgresql_rule': ('Comparar o restar un valor timestamp without time zone con uno timestamp with time '
+                             'zone convierte el primero con la zona horaria de la sesión. Entre dos valores sin '
+                             'zona no interviene la zona. x AT TIME ZONE \'<zona>\' y timezone(\'<zona>\', x) son '
+-                            'equivalentes y fijan la interpretación (zone_applied); timezone(x) con un solo '
+-                            'argumento usa la zona de la sesión.'),
++                            'equivalentes: sobre timestamp without time zone interpretan x en esa zona y dan '
++                            'timestamp with time zone (zone_applied); sobre timestamp with time zone (p. ej. '
++                            'CURRENT_TIMESTAMP) dan la hora de esa zona como timestamp without time zone. '
++                            'timezone(x) con un solo argumento usa la zona de la sesión. result_type es el tipo de '
++                            'cada operando tras su conversión; estos hechos no dicen qué zona exige la documentación '
++                            'ni si la consulta es correcta.'),
+     }
+ 
+ 
++_CONVERTED = {'timestamp without time zone': 'timestamp with time zone',
++              'timestamp with time zone': 'timestamp without time zone'}
++
++
++def _converted_type(kind, form):
++    """Tipo de PostgreSQL tras la conversión de zona (sin conversión, el mismo); 'unknown' fuera de timestamp."""
++    if form is None:
++        return kind
++    return _CONVERTED.get(kind, 'unknown')
++
++
++def _call_end(tokens, index):
++    """Índice del ')' que cierra la llamada tokens[index](…), o None si no se cierra."""
++    depth = 0
++    for cursor in range(index + 1, len(tokens)):
++        if tokens[cursor] == '(':
++            depth += 1
++        elif tokens[cursor] == ')':
++            depth -= 1
++            if depth == 0:
++                return cursor
++    return None
++
++
++def _zone_text(tokens, words, start, index, form):
++    """Texto exacto del argumento de zona de la conversión `form` de tokens[start:index + 1], o None."""
++    if form == 'AT TIME ZONE':
++        return tokens[index + 4] if index + 4 < len(tokens) else None
++    if form == 'timezone()':
++        depth, cursor = 0, start - 2
++        while cursor >= 0 and not (tokens[cursor] == '(' and depth == 0):
++            depth += tokens[cursor] == ')'
++            depth -= tokens[cursor] == '(' and depth > 0
++            cursor -= 1
++        return ' '.join(tokens[cursor + 1:start - 1]) or None
++    return None
++
++
+ def _zone_form(tokens, words, start, index):
+     """Cómo se fija la zona de la referencia tokens[start:index + 1]: 'AT TIME ZONE' si la sigue; 'timezone()'
+     si es el segundo y último argumento completo de timezone(<zona>, x) de pg_catalog (equivalente en
+diff --git a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e3/hechos_temporales/base/documentary_rule_check_service.py b/backend/app/services/documentary_rule_check_service.py
+index a789cf4..cb770ed 100644
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e3/hechos_temporales/base/documentary_rule_check_service.py
++++ b/backend/app/services/documentary_rule_check_service.py
+@@ -97,9 +97,11 @@ CHECK_PROMPT = (
+     "registros sin regla, excluirlos (con un filtro, o porque su residuo NULL no pasa un filtro positivo) es su "
+     "implementación: no exijas un valor residual. No inventes tratamientos ni valores por defecto; una "
+     "coincidencia de conteos no prueba equivalencia. verified_facts.temporal_context da la semántica de "
+-    "PostgreSQL de las funciones de instante actual del candidato y del ejecutor, y si a cada columna sin zona "
+-    "horaria se le aplica una zona (zone_applied: AT TIME ZONE o timezone(<zona>, x), equivalentes en "
+-    "PostgreSQL): úsalo para el instante de referencia y la zona horaria; no supongas "
++    "PostgreSQL de las funciones de instante actual del candidato y del ejecutor y, para esas funciones y para "
++    "cada columna sin zona horaria, la conversión aplicada (AT TIME ZONE o timezone(<zona>, x), equivalentes), "
++    "su zona y el tipo resultante (result_type). La zona puede fijarse convirtiendo las columnas o el instante "
++    "actual: decide por los tipos de los operandos que se comparan o restan, no por la presencia de una "
++    "conversión en cada columna. Úsalo para el instante de referencia y la zona horaria; no supongas "
+     "otra semántica. verified_facts.row_filters reconstruye del texto cada condición de WHERE, ON/USING, HAVING "
+     "y FILTER con su contexto lógico (and, or, not; group = paréntesis), su nivel (CTE con consumed, consulta "
+     "principal, subconsulta) y el efecto de su cláusula y tipo de unión: antes de un not_implemented, comprueba "
+
+# Pruebas: clases nuevas ReglasInstanteConvertidoTests y ReglasModeloGeneracionTests (verificar_reglas_automaticas.py); migración en verificar_reconstruccion_0d0961024c71.py (R15FactsTests).

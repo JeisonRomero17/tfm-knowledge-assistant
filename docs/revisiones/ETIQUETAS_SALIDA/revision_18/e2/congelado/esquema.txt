@@ -1,0 +1,56 @@
+DOMINIO: Proyecto Cobalto
+DESCRIPCIÓN: Dominio de soporte y atención de solicitudes. Contiene clientes, agentes, casos, eventos y reaperturas.
+
+Solo puedes utilizar las tablas y columnas descritas a continuación.
+
+TABLE support.customers
+Description: Clientes que generan solicitudes de soporte.
+  - customer_id: integer, NOT NULL
+  - customer_code: character varying, NOT NULL — Código único del cliente.
+  - customer_name: character varying, NOT NULL — Nombre del cliente.
+  - email: character varying, NULL — Correo electrónico del cliente.
+  - active: boolean, NOT NULL — Indica si el cliente está activo.
+
+TABLE support.agents
+Description: Agentes responsables de atender casos.
+  - agent_id: integer, NOT NULL
+  - agent_code: character varying, NOT NULL — Código único del agente.
+  - agent_name: character varying, NOT NULL — Nombre del agente.
+  - team: character varying, NOT NULL — Equipo al que pertenece. [Valores permitidos: Nivel 1, Nivel 2, Especialistas]
+  - active: boolean, NOT NULL — Indica si el agente está activo.
+
+TABLE support.cases
+Description: Casos o solicitudes de soporte de clientes.
+  - case_id: integer, NOT NULL
+  - case_number: character varying, NOT NULL — Número único del caso.
+  - customer_id: integer, NOT NULL — Cliente asociado.
+  - assigned_agent_id: integer, NULL — Agente actualmente asignado.
+  - title: character varying, NOT NULL — Título de la solicitud.
+  - priority: character varying, NOT NULL — Prioridad del caso. [Valores permitidos: CRITICAL, HIGH, MEDIUM, LOW]
+  - status: character varying, NOT NULL — Estado actual del caso. OPEN: registrado y pendiente de iniciar atención. IN_PROGRESS: atención iniciada; corresponde a 'en curso' o 'en atención'. CLOSED: caso cerrado. 'Casos abiertos' incluye OPEN e IN_PROGRESS. 'Casos en curso' incluye únicamente IN_PROGRESS. [Valores permitidos: OPEN, IN_PROGRESS, CLOSED]
+  - created_at: timestamp without time zone, NOT NULL — Fecha y hora de creación del caso. Inicio del tiempo transcurrido para evaluar el SLA según la documentación del proyecto.
+  - updated_at: timestamp without time zone, NOT NULL — Fecha y hora de última actualización del caso. Registra modificaciones; no representa el cierre ni el momento actual y no debe utilizarse como fin del intervalo para calcular el SLA.
+  - closed_at: timestamp without time zone, NULL — Fecha y hora de cierre del caso. Para casos CLOSED permite calcular el tiempo desde su creación hasta el cierre. Para casos abiertos, el SLA se evalúa hasta la fecha y hora actual, según la documentación del proyecto.
+Foreign keys:
+  - assigned_agent_id -> support.agents.agent_id
+  - customer_id -> support.customers.customer_id
+
+TABLE support.case_events
+Description: Historial de eventos registrados sobre un caso.
+  - event_id: integer, NOT NULL
+  - case_id: integer, NOT NULL — Caso asociado.
+  - event_type: character varying, NOT NULL — Tipo de evento. [Valores permitidos: CREATED, ASSIGNED, COMMENT]
+  - description: character varying, NULL — Descripción del evento.
+  - event_at: timestamp without time zone, NOT NULL — Fecha y hora en que ocurrió.
+Foreign keys:
+  - case_id -> support.cases.case_id
+
+TABLE support.case_reopenings
+Description: Reaperturas registradas sobre casos previamente atendidos.
+  - reopening_id: integer, NOT NULL
+  - case_id: integer, NOT NULL — Caso reabierto.
+  - reason: character varying, NOT NULL — Motivo de reapertura.
+  - reopened_at: timestamp without time zone, NOT NULL — Fecha y hora de reapertura.
+  - resolved_at: timestamp without time zone, NULL — Fecha y hora de resolución posterior.
+Foreign keys:
+  - case_id -> support.cases.case_id

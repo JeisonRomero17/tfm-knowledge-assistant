@@ -10,6 +10,10 @@ from backend.app.services.confluence_normalizer import (
     normalize_confluence_storage,
 )
 
+from backend.app.services.confluence_structure_service import (
+    structure_from_storage,
+)
+
 from backend.app.services.project_catalog_service import (
     resolve_confluence_domain,
 )
@@ -123,6 +127,12 @@ def build_document(
         )
     )
 
+    # Revisión 18: estructura de la página (bloques, unidades y contexto) desde el
+    # mismo HTML; el texto normalizado de la RAG no cambia.
+    page_structure = structure_from_storage(
+        storage, page_id, version.get("number"), page_title
+    )
+
     # ========================================================
     # Documento normalizado
     # ========================================================
@@ -170,6 +180,8 @@ def build_document(
         "version": version.get(
             "number"
         ),
+
+        "page_structure": page_structure,
 
         "created_at": page.get(
             "createdAt"

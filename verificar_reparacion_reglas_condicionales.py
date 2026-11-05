@@ -69,6 +69,7 @@ class ConditionalRepairTests(unittest.TestCase):
         self.assertTrue(result['sql_repaired']);execute.assert_called_once()
         semantic.assert_called_once()
 
+    @unittest.skip("ARCHIVADA (revisión 18): contrato documental de la operación retirado; sustituta: ReglasOperationContractTests")
     def test_documentary_review_contract_only_accepts_documentary_keys_and_qualified_columns(self):
         gen=validate(op_review())
         kwargs=gen.client.responses.parse.call_args.kwargs;fmt=validating(kwargs['text_format'],kwargs)

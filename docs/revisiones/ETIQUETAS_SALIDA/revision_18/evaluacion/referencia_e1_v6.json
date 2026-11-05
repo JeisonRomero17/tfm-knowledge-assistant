@@ -1,0 +1,224 @@
+{
+ "descripcion": "Referencia de evaluación E1 para la página 524330 v6 (datos de evaluación; no se usan en producción). Derivada de la lista manual de la revisión 17 (brazo B) y de la estructura del HTML original. Se expresa con textos literales, no con ids, para no imponer una segmentación. Corrección tras E1 (2026-11-01): la frase de igualdad se comprueba por agrupación o relación (grouped_with), no por tipo; la aplicabilidad por lo que llega al comprobador; exception_targets aplica el criterio de excepción frente a obligación condicional (relaciones: errores; tipo: avisos).",
+ "page_id": "524330",
+ "version": 6,
+ "normative_texts": [
+  "El SLA depende de la prioridad asignada al caso.",
+  "HIGH",
+  "8 horas",
+  "El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre, en horas corridas.",
+  "hasta la fecha y hora actual de la consulta",
+  "se calcula desde la fecha de creación hasta la fecha de cierre",
+  "estrictamente mayor al SLA objetivo de su prioridad",
+  "Si ambos tiempos son iguales, todavía no existe incumplimiento.",
+  "No detiene ni reinicia el plazo del SLA",
+  "Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.",
+  "es el inicio de la transacción de lectura que ejecuta la consulta",
+  "La fecha de creación y la fecha de cierre registradas se interpretan en UTC.",
+  "El instante de referencia también se expresa en UTC.",
+  "son necesarias la fecha de creación y el instante de referencia",
+  "son necesarias la fecha de creación y la fecha de cierre",
+  "Si falta una fecha necesaria, el cumplimiento del SLA del caso no puede determinarse.",
+  "la fecha de cierre no interviene en el cálculo del SLA",
+  "la fecha de cierre es anterior a la fecha de creación",
+  "en un caso abierto, la fecha de creación es posterior al instante de referencia",
+  "en un caso cerrado, la fecha de cierre es posterior al instante de referencia",
+  "en un caso cerrado, la fecha de creación es posterior al instante de referencia",
+  "no tienen una regla de cálculo del SLA definida",
+  "la diferencia exacta entre las dos fechas",
+  "No se trunca ni se redondea",
+  "no se corrigen ni se sustituyen para calcular el SLA",
+  "una duración negativa no se convierte en cero",
+  "no se cuenta como incumplido ni como cumplido"
+ ],
+ "set_assertions": [
+  {
+   "text_contains": "Esta lista es exhaustiva",
+   "assertion": "exhaustive",
+   "members_contain": [
+    "la fecha de cierre es posterior al instante de referencia",
+    "la fecha de creación es posterior al instante de referencia",
+    "la fecha de cierre es anterior a la fecha de creación"
+   ]
+  },
+  {
+   "text_contains": "No sustituye a las reglas",
+   "assertion": "non_substitution",
+   "members_contain": []
+  }
+ ],
+ "applicability": [
+  {
+   "text_contains": "se calcula desde la fecha de creación hasta la fecha de cierre",
+   "applies_when_contains": "CLOSED"
+  },
+  {
+   "text_contains": "hasta la fecha y hora actual de la consulta",
+   "applies_when_contains": "OPEN"
+  },
+  {
+   "text_contains": "son necesarias la fecha de creación y la fecha de cierre",
+   "applies_when_contains": "CLOSED"
+  },
+  {
+   "text_contains": "son necesarias la fecha de creación y el instante de referencia",
+   "applies_when_contains": "OPEN"
+  },
+  {
+   "text_contains": "la fecha de cierre no interviene en el cálculo",
+   "applies_when_contains": "OPEN"
+  },
+  {
+   "text_contains": "2 horas",
+   "applies_when_contains": "CRITICAL"
+  },
+  {
+   "text_contains": "8 horas",
+   "applies_when_contains": "HIGH"
+  },
+  {
+   "text_contains": "24 horas",
+   "applies_when_contains": "MEDIUM"
+  },
+  {
+   "text_contains": "48 horas",
+   "applies_when_contains": "LOW"
+  },
+  {
+   "text_contains": "El tiempo transcurrido se calcula desde la fecha de creación hasta el instante de referencia",
+   "applies_when_contains": "abierto"
+  }
+ ],
+ "grouped_with": [
+  {
+   "text_contains": "Si ambos tiempos son iguales",
+   "with_contains": "estrictamente mayor al SLA objetivo de su prioridad"
+  }
+ ],
+ "unambiguous_texts": [
+  "Si ambos tiempos son iguales",
+  "estrictamente mayor al SLA objetivo de su prioridad"
+ ],
+ "exception_targets": [
+  {
+   "text_contains": "hasta la fecha y hora actual de la consulta",
+   "targets_contain": [
+    "El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre"
+   ],
+   "criterion_kind": "obligation"
+  },
+  {
+   "text_contains": "se calcula desde la fecha de creación hasta la fecha de cierre",
+   "targets_contain": [
+    "El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre"
+   ],
+   "criterion_kind": "obligation"
+  },
+  {
+   "text_contains": "Si ambos tiempos son iguales",
+   "targets_contain": [
+    "estrictamente mayor al SLA objetivo de su prioridad"
+   ],
+   "criterion_kind": "obligation"
+  },
+  {
+   "text_contains": "No detiene ni reinicia el plazo del SLA",
+   "targets_contain": [
+    "El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre",
+    "hasta la fecha y hora actual de la consulta",
+    "se calcula desde la fecha de creación hasta la fecha de cierre"
+   ]
+  },
+  {
+   "text_contains": "Si faltan las fechas necesarias o son inconsistentes",
+   "targets_contain": [
+    "estrictamente mayor al SLA objetivo de su prioridad",
+    "El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre",
+    "hasta la fecha y hora actual de la consulta",
+    "se calcula desde la fecha de creación hasta la fecha de cierre"
+   ],
+   "criterion_kind": "exception"
+  },
+  {
+   "text_contains": "Si falta una fecha necesaria",
+   "targets_contain": [
+    "estrictamente mayor al SLA objetivo de su prioridad",
+    "El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre",
+    "hasta la fecha y hora actual de la consulta",
+    "se calcula desde la fecha de creación hasta la fecha de cierre"
+   ],
+   "criterion_kind": "obligation"
+  },
+  {
+   "text_contains": "la fecha de cierre no interviene en el cálculo del SLA",
+   "targets_contain": [
+    "El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre",
+    "hasta la fecha y hora actual de la consulta"
+   ],
+   "criterion_kind": "exception"
+  },
+  {
+   "text_contains": "Son inconsistentes, y el cumplimiento del SLA del caso no puede determinarse",
+   "targets_contain": [
+    "estrictamente mayor al SLA objetivo de su prioridad",
+    "El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre",
+    "hasta la fecha y hora actual de la consulta",
+    "se calcula desde la fecha de creación hasta la fecha de cierre"
+   ],
+   "criterion_kind": "exception"
+  },
+  {
+   "text_contains": "la fecha de cierre es anterior a la fecha de creación",
+   "targets_contain": [
+    "estrictamente mayor al SLA objetivo de su prioridad",
+    "El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre",
+    "hasta la fecha y hora actual de la consulta",
+    "se calcula desde la fecha de creación hasta la fecha de cierre"
+   ]
+  },
+  {
+   "text_contains": "en un caso cerrado, la fecha de cierre es posterior al instante de referencia",
+   "targets_contain": [
+    "estrictamente mayor al SLA objetivo de su prioridad",
+    "El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre",
+    "hasta la fecha y hora actual de la consulta",
+    "se calcula desde la fecha de creación hasta la fecha de cierre"
+   ]
+  },
+  {
+   "text_contains": "en un caso cerrado, la fecha de creación es posterior al instante de referencia",
+   "targets_contain": [
+    "estrictamente mayor al SLA objetivo de su prioridad",
+    "El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre",
+    "hasta la fecha y hora actual de la consulta",
+    "se calcula desde la fecha de creación hasta la fecha de cierre"
+   ]
+  },
+  {
+   "text_contains": "no tienen una regla de cálculo del SLA definida",
+   "targets_contain": [
+    "estrictamente mayor al SLA objetivo de su prioridad",
+    "El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre",
+    "hasta la fecha y hora actual de la consulta",
+    "se calcula desde la fecha de creación hasta la fecha de cierre"
+   ],
+   "criterion_kind": "exception"
+  },
+  {
+   "text_contains": "no se corrigen ni se sustituyen para calcular el SLA",
+   "targets_contain": [
+    "El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre",
+    "hasta la fecha y hora actual de la consulta",
+    "se calcula desde la fecha de creación hasta la fecha de cierre"
+   ]
+  },
+  {
+   "text_contains": "no se cuenta como incumplido ni como cumplido",
+   "targets_contain": [
+    "estrictamente mayor al SLA objetivo de su prioridad",
+    "deben identificarse como casos con SLA vencido"
+   ],
+   "criterion_kind": "obligation"
+  }
+ ]
+}

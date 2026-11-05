@@ -1,0 +1,6 @@
+destino: localhost 5433 tfm_prototype
+estructuras: 36
+reglas guardadas: 2 [('524322', 2, 'gpt-6.1-sol', datetime.datetime(2026, 11, 5, 16, 3, 49, 242700, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC'))), ('524330', 6, 'gpt-6.1-sol', datetime.datetime(2026, 11, 5, 16, 4, 52, 258345, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC')))]
+estructuras de las páginas de E6: [('295216', 2), ('524330', 6), ('98518', 3)]
+conversation_turns: 382
+monday_pending_queries: 42

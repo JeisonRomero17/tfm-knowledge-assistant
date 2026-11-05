@@ -1,0 +1,84 @@
+{
+ "phase": "E4 secuencia C5a → C5b",
+ "conversation_id": "a27c9192-5f94-43ef-bdec-24aed55ee4a4",
+ "code_sha256": "3be709fe2a6bc6279ba26c760fe99e41992f8737b71ae392128b4d251877bbb7",
+ "cases": {
+  "C5a_seguimiento_listado": {
+   "passes": false,
+   "checks": {
+    "sin_error": true,
+    "estado_success": false,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": false,
+    "filas_pedidas": true,
+    "filas_de_la_referencia": true,
+    "sin_estado_excluido": true,
+    "respuesta_contiene_cada_fila": false
+   },
+   "calls": 8,
+   "cost_usd": 0.064185,
+   "seconds": 33.8,
+   "error": null,
+   "history_loads": [
+    {
+     "conversation_id": "a27c9192-5f94-43ef-bdec-24aed55ee4a4",
+     "turns": 0
+    }
+   ],
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisStateReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AuthorizedOutputPlan"
+    ],
+    [
+     "gpt-6.1-sol",
+     "EntitySQLGenerationResult"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLOperationReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SynthesisGeneration"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SynthesisGeneration"
+    ]
+   ],
+   "executed_sql": [
+    "SELECT \"invoice_number\", \"status\"\nFROM public.invoices\nWHERE (\"status\" <> 'REJECTED')\nLIMIT 5;"
+   ],
+   "state_review_inconclusive": [],
+   "state_corrections": 0,
+   "synthesis_corrections": [
+    "[SYNTHESIS CORRECTION] {\"attempt\": 1, \"outcome\": \"retry\", \"defects\": [{\"code\": \"reference_invalid\", \"refs\": [\"value_claims[1]\", \"step_1_sql.rows.invoice_number[0]\"]}, {\"code\": \"claim_not_single_value\", \"refs\": [\"value_claims[2]\"]}, {\"code\": \"reference_invalid\", \"refs\": [\"value_claims[3]\", \"step_1_sql.rows.invoice_number[1]\"]}, {\"code\": \"claim_not_single_value\", \"refs\": [\"value_claims[4]\"]}, {\"code\": \"reference_invalid\", \"refs\": [\"value_claims[5]\", \"step_1_sql.rows.invoice_number[2]\"]}, {\"code\": \"claim_not_single_value\", \"refs\": [\"value_claims[6]\"]}, {\"code\": \"reference_invalid\", \"refs\": [\"value_claims[7]\", \"step_1_sql.rows.invoice_number[3]\"]}, {\"code\": \"claim_not_single_value\", \"refs\": [\"value_claims[8]\"]}, {\"code\": \"reference_invalid\", \"refs\": [\"value_claims[9]\", \"step_1_sql.rows.invoice_number[4]\"]}, {\"code\": \"claim_not_single_value\", \"refs\": [\"value_claims[10]\"]}]}",
+    "[SYNTHESIS CORRECTION] {\"attempt\": 2, \"outcome\": \"rejected\", \"defects\": [{\"code\": \"value_undeclared\", \"refs\": [\"answer_values[0]:number\"]}]}"
+   ]
+  },
+  "C5b_seguimiento_total": {
+   "skipped": "no ejecutado: C5a_seguimiento_listado no pasa"
+  }
+ },
+ "calls": 8,
+ "cost_usd": 0.064185,
+ "history_rows_in_memory": 1,
+ "passes": false,
+ "stopped": null
+}

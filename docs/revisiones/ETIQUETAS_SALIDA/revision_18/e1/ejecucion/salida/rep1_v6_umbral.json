@@ -1,0 +1,23 @@
+{
+ "repetition": 1,
+ "entry": "v6_umbral",
+ "valid": true,
+ "evaluation": {
+  "omissions": [],
+  "invented_rules": [],
+  "kind_errors": [],
+  "set_assertion_errors": [],
+  "exception_errors": [
+   "«Si ambos tiempos son iguales» no es exception"
+  ],
+  "applicability_errors": [],
+  "value_errors": [],
+  "reappeared_texts": [],
+  "passes": false
+ },
+ "passes": false,
+ "rules": 28,
+ "limitations": [],
+ "calls": 1,
+ "log": "[DOCUMENTARY RULE EXTRACTION] {\"page_id\": \"524330\", \"version\": 6, \"attempt\": 1, \"rules\": 28, \"errors\": []}\n"
+}

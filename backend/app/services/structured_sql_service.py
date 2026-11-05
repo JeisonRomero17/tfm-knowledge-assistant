@@ -135,8 +135,67 @@ def order_items(order_by):
     return items
 
 
+def _unique_span(quote, question):
+    """(inicio, fin) del tramo literal único de la cita en la pregunta, o None (no literal, ambigua o repetida)."""
+    from backend.app.services.literal_quote_service import USER_TEXT, find_literal
+    span = find_literal(quote, question, USER_TEXT) if isinstance(quote, str) and quote.strip() else None
+    if not span:
+        return None
+    starts = [match.start() for match in re.finditer(re.escape(span), question)]
+    return (starts[0], starts[0] + len(span)) if len(starts) == 1 else None
+
+
+def removable_output_columns(failed_query, issues, requested_output, scope, question):
+    """Columnas del intento fallido que la única reparación puede retirar sin cambiar la salida pedida.
+
+    Determinista y genérico. Una columna c es retirable solo si se cumplen todas estas condiciones:
+    - la revisión de la operación la identifica: un issue tipificado `output_fields`, no refutado, cuyo motivo
+      nombra c como identificador exacto;
+    - el plan de salida la respalda con exactamente un campo, cuyas columnas son solo esa columna de la entidad;
+    - la cita de ese campo es un tramo único de la pregunta, no se solapa con la cita de otro campo y cada uno de
+      sus caracteres alfanuméricos cae en tramos de selección (citas únicas de criterios de pertenencia del
+      contrato) o en el valor del límite del intento fallido, escrito como número en la pregunta.
+
+    Si la cita también pide el campo (texto fuera de selección o límite), es ambigua o el revisor no nombra la
+    columna, se conserva. No usa palabras de la pregunta ni reglas de dominio.
+    """
+    if not isinstance(failed_query, dict) or not isinstance(scope, dict) or not isinstance(question, str):
+        return []
+    entity = scope.get('entity')
+    fields = [field for field in ((requested_output or {}).get('fields') or []) if isinstance(field, dict)]
+    spans = []
+    for key, criterion in (scope.get('criteria') or {}).items():
+        if key != 'output' and isinstance(criterion, dict) and criterion.get('kind', 'membership') == 'membership':
+            position = _unique_span(criterion.get('evidence_quote'), question)
+            if position:
+                spans.append(position)
+    limit = failed_query.get('limit')
+    if type(limit) is int:
+        found = [(m.start(), m.end()) for m in re.finditer(rf'(?<!\d){limit}(?!\d)', question)]
+        if len(found) == 1:
+            spans.append(found[0])
+    field_spans = [(field, _unique_span(field.get('request_quote'), question)) for field in fields]
+    removable = []
+    for column in failed_query.get('columns') or []:
+        named = any(isinstance(issue, dict) and issue.get('aspect') == 'output_fields'
+                    and re.search(rf'(?<!\w){re.escape(column)}(?!\w)', issue.get('reason') or '')
+                    for issue in issues or [])
+        qualified = f'{entity}.{column}'
+        supporting = [(field, span) for field, span in field_spans if qualified in (field.get('columns') or [])]
+        if not named or len(supporting) != 1 or supporting[0][0].get('columns') != [qualified]:
+            continue
+        field, own = supporting[0]
+        if own is None or any(span and other is not field and span[0] < own[1] and own[0] < span[1]
+                              for other, span in field_spans):
+            continue
+        covered = [index for index in range(*own) if question[index].isalnum()]
+        if covered and all(any(start <= index < end for start, end in spans) for index in covered):
+            removable.append(column)
+    return removable
+
+
 def assert_repair_preserves_output(failed_query, repaired_query=None, repaired_sql=None,
-                                   check_filters=True):
+                                   check_filters=True, allowed_removals=()):
     """Una reparación puede cambiar de representación, no la salida pedida.
 
     Conserva los campos, las columnas de ordenación y el límite del intento
@@ -146,7 +205,8 @@ def assert_repair_preserves_output(failed_query, repaired_query=None, repaired_s
     representación infiel (regla condicional): sus columnas no son la condición.
     """
     failed_query = failed_query or {}
-    columns = list(failed_query.get('columns') or [])
+    # allowed_removals: solo las columnas acreditadas por removable_output_columns.
+    columns = [name for name in (failed_query.get('columns') or []) if name not in set(allowed_removals or ())]
     order_columns = [name for name, _ in order_items(failed_query.get('order_by'))]
     limit = failed_query.get('limit')
     if repaired_query is not None:

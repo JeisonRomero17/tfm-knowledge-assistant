@@ -1,0 +1,20 @@
+{
+ "solicitadas": [
+  [
+   "524322",
+   2
+  ],
+  [
+   "524330",
+   6
+  ],
+  [
+   "98518",
+   3
+  ]
+ ],
+ "faltaban": [],
+ "extraidas_log": [],
+ "filas_nuevas": [],
+ "llamadas_rule_extraction": 0
+}

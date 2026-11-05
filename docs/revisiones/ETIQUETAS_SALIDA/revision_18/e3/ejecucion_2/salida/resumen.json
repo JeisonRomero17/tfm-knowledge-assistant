@@ -1,0 +1,134 @@
+{
+ "phase": "E3",
+ "code_sha256": "36c1c205007dd5a075fca8a166303271f6a3f93c143550dfbe889b947ba46d8d",
+ "e3a": {
+  "passes": true,
+  "checks": {
+   "sin_error": true,
+   "estado_success": true,
+   "sin_paso_fallido": true,
+   "sin_error_parcial": true,
+   "sql_ejecutado": true,
+   "reglas_extraidas_automaticamente": true,
+   "comprobacion_documental_aceptada": true,
+   "sin_escritura_en_la_base": true,
+   "datos_actuales_igual_referencia": true,
+   "matriz_30_30_ambas_zonas": true,
+   "contraejemplos_e2_todos": true,
+   "complementos_7_7_ambas_zonas": true,
+   "identidad_preservada_ambas_zonas": true,
+   "respuesta_contiene_cada_fila": true
+  },
+  "calls": 17,
+  "cost_usd": 0.472098,
+  "seconds": 194.1,
+  "error": null,
+  "repaired": true,
+  "first_candidate_sql": "SELECT\n    c.assigned_agent_id,\n    CASE WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n         ELSE a.agent_name\n    END AS agente_mostrado,\n    COUNT(*) AS casos_con_sla_incumplido\nFROM support.cases AS c\nLEFT JOIN support.agents AS a\n    ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND CASE\n        WHEN c.status IN ('OPEN', 'IN_PROGRESS')\n             AND c.created_at IS NOT NULL\n             AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          THEN (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - c.created_at\n        WHEN c.status = 'CLOSED'\n             AND c.created_at IS NOT NULL\n             AND c.closed_at IS NOT NULL\n             AND c.closed_at >= c.created_at\n             AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n             AND c.closed_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          THEN c.closed_at - c.created_at\n        ELSE NULL\n      END > INTERVAL '8 hours'\nGROUP BY c.assigned_agent_id, a.agent_name;",
+  "repair_error": "Validación semántica: Operación SQL rechazada: Revisión no concluyente (estos motivos no acreditan por sí solos un defecto del SQL; no cambies código correcto para atenderlos): Condición documental indeterminada para sla_rule: «Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.» (Existen controles de ausencia e inconsistencia, pero su exclusión depende del NULL residual del CASE. filter_contexts lo clasifica como other y su null_propagation es unknown; no queda acreditada la exclusión con los criterios de verificación establecidos.).; Condición documental indeterminada para sla_rule: «Fechas necesarias. Para un caso abierto (OPEN o IN_PROGRESS) son necesarias la fecha de creación y el instante de referencia. Para un caso cerrado (CLOSED) son necesarias la fecha de creación y la fecha de cierre. Si falta una fecha necesaria, el cumplimiento del SLA del caso no puede determinarse.» (Se comprueban las fechas necesarias por rama, pero la exclusión mediante el NULL residual no está acreditada: filter_contexts indica other y null_propagation unknown.).; Condición documental indeterminada para sla_rule: «el tiempo transcurrido calculado es negativo: en un caso cerrado, la fecha de cierre es anterior a la fecha de creación; en un caso abierto, la fecha de creación es posterior al instante de referencia;» (Los controles corresponden a las dos duraciones negativas documentadas, pero están dentro del CASE y no está acreditado el efecto excluyente de su NULL residual.).; Condición documental indeterminada para sla_rule: «en un caso cerrado, la fecha de cierre es posterior al instante de referencia;» (La rama CLOSED comprueba el cierre futuro, pero la exclusión depende de un NULL residual cuya propagación no está verificada.).; Condición documental indeterminada para sla_rule: «en un caso cerrado, la fecha de creación es posterior al instante de referencia.» (La rama CLOSED comprueba la creación futura, pero la exclusión depende de un NULL residual cuya propagación no está verificada.).; Condición documental indeterminada para sla_rule: «Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cálculo del SLA definida. Su cumplimiento no puede determinarse.» (Solo existen ramas de cálculo para OPEN, IN_PROGRESS y CLOSED. Los demás estados reciben NULL, pero filter_contexts no acredita que ese residual los excluya.).; Condición documental indeterminada para sla_rule: «Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.» (La exclusión de indeterminados del recuento depende del NULL residual. No puede acreditarse con filter_contexts=other y null_propagation=unknown.).",
+  "rules_extracted_pages": [
+   "295216",
+   "524330",
+   "98518"
+  ],
+  "extraction_attempts": [
+   {
+    "page_id": "295216",
+    "version": 2,
+    "attempt": 1,
+    "rules": 12,
+    "errors": []
+   },
+   {
+    "page_id": "524330",
+    "version": 6,
+    "attempt": 1,
+    "rules": 31,
+    "errors": []
+   },
+   {
+    "page_id": "98518",
+    "version": 3,
+    "attempt": 1,
+    "rules": 8,
+    "errors": []
+   }
+  ],
+  "documentary_checks": [
+   {
+    "keys": [
+     "sla_rule"
+    ],
+    "pages": [
+     "295216",
+     "524330",
+     "98518"
+    ],
+    "rules": 43,
+    "exhaustive_assertions": 1,
+    "sql_errors": 0,
+    "review_errors": 7,
+    "limitations": [
+     "r12: remisión no resuelta en la página: «el procedimiento de reapertura autorizada»"
+    ]
+   },
+   {
+    "keys": [
+     "sla_rule"
+    ],
+    "pages": [
+     "295216",
+     "524330",
+     "98518"
+    ],
+    "rules": 43,
+    "exhaustive_assertions": 1,
+    "sql_errors": 0,
+    "review_errors": 0,
+    "limitations": [
+     "r12: remisión no resuelta en la página: «el procedimiento de reapertura autorizada»"
+    ]
+   }
+  ],
+  "captured_in_memory": {
+   "turns": [
+    {
+     "args": 3,
+     "keys": []
+    }
+   ],
+   "pending": []
+  },
+  "calls_by_model": {
+   "gpt-6.1-sol": 7,
+   "gpt-5.4-mini": 10
+  }
+ },
+ "e3b": {
+  "passes": false,
+  "checks": {
+   "sin_error": true,
+   "estado_success": true,
+   "sin_paso_fallido": true,
+   "sin_llamadas_documentales": true,
+   "resultado_igual_referencia": false,
+   "respuesta_contiene_cada_fila": false
+  },
+  "calls": 6,
+  "cost_usd": 0.050746,
+  "seconds": 34.3,
+  "error": null,
+  "captured_in_memory": {
+   "turns": [
+    {
+     "args": 3,
+     "keys": []
+    }
+   ],
+   "pending": []
+  },
+  "executed_sql": null
+ },
+ "passes": false,
+ "cost_usd": 0.522844
+}

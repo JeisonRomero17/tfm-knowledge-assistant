@@ -1,0 +1,49 @@
+{
+ "sql": "SELECT\n    c.assigned_agent_id,\n    CASE WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n         ELSE a.agent_name\n    END AS agente_mostrado,\n    COUNT(*) AS casos_con_sla_incumplido\nFROM support.cases AS c\nLEFT JOIN support.agents AS a\n    ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND CASE\n        WHEN c.status IN ('OPEN', 'IN_PROGRESS')\n             AND c.created_at IS NOT NULL\n             AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          THEN (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - c.created_at\n        WHEN c.status = 'CLOSED'\n             AND c.created_at IS NOT NULL\n             AND c.closed_at IS NOT NULL\n             AND c.closed_at >= c.created_at\n             AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n             AND c.closed_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          THEN c.closed_at - c.created_at\n        ELSE NULL\n      END > INTERVAL '8 hours'\nGROUP BY c.assigned_agent_id, a.agent_name",
+ "current_data": {
+  "executed_rows": [
+   {
+    "assigned_agent_id": 2,
+    "agente_mostrado": "Luis Mendoza",
+    "casos_con_sla_incumplido": 4
+   },
+   {
+    "assigned_agent_id": 4,
+    "agente_mostrado": "Diego Salazar",
+    "casos_con_sla_incumplido": 3
+   },
+   {
+    "assigned_agent_id": 6,
+    "agente_mostrado": "José Castro",
+    "casos_con_sla_incumplido": 3
+   }
+  ],
+  "executed_by_label": {
+   "Luis Mendoza": 2,
+   "Diego Salazar": 4,
+   "José Castro": 6
+  },
+  "reference_by_label": {
+   "Luis Mendoza": 4,
+   "Diego Salazar": 3,
+   "José Castro": 3
+  },
+  "equal": false,
+  "reference_t_ref": "2026-11-01 23:46:07.811317+00",
+  "open_cases_near_threshold": 0,
+  "high_without_agent": 0
+ },
+ "matrix": {
+  "t_ref": "2026-10-29 12:00:00+00",
+  "UTC": {
+   "agree": 30,
+   "cases": 30,
+   "disagreements": []
+  },
+  "America/Lima": {
+   "agree": 30,
+   "cases": 30,
+   "disagreements": []
+  }
+ }
+}

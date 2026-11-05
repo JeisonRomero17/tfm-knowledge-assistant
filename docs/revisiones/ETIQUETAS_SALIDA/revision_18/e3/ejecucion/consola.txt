@@ -1,0 +1,41 @@
+﻿credenciales: cargadas desde prototype/.env
+python.exe : Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher 
+rate limits and faster downloads.
+En línea: 6 Carácter: 1
++ & ..\.venv\Scripts\python.exe -X utf8 -I "$e\ejecucion\lanzar.py" ".. ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: You ar...ster downloads.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 391/391 [00:00<00:00, 8944.49it/s]
+{
+ "phase": "E3",
+ "code_sha256": "34c9fc30fc727608348f41ef1a1700f2afb9c6e41a9a237d8960d6df279a71e2",
+ "e3a": {
+  "passes": false,
+  "checks": {
+   "sin_error": true,
+   "estado_success": true,
+   "sin_paso_fallido": false,
+   "sin_error_parcial": false,
+   "sql_ejecutado": false,
+   "reglas_extraidas_automaticamente": true,
+   "comprobacion_documental_aceptada": false,
+   "sin_escritura_en_la_base": true
+  },
+  "calls": 16,
+  "cost_usd": 0.340126,
+  "skipped": null
+ },
+ "e3b": {
+  "passes": null,
+  "checks": null,
+  "calls": null,
+  "cost_usd": null,
+  "skipped": "no ejecutada: E3a no pasa"
+ },
+ "passes": false,
+ "cost_usd": 0.340126
+}

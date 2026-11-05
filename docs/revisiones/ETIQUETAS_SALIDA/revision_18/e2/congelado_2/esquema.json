@@ -1,0 +1,275 @@
+{
+ "domain": "cobalto",
+ "name": "Proyecto Cobalto",
+ "description": "Dominio de soporte y atención de solicitudes. Contiene clientes, agentes, casos, eventos y reaperturas.",
+ "tables": [
+  {
+   "qualified_name": "support.customers",
+   "description": "Clientes que generan solicitudes de soporte.",
+   "columns": [
+    {
+     "name": "customer_id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "customer_code",
+     "type": "character varying",
+     "nullable": false
+    },
+    {
+     "name": "customer_name",
+     "type": "character varying",
+     "nullable": false
+    },
+    {
+     "name": "email",
+     "type": "character varying",
+     "nullable": true
+    },
+    {
+     "name": "active",
+     "type": "boolean",
+     "nullable": false
+    }
+   ],
+   "foreign_keys": [],
+   "column_descriptions": {
+    "customer_code": "Código único del cliente.",
+    "customer_name": "Nombre del cliente.",
+    "email": "Correo electrónico del cliente.",
+    "active": "Indica si el cliente está activo."
+   },
+   "categorical_values": {}
+  },
+  {
+   "qualified_name": "support.agents",
+   "description": "Agentes responsables de atender casos.",
+   "columns": [
+    {
+     "name": "agent_id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "agent_code",
+     "type": "character varying",
+     "nullable": false
+    },
+    {
+     "name": "agent_name",
+     "type": "character varying",
+     "nullable": false
+    },
+    {
+     "name": "team",
+     "type": "character varying",
+     "nullable": false
+    },
+    {
+     "name": "active",
+     "type": "boolean",
+     "nullable": false
+    }
+   ],
+   "foreign_keys": [],
+   "column_descriptions": {
+    "agent_code": "Código único del agente.",
+    "agent_name": "Nombre del agente.",
+    "team": "Equipo al que pertenece.",
+    "active": "Indica si el agente está activo."
+   },
+   "categorical_values": {
+    "team": [
+     "Nivel 1",
+     "Nivel 2",
+     "Especialistas"
+    ]
+   }
+  },
+  {
+   "qualified_name": "support.cases",
+   "description": "Casos o solicitudes de soporte de clientes.",
+   "columns": [
+    {
+     "name": "case_id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "case_number",
+     "type": "character varying",
+     "nullable": false
+    },
+    {
+     "name": "customer_id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "assigned_agent_id",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "title",
+     "type": "character varying",
+     "nullable": false
+    },
+    {
+     "name": "priority",
+     "type": "character varying",
+     "nullable": false
+    },
+    {
+     "name": "status",
+     "type": "character varying",
+     "nullable": false
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp without time zone",
+     "nullable": false
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamp without time zone",
+     "nullable": false
+    },
+    {
+     "name": "closed_at",
+     "type": "timestamp without time zone",
+     "nullable": true
+    }
+   ],
+   "foreign_keys": [
+    {
+     "column": "assigned_agent_id",
+     "references": "support.agents.agent_id"
+    },
+    {
+     "column": "customer_id",
+     "references": "support.customers.customer_id"
+    }
+   ],
+   "column_descriptions": {
+    "case_number": "Número único del caso.",
+    "customer_id": "Cliente asociado.",
+    "assigned_agent_id": "Agente actualmente asignado.",
+    "title": "Título de la solicitud.",
+    "priority": "Prioridad del caso.",
+    "status": "Estado actual del caso. OPEN: registrado y pendiente de iniciar atención. IN_PROGRESS: atención iniciada; corresponde a 'en curso' o 'en atención'. CLOSED: caso cerrado. 'Casos abiertos' incluye OPEN e IN_PROGRESS. 'Casos en curso' incluye únicamente IN_PROGRESS.",
+    "created_at": "Fecha y hora de creación del caso. Inicio del tiempo transcurrido para evaluar el SLA según la documentación del proyecto.",
+    "updated_at": "Fecha y hora de última actualización del caso. Registra modificaciones; no representa el cierre ni el momento actual y no debe utilizarse como fin del intervalo para calcular el SLA.",
+    "closed_at": "Fecha y hora de cierre del caso. Para casos CLOSED permite calcular el tiempo desde su creación hasta el cierre. Para casos abiertos, el SLA se evalúa hasta la fecha y hora actual, según la documentación del proyecto."
+   },
+   "categorical_values": {
+    "priority": [
+     "CRITICAL",
+     "HIGH",
+     "MEDIUM",
+     "LOW"
+    ],
+    "status": [
+     "OPEN",
+     "IN_PROGRESS",
+     "CLOSED"
+    ]
+   }
+  },
+  {
+   "qualified_name": "support.case_events",
+   "description": "Historial de eventos registrados sobre un caso.",
+   "columns": [
+    {
+     "name": "event_id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "case_id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "event_type",
+     "type": "character varying",
+     "nullable": false
+    },
+    {
+     "name": "description",
+     "type": "character varying",
+     "nullable": true
+    },
+    {
+     "name": "event_at",
+     "type": "timestamp without time zone",
+     "nullable": false
+    }
+   ],
+   "foreign_keys": [
+    {
+     "column": "case_id",
+     "references": "support.cases.case_id"
+    }
+   ],
+   "column_descriptions": {
+    "case_id": "Caso asociado.",
+    "event_type": "Tipo de evento.",
+    "description": "Descripción del evento.",
+    "event_at": "Fecha y hora en que ocurrió."
+   },
+   "categorical_values": {
+    "event_type": [
+     "CREATED",
+     "ASSIGNED",
+     "COMMENT"
+    ]
+   }
+  },
+  {
+   "qualified_name": "support.case_reopenings",
+   "description": "Reaperturas registradas sobre casos previamente atendidos.",
+   "columns": [
+    {
+     "name": "reopening_id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "case_id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "reason",
+     "type": "character varying",
+     "nullable": false
+    },
+    {
+     "name": "reopened_at",
+     "type": "timestamp without time zone",
+     "nullable": false
+    },
+    {
+     "name": "resolved_at",
+     "type": "timestamp without time zone",
+     "nullable": true
+    }
+   ],
+   "foreign_keys": [
+    {
+     "column": "case_id",
+     "references": "support.cases.case_id"
+    }
+   ],
+   "column_descriptions": {
+    "case_id": "Caso reabierto.",
+    "reason": "Motivo de reapertura.",
+    "reopened_at": "Fecha y hora de reapertura.",
+    "resolved_at": "Fecha y hora de resolución posterior."
+   },
+   "categorical_values": {}
+  }
+ ]
+}

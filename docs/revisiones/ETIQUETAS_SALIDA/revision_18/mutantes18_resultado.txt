@@ -1,0 +1,63 @@
+_base | exit 0 | Ran 1202 tests in 32.956s OK (skipped=37)
+listas_aplanadas | exit 1 |  | detectado por otras pruebas
+etiqueta_sin_alcance | exit 1 | Ran 1202 tests in 23.089s FAILED (failures=1, errors=1, skipped=37) | detectado
+    ReglasStructureTests.test_labels_scope_until_the_next_label_and_context_of_a_unit_group
+    ReglasStructureTests.test_original_list_structure_is_recovered_from_html
+sin_frase_introductoria | exit 1 | Ran 1202 tests in 23.240s FAILED (failures=1, errors=1, skipped=37) | detectado
+    ReglasStructureTests.test_generic_html_forms_nested_ordered_lists_and_stable_ids
+    ReglasStructureTests.test_original_list_structure_is_recovered_from_html
+sin_cobertura_de_unidades | exit 1 | Ran 1202 tests in 28.120s FAILED (failures=3, skipped=37) | detectado
+    ReglasExtractionFlowTests.test_one_correction_then_cached_without_new_calls
+    ReglasExtractionFlowTests.test_persistent_invalid_or_empty_extraction_fails_without_acceptance
+    ReglasExtractionValidationTests.test_structural_defects_are_rejected
+sin_contiguidad | exit 1 | Ran 1202 tests in 27.126s FAILED (failures=1, skipped=37) | detectado
+    ReglasExtractionValidationTests.test_structural_defects_are_rejected
+excepcion_de_cualquier_regla | exit 1 | Ran 1202 tests in 25.698s FAILED (failures=1, skipped=37) | detectado
+    ReglasExtractionValidationTests.test_structural_defects_are_rejected
+about_sin_validar | exit 1 | Ran 1202 tests in 23.501s FAILED (failures=1, skipped=37) | detectado
+    ReglasExtractionValidationTests.test_structural_defects_are_rejected
+applies_when_no_literal | exit 1 | Ran 1202 tests in 22.004s FAILED (failures=1, skipped=37) | detectado
+    ReglasExtractionValidationTests.test_structural_defects_are_rejected
+sin_cache | exit 1 | Ran 1202 tests in 12.935s FAILED (failures=61, errors=50, skipped=37) | detectado
+    AbsenceLabelPathTests.test_full_validation_executes_the_query
+    AbsenceLabelPathTests.test_full_validation_still_blocks_a_nullity_rule
+    AbsenceLabelPathTests.test_repair_keeps_the_absence_label
+    AbsenceLabelSemanticsTests.test_repaired_query_result
+    AbsenceLabelSemanticsTests.test_validated_query_result
+    CoherentDocumentaryReviewTests.test_complete_generation_to_final_review_executes_once_with_prior_context
+    CoherentDocumentaryReviewTests.test_prior_review_does_not_override_failed_documentary_validation
+    CoherentDocumentaryReviewTests.test_selection_mode_with_real_filter_preserves_valid_contract
+    … y 76 más
+version_distinta_aceptada | exit 1 | Ran 1202 tests in 22.177s FAILED (failures=1, skipped=37) | detectado
+    ReglasStructureLookupTests.test_missing_mismatched_or_unidentified_structure
+negacion_sin_codigo_es_defecto_sql | exit 1 | Ran 1202 tests in 23.878s FAILED (failures=10, errors=1, skipped=37) | detectado
+    FormulaCoverageTests.test_formula_rejection_prevents_database_execution
+    FormulaCoverageTests.test_rejected_default_blocks_even_when_global_flags_are_true
+    R16PilotRecordedRejectionTests.test_recorded_false_not_implemented_of_ejecucion_4_is_preserved
+    R16PilotRecordedRejectionTests.test_the_correct_sql_is_still_rejected_and_every_review_defect_is_named
+    R17NegationEvidenceTests.test_evidence_with_a_stale_reference_does_not_link
+    R17NegationEvidenceTests.test_without_linked_evidence_the_review_is_inconclusive_not_an_sql_defect
+    R17NegationEvidenceTests.test_without_reason_the_review_is_inconclusive
+    R17PilotExecution5Tests.test_the_false_rejection_is_reproduced_and_blocks
+    … y 1 más
+implementada_sin_evidencia_aceptada | exit 1 | Ran 1202 tests in 22.428s FAILED (failures=6, errors=1, skipped=37) | detectado
+    DocumentaryConditionTests.test_condition_statuses_and_evidence
+    FormulaCoverageTests.test_each_aspect_requires_literal_documents_and_sql
+    ReglasDecideTests.test_each_status_on_its_side
+filtro_del_usuario_como_exclusion | exit 1 | Ran 1202 tests in 26.181s FAILED (failures=1, skipped=37) | detectado
+    ReglasExhaustivenessTests.test_user_filters_and_other_applicable_rules_are_not_extra_exclusions
+caso_del_conjunto_como_exclusion | exit 0 | Ran 1202 tests in 22.865s OK (skipped=37) | SOBREVIVE
+ambiguedad_ignorada | exit 1 | Ran 1202 tests in 22.223s FAILED (failures=1, skipped=37) | detectado
+    ReglasDecideTests.test_nothing_implemented_is_inconclusive_and_ambiguity_is_an_exception
+reparacion_de_documentacion_no_disponible | exit 1 | Ran 1202 tests in 26.186s FAILED (failures=1, errors=4, skipped=37) | detectado
+    ReglasControlledFailureTests.test_sql_service_does_not_repair_documentary_unavailability
+fallo_documental_sin_clasificar | exit 1 | Ran 1202 tests in 22.380s FAILED (failures=1, skipped=37) | detectado
+    ReglasControlledFailureTests.test_orchestrator_classifies_each_documentary_failure
+aplicabilidad_previa_sin_contraste | exit 1 | Ran 1202 tests in 23.645s FAILED (failures=1, skipped=37) | detectado
+    ExplicitRepairTests.test_complete_failed_generation_actual_repair_validation_and_sqlite_execution
+estructura_sin_guardar | exit 1 | Ran 1202 tests in 26.919s FAILED (errors=1, skipped=37) | detectado
+    ReglasPersistenceTests.test_sync_saves_the_structure_in_the_chunk_transaction_and_delete_removes_it
+M18_menos_restrictivo | exit 0 | Ran 1202 tests in 26.445s OK (skipped=37) | SOBREVIVE
+evaluador_sin_omisiones | exit 1 | Ran 1202 tests in 22.149s FAILED (failures=1, skipped=37) | detectado
+    ReglasExtractionMeaningTests.test_omission_of_a_condition
+Sin detectar por su prueba: ['listas_aplanadas', 'caso_del_conjunto_como_exclusion', 'M18_menos_restrictivo']

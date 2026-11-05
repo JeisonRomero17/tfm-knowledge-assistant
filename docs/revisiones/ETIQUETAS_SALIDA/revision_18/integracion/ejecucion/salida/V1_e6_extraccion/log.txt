@@ -1,0 +1,46 @@
+Cargando modelo de embeddings: BAAI/bge-m3
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Modelo de embeddings cargado.
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.54s, Status=200
+[CATALOG] Monday: 1.54s, proyectos=5
+[CATALOG] Confluence: 3.02s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 3.02s, dominios=5
+[ORCH] Catálogo obtenido en 3.02s. Proyectos=5
+[PERF] {"trace": "60d82d92ce5e", "stage": "conversation.load", "ms": 85.3, "outcome": "returned"}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 5.80s
+[ORCH] Planner terminó en 5.89s. Status=ready
+[ORCH] Plan generado: {"reasoning":"La consulta combina una regla documental de SLA con un cálculo agregado sobre registros operacionales de Cobalto. Primero se debe recuperar la definición documentada del SLA aplicable a casos de prioridad HIGH. Luego, con esa regla, consultar los casos de soporte y agrupar el resultado por agente asignado, incluyendo los casos sin agente como 'Sin asignar'.","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"rag_search","domain":"cobalto","query":"Documentación del SLA de Cobalto aplicable a casos de prioridad HIGH: reglas de cumplimiento/incumplimiento del SLA, cómo se determina que un caso incumplió, y cualquier umbral o tiempo objetivo relevante para ese tipo de caso.","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]},{"step_id":"step_2","analysis_scope_id":null,"user_fragment":"Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».","preparation_error":null,"tool":"sql_query","domain":"cobalto","query":"Contar los casos de soporte de prioridad HIGH que incumplieron su SLA usando la regla recuperada en el paso anterior, agrupando por agente asignado y mostrando los casos sin agente como 'Sin asignar'. Incluir el nombre del agente en el resultado.","status":null,"priority":null,"group":null,"filters":[],"depends_on":["step_1"]}]}
+[CONTEXT] Fragmento SQL validado: step=step_2 source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"scope_1","domain":"cobalto","entity":"support.cases","changes":[{"action":"set","key":"population","statement":"Casos de soporte de Cobalto.","origin":"user","evidence_quote":"¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado?","kind":"membership"},{"action":"set","key":"priority","statement":"Casos de prioridad HIGH.","origin":"user","evidence_quote":"casos de prioridad HIGH","kind":"membership"},{"action":"set","key":"sla_rule","statement":"Casos que han incumplido el SLA documentado de Cobalto.","origin":"documentation","evidence_quote":"han incumplido su SLA","kind":"membership"}]},{"scope_id":"scope_2","domain":"cobalto","entity":"support.agents","changes":[{"action":"set","key":"population","statement":"Agentes asignados a casos de soporte de Cobalto.","origin":"user","evidence_quote":"por cada agente asignado","kind":"membership"},{"action":"set","key":"agent_display","statement":"Mostrar el nombre del agente e incluir los casos sin agente como «Sin asignar».","origin":"user","evidence_quote":"Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».","kind":"output"}]}],"execute_scope_ids":["scope_1","scope_2"]}
+[ANALYSIS STATE] Cambio rechazado; un intento de corrección: population solo puede usar palabras de la solicitud del usuario o de la identificación autorizada de la entidad (registro y contexto vigente). Palabras no acreditadas: asignados, soporte. No añadas condiciones a population: las que el usuario pide van en keys propias con su cita.
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"scope_1","domain":"cobalto","entity":"support.cases","changes":[{"action":"set","key":"population","statement":"Casos de Cobalto.","origin":"user","evidence_quote":"casos de prioridad HIGH han incumplido su SLA por cada agente asignado","kind":"membership"},{"action":"set","key":"priority","statement":"Casos de prioridad HIGH.","origin":"user","evidence_quote":"de prioridad HIGH","kind":"membership"},{"action":"set","key":"sla_rule","statement":"Casos que han incumplido su SLA.","origin":"documentation","evidence_quote":"han incumplido su SLA","kind":"membership"}]},{"scope_id":"scope_2","domain":"cobalto","entity":"support.agents","changes":[{"action":"set","key":"agent_display","statement":"Mostrar el nombre del agente e incluir los casos sin agente como «Sin asignar».","origin":"user","evidence_quote":"Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».","kind":"output"}]}],"execute_scope_ids":["scope_1","scope_2"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "60d82d92ce5e", "stage": "state.review", "ms": 1840.46, "outcome": "returned"}
+[PERF] {"trace": "60d82d92ce5e", "stage": "state.resolve_total", "ms": 8679.06, "outcome": "returned"}
+[ANALYSIS STATE] Step=step_2 no preparado: Este paso necesita exactamente una población SQL; separa las poblaciones en pasos independientes.
+[PERF] {"trace": "60d82d92ce5e", "stage": "state.prepare_total", "ms": 8680.64, "outcome": "returned"}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator terminó en 0.0001s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=rag_search, domain=cobalto
+[RAG PERF] Query recibida: 'Documentación del SLA de Cobalto aplicable a casos de prioridad HIGH: reglas de cumplimiento/incumplimiento del SLA, cómo se determina que un caso incumplió, y cualquier umbral o tiempo objetivo relevante para ese tipo de caso.' | Caracteres: 227
+[RAG PERF] Embedding: 0.881s
+[RAG PERF] Conexion PostgreSQL: 0.030s
+[RAG PERF] Busqueda vectorial: 0.055s
+[RAG DIAG] domain=cobalto top_k=5 min_similarity=0.5 candidatos=[{'chunk_id': 'confluence_524330_0000', 'domain': 'cobalto', 'page_title': 'Cobalto - Gestión de SLA', 'similarity': 0.7348405754946499}, {'chunk_id': 'confluence_524330_0001', 'domain': 'cobalto', 'page_title': 'Cobalto - Gestión de SLA', 'similarity': 0.7304674386978149}, {'chunk_id': 'confluence_524330_0002', 'domain': 'cobalto', 'page_title': 'Cobalto - Gestión de SLA', 'similarity': 0.685189425945282}, {'chunk_id': 'confluence_98518_0000', 'domain': 'cobalto', 'page_title': 'Cobalto - Reglas de negocio', 'similarity': 0.6546342372894287}, {'chunk_id': 'confluence_524322_0001', 'domain': 'cobalto', 'page_title': 'Cobalto - Contexto y alcance', 'similarity': 0.625541254813526}]
+[RAG DIAG] aceptados=5 metadata=0 vecinos=1 finales=6 ids=['confluence_524330_0000', 'confluence_524330_0001', 'confluence_524330_0002', 'confluence_98518_0000', 'confluence_524322_0001', 'confluence_524322_0000']
+[RAG PERF] Tiempo total: 0.975s
+[ORCH] Step=step_1, tool=rag_search terminó en 0.98s. Status=success
+[ORCH] Ejecutando step=step_2, tool=sql_query, domain=cobalto
+[ORCH] Step=step_2, tool=sql_query terminó en 0.00s. Status=failed
+[ORCH] Iniciando Synthesis...
+[SYNTHESIS DIAG] {"evidence": [{"evidence_id": "step_1_rag_1", "tool": "rag_search", "empty_result": false, "chunk_id": "confluence_524330_0000"}, {"evidence_id": "step_1_rag_2", "tool": "rag_search", "empty_result": false, "chunk_id": "confluence_524330_0001"}, {"evidence_id": "step_1_rag_3", "tool": "rag_search", "empty_result": false, "chunk_id": "confluence_524330_0002"}, {"evidence_id": "step_1_rag_4", "tool": "rag_search", "empty_result": false, "chunk_id": "confluence_98518_0000"}, {"evidence_id": "step_1_rag_5", "tool": "rag_search", "empty_result": false, "chunk_id": "confluence_524322_0001"}, {"evidence_id": "step_1_rag_6", "tool": "rag_search", "empty_result": false, "chunk_id": "confluence_524322_0000"}]}
+[SYNTHESIS DIAG] {"evidence_sufficient": true, "used_evidence_ids": ["step_1_rag_1", "step_1_rag_2", "step_1_rag_3"]}
+[SYNTHESIS SUFFICIENCY] {"model": true, "final": true, "causes": [], "operations": [{"request_quote": "reglas de cumplimiento/incumplimiento del SLA", "evidence_ids": ["step_1_rag_2", "step_1_rag_3"], "requires_full_tool_result": false, "resolved": true}, {"request_quote": "cómo se determina que un caso incumplió", "evidence_ids": ["step_1_rag_1", "step_1_rag_2", "step_1_rag_3"], "requires_full_tool_result": false, "resolved": true}, {"request_quote": "cualquier umbral o tiempo objetivo relevante para ese tipo de caso", "evidence_ids": ["step_1_rag_1"], "requires_full_tool_result": false, "resolved": true}]}
+[ORCH] Synthesis terminó en 11.82s
+[ORCH] Consulta completa en 30.39s
+[PERF] {"trace": "60d82d92ce5e", "stage": "conversation.save_total", "ms": 54.05, "outcome": "returned"}
+[PERF] {"trace": "60d82d92ce5e", "stage": "request.total", "ms": 30447.13, "outcome": "returned"}

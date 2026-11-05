@@ -1,0 +1,16 @@
+_base | exit 0 | Ran 1204 tests in 22.709s OK (skipped=37)
+listas_aplanadas | exit 1 | Ran 1204 tests in 21.276s FAILED (failures=1, errors=36, skipped=37) | detectado
+    ReglasCheckFormatTests.test_closed_format_one_decision_per_rule_and_assertion
+    ReglasCheckRequestTests.test_check_call_uses_the_configured_model
+    ReglasCheckRequestTests.test_payload_rules_context_relations_and_prompt
+    ReglasDecideTests.test_all_implemented_with_resolvable_code_is_accepted
+    ReglasDecideTests.test_each_status_on_its_side
+    ReglasDecideTests.test_nothing_implemented_is_inconclusive_and_ambiguity_is_an_exception
+    ReglasExhaustivenessTests.test_an_added_temporal_exclusion_violates_exhaustiveness
+    ReglasExhaustivenessTests.test_each_explanation_of_a_cited_exclusion_is_named
+    … y 18 más
+caso_del_conjunto_como_exclusion | exit 1 | Ran 1204 tests in 22.956s FAILED (failures=1, skipped=37) | detectado
+    ReglasExhaustivenessTests.test_each_explanation_of_a_cited_exclusion_is_named
+M18_menos_restrictivo | exit 1 | Ran 1204 tests in 22.671s FAILED (failures=1, skipped=37) | detectado
+    ReglasM18MigrationTests.test_conflicting_overlap_copies_keep_the_most_restrictive_decision
+Sin detectar por su prueba: ninguno

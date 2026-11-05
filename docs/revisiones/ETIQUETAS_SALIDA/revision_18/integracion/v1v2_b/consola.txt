@@ -1,0 +1,27 @@
+credenciales: cargadas desde /.env
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 8457.04it/s]
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 8145.86it/s]
+[MONDAY HTTP] Duración=1.35s, Status=200
+[MONDAY HTTP] Duración=1.80s, Status=200
+{
+ "passes": true,
+ "calls": 26,
+ "cost_usd": 0.661637,
+ "stopped": null,
+ "turns": {
+  "V1_e6_extraccion": {
+   "passes": true,
+   "calls": 12,
+   "cost_usd": 0.303051,
+   "skipped": null
+  },
+  "V2_e6_cache": {
+   "passes": true,
+   "calls": 14,
+   "cost_usd": 0.358586,
+   "skipped": null
+  }
+ }
+}
+exit 0

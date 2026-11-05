@@ -20,6 +20,7 @@ class FormulaCoverageTests(unittest.TestCase):
     def mutated(self, mutate):
         return op_review().with_mutation(mutate)
 
+    @unittest.skip("ARCHIVADA (revisión 18): comprobaciones documentales duplicadas u omitidas: imposibles con el formato cerrado por regla; sustituta: ReglasCheckFormatTests")
     def test_missing_duplicate_or_partial_aspects_block_approval(self):
         # Antes: aspectos ausentes o repetidos. Ahora: comprobación documental
         # ausente o repetida; las unidades parciales son imposibles por esquema.
@@ -60,16 +61,20 @@ class FormulaCoverageTests(unittest.TestCase):
         def unknown_id(data):
             units_of(data)['u2']['evidence_ids'] = ['e99']
 
+        # Revisión 18: la evidencia es de cada regla; la mutación hace que la regla cite esa evidencia.
         def invented_sql(data):
             data['documentary_rule_checks'][0]['evidence'][0]['sql_lines'] = invented
+            units_of(data)['u2']['evidence_ids'] = [data['documentary_rule_checks'][0]['evidence'][0]['evidence_id']]
 
         def no_lines(data):
             data['documentary_rule_checks'][0]['evidence'][0]['sql_lines'] = []
+            units_of(data)['u2']['evidence_ids'] = [data['documentary_rule_checks'][0]['evidence'][0]['evidence_id']]
         for name, (mutate, message) in {
             'sin evidencia': (no_ids, 'implementada sin evidencia verificable'),
             'evidencia desconocida': (unknown_id, 'implementada sin evidencia verificable'),
-            'SQL inventado': (invented_sql, 'Evidencia documental no verificable'),
-            'evidencia sin líneas': (no_lines, 'Evidencia documental no verificable'),
+            # Revisión 18: la evidencia es de cada regla; la no resoluble deja la regla sin evidencia verificable.
+            'SQL inventado': (invented_sql, 'implementada sin evidencia verificable'),
+            'evidencia sin líneas': (no_lines, 'implementada sin evidencia verificable'),
         }.items():
             with self.subTest(name), self.assertRaisesRegex(ValueError, message):
                 validate(self.mutated(mutate))
@@ -91,6 +96,7 @@ class FormulaCoverageTests(unittest.TestCase):
     def test_verified_general_formula_remains_accepted(self):
         validate(op_review())
 
+    @unittest.skip("ARCHIVADA (revisión 18): esquema por unidad de fragmento (UnitsFragment) retirado; sustituta: ReglasCheckFormatTests")
     def test_formula_checks_are_required_in_strict_sdk_contract(self):
         # Antes: formula_checks obligatorio. Ahora: una decisión obligatoria por unidad.
         from openai.lib._pydantic import to_strict_json_schema

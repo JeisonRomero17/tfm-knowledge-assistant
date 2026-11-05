@@ -152,6 +152,7 @@ class RecordedCandidateTests(unittest.TestCase):
         schema = json.dumps(to_strict_json_schema(fmt), ensure_ascii=False)
         self.assertIn('No las que solo intervienen en medir o calcular', schema)
 
+    @unittest.skip("ARCHIVADA (revisión 18): variantes de la operación con applicability_columns retiradas; sustituta: ReglasOperationContractTests")
     def test_operation_review_variants_keep_the_column_description(self):
         captured = {}
 

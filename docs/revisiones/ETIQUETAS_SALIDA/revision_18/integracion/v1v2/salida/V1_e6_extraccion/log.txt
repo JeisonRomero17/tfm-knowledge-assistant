@@ -1,0 +1,218 @@
+Cargando modelo de embeddings: BAAI/bge-m3
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Modelo de embeddings cargado.
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.36s, Status=200
+[CATALOG] Monday: 1.36s, proyectos=5
+[CATALOG] Confluence: 2.83s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.83s, dominios=5
+[ORCH] Catálogo obtenido en 2.83s. Proyectos=5
+[PERF] {"trace": "f5d47f13e387", "stage": "conversation.load", "ms": 48.65, "outcome": "returned"}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 5.18s
+[ORCH] Planner terminó en 5.23s. Status=ready
+[ORCH] Plan generado: {"reasoning":"La pregunta combina una regla documental de SLA para Cobalto con un cálculo sobre registros operacionales de soporte. Primero se debe recuperar la definición documentada del SLA aplicable a casos de prioridad HIGH en Cobalto. Luego se debe consultar la población SQL de casos para contar incumplimientos por agente asignado, incluyendo los casos sin agente como un grupo etiquetado 'Sin asignar'.","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"rag_search","domain":"cobalto","query":"SLA documentado de Cobalto para casos de prioridad HIGH: definición de incumplimiento del SLA y criterio para determinar si un caso ha incumplido su SLA.","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]},{"step_id":"step_2","analysis_scope_id":null,"user_fragment":"Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».","preparation_error":null,"tool":"sql_query","domain":"cobalto","query":"Contar los casos de prioridad HIGH que han incumplido su SLA, agrupados por agente asignado, incluyendo los casos sin agente como 'Sin asignar'. Aplicar la definición de incumplimiento del SLA recuperada en el paso anterior.","status":null,"priority":null,"group":null,"filters":[],"depends_on":["step_1"]}]}
+[CONTEXT] Fragmento SQL validado: step=step_2 source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":"Solicitud independiente sobre casos de soporte de Cobalto; requiere aplicar la regla de incumplimiento del SLA documentado y presentar el resultado por agente asignado, incluyendo los casos sin agente como «Sin asignar».","scopes":[{"scope_id":"step_1","domain":"cobalto","entity":"support.cases","changes":[{"action":"set","key":"population","statement":"Casos de soporte de Cobalto.","origin":"user","evidence_quote":"casos de prioridad HIGH han incumplido su SLA por cada agente asignado","kind":"membership"},{"action":"set","key":"priority","statement":"Casos de prioridad HIGH.","origin":"user","evidence_quote":"prioridad HIGH","kind":"membership"},{"action":"set","key":"sla_rule","statement":"Casos que han incumplido su SLA documentado de Cobalto.","origin":"documentation","evidence_quote":"han incumplido su SLA","kind":"membership"},{"action":"set","key":"agent_output","statement":"Agrupar por agente asignado e incluir los casos sin agente como «Sin asignar»; mostrar el nombre del agente.","origin":"user","evidence_quote":"por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».","kind":"output"}]}],"execute_scope_ids":["step_1"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "f5d47f13e387", "stage": "state.review", "ms": 1787.68, "outcome": "returned"}
+[PERF] {"trace": "f5d47f13e387", "stage": "state.resolve_total", "ms": 4668.88, "outcome": "returned"}
+[PERF] {"trace": "f5d47f13e387", "stage": "state.prepare_total", "ms": 4670.84, "outcome": "returned"}
+[ANALYSIS STATE] {"request_mode": "new", "scopes": [{"scope_id": "step_1", "domain": "cobalto", "entity": "support.cases", "criteria": {"population": {"statement": "Casos de soporte de Cobalto.", "origin": "user", "evidence_quote": "casos de prioridad HIGH han incumplido su SLA por cada agente asignado"}, "priority": {"statement": "Casos de prioridad HIGH.", "origin": "user", "evidence_quote": "prioridad HIGH"}, "sla_rule": {"statement": "Casos que han incumplido su SLA documentado de Cobalto.", "origin": "documentation", "evidence_quote": "han incumplido su SLA"}}}], "execute_scope_ids": ["step_1"], "request_output": {"step_1": {"agent_output": {"statement": "Agrupar por agente asignado e incluir los casos sin agente como «Sin asignar»; mostrar el nombre del agente.", "evidence_quote": "por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar»."}}}}
+[ORCH] Validator terminó en 0.0001s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=rag_search, domain=cobalto
+[RAG PERF] Query recibida: 'SLA documentado de Cobalto para casos de prioridad HIGH: definición de incumplimiento del SLA y criterio para determinar si un caso ha incumplido su SLA.' | Caracteres: 153
+[RAG PERF] Embedding: 0.710s
+[RAG PERF] Conexion PostgreSQL: 0.031s
+[RAG PERF] Busqueda vectorial: 0.052s
+[RAG DIAG] domain=cobalto top_k=5 min_similarity=0.5 candidatos=[{'chunk_id': 'confluence_524330_0001', 'domain': 'cobalto', 'page_title': 'Cobalto - Gestión de SLA', 'similarity': 0.7040435428567527}, {'chunk_id': 'confluence_524330_0000', 'domain': 'cobalto', 'page_title': 'Cobalto - Gestión de SLA', 'similarity': 0.7035812007494497}, {'chunk_id': 'confluence_524330_0002', 'domain': 'cobalto', 'page_title': 'Cobalto - Gestión de SLA', 'similarity': 0.6599755096464789}, {'chunk_id': 'confluence_98518_0000', 'domain': 'cobalto', 'page_title': 'Cobalto - Reglas de negocio', 'similarity': 0.6149286490763888}, {'chunk_id': 'confluence_524322_0001', 'domain': 'cobalto', 'page_title': 'Cobalto - Contexto y alcance', 'similarity': 0.5916538020005698}]
+[RAG DIAG] aceptados=5 metadata=0 vecinos=1 finales=6 ids=['confluence_524330_0001', 'confluence_524330_0000', 'confluence_524330_0002', 'confluence_98518_0000', 'confluence_524322_0001', 'confluence_524322_0000']
+[RAG PERF] Tiempo total: 0.802s
+[ORCH] Step=step_1, tool=rag_search terminó en 0.80s. Status=success
+[ORCH] Ejecutando step=step_2, tool=sql_query, domain=cobalto
+[SQL ENTRADA] step=step_2 domain=cobalto question=Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».
+
+CRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:
+Aplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.
+{"scope_id": "step_1", "domain": "cobalto", "entity": "support.cases", "criteria": {"population": {"statement": "Casos de soporte de Cobalto.", "origin": "user", "evidence_quote": "casos de prioridad HIGH han incumplido su SLA por cada agente asignado"}, "priority": {"statement": "Casos de prioridad HIGH.", "origin": "user", "evidence_quote": "prioridad HIGH"}, "sla_rule": {"statement": "Casos que han incumplido su SLA documentado de Cobalto.", "origin": "documentation", "evidence_quote": "han incumplido su SLA"}}}
+[SQL SCHEMA CACHE] miss domain=cobalto
+[PERF] {"trace": "f5d47f13e387", "stage": "sql.schema_total", "ms": 1769.81, "outcome": "returned"}
+[SQL CONTEXTO DEPENDENCIAS] [
+  {
+    "step_id": "step_1",
+    "tool": "rag_search",
+    "domain": "cobalto",
+    "query": "SLA documentado de Cobalto para casos de prioridad HIGH: definición de incumplimiento del SLA y criterio para determinar si un caso ha incumplido su SLA.",
+    "status": "success",
+    "result": [
+      {
+        "chunk_id": "confluence_524330_0001",
+        "source": "confluence",
+        "domain": "cobalto",
+        "space_id": "98332",
+        "space_key": "NOVACORP",
+        "page_id": "524330",
+        "page_title": "Cobalto - Gestión de SLA",
+        "parent_id": "393218",
+        "parent_title": "Proyecto Cobalto",
+        "path": "NovaCorp — Conocimiento de Proyectos > Proyecto Cobalto > Cobalto - Gestión de SLA",
+        "section": "Cálculo del cumplimiento del SLA",
+        "heading_level": 3,
+        "chunk_index": 1,
+        "version": 6,
+        "updated_at": "2026-10-29 21:22:56.673000+00:00",
+        "web_url": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA",
+        "content_type": "page_text",
+        "content_metadata": {},
+        "text": "El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre, en horas corridas. Para casos abiertos ( OPEN o IN_PROGRESS ), el tiempo transcurrido se calcula desde la fecha de creación hasta la fecha y hora actual de la consulta. Para casos cerrados ( CLOSED ), se calcula desde la fecha de creación hasta la fecha de cierre. Un caso incumple el SLA cuando el tiempo transcurrido es estrictamente mayor al SLA objetivo de su prioridad. Si ambos tiempos son iguales, todavía no existe incumplimiento. La fecha de última actualización registra cambios en el caso. No detiene ni reinicia el plazo del SLA y no debe utilizarse como sustituto de la fecha de cierre ni del momento actual. Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso. El SLA objetivo aplicable a cada prioridad corresponde a la tabla de niveles de servicio de esta página. Los casos que superan el tiempo objetivo deben identificarse como casos con SLA vencido para facilitar su seguimiento. Instante de referencia. La «fecha y hora actual de la consulta» es el inicio de la transacción de lectura que ejecuta la consulta. Es un único instante, el mismo para todos los casos evaluados en esa ejecución, y no cambia mientras se ejecuta. Zona horaria. La fecha de creación y la fecha de cierre registradas se interpretan en UTC. El instante de referencia también se expresa en UTC. Fechas necesarias. Para un caso abierto ( OPEN o IN_PROGRESS ) son necesarias la fecha de creación y el instante de referencia. Para un caso cerrado ( CLOSED ) son necesarias la fecha de creación y la fecha de cierre. Si falta una fecha necesaria, el cumplimiento del SLA del caso no puede determinarse. Fecha de cierre en casos abiertos. En un caso abierto ( OPEN o IN_PROGRESS ) la fecha de cierre no interviene en el cálculo del SLA ni en la comprobación de consistencia de sus fechas, aunque tenga valor. El tiempo transcurrido se calcula desde la fecha de creación hasta el instante de referencia. Fechas inconsistentes. Son inconsistentes, y el cumplimiento del SLA del caso no puede determinarse, las fechas de un caso en estas situaciones: el tiempo transcurrido calculado es negativo: en un caso cerrado, la fecha de cierre es anterior a la fecha de creación; en un caso abierto, la fecha de creación es posterior al instante de referencia; en un caso cerrado, la fecha de cierre es posterior al instante de referencia; en un caso cerrado, la fecha de creación es posterior al instante de referencia. Esta lista es exhaustiva para las inconsistencias temporales de este cálculo. No sustituye a",
+        "similarity": 0.7040435428567527,
+        "retrieval_method": "semantic"
+      },
+      {
+        "chunk_id": "confluence_524330_0000",
+        "source": "confluence",
+        "domain": "cobalto",
+        "space_id": "98332",
+        "space_key": "NOVACORP",
+        "page_id": "524330",
+        "page_title": "Cobalto - Gestión de SLA",
+        "parent_id": "393218",
+        "parent_title": "Proyecto Cobalto",
+        "path": "NovaCorp — Conocimiento de Proyectos > Proyecto Cobalto > Cobalto - Gestión de SLA",
+        "section": null,
+        "heading_level": null,
+        "chunk_index": 0,
+        "version": 6,
+        "updated_at": "2026-10-29 21:22:56.673000+00:00",
+        "web_url": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA",
+        "content_type": "page_text",
+        "content_metadata": {},
+        "text": "Niveles de servicio\nCobalto utiliza niveles de servicio para establecer el tiempo objetivo de atención de las solicitudes.\nEl SLA depende de la prioridad asignada al caso.\nPrioridad: CRITICAL\nSLA objetivo: 2 horas\nPrioridad: HIGH\nSLA objetivo: 8 horas\nPrioridad: MEDIUM\nSLA objetivo: 24 horas\nPrioridad: LOW\nSLA objetivo: 48 horas\nLos casos de prioridad CRITICAL deben recibir atención prioritaria y tienen un SLA objetivo de 2 horas.",
+        "similarity": 0.7035812007494497,
+        "retrieval_method": "semantic"
+      },
+      {
+        "chunk_id": "confluence_524330_0002",
+        "source": "confluence",
+        "domain": "cobalto",
+        "space_id": "98332",
+        "space_key": "NOVACORP",
+        "page_id": "524330",
+        "page_title": "Cobalto - Gestión de SLA",
+        "parent_id": "393218",
+        "parent_title": "Proyecto Cobalto",
+        "path": "NovaCorp — Conocimiento de Proyectos > Proyecto Cobalto > Cobalto - Gestión de SLA",
+        "section": "Cálculo del cumplimiento del SLA",
+        "heading_level": 3,
+        "chunk_index": 2,
+        "version": 6,
+        "updated_at": "2026-10-29 21:22:56.673000+00:00",
+        "web_url": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA",
+        "content_type": "page_text",
+        "content_metadata": {},
+        "text": "transcurrido calculado es negativo: en un caso cerrado, la fecha de cierre es anterior a la fecha de creación; en un caso abierto, la fecha de creación es posterior al instante de referencia; en un caso cerrado, la fecha de cierre es posterior al instante de referencia; en un caso cerrado, la fecha de creación es posterior al instante de referencia. Esta lista es exhaustiva para las inconsistencias temporales de este cálculo. No sustituye a las reglas sobre fechas ausentes, estados sin regla de cálculo ni otras condiciones documentadas del SLA. Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cálculo del SLA definida. Su cumplimiento no puede determinarse. Medida. El tiempo transcurrido es la diferencia exacta entre las dos fechas, con la precisión con que están registradas, incluidos los microsegundos. No se trunca ni se redondea antes de compararlo con el SLA objetivo. Tratamiento de las fechas. Las fechas ausentes o inconsistentes no se corrigen ni se sustituyen para calcular el SLA. No se sustituyen por la fecha de última actualización ni por ninguna otra fecha, y una duración negativa no se convierte en cero. Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.",
+        "similarity": 0.6599755096464789,
+        "retrieval_method": "semantic"
+      },
+      {
+        "chunk_id": "confluence_98518_0000",
+        "source": "confluence",
+        "domain": "cobalto",
+        "space_id": "98332",
+        "space_key": "NOVACORP",
+        "page_id": "98518",
+        "page_title": "Cobalto - Reglas de negocio",
+        "parent_id": "393218",
+        "parent_title": "Proyecto Cobalto",
+        "path": "NovaCorp — Conocimiento de Proyectos > Proyecto Cobalto > Cobalto - Reglas de negocio",
+        "section": null,
+        "heading_level": null,
+        "chunk_index": 0,
+        "version": 3,
+        "updated_at": "2026-09-23 01:15:23.889000+00:00",
+        "web_url": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/98518/Cobalto+-+Reglas+de+negocio",
+        "content_type": "page_text",
+        "content_metadata": {},
+        "text": "Código: COB-BR-01\nRegla: Toda solicitud debe contar con un número de caso único.\nCódigo: COB-BR-02\nRegla: Toda solicitud debe tener una prioridad asignada.\nCódigo: COB-BR-03\nRegla: El SLA objetivo se determina según la prioridad del caso.\nCódigo: COB-BR-04\nRegla: Los casos críticos deben recibir atención prioritaria.\nCódigo: COB-BR-05\nRegla: Un caso CLOSED no puede modificarse directamente.\nCódigo: COB-BR-06\nRegla: La reapertura de un caso cerrado requiere autorización.\nCódigo: COB-BR-07\nRegla: Los cambios de estado deben conservarse en el historial de atención.\nCódigo: COB-BR-08\nRegla: Las operaciones relevantes deben mantener información suficiente para su trazabilidad.",
+        "similarity": 0.6149286490763888,
+        "retrieval_method": "semantic"
+      },
+      {
+        "chunk_id": "confluence_524322_0001",
+        "source": "confluence",
+        "domain": "cobalto",
+        "space_id": "98332",
+        "space_key": "NOVACORP",
+        "page_id": "524322",
+        "page_title": "Cobalto - Contexto y alcance",
+        "parent_id": "393218",
+        "parent_title": "Proyecto Cobalto",
+        "path": "NovaCorp — Conocimiento de Proyectos > Proyecto Cobalto > Cobalto - Contexto y alcance",
+        "section": "Alcance",
+        "heading_level": 2,
+        "chunk_index": 1,
+        "version": 2,
+        "updated_at": "2026-09-22 01:06:26.441000+00:00",
+        "web_url": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524322/Cobalto+-+Contexto+y+alcance",
+        "content_type": "page_text",
+        "content_metadata": {},
+        "text": "El proyecto contempla:\nregistro de solicitudes de clientes;\nclasificación por tipo y prioridad;\nasignación de solicitudes a agentes;\nseguimiento del estado de los casos;\ncontrol de niveles de servicio (SLA);\nintegración con el CRM corporativo;\ngestión de reaperturas;\nconsulta del historial de atención;\nsupervisión de casos críticos.\nLos principales estados de una solicitud son OPEN, IN_PROGRESS, RESOLVED y CLOSED.\nQuedan fuera del alcance la gestión comercial de oportunidades, campañas de marketing y facturación de clientes.",
+        "similarity": 0.5916538020005698,
+        "retrieval_method": "semantic"
+      },
+      {
+        "chunk_id": "confluence_524322_0000",
+        "source": "confluence",
+        "domain": "cobalto",
+        "space_id": "98332",
+        "space_key": "NOVACORP",
+        "page_id": "524322",
+        "page_title": "Cobalto - Contexto y alcance",
+        "parent_id": "393218",
+        "parent_title": "Proyecto Cobalto",
+        "path": "NovaCorp — Conocimiento de Proyectos > Proyecto Cobalto > Cobalto - Contexto y alcance",
+        "section": "Descripción general",
+        "heading_level": 2,
+        "chunk_index": 0,
+        "version": 2,
+        "updated_at": "2026-09-22 01:06:26.441000+00:00",
+        "web_url": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524322/Cobalto+-+Contexto+y+alcance",
+        "content_type": "page_text",
+        "content_metadata": {},
+        "text": "El Proyecto Cobalto tiene como objetivo centralizar la gestión de solicitudes de atención al cliente de NovaCorp mediante un portal que permita registrar, clasificar, asignar y realizar seguimiento de casos.\nLa solución busca proporcionar trazabilidad sobre el ciclo de vida de cada solicitud y facilitar el cumplimiento de los niveles de servicio definidos por la organización.",
+        "similarity": null,
+        "retrieval_method": "neighbor_context"
+      }
+    ],
+    "error": null
+  }
+]
+[SQL SCHEMA CACHE] hit domain=cobalto
+[PERF] {"trace": "f5d47f13e387", "stage": "sql.schema_total", "ms": 0.34, "outcome": "returned"}
+[SQL PREDICATE REVIEW CANDIDATE] {"reviews":[{"key":"sla_rule","mode":"row_dependent","document_quotes":["Un caso incumple el SLA cuando el tiempo transcurrido es estrictamente mayor al SLA objetivo de su prioridad.","El SLA objetivo aplicable a cada prioridad corresponde a la tabla de niveles de servicio de esta página.","El SLA depende de la prioridad asignada al caso."],"applicability_columns":["support.cases.priority"],"selection_criterion_keys":[],"reason":"El objetivo documental no es único para toda la tabla: varía por prioridad del caso. La documentación vincula el SLA objetivo a la prioridad y define que el incumplimiento depende de comparar el tiempo transcurrido con el objetivo aplicable a esa prioridad. La columna autorizada que determina qué objetivo corresponde a cada registro es support.cases.priority."}]}
+[SQL PREDICATE REVIEW] [{"key": "sla_rule", "mode": "row_dependent", "document_quotes": ["Un caso incumple el SLA cuando el tiempo transcurrido es estrictamente mayor al SLA objetivo de su prioridad.", "El SLA objetivo aplicable a cada prioridad corresponde a la tabla de niveles de servicio de esta página.", "El SLA depende de la prioridad asignada al caso."], "applicability_columns": ["support.cases.priority"], "selection_criterion_keys": [], "reason": "El objetivo documental no es único para toda la tabla: varía por prioridad del caso. La documentación vincula el SLA objetivo a la prioridad y define que el incumplimiento depende de comparar el tiempo transcurrido con el objetivo aplicable a esa prioridad. La columna autorizada que determina qué objetivo corresponde a cada registro es support.cases.priority."}]
+[PERF] {"trace": "f5d47f13e387", "stage": "sql.predicate_review", "ms": 2026.57, "outcome": "returned"}
+[SQL OUTPUT PLAN] {"count_target":"rows","operation":"count","fields":[{"request_quote":"¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado?","columns":[],"resolved":true,"derivation":"aggregate"},{"request_quote":"Muestra el nombre del agente","columns":["support.agents.agent_name"],"resolved":true,"derivation":"none"},{"request_quote":"incluye los casos sin agente como «Sin asignar»","columns":["support.cases.assigned_agent_id"],"resolved":true,"derivation":"null_label"}],"unsupported_features":["group_by"],"explanation":"Se pide contar casos (filas) de prioridad HIGH que incumplen el SLA, desglosados por agente asignado. Además, se solicita mostrar el nombre del agente y etiquetar los casos sin agente como «Sin asignar». El SLA depende de la prioridad y el incumplimiento es una regla documental aplicada por fila. La etiqueta «Sin asignar» se deriva del valor nulo de assigned_agent_id.","ordering":{"kind":"none_by_interpretation","evidence":[],"rationale":"No se pide un orden de presentación ni un criterio de selección basado en orden; solo se solicita un desglose por agente."}}
+[PERF] {"trace": "f5d47f13e387", "stage": "sql.output_plan", "ms": 3043.79, "outcome": "returned"}
+[SQL ORDERING DECISION] {"declared": "none_by_interpretation", "effective": "none_by_interpretation", "basis": "llm_interpretation", "evidence": [], "consistency_checks": {"ordering_terms_in_question": [], "ordering_terms_in_current_output": [], "previous_request_output": false, "context_available": true}, "demoted_reason": null}
+[SQL STRUCTURED CAPABILITY] agrupación requerida por columnas: ["support.agents.agent_name", "support.cases.assigned_agent_id"]
+[SQL GENERATION MODE] sql
+[PERF] {"trace": "f5d47f13e387", "stage": "sql.generate", "ms": 16853.1, "outcome": "returned"}
+[SQL SCHEMA CACHE] hit domain=cobalto
+[PERF] {"trace": "f5d47f13e387", "stage": "sql.schema_total", "ms": 0.54, "outcome": "returned"}
+[SQL CANDIDATE] {"domain": "cobalto", "sql": "SELECT\n    CASE WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n         ELSE a.agent_name\n    END AS agente,\n    COUNT(*) AS casos_sla_incumplido\nFROM support.cases AS c\nLEFT JOIN support.agents AS a\n    ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND CASE\n        WHEN c.status IN ('OPEN', 'IN_PROGRESS')\n             AND c.created_at IS NOT NULL\n             AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          THEN (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - c.created_at\n        WHEN c.status = 'CLOSED'\n             AND c.created_at IS NOT NULL\n             AND c.closed_at IS NOT NULL\n             AND c.created_at <= c.closed_at\n             AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n             AND c.closed_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          THEN c.closed_at - c.created_at\n        ELSE NULL\n      END > INTERVAL '8 hours'\nGROUP BY c.assigned_agent_id, a.agent_name;"}
+[SQL SEMANTIC REVIEW] {"checks": [{"key": "population", "covered": true, "sql_lines": [{"candidate_id": "sql-8f45439aae408a31", "line_from": 6, "line_to": 9, "code": "FROM support.cases AS c\nLEFT JOIN support.agents AS a\n    ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'"}], "reason": "La consulta toma como base support.cases, que es la entidad autorizada para la población de casos de soporte, y filtra prioridad HIGH como exige el criterio de población y el criterio de prioridad vigente del usuario.", "sql_fragments": ["FROM support.cases AS c\nLEFT JOIN support.agents AS a\n    ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'"]}, {"key": "priority", "covered": true, "sql_lines": [{"candidate_id": "sql-8f45439aae408a31", "line_from": 9, "line_to": 9, "code": "WHERE c.priority = 'HIGH'"}], "reason": "Se restringe explícitamente a casos de prioridad HIGH, que es el valor vigente originado por el usuario.", "sql_fragments": ["WHERE c.priority = 'HIGH'"]}], "errors": [], "structural_rejection": false}
+[SQL SCHEMA CACHE] hit domain=cobalto
+[PERF] {"trace": "f5d47f13e387", "stage": "sql.schema_total", "ms": 0.3, "outcome": "returned"}
+[DOCUMENTARY RULE EXTRACTION] {"page_id": "524322", "version": 2, "attempt": 1, "rules": 7, "errors": []}
+[DOCUMENTARY RULE EXTRACTION] {"page_id": "524330", "version": 6, "attempt": 1, "rules": 33, "errors": []}
+[PERF] {"trace": "f5d47f13e387", "stage": "sql.operation_review", "ms": 77584.61, "outcome": "raised"}
+[PERF] {"trace": "f5d47f13e387", "stage": "sql.semantic_review_total", "ms": 79925.19, "outcome": "raised"}
+[PERF] {"trace": "f5d47f13e387", "stage": "sql.checked_attempt", "ms": 79931.15, "outcome": "raised"}
+[ORCH STEP ERROR] step=step_2 tool=sql_query error_class=RateLimitError type=external_service_error
+[ORCH] Step=step_2, tool=sql_query terminó en 96.79s. Status=failed
+[ORCH] Iniciando Synthesis...
+[SYNTHESIS DIAG] {"evidence": [{"evidence_id": "step_1_rag_1", "tool": "rag_search", "empty_result": false, "chunk_id": "confluence_524330_0001"}, {"evidence_id": "step_1_rag_2", "tool": "rag_search", "empty_result": false, "chunk_id": "confluence_524330_0000"}, {"evidence_id": "step_1_rag_3", "tool": "rag_search", "empty_result": false, "chunk_id": "confluence_524330_0002"}, {"evidence_id": "step_1_rag_4", "tool": "rag_search", "empty_result": false, "chunk_id": "confluence_98518_0000"}, {"evidence_id": "step_1_rag_5", "tool": "rag_search", "empty_result": false, "chunk_id": "confluence_524322_0001"}, {"evidence_id": "step_1_rag_6", "tool": "rag_search", "empty_result": false, "chunk_id": "confluence_524322_0000"}]}
+[PERF] {"trace": "f5d47f13e387", "stage": "request.total", "ms": 111774.83, "outcome": "raised"}

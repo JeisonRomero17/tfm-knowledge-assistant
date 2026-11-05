@@ -1,0 +1,19 @@
+# Mutantes del contrato y del ciclo «un paso SQL, una población base» (2026-11-05), uno por invocación
+_base | exit 0 | Ran 1277 tests in 29.161s OK (skipped=37)
+poblacion_unica_fuera_del_ciclo | exit 1 | Ran 1277 tests in 26.355s FAILED (errors=2, skipped=37) | detectado
+    ReglasPoblacionUnicaPasoTests.test_independent_populations_stay_blocked
+    ReglasPoblacionUnicaPasoTests.test_recorded_v1_correction_receives_both_defects_and_stays_blocked
+Sin detectar por su prueba: ninguno
+_base | exit 0 | Ran 1277 tests in 25.133s OK (skipped=37)
+defecto_de_poblacion_sin_los_demas | exit 1 | Ran 1277 tests in 25.583s FAILED (failures=1, skipped=37) | detectado
+    ReglasPoblacionUnicaPasoTests.test_recorded_v1_correction_receives_both_defects_and_stays_blocked
+Sin detectar por su prueba: ninguno
+_base | exit 0 | Ran 1277 tests in 25.086s OK (skipped=37)
+defecto_de_poblacion_ignorado_sin_otros | exit 1 | Ran 1277 tests in 25.079s FAILED (errors=2, skipped=37) | detectado
+    ReglasPoblacionUnicaPasoTests.test_independent_populations_stay_blocked
+    ReglasPoblacionUnicaPasoTests.test_recorded_v1_correction_receives_both_defects_and_stays_blocked
+Sin detectar por su prueba: ninguno
+_base | exit 0 | Ran 1277 tests in 25.033s OK (skipped=37)
+contrato_sin_aclaracion | exit 1 | Ran 1277 tests in 25.663s FAILED (failures=1, skipped=37) | detectado
+    ReglasPoblacionUnicaPasoTests.test_contract_states_one_population_output_attributes_and_separate_independent_queries
+Sin detectar por su prueba: ninguno

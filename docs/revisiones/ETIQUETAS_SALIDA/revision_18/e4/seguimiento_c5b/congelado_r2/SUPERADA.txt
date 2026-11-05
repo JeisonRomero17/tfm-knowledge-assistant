@@ -1,0 +1,1 @@
+Superada el 2026-11-03: congelación de la 2.ª secuencia (ejecutada, ver ejecucion_2/). Tras la síntesis configurable el código cambió y el arnés la rechaza. Usar congelado_r3/.

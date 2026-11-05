@@ -1,0 +1,39 @@
+﻿_base | exit 0 | Ran 1226 tests in 24.749s OK (skipped=37)
+timezone_no_reconocida | exit 1 | Ran 1226 tests in 22.635s FAILED (failures=2, skipped=37) | detectado
+    ReglasZonaTimezoneTests.test_only_the_two_argument_pg_catalog_form_is_credited
+    ReglasZonaTimezoneTests.test_timezone_function_and_at_time_zone_give_the_same_facts
+timezone_de_otro_esquema | exit 1 | Ran 1226 tests in 22.884s FAILED (failures=1, skipped=37) | detectado
+    ReglasZonaTimezoneTests.test_only_the_two_argument_pg_catalog_form_is_credited
+timezone_de_un_argumento | exit 1 | Ran 1226 tests in 22.604s FAILED (failures=1, skipped=37) | detectado
+    ReglasZonaTimezoneTests.test_only_the_two_argument_pg_catalog_form_is_credited
+timezone_no_estricta | exit 1 | Ran 1226 tests in 23.689s FAILED (failures=1, skipped=37) | detectado
+    ReglasZonaTimezoneTests.test_timezone_function_and_at_time_zone_give_the_same_facts
+timezone_zona_no_literal | exit 1 | Ran 1226 tests in 22.390s FAILED (failures=1, skipped=37) | detectado
+    ReglasZonaTimezoneTests.test_null_propagation_credits_only_a_literal_zone
+exclusion_sin_acreditar_es_defecto | exit 1 | Ran 1226 tests in 28.118s FAILED (failures=5, skipped=37) | detectado
+    ReglasExclusionCitadaTests.test_a_negation_of_another_part_or_of_a_wider_block_does_not_corroborate
+    ReglasExclusionCitadaTests.test_a_restriction_cited_only_inside_a_broad_block_is_inconclusive
+    ReglasExclusionCitadaTests.test_inside_a_broad_citation_without_corroboration_is_inconclusive
+cualquier_negacion_acredita | exit 1 | Ran 1226 tests in 26.573s FAILED (failures=2, skipped=37) | detectado
+    ReglasExclusionCitadaTests.test_a_negation_of_another_part_or_of_a_wider_block_does_not_corroborate
+negacion_amplia_acredita | exit 1 | Ran 1226 tests in 26.750s FAILED (failures=1, skipped=37) | detectado
+    ReglasExclusionCitadaTests.test_a_negation_of_another_part_or_of_a_wider_block_does_not_corroborate
+negaciones_sin_registrar | exit 1 | Ran 1226 tests in 24.832s FAILED (failures=2, skipped=37) | detectado
+    ReglasExclusionCitadaTests.test_an_exclusion_corroborated_by_a_linked_negation_inside_a_broad_where_is_a_defect
+    ReglasExclusionCitadaTests.test_the_recorded_sql13_review_detects_the_exclusion
+cita_amplia_explica | exit 1 | Ran 1226 tests in 25.755s FAILED (failures=7, skipped=37) | detectado
+    ReglasExclusionCitadaTests.test_a_negation_of_another_part_or_of_a_wider_block_does_not_corroborate
+    ReglasExclusionCitadaTests.test_a_restriction_cited_only_inside_a_broad_block_is_inconclusive
+    ReglasExclusionCitadaTests.test_an_exclusion_corroborated_by_a_linked_negation_inside_a_broad_where_is_a_defect
+    ReglasExclusionCitadaTests.test_inside_a_broad_citation_without_corroboration_is_inconclusive
+    ReglasExclusionCitadaTests.test_the_recorded_sql13_review_detects_the_exclusion
+sin_recorte_de_conectores | exit 1 | Ran 1226 tests in 27.267s FAILED (failures=2, skipped=37) | detectado
+    ReglasExclusionCitadaTests.test_legitimate_user_restrictions_are_not_condemned
+    ReglasExhaustivenessTests.test_user_filters_and_other_applicable_rules_are_not_extra_exclusions
+filtro_del_usuario_como_exclusion | exit 1 | Ran 1226 tests in 24.350s FAILED (failures=3, skipped=37) | detectado
+    ReglasExclusionCitadaTests.test_legitimate_user_restrictions_are_not_condemned
+    ReglasExhaustivenessTests.test_user_filters_and_other_applicable_rules_are_not_extra_exclusions
+caso_del_conjunto_como_exclusion | exit 1 | Ran 1226 tests in 26.721s FAILED (failures=2, skipped=37) | detectado
+    ReglasExclusionCitadaTests.test_legitimate_documentary_restriction_of_the_set_is_not_condemned
+    ReglasExhaustivenessTests.test_each_explanation_of_a_cited_exclusion_is_named
+Sin detectar por su prueba: ninguno

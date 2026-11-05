@@ -1,0 +1,1 @@
+Superada el 2026-11-01: congelada antes de conservar la vía en la reparación (sql_service y text_to_sql_service cambiaron). El arnés la rechaza (huella de código distinta). Usar congelado/.

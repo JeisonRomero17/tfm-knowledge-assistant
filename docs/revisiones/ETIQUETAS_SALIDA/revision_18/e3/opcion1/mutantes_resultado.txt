@@ -1,0 +1,80 @@
+_base | exit 0 | Ran 1241 tests in 28.483s OK (skipped=37)
+sin_comprobacion_de_capacidad | exit 1 | Ran 1241 tests in 28.593s FAILED (failures=4, skipped=37) | detectado
+    ReglasCapacidadEstructuradaTests.test_count_by_one_dimension_requires_full_sql
+    ReglasCapacidadEstructuradaTests.test_doubtful_filter_counts_as_dimension
+    ReglasCapacidadEstructuradaTests.test_e3b_dimension_is_status_and_priority_is_only_a_filter
+    ReglasCapacidadEstructuradaTests.test_recorded_e3b_request_now_selects_full_sql
+metrica_como_dimension | exit 1 | Ran 1241 tests in 28.825s FAILED (failures=2, errors=1, skipped=37) | detectado
+    DocumentedSLACountTests.test_explicit_rows_metric_selects_structured_even_with_filter_columns
+    ReglasCapacidadEstructuradaTests.test_constants_metrics_and_plain_lists_are_not_dimensions
+    ReglasCapacidadEstructuradaTests.test_simple_count_stays_structured_and_compiles
+constante_como_dimension | exit 1 | Ran 1242 tests in 32.636s FAILED (failures=1, skipped=37) | detectado
+    ReglasCapacidadEstructuradaTests.test_constants_metrics_and_plain_lists_are_not_dimensions
+filtro_como_dimension | exit 1 | Ran 1242 tests in 39.781s FAILED (failures=7, skipped=37) | detectado
+    ReglasCapacidadEstructuradaTests.test_doubtful_filter_counts_as_dimension
+    ReglasCapacidadEstructuradaTests.test_e3b_dimension_is_status_and_priority_is_only_a_filter
+    ReglasCapacidadEstructuradaTests.test_filtered_count_stays_structured_and_compiles
+    ReglasCapacidadEstructuradaTests.test_recorded_e3b_request_now_selects_full_sql
+poblacion_como_filtro | exit 1 | Ran 1242 tests in 41.818s FAILED (failures=1, skipped=37) | detectado
+    ReglasCapacidadEstructuradaTests.test_doubtful_filter_counts_as_dimension
+cobertura_parcial_aceptada | exit 1 | Ran 1242 tests in 36.045s FAILED (failures=2, skipped=37) | detectado
+    ReglasCapacidadEstructuradaTests.test_doubtful_filter_counts_as_dimension
+    ReglasCapacidadEstructuradaTests.test_e3a_mode_does_not_change
+agregacion_solo_por_operacion | exit 1 | Ran 1242 tests in 36.485s FAILED (failures=2, skipped=37) | detectado
+    ReglasCapacidadEstructuradaTests.test_count_by_one_dimension_requires_full_sql
+cita_repetida_aceptada | exit 0 | Ran 1242 tests in 36.786s OK (skipped=37) | SOBREVIVE
+Sin detectar por su prueba: ['cita_repetida_aceptada']
+
+# Ronda 2: la prueba de la cita repetida se corrigió (en la ronda 1 la cita ya era dimensión por caracteres no cubiertos,
+# así que la repetición no decidía). Solo el mutante superviviente:
+_base | exit 0 | Ran 1242 tests OK (skipped=37)
+cita_repetida_aceptada | exit 1 | FAILED (failures=1) | detectado
+    ReglasCapacidadEstructuradaTests.test_doubtful_filter_counts_as_dimension
+Sin detectar por su prueba: ninguno
+
+# Ronda 3 (código final, con la vía conservada en la reparación): los 8 mutantes de la opción 1
+_base | exit 0 | Ran 1247 tests in 39.717s OK (skipped=37)
+sin_comprobacion_de_capacidad | exit 1 | Ran 1247 tests in 49.266s FAILED (failures=6, skipped=37) | detectado
+    ReglasCapacidadEstructuradaTests.test_count_by_one_dimension_requires_full_sql
+    ReglasCapacidadEstructuradaTests.test_doubtful_filter_counts_as_dimension
+    ReglasCapacidadEstructuradaTests.test_e3b_dimension_is_status_and_priority_is_only_a_filter
+    ReglasCapacidadEstructuradaTests.test_recorded_e3b_request_now_selects_full_sql
+    ReglasReparacionCapacidadTests.test_e3b_repair_keeps_full_sql_and_grouping
+    ReglasReparacionCapacidadTests.test_generation_records_its_mode
+metrica_como_dimension | exit 1 | Ran 1247 tests in 43.438s FAILED (failures=2, errors=1, skipped=37) | detectado
+    DocumentedSLACountTests.test_explicit_rows_metric_selects_structured_even_with_filter_columns
+    ReglasCapacidadEstructuradaTests.test_constants_metrics_and_plain_lists_are_not_dimensions
+    ReglasCapacidadEstructuradaTests.test_simple_count_stays_structured_and_compiles
+constante_como_dimension | exit 1 | Ran 1247 tests in 31.643s FAILED (failures=1, skipped=37) | detectado
+    ReglasCapacidadEstructuradaTests.test_constants_metrics_and_plain_lists_are_not_dimensions
+filtro_como_dimension | exit 1 | Ran 1247 tests in 25.946s FAILED (failures=8, skipped=37) | detectado
+    ReglasCapacidadEstructuradaTests.test_doubtful_filter_counts_as_dimension
+    ReglasCapacidadEstructuradaTests.test_e3b_dimension_is_status_and_priority_is_only_a_filter
+    ReglasCapacidadEstructuradaTests.test_filtered_count_stays_structured_and_compiles
+    ReglasCapacidadEstructuradaTests.test_recorded_e3b_request_now_selects_full_sql
+    ReglasReparacionCapacidadTests.test_generation_records_its_mode
+poblacion_como_filtro | exit 1 | Ran 1247 tests in 40.595s FAILED (failures=1, skipped=37) | detectado
+    ReglasCapacidadEstructuradaTests.test_doubtful_filter_counts_as_dimension
+cobertura_parcial_aceptada | exit 1 | Ran 1247 tests in 49.219s FAILED (failures=2, skipped=37) | detectado
+    ReglasCapacidadEstructuradaTests.test_doubtful_filter_counts_as_dimension
+    ReglasCapacidadEstructuradaTests.test_e3a_mode_does_not_change
+agregacion_solo_por_operacion | exit 1 | Ran 1247 tests in 36.818s FAILED (failures=2, skipped=37) | detectado
+    ReglasCapacidadEstructuradaTests.test_count_by_one_dimension_requires_full_sql
+cita_repetida_aceptada | exit 1 | Ran 1247 tests in 33.792s FAILED (failures=1, skipped=37) | detectado
+    ReglasCapacidadEstructuradaTests.test_doubtful_filter_counts_as_dimension
+Sin detectar por su prueba: ninguno
+
+# Mutantes de la reparación (código final)
+_base | exit 0 | Ran 1247 tests in 43.195s OK (skipped=37)
+reparacion_sin_modo_exigido | exit 1 | Ran 1247 tests in 37.656s FAILED (failures=2, skipped=37) | detectado
+    ReglasReparacionCapacidadTests.test_e3b_repair_keeps_full_sql_and_grouping
+    ReglasReparacionCapacidadTests.test_repair_contract_follows_the_generation_mode
+modo_sin_registrar | exit 1 | Ran 1247 tests in 50.795s FAILED (failures=2, skipped=37) | detectado
+    ReglasReparacionCapacidadTests.test_e3b_repair_keeps_full_sql_and_grouping
+    ReglasReparacionCapacidadTests.test_generation_records_its_mode
+modo_sin_transmitir | exit 1 | Ran 1247 tests in 43.580s FAILED (failures=1, errors=1, skipped=37) | detectado
+    ReglasReparacionCapacidadTests.test_backend_refuses_a_structured_repair_of_a_full_sql_generation
+    ReglasReparacionCapacidadTests.test_e3b_repair_keeps_full_sql_and_grouping
+reparacion_estructurada_ejecutada | exit 1 | Ran 1247 tests in 37.810s FAILED (errors=1, skipped=37) | detectado
+    ReglasReparacionCapacidadTests.test_backend_refuses_a_structured_repair_of_a_full_sql_generation
+Sin detectar por su prueba: ninguno

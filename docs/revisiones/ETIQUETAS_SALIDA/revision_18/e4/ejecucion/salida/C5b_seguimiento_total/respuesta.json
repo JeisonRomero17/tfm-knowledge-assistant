@@ -1,0 +1,127 @@
+{
+ "question": "¿Y cuántas son en total?",
+ "plan": {
+  "reasoning": "La pregunta actual es un seguimiento inequívoco de la selección anterior de facturas de Atlas que no estén rechazadas. Solo solicita cambiar la presentación de listado a conteo total, conservando la misma población y filtros vigentes. Corresponde una única consulta SQL sobre la misma entidad y dominio, sin aclaración adicional ni otras fuentes.",
+  "status": "ready",
+  "message": null,
+  "resolved_question": null,
+  "clarification_options": [],
+  "steps": [
+   {
+    "step_id": "step_1",
+    "analysis_scope_id": null,
+    "user_fragment": "¿Y cuántas son en total?",
+    "preparation_error": "La solicitud conserva la misma selección y solo cambia su presentación. No elimines, añadas ni modifiques criterios, incluida population. Devuelve mode=follow_up, los mismos execute_scope_ids y changes=[] para cada ámbito; no reinicies el análisis. El límite y la ordenación pertenecen a la operación SQL, no a los criterios de población.",
+    "tool": "sql_query",
+    "domain": "atlas",
+    "query": "Contar las facturas de Atlas que no estén rechazadas.",
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [],
+    "depends_on": []
+   }
+  ]
+ },
+ "validation": {
+  "valid": true,
+  "issues": [],
+  "blocked": []
+ },
+ "steps": {
+  "step_1": {
+   "step_id": "step_1",
+   "tool": "sql_query",
+   "domain": "atlas",
+   "query": "Contar las facturas de Atlas que no estén rechazadas.",
+   "depends_on": [],
+   "status": "failed",
+   "result": null,
+   "error": {
+    "type": "analysis_preparation_failed",
+    "message": "La solicitud conserva la misma selección y solo cambia su presentación. No elimines, añadas ni modifiques criterios, incluida population. Devuelve mode=follow_up, los mismos execute_scope_ids y changes=[] para cada ámbito; no reinicies el análisis. El límite y la ordenación pertenecen a la operación SQL, no a los criterios de población.",
+    "retryable": false
+   }
+  }
+ },
+ "answer": null,
+ "sources": [],
+ "evidence_sufficient": null,
+ "status": "failed",
+ "error": {
+  "type": "tool_execution_error",
+  "message": "No fue posible completar la consulta porque las consultas requeridas fallaron o no pudieron ejecutarse por sus dependencias.",
+  "details": [
+   {
+    "type": "analysis_preparation_failed",
+    "message": "La solicitud conserva la misma selección y solo cambia su presentación. No elimines, añadas ni modifiques criterios, incluida population. Devuelve mode=follow_up, los mismos execute_scope_ids y changes=[] para cada ámbito; no reinicies el análisis. El límite y la ordenación pertenecen a la operación SQL, no a los criterios de población.",
+    "retryable": false
+   }
+  ]
+ },
+ "analysis_state": {
+  "request_mode": "new",
+  "scopes": [
+   {
+    "scope_id": "atlas.invoices",
+    "domain": "atlas",
+    "entity": "public.invoices",
+    "criteria": {
+     "population": {
+      "statement": "Facturas de Atlas.",
+      "origin": "user",
+      "evidence_quote": "facturas de Atlas"
+     },
+     "status": {
+      "statement": "Facturas que no estén rechazadas.",
+      "origin": "user",
+      "evidence_quote": "no estén rechazadas"
+     }
+    },
+    "selection_contract": {
+     "version": 1,
+     "domain": "atlas",
+     "entity": "public.invoices",
+     "bindings": {
+      "population": {
+       "criterion": {
+        "statement": "Facturas de Atlas.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "population",
+        "conditions": []
+       }
+      },
+      "status": {
+       "criterion": {
+        "statement": "Facturas que no estén rechazadas.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "status",
+        "conditions": [
+         {
+          "kind": "column",
+          "column": "status",
+          "duration": null,
+          "operator": "ne",
+          "values": [
+           "REJECTED"
+          ],
+          "value_quote": "no estén rechazadas",
+          "value_source": "literal",
+          "derivation": null
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  ],
+  "execute_scope_ids": []
+ },
+ "resolved_question": "¿Y cuántas son en total?",
+ "pending_clarification": null
+}

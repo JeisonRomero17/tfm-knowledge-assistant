@@ -1,0 +1,463 @@
+--- validar_integrado.py@referencia_r4
++++ validar_integrado.py
+@@ -123,12 +123,35 @@
+     def create_pending(*args, **kwargs):  # se registra y se ejecuta como en producción
+         pending.append(sorted(kwargs))
+         return original_pending(*args, **kwargs)
++    import backend.app.services.documentary_rule_service as drs
++    import backend.app.services.sql_semantic_validator_service as ssv
++    from backend.app.core.llm_config import request_options
++    rule_requests = []
++    original_rules = ssv.rules_for_structure
++
++    def recorded_rules(client, structure, *args, **kwargs):
++        # Solo observa: qué página pide la comprobación y si su clave ya estaba en la caché antes de la llamada.
++        key = drs.rules_key(structure, request_options('extraction')['model'])
++        entry = {k: key[k] for k in ('page_id', 'version', 'storage_sha256', 'contract_sha256', 'model')}
++        try:
++            entry['cached_before_call'] = (kwargs.get('store') or drs.STORE).get(key) is not None
++        except Exception as exc:  # noqa: BLE001 - la lectura de diagnóstico no altera el flujo
++            entry['cached_before_call'], entry['read_error'] = None, type(exc).__name__
++        rule_requests.append(entry)
++        try:
++            rules = original_rules(client, structure, *args, **kwargs)
++        except Exception as exc:
++            entry['exception'] = type(exc).__name__
++            raise
++        entry['rules'] = len((rules or {}).get('rules') or [])
++        return rules
+     log = io.StringIO()
+     handler = logging.StreamHandler(log)
+     logging.getLogger().addHandler(handler)
+     response, error, started = None, None, time.time()
+     try:
+         with patch.dict(os.environ, MODELS), patch.object(om, 'create_pending_query', create_pending), \
++                patch.object(ssv, 'rules_for_structure', recorded_rules), \
+                 guard.installed(), contextlib.redirect_stdout(log):
+             orchestrator = (orchestrator_factory or om.OrchestratorService)()
+             try:
+@@ -138,11 +161,13 @@
+     finally:
+         logging.getLogger().removeHandler(handler)
+     (out / 'log.txt').write_text(log.getvalue(), encoding='utf-8')
++    (out / 'reglas_solicitadas.json').write_text(json.dumps(rule_requests, ensure_ascii=False, indent=1),
++                                                 encoding='utf-8')
+     (out / 'respuesta.json').write_text(json.dumps(response, ensure_ascii=False, indent=1, default=str), encoding='utf-8')
+     checks = [json.loads(line.split('] ', 1)[1]) for line in log.getvalue().splitlines()
+               if line.startswith('[SQL DOCUMENTARY RULE CHECK] ')]
+     return {'response': response, 'error': error, 'seconds': round(time.time() - started, 1), 'pending': pending,
+-            'log': log.getvalue(), 'documentary_checks': checks}
++            'log': log.getvalue(), 'documentary_checks': checks, 'rule_requests': rule_requests}
+ 
+ 
+ def evaluate(turn, result, index, guard, before, after, out):
+@@ -180,6 +205,12 @@
+ 
+ # ---------------------------------------------------------------- ejecución (llamadas reales)
+ 
++def rules_precheck(initial, index):
++    """Parada previa sobre la caché de reglas (sustituible por un arnés derivado): por defecto, vacía."""
++    if initial['rules']:
++        raise SystemExit(f'Ya hay reglas guardadas: V1 no ejercitaría la extracción ({initial["rules"][:3]}).')
++
++
+ def ejecutar(out_dir, frozen_dir, fetch=None, references=None, plain=None, state=None, orchestrator_factory=None):
+     out, frozen_dir = Path(out_dir), Path(frozen_dir)
+     if out.exists() and any(out.iterdir()):
+@@ -194,8 +225,7 @@
+     initial = state()
+     if not initial['tables'] or initial['synced_without_structure'] or initial['structures'] < len(index['pages']):
+         raise SystemExit(f'Persistencia de la revisión 18 incompleta: {initial}')
+-    if initial['rules']:
+-        raise SystemExit(f'Ya hay reglas guardadas: V1 no ejercitaría la extracción ({initial["rules"][:3]}).')
++    rules_precheck(initial, index)
+     if fetch is None:
+         from backend.app.connectors.confluence import get_page_content as fetch
+     for page in index['pages']:
+@@ -238,6 +268,7 @@
+             'seconds': result['seconds'], 'error': result['error'], 'pending': result['pending'],
+             'rules_saved': sorted({row[0] for row in after['rules']} - {row[0] for row in before['rules']}),
+             'rules_before': before['rules'], 'rules_after': after['rules'],
++            'rule_requests': result['rule_requests'],
+             'conversation_turns_after': after['conversation_turns'], 'executed_sql': data.get('generated_sql'),
+             'calls_by_format': [[r['model'], r['format']] for r in guard.records],
+             'diagnostico': {k: [line for line in result['log'].splitlines() if line.startswith(k)] for k in (
+--- prueba_validar_integrado_offline.py@antes
++++ prueba_validar_integrado_offline.py
+@@ -270,5 +270,213 @@
+ 
+ 
+ 
++cb = load('continuar_v1v2', HERE / 'continuar_v1v2.py')
++CONTRACT = cb.contract_sha256()
++PAGES = {'524322': (2, 'sha-524322'), '524330': (6, 'sha-524330'), '98518': (3, 'sha-98518'), '295216': (2, 'sha-295216')}
++
++
++def redirect_quiet():
++    import contextlib
++    import io
++    return contextlib.redirect_stdout(io.StringIO())
++
++
++def rule_row(page, contract=None, model='gpt-6.1-sol', digest=None, version=None, sha=None):
++    v, h = PAGES[page]
++    return [page, version or v, sha or h, contract or CONTRACT, model, digest or f'md5-{page}']
++
++
++class CacheDB:
++    """Base simulada con filas completas de documentary_rules y la estructura guardada de cada página."""
++
++    def __init__(self, rows, structures=None):
++        self.rows, self.turns = [list(r) for r in rows], {}
++        self.structures = structures or {page: [[v, h]] for page, (v, h) in PAGES.items()}
++
++    def __call__(self, conversation_id=None):
++        rows = sorted(self.rows, key=lambda r: (r[0], r[1], r[4]))
++        return {'tables': True, 'synced_without_structure': [], 'structures': 36,
++                'rules': [[r[0], r[1], r[4], r[5]] for r in rows], 'rule_rows': [list(r) for r in rows],
++                'rule_structures': {r[0]: self.structures.get(r[0]) for r in rows},
++                'conversation_turns': self.turns.get(conversation_id or '', 0)}
++
++    def find(self, key):
++        wanted = [str(key['page_id']), key['version'], key['storage_sha256'], key['contract_sha256'], key['model']]
++        return next((r for r in self.rows if r[:5] == wanted), None)
++
++
++class CacheStore:
++    def __init__(self, db):
++        self.db = db
++
++    def get(self, key):
++        row = self.db.find(key)
++        return None if row is None else {'key': key, 'rules': [{'id': 'R1'}]}
++
++
++class CacheOrchestrator:
++    """Sin LLM. E6 pide las reglas de cada página de su evidencia por sql_semantic_validator_service (el envoltorio de
++    observación del arnés queda por encima); la implementación simulada extrae (una llamada RuleExtraction por la
++    guarda) solo si la clave no está guardada, salvo que `always_extract` lo fuerce."""
++    db, answers, evidence, always_extract, e6_seen = None, {}, {}, False, 0
++
++    def ask(self, question, conversation_id=None):
++        from openai import OpenAI
++        import backend.app.services.sql_semantic_validator_service as ssv
++        if question == vi.e3.QUESTION_E6:
++            CacheOrchestrator.e6_seen += 1
++            client = OpenAI(api_key='sk-prueba', max_retries=0)
++            for page in CacheOrchestrator.evidence[CacheOrchestrator.e6_seen]:
++                v, h = PAGES[page]
++                ssv.rules_for_structure(client, {'page_id': page, 'version': v, 'storage_sha256': h})
++            client.responses.parse(model='gpt-6.1-sol', reasoning={'effort': 'medium'}, input=[],
++                                   text_format=SimpleNamespace(__name__='DocumentaryRuleReview'))
++        CacheOrchestrator.db.turns[conversation_id] = CacheOrchestrator.db.turns.get(conversation_id, 0) + 1
++        return copy.deepcopy(CacheOrchestrator.answers[question])
++
++
++def fake_rules_for_structure(client, structure, store=None):
++    import backend.app.services.documentary_rule_service as drs
++    key = drs.rules_key(structure, 'gpt-6.1-sol')
++    cached = CacheOrchestrator.db.find(key)
++    if cached is not None and not CacheOrchestrator.always_extract:
++        return {'key': key, 'rules': [{'id': 'R1'}]}
++    client.responses.parse(model='gpt-6.1-sol', reasoning={'effort': 'medium'}, input=[],
++                           text_format=SimpleNamespace(__name__='RuleExtraction'))
++    print('[DOCUMENTARY RULE EXTRACTION] ' + json.dumps({'page_id': structure['page_id'], 'version': structure['version'],
++                                                         'attempt': 1, 'rules': 5, 'errors': []}))
++    if cached is not None:  # ON CONFLICT DO UPDATE: misma clave, contenido reescrito
++        cached[5] = cached[5] + '-reescrita'
++    else:
++        CacheOrchestrator.db.rows.append([*(key[k] for k in ('page_id', 'version', 'storage_sha256', 'contract_sha256',
++                                                             'model')), f'md5-{structure["page_id"]}-nueva'])
++    return {'key': key, 'rules': [{'id': 'R1'}]}
++
++
++class ContinuacionCachePartialTests(unittest.TestCase):
++    """Opción b: reglas guardadas comprobadas (versión, hash, contrato, modelo) y reutilizadas; V1 extrae solo las
++    páginas que faltan; V2 solo si V1 pasa y con reutilización completa sin extracción."""
++
++    def run_b(self, db, evidence, always_extract=False, mutate=None, freeze_db=None):
++        import backend.app.services.documentary_rule_service as drs
++        import backend.app.services.sql_semantic_validator_service as ssv
++        frozen = Path(tempfile.mkdtemp()) / 'congelado'
++        with redirect_quiet():
++            cb.congelar(frozen, references=lambda: copy.deepcopy(REFS), plain=lambda: copy.deepcopy(PLAIN),
++                        state=freeze_db or db)
++        CacheOrchestrator.db, CacheOrchestrator.answers, CacheOrchestrator.evidence = db, answers(), evidence
++        CacheOrchestrator.always_extract, CacheOrchestrator.e6_seen = always_extract, 0
++        if mutate:
++            mutate(CacheOrchestrator.answers)
++        from openai.resources.responses import Responses
++        stub = lambda result, out_dir: ({'sin_error': result['error'] is None, 'respuesta_publicada': bool(
++            (result['response'] or {}).get('answer')), 'reglas_extraidas_automaticamente': True}, {}, {})
++        self.out = Path(tempfile.mkdtemp()) / 's'
++        with patch.object(Responses, 'parse', provider), patch.object(cb.e3, 'evaluate_e3a', stub), \
++                patch.object(cb.e3, 'input_bound', lambda kwargs: 1000), \
++                patch.object(ssv, 'rules_for_structure', fake_rules_for_structure), \
++                patch.object(drs, 'STORE', CacheStore(db)), redirect_quiet():
++            return cb.vi.ejecutar(self.out, frozen, fetch=fetch(), references=lambda: copy.deepcopy(REFS),
++                                  plain=lambda: copy.deepcopy(PLAIN), state=db, orchestrator_factory=CacheOrchestrator)
++
++    def test_same_two_turns_limits_and_reference_r4(self):
++        self.assertEqual([t['id'] for t in cb.vi.TURNS], ['V1_e6_extraccion', 'V2_e6_cache'])
++        self.assertEqual(cb.vi.LIMITS, {'budget_usd': 2.00, 'max_calls_total': 80, 'max_calls_e6': 40,
++                                        'max_calls_case': 15})
++        self.assertEqual(cb.vi.VALIDATED.parent.name, 'referencia_r4')
++        self.assertIs(cb.vi.evaluate, cb.evaluate)
++        self.assertIs(cb.vi.rules_precheck, cb.rules_precheck)
++
++    def test_mixed_v1_extracts_only_the_missing_page_then_v2_reuses_everything(self):
++        db = CacheDB([rule_row('524322'), rule_row('524330')])
++        summary = self.run_b(db, {1: ['524322', '524330', '98518'], 2: ['524322', '524330', '98518']})
++        v1, v2 = summary['turns']['V1_e6_extraccion'], summary['turns']['V2_e6_cache']
++        self.assertTrue(v1['passes'], v1['checks'])
++        self.assertNotIn('reglas_extraidas_automaticamente', v1['checks'])
++        self.assertEqual(v1['rules_saved'], ['98518'])
++        self.assertEqual([r['cached_before_call'] for r in v1['rule_requests']], [True, True, False])
++        self.assertEqual([f for _, f in v1['calls_by_format']].count('RuleExtraction'), 1)
++        self.assertTrue(v2['passes'], v2['checks'])
++        self.assertTrue(v2['checks']['reutilizacion_completa_sin_extraccion'])
++        self.assertNotIn('RuleExtraction', [f for _, f in v2['calls_by_format']])
++        self.assertEqual(v2['rules_before'], v2['rules_after'])
++        self.assertEqual([r[5] for r in db.rows[:2]], ['md5-524322', 'md5-524330'])  # filas previas intactas
++        cache = json.loads((self.out / 'V1_e6_extraccion' / 'cache_reglas.json').read_text(encoding='utf-8'))
++        self.assertEqual(cache['faltaban'], [['98518', 3]])
++
++    def test_v1_with_every_page_cached_extracts_nothing_and_passes(self):
++        db = CacheDB([rule_row('524322'), rule_row('524330')])
++        summary = self.run_b(db, {1: ['524322', '524330'], 2: ['524330']})
++        self.assertTrue(summary['turns']['V1_e6_extraccion']['passes'], summary['turns']['V1_e6_extraccion']['checks'])
++        self.assertTrue(summary['turns']['V2_e6_cache']['passes'])
++
++    def test_reextracting_a_cached_page_fails_v1_and_skips_v2(self):
++        db = CacheDB([rule_row('524322'), rule_row('524330')])
++        summary = self.run_b(db, {1: ['524322', '524330', '98518'], 2: ['98518']}, always_extract=True)
++        checks = summary['turns']['V1_e6_extraccion']['checks']
++        self.assertFalse(checks['reglas_existentes_sin_cambios'])
++        self.assertFalse(checks['extraidas_solo_las_paginas_que_faltaban'])
++        self.assertFalse(checks['cada_pagina_extraida_una_vez'])
++        self.assertIn('no pasa', summary['turns']['V2_e6_cache']['skipped'])
++        self.assertEqual(len(db.rows), 3)  # nada se borra
++
++    def test_v2_that_needs_a_new_page_is_not_full_reuse(self):
++        db = CacheDB([rule_row('524322'), rule_row('524330')])
++        summary = self.run_b(db, {1: ['524330', '98518'], 2: ['524330', '98518', '295216']})
++        self.assertTrue(summary['turns']['V1_e6_extraccion']['passes'])
++        v2 = summary['turns']['V2_e6_cache']
++        self.assertFalse(v2['passes'])
++        self.assertFalse(v2['checks']['reutilizacion_completa_sin_extraccion'])
++
++    def test_v2_only_if_v1_passes_accuracy(self):
++        db = CacheDB([rule_row('524322'), rule_row('524330')])
++        summary = self.run_b(db, {1: ['98518'], 2: ['98518']}, mutate=lambda a: a[vi.e3.QUESTION_E6].update(answer=''))
++        self.assertFalse(summary['turns']['V1_e6_extraccion']['passes'])
++        self.assertTrue(summary['turns']['V1_e6_extraccion']['checks']['extraidas_solo_las_paginas_que_faltaban'])
++        self.assertIn('no pasa', summary['turns']['V2_e6_cache']['skipped'])
++
++    def test_invalid_saved_rows_stop_before_any_call_without_deleting(self):
++        stale = {
++            'contrato': [rule_row('524322', contract='0' * 64), rule_row('524330')],
++            'modelo': [rule_row('524322'), rule_row('524330', model='gpt-5.4-mini')],
++            'hash': [rule_row('524322', sha='sha-anterior'), rule_row('524330')],
++            'version': [rule_row('524322', version=1), rule_row('524330')],
++        }
++        for name, rows in stale.items():
++            with self.subTest(name):
++                db = CacheDB(rows)
++                with patch.object(cb.e3.Guard, 'installed', side_effect=AssertionError('no debe llamar')):
++                    with self.assertRaises(SystemExit) as stop:
++                        self.run_b(db, {1: ['98518'], 2: ['98518']})
++                self.assertIn('no vigentes', str(stop.exception))
++                self.assertEqual(db.rows, rows)
++                self.assertFalse(self.out.exists())
++
++    def test_rows_changed_since_the_freeze_stop(self):
++        frozen_db = CacheDB([rule_row('524322'), rule_row('524330')])
++        db = CacheDB([rule_row('524322'), rule_row('524330', digest='md5-otra')])
++        with self.assertRaises(SystemExit) as stop:
++            self.run_b(db, {1: ['98518'], 2: ['98518']}, freeze_db=frozen_db)
++        self.assertIn('cambiaron desde la congelación', str(stop.exception))
++
++    def test_recorder_wraps_the_only_production_call_site(self):
++        import backend.app.services.documentary_rule_service as drs
++        import backend.app.services.sql_semantic_validator_service as ssv
++        self.assertIs(ssv.rules_for_structure, drs.rules_for_structure)
++        source = Path(ssv.__file__).read_text(encoding='utf-8')
++        self.assertEqual(source.count('rules_for_structure('), 1)
++        backend = Path(ssv.__file__).parents[1]
++        users = [p.name for p in backend.rglob('*.py') if 'rules_for_structure' in p.read_text(encoding='utf-8')
++                 and ' OLD' not in p.name and 'backup' not in p.name]
++        self.assertEqual(sorted(users), ['documentary_rule_service.py', 'sql_semantic_validator_service.py'])
++
++    def test_refuses_without_authorization(self):
++        for args in (['congelar', 'x'], ['ejecutar', 'x', 'y'], []):
++            done = subprocess.run([sys.executable, '-X', 'utf8', '-I', str(HERE / 'continuar_v1v2.py'), *args],
++                                  capture_output=True, text=True)
++            self.assertNotEqual(done.returncode, 0)
++            self.assertIn('Sin autorización', done.stderr)
++
++
+ if __name__ == '__main__':
+     unittest.main(verbosity=2)
+--- /dev/null
++++ continuar_v1v2.py
+@@ -0,0 +1,160 @@
++"""Continuación V1 → V2 con caché parcial (opción b; NO EJECUTADA), con el código de referencia_r4.
++
++Reutiliza validar_integrado.py (guarda, límites, paradas previas y criterios de exactitud de E6) y repetir_v1v2.py
++(solo los turnos V1 y V2). Cambia únicamente el tratamiento de la caché de reglas, sin tocar producción:
++
++- Parada previa: las reglas ya guardadas deben ser exactamente las congeladas (página, versión, hash, contrato,
++  modelo y md5) y seguir vigentes: la estructura guardada de su página tiene la misma versión y el mismo
++  storage_sha256, su contract_sha256 es el vigente y su modelo es el de extracción configurado. Si alguna no lo es,
++  el arnés se detiene antes de llamar y no borra nada.
++- V1 (E6): todos los criterios de exactitud de E6, más la caché parcial: se reutilizan las páginas cuya clave ya
++  estaba guardada y se extraen únicamente las que faltaban (ni más ni menos), cada una una vez, con el modelo
++  configurado; las filas existentes quedan idénticas.
++- V2 (E6, otra conversación; solo si V1 pasa): los mismos criterios de exactitud y reutilización completa: todas las
++  páginas solicitadas estaban en la caché, ninguna llamada RuleExtraction, ninguna línea de extracción, filas
++  idénticas antes y después, y comprobación por regla ejecutada con ellas.
++
++Qué página pide la comprobación lo registra validar_integrado.run_turn (envoltorio de solo observación sobre
++sql_semantic_validator_service.rules_for_structure, el único punto de llamada).
++
++Uso, desde prototype/ (con la clave y la base de .env cargadas por el lanzador, sin mostrarlas):
++    python -X utf8 <este script> congelar --autorizado <dir>          (lecturas gratuitas)
++    python -X utf8 <este script> ejecutar --autorizado <dir_salida> <dir_congelado>
++"""
++import importlib.util
++import json
++import sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++_spec = importlib.util.spec_from_file_location('repetir_v1v2', HERE / 'repetir_v1v2.py')
++rv = importlib.util.module_from_spec(_spec)
++_spec.loader.exec_module(rv)
++vi, e3 = rv.vi, rv.vi.e3
++
++EXTRACTION_MODEL = vi.MODELS['DOCUMENTARY_EXTRACTION_MODEL']
++_base_db_state = vi.db_state
++
++
++def contract_sha256():
++    from backend.app.services.documentary_rule_service import CONTRACT_SHA256
++    return CONTRACT_SHA256
++
++
++# ---------------------------------------------------------------- estado de la caché (solo lectura)
++
++def db_state(conversation_id=None):
++    state = _base_db_state(conversation_id)
++    if not state.get('tables'):
++        return state
++    rows = vi.read_only([
++        ("SELECT page_id, version, storage_sha256, contract_sha256, model, md5(rules::text) "
++         "FROM assistant_config.documentary_rules ORDER BY page_id, version, model", None),
++        ("SELECT s.page_id, s.version, s.storage_sha256 FROM assistant_config.confluence_page_structure s "
++         "WHERE s.page_id IN (SELECT page_id FROM assistant_config.documentary_rules) "
++         "ORDER BY s.page_id, s.version", None),
++    ])
++    structures = {}
++    for page_id, version, digest in rows[1]:
++        structures.setdefault(str(page_id), []).append([version, digest])
++    return {**state, 'rule_rows': [list(r) for r in rows[0]], 'rule_structures': structures}
++
++
++def row_validity(row, structures, contract):
++    page_id, version, digest, row_contract, model, _ = row
++    return {'estructura_misma_version_y_hash': structures.get(str(page_id)) == [[version, digest]],
++            'contrato_vigente': row_contract == contract, 'modelo_configurado': model == EXTRACTION_MODEL}
++
++
++def rules_precheck(initial, index):
++    frozen = index.get('rules_at_freeze')
++    if frozen is None:
++        raise SystemExit('La congelación no registra las reglas guardadas: congela con este arnés.')
++    if initial['rule_rows'] != frozen:
++        raise SystemExit(f'Las reglas guardadas cambiaron desde la congelación: {initial["rule_rows"]} != {frozen}')
++    contract = contract_sha256()
++    invalid = {f'{row[0]} v{row[1]}': checks for row in initial['rule_rows']
++               for checks in [row_validity(row, initial['rule_structures'], contract)] if not all(checks.values())}
++    if invalid:
++        raise SystemExit(f'Reglas guardadas no vigentes (no se borra nada): {invalid}')
++
++
++# ---------------------------------------------------------------- congelación (lecturas gratuitas)
++
++def congelar(out_dir, references=None, plain=None, state=None):
++    index = vi.congelar(out_dir, references=references, plain=plain)
++    initial = (state or vi.db_state)()
++    if not initial.get('tables'):
++        raise SystemExit('Faltan las tablas de la revisión 18.')
++    index['rules_at_freeze'] = initial['rule_rows']
++    index['rules_validity_at_freeze'] = {f'{row[0]} v{row[1]}': row_validity(row, initial['rule_structures'],
++                                                                             contract_sha256())
++                                         for row in initial['rule_rows']}
++    index['contract_sha256'] = contract_sha256()
++    (Path(out_dir) / 'indice.json').write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding='utf-8')
++    print(json.dumps({'reglas_congeladas': [row[:2] + [row[5]] for row in index['rules_at_freeze']],
++                      'vigentes': index['rules_validity_at_freeze']}, ensure_ascii=False))
++    return index
++
++
++# ---------------------------------------------------------------- criterios
++
++def _key(entry):
++    return (str(entry['page_id']), entry['version'], entry['storage_sha256'], entry['contract_sha256'], entry['model'])
++
++
++def evaluate(turn, result, index, guard, before, after, out):
++    formats = [r.get('format') for r in guard.records]
++    extraction_lines = [json.loads(line.split('] ', 1)[1]) for line in result['log'].splitlines()
++                        if line.startswith('[DOCUMENTARY RULE EXTRACTION] ')]
++    before_rows = {tuple([str(r[0]), *r[1:5]]): r[5] for r in before['rule_rows']}
++    after_rows = {tuple([str(r[0]), *r[1:5]]): r[5] for r in after['rule_rows']}
++    new_keys = set(after_rows) - set(before_rows)
++    requests = result.get('rule_requests') or []
++    requested = {_key(r) for r in requests}
++    missing = {k for k in requested if k not in before_rows}
++    extracted_pages = sorted({(str(line['page_id']), line['version']) for line in extraction_lines})
++    first_attempts = [(str(line['page_id']), line['version']) for line in extraction_lines if line['attempt'] == 1]
++    new_pages = sorted({k[:2] for k in new_keys})
++    result = {**result, 'rules_extracted_pages': sorted({k[0] for k in new_keys})}
++    checks, contrast, _ = e3.evaluate_e3a(result, out)  # todos los criterios de exactitud de E6
++    (out / 'contraste.json').write_text(json.dumps(contrast, ensure_ascii=False, indent=1, default=str),
++                                        encoding='utf-8')
++    checks.pop('reglas_extraidas_automaticamente', None)  # sustituido por los criterios de caché parcial
++    contract = contract_sha256()
++    checks['reglas_solicitadas_por_la_comprobacion'] = bool(requests) and all(
++        r.get('cached_before_call') is not None and 'exception' not in r for r in requests)
++    checks['reglas_vigentes_para_cada_pagina_solicitada'] = bool(requested) and all(
++        k[3] == contract and k[4] == EXTRACTION_MODEL and k in after_rows for k in requested)
++    checks['reglas_existentes_sin_cambios'] = all(after_rows.get(k) == digest for k, digest in before_rows.items())
++    checks['reutilizadas_desde_la_cache'] = all(r['cached_before_call'] for r in requests if _key(r) in before_rows)
++    extraction_records = [r for r in guard.records if r.get('format') == 'RuleExtraction']
++    checks['extraidas_solo_las_paginas_que_faltaban'] = (
++        extracted_pages == sorted({k[:2] for k in missing}) == new_pages and new_keys == missing
++        and bool(extraction_records) == bool(missing)
++        and all(r.get('model') == EXTRACTION_MODEL for r in extraction_records))
++    checks['cada_pagina_extraida_una_vez'] = sorted(first_attempts) == sorted({k[:2] for k in missing})
++    checks['comprobacion_por_regla_con_reglas_guardadas'] = 'DocumentaryRuleReview' in formats
++    if turn['kind'] == 'e6_cache':
++        checks['reutilizacion_completa_sin_extraccion'] = (
++            bool(requests) and not missing and all(r['cached_before_call'] for r in requests)
++            and 'RuleExtraction' not in formats and not extraction_lines and before['rule_rows'] == after['rule_rows'])
++    (out / 'cache_reglas.json').write_text(json.dumps({
++        'solicitadas': [list(k[:2]) for k in sorted(requested)], 'faltaban': [list(k[:2]) for k in sorted(missing)],
++        'extraidas_log': [list(p) for p in extracted_pages], 'filas_nuevas': [list(p) for p in new_pages],
++        'llamadas_rule_extraction': len(extraction_records)}, ensure_ascii=False, indent=1), encoding='utf-8')
++    return checks
++
++
++vi.db_state = db_state
++vi.rules_precheck = rules_precheck
++vi.evaluate = evaluate
++
++if __name__ == '__main__':
++    if len(sys.argv) == 4 and sys.argv[1] == 'congelar' and sys.argv[2] == '--autorizado':
++        congelar(sys.argv[3])
++    elif len(sys.argv) == 5 and sys.argv[1] == 'ejecutar' and sys.argv[2] == '--autorizado':
++        vi.ejecutar(sys.argv[3], sys.argv[4])
++    else:
++        raise SystemExit('Uso: continuar_v1v2.py congelar --autorizado <dir> | ejecutar --autorizado <dir_salida> '
++                         '<dir_congelado>. Sin autorización no se lee ni se llama a nada.')

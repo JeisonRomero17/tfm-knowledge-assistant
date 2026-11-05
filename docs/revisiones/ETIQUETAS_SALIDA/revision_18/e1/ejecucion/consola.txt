@@ -1,0 +1,283 @@
+﻿credenciales: cargadas desde prototype/.env
+python.exe : C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM 
+Models\llm_benchmark\.venv\Lib\site-packages\pydantic\main.py:475: UserWarning: Pydantic serializer warnings:
+En línea: 4 Carácter: 1
++ & ..\.venv\Scripts\python.exe -X utf8 -I "C:\Users\User\AppData\Local ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\User\D...lizer warnings::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  PydanticSerializationUnexpectedValue(PydanticSerializationUnexpectedValue: Expected `none` - serialized value may 
+not be as expected [field_name='parsed', input_value=RuleExtraction(rules=[Ext..., ambiguity_reason='')]), 
+input_type=RuleExtraction]
+PydanticSerializationUnexpectedValue: Expected `ResponseOutputRefusal` - serialized value may not be as expected 
+[field_name='content', input_value=ParsedResponseOutputText[... ambiguity_reason='')])), 
+input_type=ParsedResponseOutputText[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `ParsedResponseFunctionToolCall` - serialized value may not be as 
+expected [field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `ResponseFileSearchToolCall` - serialized value may not be as expected 
+[field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `ResponseFunctionWebSearch` - serialized value may not be as expected 
+[field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `ResponseComputerToolCall` - serialized value may not be as expected 
+[field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `ResponseComputerToolCallOutputItem` - serialized value may not be as 
+expected [field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `ResponseToolSearchCall` - serialized value may not be as expected 
+[field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `ResponseToolSearchOutputItem` - serialized value may not be as 
+expected [field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `AdditionalTools` - serialized value may not be as expected 
+[field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `ResponseReasoningItem` - serialized value may not be as expected 
+[field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `Program` - serialized value may not be as expected 
+[field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `ProgramOutput` - serialized value may not be as expected 
+[field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `McpCall` - serialized value may not be as expected 
+[field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `McpApprovalRequest` - serialized value may not be as expected 
+[field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `McpApprovalResponse` - serialized value may not be as expected 
+[field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `ImageGenerationCall` - serialized value may not be as expected 
+[field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `LocalShellCall` - serialized value may not be as expected 
+[field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `LocalShellCallOutput` - serialized value may not be as expected 
+[field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `LocalShellCallAction` - serialized value may not be as expected 
+[field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `McpListTools` - serialized value may not be as expected 
+[field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `ResponseCodeInterpreterToolCall` - serialized value may not be as 
+expected [field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `ResponseCompactionItem` - serialized value may not be as expected 
+[field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `ResponseFunctionShellToolCall` - serialized value may not be as 
+expected [field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `ResponseFunctionShellToolCallOutput` - serialized value may not be as 
+expected [field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `ResponseApplyPatchToolCall` - serialized value may not be as expected 
+[field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `ResponseApplyPatchToolCallOutput` - serialized value may not be as 
+expected [field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `ResponseFunctionToolCallOutputItem` - serialized value may not be as 
+expected [field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `ResponseCustomToolCall` - serialized value may not be as expected 
+[field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `ResponseCustomToolCallOutputItem` - serialized value may not be as 
+expected [field_name='output', input_value=ParsedResponseOutputMessa...', phase='final_answer'), 
+input_type=ParsedResponseOutputMessage[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `none` - serialized value may not be as expected [field_name='parsed', 
+input_value=RuleExtraction(rules=[Ext..., ambiguity_reason='')]), input_type=RuleExtraction])
+  PydanticSerializationUnexpectedValue(Expected `ResponseOutputRefusal` - serialized value may not be as expected 
+[field_name='content', input_value=ParsedResponseOutputText[... ambiguity_reason='')])), 
+input_type=ParsedResponseOutputText[TypeVar]])
+  PydanticSerializationUnexpectedValue(Expected `none` - serialized value may not be as expected [field_name='parsed', 
+input_value=RuleExtraction(rules=[Ext..., ambiguity_reason='')]), input_type=RuleExtraction])
+  return self.__pydantic_serializer__.to_python(
+{
+ "phase": "E1",
+ "model": "gpt-6.1-sol",
+ "effort": "medium",
+ "calls": 8,
+ "max_calls": 36,
+ "cost_usd": 0.328693,
+ "budget_usd": 7.0,
+ "stopped": "alguna extracción de la ronda 1 no pasa",
+ "passes": false,
+ "runs": [
+  {
+   "repetition": 1,
+   "entry": "v6",
+   "valid": true,
+   "passes": false,
+   "calls": 2,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "repetition": 1,
+   "entry": "v6_umbral",
+   "valid": true,
+   "passes": false,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "repetition": 1,
+   "entry": "v6_caso_retirado",
+   "valid": true,
+   "passes": false,
+   "calls": 2,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "repetition": 1,
+   "entry": "v6_excepcion",
+   "valid": true,
+   "passes": false,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "repetition": 1,
+   "entry": "98518_v3",
+   "valid": true,
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "repetition": 1,
+   "entry": "524322_v2",
+   "valid": true,
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "repetition": 2,
+   "entry": "v6",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 2,
+   "entry": "v6_umbral",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 2,
+   "entry": "v6_caso_retirado",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 2,
+   "entry": "v6_excepcion",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 2,
+   "entry": "98518_v3",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 2,
+   "entry": "524322_v2",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 3,
+   "entry": "v6",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 3,
+   "entry": "v6_umbral",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 3,
+   "entry": "v6_caso_retirado",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 3,
+   "entry": "v6_excepcion",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 3,
+   "entry": "98518_v3",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  },
+  {
+   "repetition": 3,
+   "entry": "524322_v2",
+   "valid": null,
+   "passes": null,
+   "calls": null,
+   "skipped": "no ejecutada: alguna extracción de la ronda 1 no pasa",
+   "error": null
+  }
+ ],
+ "note": "cada repetición se conserva; no se elige la mejor ni se decide por mayoría"
+}

@@ -33,13 +33,14 @@ from pydantic import ValidationError
 import backend.app.services.sql_semantic_validator_service as vm
 import backend.app.services.sql_service as sm
 from backend.app.services.documentary_reference_service import (
-    DocumentRef, overlapping_units, unit_checklist_model, unit_decisions,
+    DocumentRef, overlapping_units,
 )
 from backend.app.services.sql_operation_facts_service import operation_facts
 from soporte_citas_sql import criteria_for_contract, to_rule_checks, validating, with_unit_classification
 from verificar_reconstruccion_0d0961024c71 import (
     BY, CONTEXT, LOG_FRAGMENTS, REPLAY, SCHEMA_SNAPSHOT, STEP_QUERY, offline_schema, truthful_review,
 )
+from backend.app.services.documentary_rule_check_service import CHECK_PROMPT as CHECK_PROMPT_R18  # revisión 18
 
 R16 = Path('docs/revisiones/ETIQUETAS_SALIDA/revision_16/piloto')
 PILOT_CALLS = [json.loads(line) for line in (R16 / 'ejecucion_1' / 'llamadas.jsonl').read_text(encoding='utf-8')
@@ -91,7 +92,7 @@ class R16PilotRecordedRejectionTests(unittest.TestCase):
         # el revisor no clasificó queda undetermined. El SQL correcto sigue rechazado.
         error, log, formats, database = pilot_replay([call['output_parsed'] for call in PILOT_CALLS])
         database.assert_not_called()
-        self.assertEqual(formats, ['SQLCriteriaReview', 'AuthorizedDocumentaryOperationReview'])
+        self.assertEqual(formats, ['SQLCriteriaReview', 'SQLOperationReview'])
         sql_side, review_side = error.split('Revisión no concluyente', 1)
         # Revisión 17 (opción 2): la salida real no citaba código al rechazar; su negación
         # se conserva con su motivo, pero como revisión no concluyente, no como defecto del SQL.
@@ -101,11 +102,13 @@ class R16PilotRecordedRejectionTests(unittest.TestCase):
         self.assertIn('El SQL no implementa un valor residual para estados sin regla de cálculo', review_side)
         self.assertIn('Condición documental indeterminada para sla_rule', review_side)
         self.assertIn('omitida en la salida original', review_side)
+        # Revisión 18: registro de la comprobación por regla; las negaciones sin código y las omitidas son
+        # defectos de la revisión (no concluyente) y ninguno se atribuye al SQL.
         [logged] = [json.loads(item.split('] ', 1)[1]) for item in log.splitlines()
-                    if item.startswith('[SQL DOCUMENTARY CONDITIONS]')]
-        self.assertEqual(sum(logged['units'].values()), 117)
-        self.assertGreater(logged['units']['not_implemented'], 0)
-        self.assertGreater(logged['units']['undetermined'], 0)
+                    if item.startswith('[SQL DOCUMENTARY RULE CHECK]')]
+        self.assertGreater(logged['rules'], 0)
+        self.assertGreater(logged['review_errors'], 0)
+        self.assertEqual(logged['sql_errors'], 0)
 
     def test_recorded_false_not_implemented_of_ejecucion_4_is_preserved(self):
         # Reproduce ejecucion_4 (salida REAL): el revisor marcó como no implementadas las
@@ -115,7 +118,7 @@ class R16PilotRecordedRejectionTests(unittest.TestCase):
                  .splitlines()]
         error, _, formats, database = pilot_replay([call['output_parsed'] for call in calls])
         database.assert_not_called()
-        self.assertEqual(formats, ['SQLCriteriaReview', 'AuthorizedDocumentaryOperationReview'])
+        self.assertEqual(formats, ['SQLCriteriaReview', 'SQLOperationReview'])
         # Revisión 17 (opción 2): sin código citado, la negación es revisión no concluyente.
         self.assertIn('Negación documental sin evidencia SQL verificable para sla_rule: «Fechas necesarias.', error)
         self.assertNotIn('Condición documental no implementada', error)
@@ -133,11 +136,11 @@ class R16PilotRecordedRejectionTests(unittest.TestCase):
             vm.validate_sql_operation(reviewer, STEP_QUERY, scope, SCHEMA_SNAPSHOT, CORRECT, [], 'cobalto',
                                       dependency_context=CONTEXT)
         developer = next(item['content'] for item in captured['input'] if item['role'] == 'developer')
-        contract = json.loads(developer[developer.index('{"documentary_criterion_keys"'):])
+        contract = json.loads(developer[developer.index('{"domain_entity_binding"'):])
         propagation = contract['verified_facts']['filter_contexts'][0]['null_propagation']
         self.assertEqual(propagation['status'], 'verified')
-        self.assertIn('no exijas un valor residual', developer)
-        self.assertIn('units: decide CADA unidad numerada de CADA fragmento', developer)
+        self.assertIn('no exijas un valor residual', CHECK_PROMPT_R18)
+        self.assertNotIn('units: decide CADA unidad numerada de CADA fragmento', developer)  # retirado (revisión 18)
         # Revisión 17: el hecho es informativo; la prueba Q4 que lo usaba para refutar
         # rechazos se retiró con formula_checks.
         self.assertFalse(hasattr(vm, '_missing_data_proof'))
@@ -154,6 +157,7 @@ class R16UnitChecklistContractTests(unittest.TestCase):
     """Revisión 17: contrato por unidad. El esquema exige una decisión por unidad;
     el backend no decide ninguna."""
 
+    @unittest.skip("ARCHIVADA (revisión 18): lista de decisiones por unidad retirada; una decisión por regla; sustituta: ReglasCheckFormatTests")
     def test_schema_requires_a_decision_for_every_unit_of_every_fragment(self):
         from openai.lib._pydantic import to_strict_json_schema
         model = unit_checklist_model(LOG_FRAGMENTS)
@@ -179,6 +183,7 @@ class R16UnitChecklistContractTests(unittest.TestCase):
             with self.subTest(name), self.assertRaises(ValidationError):
                 model.model_validate(data)
 
+    @unittest.skip("ARCHIVADA (revisión 18): la revisión de la operación ya no tiene parte documental; sustituta: ReglasOperationContractTests")
     def test_old_contract_fields_are_not_in_the_review_schema(self):
         schema = json.dumps(review_schema())
         for field in ('formula_checks', 'conditions', 'unit_classification', 'non_condition_refs', 'document_refs'):
@@ -229,6 +234,7 @@ class R16UnitChecklistRuleTests(unittest.TestCase):
     def test_reference_review_of_the_correct_sql_is_accepted(self):
         self.assertIsNone(self.review_error())
 
+    @unittest.skip("ARCHIVADA (revisión 18): _documentary_rule_errors retirado; sustituta: ReglasDecideTests")
     def test_each_defect_blocks_on_its_side(self):
         def unit(fragment, number, **decision):
             def mutate(item):
@@ -273,12 +279,14 @@ class R16UnitChecklistRuleTests(unittest.TestCase):
                 where = parts[0] if side == 'sql' else (parts[1] if len(parts) > 1 else '')
                 self.assertIn(message, where)
 
+    @unittest.skip("ARCHIVADA (revisión 18): evidencia compartida por id retirada; cada regla cita su código; sustituta: ReglasDecideTests")
     def test_invalid_evidence_blocks_even_when_units_cite_it(self):
         def invented(item):
             item['evidence'][0]['sql_lines'] = [line_ref(PILOT_SQL['3_zona_horaria'], 9)]
         error = self.review_error(invented)
         self.assertIn('Evidencia documental no verificable para sla_rule/e1: referencia de otro candidato SQL', error)
 
+    @unittest.skip("ARCHIVADA (revisión 18): una comprobación por criterio en la operación retirada; comprobación por regla obligatoria; sustituta: ReglasValidatorIntegrationTests")
     def test_where_the_sla_rule_is_now_verified(self):
         # B1: sla_rule ya no se revisa en la revisión de criterios. Se verifica unidad por
         # unidad en la revisión documental, obligatoria: sin ella el SQL no se acepta.
@@ -305,8 +313,9 @@ class R16UnitChecklistRuleTests(unittest.TestCase):
         self.assertNotIn('"sla_rule": {', developer.split('"all_required_criteria":', 1)[1].split(
             '"documentary_criteria_reviewed_elsewhere"', 1)[0])
         self.assertEqual([getattr(f, '__name__', '') for f in captured['formats']],
-                         ['SQLCriteriaReview', 'AuthorizedDocumentaryOperationReview'])
+                         ['SQLCriteriaReview', 'SQLOperationReview'])
 
+    @unittest.skip("ARCHIVADA (revisión 18): _documentary_rule_errors retirado; sustituta: ReglasPriorApplicabilityTests")
     def test_prior_applicability_does_not_prove_the_sql(self):
         # La aplicabilidad (selection por priority) viene de la revisión de predicados, pero
         # un SQL con otro umbral se bloquea por las unidades, no por la aplicabilidad.
@@ -385,7 +394,7 @@ class R16CriteriaReferenceTests(unittest.TestCase):
         # Salida REAL de ejecucion_2 + revisión de operación de clasificación veraz.
         error, log, formats, database = pilot_replay([self.recorded_criteria(), truthful_review(CORRECT)])
         self.assertIsNone(error)
-        self.assertEqual(formats, ['SQLCriteriaReview', 'AuthorizedDocumentaryOperationReview'])
+        self.assertEqual(formats, ['SQLCriteriaReview', 'SQLOperationReview'])
         database.assert_called_once()
         # Revisión 17 (B1): la comprobación grabada de sla_rule (cubierta, cita 9-10) ya no
         # pertenece a la revisión de criterios; la migración M17 la retira y el criterio se
@@ -398,7 +407,7 @@ class R16CriteriaReferenceTests(unittest.TestCase):
         criteria['checks'][2]['sql_lines'][0].update(line_from=8, line_to=12)
         error, _, formats, database = pilot_replay([criteria, truthful_review(CORRECT)])
         self.assertIsNone(error)
-        self.assertEqual(formats, ['SQLCriteriaReview', 'AuthorizedDocumentaryOperationReview'])
+        self.assertEqual(formats, ['SQLCriteriaReview', 'SQLOperationReview'])
         database.assert_called_once()
 
     def test_reference_rule_reaches_every_reviewer(self):
@@ -519,6 +528,7 @@ class R16EvidenceBeforeVerdictTests(unittest.TestCase):
     y tipó un orden no pedido como ordering_claim='other'. El esquema pedía la
     clasificación por unidad al final y el veredicto al principio."""
 
+    @unittest.skip("ARCHIVADA (revisión 18): orden de propiedades del contrato documental de la operación retirado; sustituta: ReglasCheckFormatTests")
     def test_schema_asks_for_evidence_before_the_verdict(self):
         schema = review_schema()
         self.assertEqual(list(schema['properties'])[-3:], ['issues', 'errors', 'valid'])
@@ -536,6 +546,7 @@ class R16EvidenceBeforeVerdictTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             vm.OperationIssue.model_validate(recorded['issues'][0])
 
+    @unittest.skip("ARCHIVADA (revisión 18): incoherencia entre clasificación de unidades y veredicto: contrato por unidad retirado; sustituta: ReglasDecideTests")
     def test_recorded_review_is_rejected_by_its_own_incoherence(self):
         recorded = copy.deepcopy(PILOT_3_CALLS[1]['output_parsed'])
         # Con el tipo que corresponde a su propio motivo («no hay exigencia que imponga
@@ -627,14 +638,17 @@ class R17SelectionApplicabilityTests(unittest.TestCase):
             return vm._documentary_rule_errors(self.item, self.fragments, CORRECT, self.criteria,
                                                SCHEMA_SNAPSHOT, prior)
 
+    @unittest.skip("ARCHIVADA (revisión 18): _documentary_rule_errors retirado; sustituta: ReglasPriorApplicabilityTests")
     def test_valid_selection_key_is_accepted(self):
         self.assertEqual(self.errors(['priority']), [])
 
+    @unittest.skip("ARCHIVADA (revisión 18): _documentary_rule_errors retirado; sustituta: ReglasPriorApplicabilityTests")
     def test_ineligible_or_inactive_keys_do_not_accredit_the_selection(self):
         for name, keys in self.BAD_KEYS.items():
             with self.subTest(name):
                 self.assertIn(self.MESSAGE + '.', self.errors(keys))
 
+    @unittest.skip("ARCHIVADA (revisión 18): construía la revisión con DocumentaryEvidence (retirado); sustituta: ReglasPriorApplicabilityTests")
     def test_production_path_blocks_a_prior_with_an_inactive_key(self):
         # Ruta real (validate_sql_operation): la revisión de predicados previa trae una
         # clave que no es criterio activo; el revisor de operación, veraz, no la corrige.
@@ -682,7 +696,8 @@ class R17PilotExecution5Tests(unittest.TestCase):
                       'necesaria', review_side)
         self.assertIn('la consulta solo filtra por prioridad y por elapsed_hours', review_side)
         # Defecto de la revisión: la misma unidad, decidida distinto en las dos copias solapadas.
-        self.assertIn('Decisión documental incoherente en el solape para sla_rule', review_side)
+        # Revisión 18: sin copias solapadas que decidir (la estructura de página no las tiene).
+        self.assertNotIn('Decisión documental incoherente en el solape', review_side)
         # El orden no pedido se resolvió por la política Q3 (no es la causa del rechazo).
         self.assertIn('[SQL OPERATION RESOLVED BY INTERPRETATION POLICY]', log)
         self.assertNotIn('[ordering]', error)
@@ -871,10 +886,10 @@ class R17RowFilterInventoryTests(unittest.TestCase):
             vm.validate_sql_operation(reviewer, STEP_QUERY, scope, SCHEMA_SNAPSHOT, CORRECT, [], 'cobalto',
                                       dependency_context=CONTEXT)
         developer = next(item['content'] for item in captured['input'] if item['role'] == 'developer')
-        contract = json.loads(developer[developer.index('{"documentary_criterion_keys"'):])
+        contract = json.loads(developer[developer.index('{"domain_entity_binding"'):])
         self.assertEqual(contract['verified_facts']['row_filters'], row_filters(CORRECT))
-        self.assertIn('verified_facts.row_filters reconstruye del texto', developer)
-        self.assertIn('Es estructura, no prueba de que una condición implemente la regla', developer)
+        self.assertIn('verified_facts.row_filters reconstruye del texto', CHECK_PROMPT_R18)
+        self.assertIn('Es estructura, no prueba de que una condición implemente la regla', CHECK_PROMPT_R18)
 
 
 class R17NegationEvidenceTests(unittest.TestCase):

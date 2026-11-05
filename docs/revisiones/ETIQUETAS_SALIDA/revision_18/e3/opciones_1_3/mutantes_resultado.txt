@@ -1,0 +1,58 @@
+# Mutantes tras las opciones 1 y 3 (2026-11-01)
+# La ejecución de los 19 se detuvo por falta de memoria del sistema (no por el arnés). No se relanzó.
+# Resultado de los registros completos de cada mutante ($TEMP/m18o13/*.log):
+_base (sin mutar) | OK (skipped=37) | base correcta
+agregacion_solo_por_operacion | FAILED (failures=2, skipped=37) | detectado
+campo_de_toda_la_pregunta_aceptado | FAILED (failures=1, skipped=37) | detectado
+cita_repetida_aceptada | FAILED (failures=1, skipped=37) | detectado
+cobertura_parcial_aceptada | FAILED (failures=3, skipped=37) | detectado
+constante_como_dimension | FAILED (failures=1, skipped=37) | detectado
+filtro_como_dimension | FAILED (failures=7, skipped=37) | detectado
+filtro_compartido_con_poblacion_aceptado | FAILED (failures=2, skipped=37) | detectado
+metrica_como_dimension | FAILED (failures=2, errors=2, skipped=37) | detectado
+modo_sin_registrar | FAILED (failures=2, skipped=37) | detectado
+modo_sin_transmitir | FAILED (failures=1, errors=1, skipped=37) | detectado
+poblacion_cubre_caracteres | FAILED (failures=6, skipped=37) | detectado
+poblacion_sin_tramo_aceptada | FAILED (failures=1, skipped=37) | detectado
+reparacion_estructurada_ejecutada | INCOMPLETO (detenido) | detectado en la ronda anterior (sql_service no ha cambiado desde entonces)
+reparacion_sin_modo_exigido | FAILED (failures=2, skipped=37) | detectado
+sin_comprobacion_de_capacidad | FAILED (failures=12, skipped=37) | detectado
+tramo_de_toda_la_pregunta_aceptado | OK (skipped=37) | SOBREVIVE
+correccion_sin_columnas | no iniciado (detenido)
+columnas_sin_filtrar_por_error | no iniciado (detenido)
+operandos_sin_revisar | no iniciado (detenido)
+
+# Superviviente tramo_de_toda_la_pregunta_aceptado: hueco de la prueba (el caso «filtro = toda la pregunta» también
+# contenía la población, y la regla de cita compartida lo descartaba). Se añadió el subcaso sin población.
+# Control en proceso, sin la herramienta (función mutada aislada): real -> 1 dimensión; mutante -> 0: el subcaso lo detecta.
+
+# Controles pendientes completados el 2026-11-03, uno por uno (una invocación por mutante, cada una con su base sin mutar):
+_base | exit 0 | Ran 1256 tests in 51.782s OK (skipped=37)
+correccion_sin_columnas | exit 1 | Ran 1256 tests in 29.278s FAILED (errors=2, skipped=37) | detectado
+    ReglasCorreccionColumnasSinteticasTests.test_correction_then_correct_references_is_accepted
+    ReglasCorreccionColumnasSinteticasTests.test_recorded_responses_are_still_rejected_and_the_correction_names_the_columns
+Sin detectar por su prueba: ninguno
+
+_base | exit 0 | Ran 1256 tests in 37.760s OK (skipped=37)
+columnas_sin_filtrar_por_error | exit 1 | Ran 1256 tests in 27.984s FAILED (failures=2, skipped=37) | detectado
+    ReglasCorreccionColumnasSinteticasTests.test_corrections_without_column_errors_are_unchanged
+    ReglasCorreccionColumnasSinteticasTests.test_validation_stays_strict
+Sin detectar por su prueba: ninguno
+
+_base | exit 0 | Ran 1256 tests in 28.953s OK (skipped=37)
+operandos_sin_revisar | exit 1 | Ran 1256 tests in 27.058s FAILED (failures=1, skipped=37) | detectado
+    ReglasCorreccionColumnasSinteticasTests.test_validation_stays_strict
+Sin detectar por su prueba: ninguno
+
+_base | exit 0 | Ran 1256 tests in 31.581s OK (skipped=37)
+reparacion_estructurada_ejecutada | exit 1 | Ran 1256 tests in 33.093s FAILED (errors=1, skipped=37) | detectado
+    ReglasReparacionCapacidadTests.test_backend_refuses_a_structured_repair_of_a_full_sql_generation
+Sin detectar por su prueba: ninguno
+
+_base | exit 0 | Ran 1256 tests in 51.372s OK (skipped=37)
+tramo_de_toda_la_pregunta_aceptado | exit 1 | Ran 1256 tests in 41.815s FAILED (failures=1, skipped=37) | detectado
+    ReglasCitasAmpliasTests.test_whole_question_or_shared_quotes_do_not_prove_a_filter
+Sin detectar por su prueba: ninguno
+
+# Total: 19/19 detectados por su prueba (14 de la ronda del 2026-11-01 + los 5 de hoy; tramo_de_toda_la_pregunta_aceptado,
+# superviviente entonces, queda detectado con el subcaso añadido). Ningún mutante completado se repitió.

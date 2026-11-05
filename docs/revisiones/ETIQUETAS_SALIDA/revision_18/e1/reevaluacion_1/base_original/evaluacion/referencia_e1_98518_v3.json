@@ -1,0 +1,27 @@
+{
+ "descripcion": "Página 98518 v3 (reglas de negocio COB-BR-01..08). Datos de evaluación, escritos desde el texto de los fragmentos registrados; el HTML real se descarga en la congelación de E1 (lectura) y la referencia solo se aplica si todos sus textos están en él. Comprueba significado (normas frente a etiquetas), tipos y aplicabilidad.",
+ "page_id": "98518",
+ "version": 3,
+ "normative_texts": [
+  "Toda solicitud debe contar con un número de caso único.",
+  "Toda solicitud debe tener una prioridad asignada.",
+  "El SLA objetivo se determina según la prioridad del caso.",
+  "Los casos críticos deben recibir atención prioritaria.",
+  "Un caso CLOSED no puede modificarse directamente.",
+  "La reapertura de un caso cerrado requiere autorización.",
+  "Los cambios de estado deben conservarse en el historial de atención.",
+  "Las operaciones relevantes deben mantener información suficiente para su trazabilidad."
+ ],
+ "informative_if_alone": ["Código:", "Regla:", "COB-BR-01", "COB-BR-02", "COB-BR-03", "COB-BR-04", "COB-BR-05",
+                          "COB-BR-06", "COB-BR-07", "COB-BR-08"],
+ "kinds": [
+  {"text_contains": "Un caso CLOSED no puede modificarse directamente.", "allowed": ["prohibition", "obligation"]},
+  {"text_contains": "Toda solicitud debe contar con un número de caso único.", "allowed": ["obligation", "prohibition"]},
+  {"text_contains": "La reapertura de un caso cerrado requiere autorización.", "allowed": ["obligation", "prohibition"]}
+ ],
+ "applicability": [
+  {"text_contains": "Un caso CLOSED no puede modificarse directamente.", "applies_when_contains": "CLOSED"},
+  {"text_contains": "La reapertura de un caso cerrado requiere autorización.", "applies_when_contains": "cerrado"},
+  {"text_contains": "Los casos críticos deben recibir atención prioritaria.", "applies_when_contains": "críticos"}
+ ]
+}

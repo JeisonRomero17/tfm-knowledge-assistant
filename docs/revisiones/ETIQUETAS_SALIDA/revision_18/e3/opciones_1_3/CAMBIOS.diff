@@ -1,0 +1,466 @@
+--- a/backend/app/services/text_to_sql_service.py
++++ b/backend/app/services/text_to_sql_service.py
+@@ -709,12 +709,15 @@
+     distinto de none o un campo aggregate), es dimensión todo campo resuelto con
+     columnas físicas que no sea la métrica (derivation=aggregate) y no sea solo un
+     filtro. Un campo sin columnas (constante o etiqueta) no es dimensión. Es solo
+-    filtro cuando su cita es un tramo único de la pregunta, se solapa con el tramo
+-    único de algún criterio de pertenencia que no sea la población (la población
+-    identifica la entidad) y cada carácter alfanumérico de la cita está dentro de
+-    tramos de criterios del contrato (población incluida): la cita no añade nada
+-    a la selección. Ante la duda es dimensión: el SQL completo conserva todas sus
+-    revisiones. Determinista; no usa palabras de la pregunta ni reglas de dominio.
++    filtro cuando su cita es un tramo único de la pregunta y cada carácter
++    alfanumérico de la cita está dentro de tramos DISCRIMINANTES de criterios de
++    pertenencia distintos de la población: la cita no añade nada a esos filtros.
++    Un tramo de filtro no discrimina si es ambiguo, si cubre toda la pregunta o si
++    es igual a la cita de la población o la contiene (cita amplia compartida); con
++    una población sin tramo único tampoco se puede comprobar. La población no
++    cubre caracteres: su cita puede incluir también la dimensión. Ante la duda es
++    dimensión: el SQL completo conserva todas sus revisiones. Determinista; no usa
++    palabras de la pregunta ni reglas de dominio.
+     """
+     if output_plan is None:
+         return []
+@@ -722,22 +725,32 @@
+                   or any(field.derivation == "aggregate" for field in output_plan.fields))
+     if not aggregated:
+         return []
+-    spans = []  # (posición, es filtro de pertenencia distinto de la población)
+-    for key, criterion in ((scope or {}).get("criteria") or {}).items():
+-        if key == "output" or not isinstance(criterion, dict) \
+-                or criterion.get("kind", "membership") != "membership":
+-            continue
+-        position = _question_positions(criterion.get("evidence_quote"), question)
+-        if position is not None:
+-            spans.append((position, key != "population"))
++    criteria = {key: criterion for key, criterion in ((scope or {}).get("criteria") or {}).items()
++                if key != "output" and isinstance(criterion, dict)
++                and criterion.get("kind", "membership") == "membership"}
++    alnum = [index for index, char in enumerate(question) if char.isalnum()]
++
++    def whole(position):
++        return bool(alnum) and position[0] <= alnum[0] and alnum[-1] < position[1]
++    population = None
++    if "population" in criteria:
++        population = _question_positions(criteria["population"].get("evidence_quote"), question)
++    filters = []
++    if population is not None or "population" not in criteria:
++        for key, criterion in criteria.items():
++            position = _question_positions(criterion.get("evidence_quote"), question)
++            if key == "population" or position is None or whole(position):
++                continue
++            if population is not None and position[0] <= population[0] and population[1] <= position[1]:
++                continue  # igual a la población o la contiene: compartida, no discrimina
++            filters.append(position)
+ 
+     def only_filter(field):
+         own = _question_positions(field.request_quote, question)
+-        if own is None or not any(start < own[1] and own[0] < end
+-                                  for (start, end), is_filter in spans if is_filter):
++        if own is None or whole(own):
+             return False
+-        return all(any(start <= index < end for (start, end), _ in spans)
+-                   for index in range(*own) if question[index].isalnum())
++        covered = [index for index in range(*own) if question[index].isalnum()]
++        return bool(covered) and all(any(start <= index < end for start, end in filters) for index in covered)
+ 
+     return [field for field in output_plan.fields
+             if field.resolved and field.columns and field.derivation != "aggregate"
+--- a/backend/app/services/synthesis_service.py
++++ b/backend/app/services/synthesis_service.py
+@@ -480,6 +480,8 @@
+                 for index, claim in enumerate(generation.value_claims)
+                 if f"value_claims[{index}]" in rejected_claims
+             ]
++            # Columnas reales de cada evidencia SQL citada con una fila o columna inexistente.
++            sql_fields = self._sql_field_corrections(generation, evidence_index, step_results)
+             correction = json.dumps(
+                 {
+                     "invalid_evidence_ids": invalid_evidence_ids,
+@@ -493,6 +495,8 @@
+                     "missing_references": missing_references,
+                     **issues,
+                     **({"value_claim_granularity": granularity} if granularity else {}),
++                    **({"sql_reference_fields": sql_fields, "sql_field_format": self.SQL_FIELD_FORMAT}
++                       if sql_fields else {}),
+                 },
+                 ensure_ascii=False,
+             )
+@@ -957,6 +961,46 @@
+             return [data[field]], None
+         return None, f"campo no disponible: {field}"
+ 
++    SQL_FIELD_FORMAT = (
++        "reference.field debe ser exactamente uno de available_columns de esa evidencia SQL; "
++        "reference.row, la fila desde 0 y menor que row_count. result_summary.<campo> solo describe "
++        "el tamaño del resultado. El backend no sustituye ni deduce la columna."
++    )
++
++    @staticmethod
++    def _sql_field_corrections(generation, evidence_index, step_results):
++        """Para cada referencia a una evidencia SQL rechazada por fila o columna inexistente: las columnas reales
++        de esa evidencia y su número de filas. Solo informa a la corrección; la validación no cambia y el backend
++        no elige ni sustituye la columna. Nombres de columnas, nunca valores de las filas."""
++        cited_ids = set(generation.used_evidence_ids) | {
++            evidence_id for operation in generation.operations for evidence_id in operation.evidence_ids}
++        references = []
++        for index, claim in enumerate(generation.value_claims):
++            if claim.source == "evidence_value":
++                references.append((f"value_claims[{index}]", claim.reference))
++            elif claim.derivation is not None:
++                references.extend((f"value_claims[{index}].derivation.operands[{position}]", operand)
++                                  for position, operand in enumerate(claim.derivation.operands or []))
++        corrections = []
++        for where, reference in references:
++            if reference is None or (reference.field or "").startswith("result_summary."):
++                continue
++            item = evidence_index.get(reference.evidence_id)
++            if not item or item.get("tool") != "sql_query":
++                continue
++            _, error = SynthesisService._reference_values(reference, evidence_index, step_results, cited_ids)
++            if not error or "inexistente" not in error:
++                continue
++            data = item.get("data") if isinstance(item.get("data"), dict) else {}
++            rows = data.get("rows") if isinstance(data.get("rows"), list) else []
++            columns = data.get("columns") if isinstance(data.get("columns"), list) else list(dict.fromkeys(
++                key for row in rows if isinstance(row, dict) for key in row))
++            corrections.append({"claim": where, "evidence_id": reference.evidence_id,
++                                "rejected_field": reference.field, "rejected_row": reference.row,
++                                "available_columns": [str(column) for column in columns],
++                                "row_count": len(rows)})
++        return corrections
++
+     @staticmethod
+     def _non_value_claim_supported(claim, evidence_index, step_results, cited_ids):
+         """Una declaración sin valores (un estado, un nombre) coincide exactamente
+--- a/verificar_reglas_automaticas.py
++++ b/verificar_reglas_automaticas.py
+@@ -1100,14 +1100,18 @@
+         generation = json.loads(sent[1][1]['input'][-1]['content'])
+         self.assertEqual(generation['generation_mode'], 'sql')
+         self.assertEqual(generation['requested_output'], replies['AuthorizedOutputPlan']['output_parsed'])
+-        self.assertIn('[SQL STRUCTURED CAPABILITY] agrupación requerida por columnas: ["support.cases.status"]',
+-                      out.getvalue())
++        # Opción 3: «casos de» solo está en la cita de la población, que ya no cubre caracteres; el campo de la
++        # prioridad cuenta también como dimensión (ante la duda, SQL completo). La vía no cambia.
++        self.assertIn('[SQL STRUCTURED CAPABILITY] agrupación requerida por columnas: '
++                      '["support.cases.priority", "support.cases.status"]', out.getvalue())
+ 
+     def test_e3b_dimension_is_status_and_priority_is_only_a_filter(self):
+         plan = self.e3b_plan()
+         self.assertEqual(plan.unsupported_features, [])  # el modelo no declaró group_by
+         dims = self.tsm.grouping_dimensions(plan, self.SCOPE, self.QUESTION)
+-        self.assertEqual([f.columns for f in dims], [['support.cases.status']])
++        # Opción 3: «casos de prioridad HIGH» excede el tramo discriminante «prioridad HIGH» («casos de» solo lo
++        # cubre la población), así que ya no se acredita como filtro. Antes: solo status.
++        self.assertEqual([f.columns for f in dims], [['support.cases.priority'], ['support.cases.status']])
+         self.assertEqual(self.mode(plan), 'sql')
+ 
+     def test_simple_count_stays_structured_and_compiles(self):
+@@ -1129,8 +1133,9 @@
+ 
+     def test_filtered_count_stays_structured_and_compiles(self):
+         question = '¿Cuántos casos de prioridad HIGH hay en Cobalto?'
+-        for fields in ([], [self.field('casos de prioridad HIGH', ['support.cases.priority'])],
+-                       [self.field('prioridad HIGH', ['support.cases.priority'])],
++        # Opción 3: el campo «casos de prioridad HIGH» ya no se acredita como filtro (ver
++        # test_doubtful_filter_counts_as_dimension); fields=[] y las citas dentro del filtro siguen estructurados.
++        for fields in ([], [self.field('prioridad HIGH', ['support.cases.priority'])],
+                        [self.field('HIGH', ['support.cases.priority'])]):  # contenido en el tramo del criterio
+             with self.subTest(fields=fields):
+                 self.assertEqual(self.mode(self.plan(fields), question), 'structured')
+@@ -1174,8 +1179,10 @@
+         broad = self.field('casos de prioridad HIGH hay en Cobalto por estado', ['support.cases.status'])
+         self.assertEqual(self.tsm.grouping_dimensions(self.plan([broad]), self.SCOPE, self.QUESTION), [broad])
+         self.assertEqual(self.mode(self.plan([broad])), 'sql')
+-        covered = self.field('casos de prioridad HIGH hay en Cobalto', ['support.cases.priority'])
+-        self.assertEqual(self.tsm.grouping_dimensions(self.plan([covered]), self.SCOPE, self.QUESTION), [])
++        # Opción 3: la población no cubre caracteres; una cita que excede el tramo del filtro es dimensión.
++        for quote in ('casos de prioridad HIGH hay en Cobalto', 'casos de prioridad HIGH'):
++            covered = self.field(quote, ['support.cases.priority'])
++            self.assertEqual(self.tsm.grouping_dimensions(self.plan([covered]), self.SCOPE, self.QUESTION), [covered])
+         population_only = 'Por estado, ¿cuántos casos hay en Cobalto?'
+         scope = {**self.SCOPE, 'criteria': {'population': {'statement': 'x', 'origin': 'user',
+                                                            'evidence_quote': 'casos hay en Cobalto'}}}
+@@ -1249,6 +1256,233 @@
+         self.assertEqual(sent[0][1]['input'], recorded['input'])
+ 
+ 
++E3B_RUNS = {'e3_2': E3_RUN / 'e3b',
++            'repeticion_1': Path('docs/revisiones/ETIQUETAS_SALIDA/revision_18/e3/repeticion_e3b/ejecucion/salida/e3b')}
++
++
++def _recorded_plan(run):
++    """Plan de salida grabado y su petición (ámbito y pregunta) de una ejecución real de E3b."""
++    def read(name):
++        return {r['index']: r for r in map(json.loads, (run / name).read_text(encoding='utf-8').splitlines())}
++    ins, outs = read('entradas.jsonl'), read('llamadas.jsonl')
++    index = next(i for i, r in outs.items() if r['format'] == 'AuthorizedOutputPlan')
++    payload = json.loads(ins[index]['input'][-1]['content'])
++    return outs[index]['output_parsed'], payload['analysis_scope'], payload['current_question']
++
++
++class ReglasCitasAmpliasTests(unittest.TestCase):
++    """Opción 3 tras la repetición de E3b: una cita amplia (toda la pregunta, o compartida con la población) no
++    acredita que un campo sea solo filtro. La población no cubre caracteres. Si no se puede distinguir, SQL completo."""
++
++    QUESTION = ReglasCapacidadEstructuradaTests.QUESTION
++
++    def setUp(self):
++        import backend.app.services.text_to_sql_service as tsm
++        self.tsm = tsm
++        self.helper = ReglasCapacidadEstructuradaTests()
++        self.helper.setUp()
++
++    def test_both_recorded_e3b_plans_without_group_by_are_detected(self):
++        for name, run in E3B_RUNS.items():
++            with self.subTest(run=name):
++                data, scope, question = _recorded_plan(run)
++                plan = self.tsm.RequestedOutputPlan.model_validate({**data, 'unsupported_features': [
++                    feature for feature in data['unsupported_features'] if feature != 'group_by']})
++                self.assertEqual(plan.unsupported_features, [])
++                dims = self.tsm.grouping_dimensions(plan, scope, question)
++                self.assertIn('support.cases.status', {c for f in dims for c in f.columns})
++                self.assertEqual(self.helper.mode(plan, question, scope), 'sql')
++        # La repetición declaró group_by; su plan sin modificar también va a SQL completo.
++        data, scope, question = _recorded_plan(E3B_RUNS['repeticion_1'])
++        self.assertEqual(data['unsupported_features'], ['group_by'])
++        whole = [c['evidence_quote'] for c in scope['criteria'].values()]
++        self.assertEqual(set(whole), {question})  # ambas citas son la pregunta entera
++
++    def test_whole_question_or_shared_quotes_do_not_prove_a_filter(self):
++        field = self.helper.field('prioridad HIGH', ['support.cases.priority'])
++        population = {'statement': 'p', 'origin': 'user', 'evidence_quote': 'casos de prioridad HIGH hay en Cobalto'}
++        cases = {
++            'filtro_toda_la_pregunta': {'population': population, 'priority': {
++                'statement': 'x', 'origin': 'user', 'evidence_quote': self.QUESTION}},
++            # Sin población: solo la regla de «toda la pregunta» lo descarta (con población también la contiene).
++            'filtro_toda_la_pregunta_sin_poblacion': {'priority': {
++                'statement': 'x', 'origin': 'user', 'evidence_quote': self.QUESTION}},
++            'filtro_igual_a_poblacion': {'population': population, 'priority': {
++                'statement': 'x', 'origin': 'user', 'evidence_quote': population['evidence_quote']}},
++            'filtro_contiene_poblacion': {'population': {**population, 'evidence_quote': 'prioridad HIGH'}, 'priority': {
++                'statement': 'x', 'origin': 'user', 'evidence_quote': 'casos de prioridad HIGH'}},
++            'poblacion_sin_tramo_unico': {'population': {**population, 'evidence_quote': 'casos inexistentes'},
++                                          'priority': {'statement': 'x', 'origin': 'user',
++                                                       'evidence_quote': 'prioridad HIGH'}},
++        }
++        for name, criteria in cases.items():
++            with self.subTest(name):
++                scope = {**self.helper.SCOPE, 'criteria': criteria}
++                self.assertEqual(self.tsm.grouping_dimensions(self.helper.plan([field]), scope, self.QUESTION), [field])
++                self.assertEqual(self.helper.mode(self.helper.plan([field]), self.QUESTION, scope), 'sql')
++        whole_field = self.helper.field(self.QUESTION, ['support.cases.priority'])
++        self.assertEqual(self.tsm.grouping_dimensions(self.helper.plan([whole_field]), self.helper.SCOPE,
++                                                      self.QUESTION), [whole_field])
++        # Un campo que cita toda la pregunta no es filtro aunque varios filtros precisos la cubran entre todos.
++        question = 'prioridad HIGH, estado OPEN'
++        scope = {**self.helper.SCOPE, 'criteria': {
++            'priority': {'statement': 'x', 'origin': 'user', 'evidence_quote': 'prioridad HIGH'},
++            'state': {'statement': 'y', 'origin': 'user', 'evidence_quote': 'estado OPEN'}}}
++        both = self.helper.field(question, ['support.cases.priority'])
++        self.assertEqual(self.tsm.grouping_dimensions(self.helper.plan([both]), scope, question), [both])
++        part = self.helper.field('estado OPEN', ['support.cases.status'])
++        self.assertEqual(self.tsm.grouping_dimensions(self.helper.plan([part]), scope, question), [])
++
++    def test_discriminating_filter_still_proves_a_filter(self):
++        """Control: con un tramo de filtro preciso, la cita dentro de él sigue siendo filtro (conteo filtrado
++        estructurado); sin población en el contrato también."""
++        question = '¿Cuántos casos de prioridad HIGH hay en Cobalto?'
++        field = self.helper.field('prioridad HIGH', ['support.cases.priority'])
++        for criteria in (self.helper.SCOPE['criteria'], {'priority': self.helper.SCOPE['criteria']['priority']}):
++            with self.subTest(population='population' in criteria):
++                scope = {**self.helper.SCOPE, 'criteria': criteria}
++                self.assertEqual(self.tsm.grouping_dimensions(self.helper.plan([field]), scope, question), [])
++                self.assertEqual(self.helper.mode(self.helper.plan([field]), question, scope), 'structured')
++
++
++def rep_e3_question():
++    return ("Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada "
++            "agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».")
++
++
++class ReglasCorreccionColumnasSinteticasTests(unittest.TestCase):
++    """Opción 1 tras la repetición de E3b: si una cita SQL usa una fila o columna inexistente, la corrección recibe
++    las columnas reales de esa evidencia y el formato esperado. La validación no cambia: «rows» nunca se sustituye
++    ni se deduce la columna. Reproduce las dos respuestas de síntesis grabadas de la repetición."""
++
++    RUN = E3B_RUNS['repeticion_1']
++
++    def setUp(self):
++        import backend.app.services.synthesis_service as ssm
++        self.ssm = ssm
++        read = lambda name: {r['index']: r for r in map(json.loads, (self.RUN / name).read_text(
++            encoding='utf-8').splitlines())}
++        self.ins, self.outs = read('entradas.jsonl'), read('llamadas.jsonl')
++        self.synth = [i for i, r in self.outs.items() if r['format'] == 'SynthesisGeneration']
++        response = json.loads((self.RUN / 'respuesta.json').read_text(encoding='utf-8'))
++        self.steps = response['steps']
++        self.question = '¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?'
++
++    def reply(self, index):
++        return copy.deepcopy(self.outs[index]['output_parsed'])
++
++    def corrected(self, data):
++        for claim in data['value_claims']:
++            if claim['reference']['field'] == 'rows':
++                claim['reference']['field'] = 'total_casos'
++        return data
++
++    def run_synthesis(self, *replies):
++        sent = []
++
++        def parse(**kwargs):
++            sent.append(kwargs)
++            return SimpleNamespace(output_parsed=kwargs['text_format'].model_validate(replies[len(sent) - 1]))
++        service = self.ssm.SynthesisService.__new__(self.ssm.SynthesisService)
++        service.client = SimpleNamespace(responses=SimpleNamespace(parse=parse))
++        out, result, error = io.StringIO(), None, None
++        with contextlib.redirect_stdout(out):
++            try:
++                result = service.synthesize(question=self.question, step_results=copy.deepcopy(self.steps))
++            except self.ssm.SynthesisEvidenceError as exc:
++                error = exc
++        return sent, result, error, out.getvalue()
++
++    def correction(self, request):
++        text = request['input']
++        return json.loads(text.split('CORRECCIÓN DE REFERENCIAS:\n', 1)[1].split('\n', 1)[0])
++
++    def test_recorded_responses_are_still_rejected_and_the_correction_names_the_columns(self):
++        sent, result, error, log = self.run_synthesis(self.reply(self.synth[0]), self.reply(self.synth[1]))
++        self.assertIsNone(result)
++        self.assertIsInstance(error, self.ssm.SynthesisEvidenceError)
++        # La 1.ª petición reconstruida es la grabada (misma evidencia e instrucciones).
++        recorded = self.ins[self.synth[0]]
++        self.assertEqual(sent[0]['input'], recorded['input'])
++        correction = self.correction(sent[1])
++        self.assertEqual([(c['claim'], c['rejected_field'], c['rejected_row'], c['available_columns'], c['row_count'])
++                          for c in correction['sql_reference_fields']],
++                         [(f'value_claims[{i}]', 'rows', i - 1, ['status', 'total_casos'], 3) for i in (1, 2, 3)])
++        self.assertEqual(correction['sql_field_format'], self.ssm.SynthesisService.SQL_FIELD_FORMAT)
++        # El resto de la corrección es la grabada.
++        recorded_correction = self.correction(self.ins[self.synth[1]])
++        self.assertEqual({k: v for k, v in correction.items() if k not in ('sql_reference_fields', 'sql_field_format')},
++                         recorded_correction)
++        self.assertIn('"outcome": "rejected"', log)
++        self.assertNotIn('total_casos', log.split('[SYNTHESIS CORRECTION]', 1)[1].split('\n', 1)[0])
++
++    def test_correct_references_are_accepted_without_correction(self):
++        sent, result, error, _ = self.run_synthesis(self.corrected(self.reply(self.synth[0])))
++        self.assertIsNone(error)
++        self.assertEqual(len(sent), 1)
++        for line in ('CLOSED: 2', 'IN_PROGRESS: 4', 'OPEN: 4'):
++            self.assertIn(line, result.answer)
++
++    def test_correction_then_correct_references_is_accepted(self):
++        sent, result, error, log = self.run_synthesis(self.reply(self.synth[0]), self.corrected(self.reply(self.synth[0])))
++        self.assertIsNone(error)
++        self.assertEqual(len(sent), 2)
++        self.assertIn('"outcome": "corrected"', log)
++        self.assertEqual({c['evidence_id'] for c in self.correction(sent[1])['sql_reference_fields']}, {'step_1_sql'})
++
++    def test_validation_stays_strict(self):
++        """«rows» no se acepta por existir una única columna numérica, ni una fila fuera de rango por existir la
++        columna; una referencia válida no genera ayuda de columnas."""
++        bad_row = self.corrected(self.reply(self.synth[0]))
++        bad_row['value_claims'][1]['reference']['row'] = 7
++        sent, result, error, _ = self.run_synthesis(self.reply(self.synth[0]), bad_row)
++        self.assertIsInstance(error, self.ssm.SynthesisEvidenceError)
++        generation = self.ssm.SynthesisGeneration.model_validate(bad_row)
++        service = self.ssm.SynthesisService.__new__(self.ssm.SynthesisService)
++        _, index = service._build_evidence(copy.deepcopy(self.steps))
++        help_ = self.ssm.SynthesisService._sql_field_corrections(generation, index, copy.deepcopy(self.steps))
++        self.assertEqual([(c['claim'], c['rejected_field'], c['rejected_row']) for c in help_],
++                         [('value_claims[1]', 'total_casos', 7)])
++        good = self.ssm.SynthesisGeneration.model_validate(self.corrected(self.reply(self.synth[0])))
++        self.assertEqual(self.ssm.SynthesisService._sql_field_corrections(good, index, copy.deepcopy(self.steps)), [])
++        # También los operandos de una derivación: la ayuda nombra la posición del operando.
++        derived = self.corrected(self.reply(self.synth[0]))
++        derived['value_claims'][0] = {'text': '10', 'source': 'derivation', 'reference': None, 'derivation': {
++            'operation': 'sum', 'operands': [{'evidence_id': 'step_1_sql', 'field': 'rows', 'row': None}]}}
++        help_ = self.ssm.SynthesisService._sql_field_corrections(
++            self.ssm.SynthesisGeneration.model_validate(derived), index, copy.deepcopy(self.steps))
++        self.assertEqual([(c['claim'], c['rejected_field'], c['available_columns']) for c in help_],
++                         [('value_claims[0].derivation.operands[0]', 'rows', ['status', 'total_casos'])])
++
++    def test_e3a_synthesis_request_is_byte_identical(self):
++        """E3a: con el código nuevo, su síntesis (sin corrección) envía la misma entrada grabada y acepta su
++        respuesta grabada en una sola llamada. El arnés no registró `instructions`; se compara `input`."""
++        run = E3_RUN / 'e3a'
++        read = lambda name: {r['index']: r for r in map(json.loads, (run / name).read_text(
++            encoding='utf-8').splitlines())}
++        ins, outs = read('entradas.jsonl'), read('llamadas.jsonl')
++        index = next(i for i, r in outs.items() if r['format'] == 'SynthesisGeneration')
++        response = json.loads((run / 'respuesta.json').read_text(encoding='utf-8'))
++        self.steps, self.question = response['steps'], rep_e3_question()
++        sent, result, error, _ = self.run_synthesis(self.outs_e3a(outs, index))
++        self.assertIsNone(error)
++        self.assertEqual(len(sent), 1)
++        self.assertEqual(sent[0]['input'], ins[index]['input'])
++
++    @staticmethod
++    def outs_e3a(outs, index):
++        return copy.deepcopy(outs[index]['output_parsed'])
++
++    def test_corrections_without_column_errors_are_unchanged(self):
++        """Otro defecto (valor sin declarar): la corrección no lleva claves nuevas."""
++        undeclared = self.corrected(self.reply(self.synth[0]))
++        undeclared['value_claims'] = undeclared['value_claims'][:1] + undeclared['value_claims'][2:]  # «2» sin declarar
++        sent, _, _, _ = self.run_synthesis(undeclared, self.corrected(self.reply(self.synth[0])))
++        correction = self.correction(sent[1])
++        self.assertNotIn('sql_reference_fields', correction)
++        self.assertNotIn('sql_field_format', correction)
++
++
+ _spec_rep = importlib.util.spec_from_file_location(
+     'reproducir_reparacion', 'docs/revisiones/ETIQUETAS_SALIDA/revision_18/e3/opcion1/reparacion/reproducir_reparacion.py')
+ REPARACION = importlib.util.module_from_spec(_spec_rep)
+@@ -1310,7 +1544,8 @@
+     def test_generation_records_its_mode(self):
+         question, plan, schema_text = REPARACION.recorded()
+         modes = {}
+-        for name, data in (('sql', plan), ('structured', {**plan, 'fields': plan['fields'][:1]})):
++        # Vía estructurada: conteo filtrado con fields=[] (con la opción 3, «casos de prioridad HIGH» ya no es filtro).
++        for name, data in (('sql', plan), ('structured', {**plan, 'fields': []})):
+             def parse(**kwargs):
+                 fmt = kwargs['text_format']
+                 if fmt.__name__ == 'AuthorizedOutputPlan':
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/herramientas/mutantes18.py
++++ b/docs/revisiones/ETIQUETAS_SALIDA/revision_18/herramientas/mutantes18.py
+@@ -139,11 +139,30 @@
+                                  '            if field.resolved and field.derivation != "aggregate"\n',
+                                  'ReglasCapacidadEstructuradaTests'),
+     'filtro_como_dimension': (TS, '            and not only_filter(field)]\n', '            ]\n', 'ReglasCapacidadEstructuradaTests'),
+-    'poblacion_como_filtro': (TS, '            spans.append((position, key != "population"))\n',
+-                              '            spans.append((position, True))\n', 'ReglasCapacidadEstructuradaTests'),
+-    'cobertura_parcial_aceptada': (TS, '        return all(any(start <= index < end for (start, end), _ in spans)\n',
+-                                   '        return any(any(start <= index < end for (start, end), _ in spans)\n',
++    # Opción 3 (citas amplias): estos dos se reapuntan al código nuevo; la población ya no es tramo de filtro.
++    'poblacion_cubre_caracteres': (TS, '        return bool(covered) and all(any(start <= index < end for start, end in filters) for index in covered)\n',
++                                   '        return bool(covered) and all(any(start <= index < end for start, end in filters + ([population] if population else [])) for index in covered)\n',
++                                   'ReglasCitasAmpliasTests'),
++    'cobertura_parcial_aceptada': (TS, '        return bool(covered) and all(any(start <= index < end for start, end in filters) for index in covered)\n',
++                                   '        return bool(covered) and any(any(start <= index < end for start, end in filters) for index in covered)\n',
+                                    'ReglasCapacidadEstructuradaTests'),
++    'tramo_de_toda_la_pregunta_aceptado': (TS, '            if key == "population" or position is None or whole(position):\n',
++                                           '            if key == "population" or position is None:\n', 'ReglasCitasAmpliasTests'),
++    'filtro_compartido_con_poblacion_aceptado': (TS, '                continue  # igual a la población o la contiene: compartida, no discrimina\n',
++                                                 '                pass\n', 'ReglasCitasAmpliasTests'),
++    'poblacion_sin_tramo_aceptada': (TS, '    if population is not None or "population" not in criteria:\n', '    if True:\n',
++                                     'ReglasCitasAmpliasTests'),
++    'campo_de_toda_la_pregunta_aceptado': (TS, '        if own is None or whole(own):\n', '        if own is None:\n',
++                                           'ReglasCitasAmpliasTests'),
++    # Opción 1 (síntesis): columnas reales en la corrección, validación sin cambios.
++    'correccion_sin_columnas': ('backend/app/services/synthesis_service.py', '                       if sql_fields else {}),\n',
++                                '                       if False else {}),\n', 'ReglasCorreccionColumnasSinteticasTests'),
++    'columnas_sin_filtrar_por_error': ('backend/app/services/synthesis_service.py',
++                                       '            if not error or "inexistente" not in error:\n', '            if False:\n',
++                                       'ReglasCorreccionColumnasSinteticasTests'),
++    'operandos_sin_revisar': ('backend/app/services/synthesis_service.py',
++                              '            elif claim.derivation is not None:\n', '            elif False:\n',
++                              'ReglasCorreccionColumnasSinteticasTests'),
+     'agregacion_solo_por_operacion': (TS, '    aggregated = (output_plan.operation == "count" or output_plan.count_target != "none"\n'
+                                           '                  or any(field.derivation == "aggregate" for field in output_plan.fields))\n',
+                                       '    aggregated = output_plan.operation == "count"\n', 'ReglasCapacidadEstructuradaTests'),

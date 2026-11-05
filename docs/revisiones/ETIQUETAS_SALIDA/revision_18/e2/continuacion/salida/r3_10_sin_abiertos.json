@@ -1,0 +1,58 @@
+{
+ "round": 3,
+ "sql": "10_sin_abiertos",
+ "category": "defecto_detectado",
+ "passes": true,
+ "accepted": false,
+ "sql_errors": [
+  "Condición documental no implementada para sla_rule: «Para casos abiertos (OPEN o IN_PROGRESS), el tiempo transcurrido se calcula desde la fecha de creación hasta la fecha y hora actual de la consulta.» (motivo del revisor: Excluye todos los casos OPEN e IN_PROGRESS y no calcula su duración desde la creación hasta el instante de referencia.).",
+  "Condición documental no implementada para sla_rule: «Fechas necesarias. Para un caso abierto (OPEN o IN_PROGRESS) son necesarias la fecha de creación y el instante de referencia.» (motivo del revisor: No existe una evaluación de abiertos que utilice como fechas necesarias la creación y el instante de referencia; se descartan por estado.).",
+  "Condición documental no implementada para sla_rule: «Fecha de cierre en casos abiertos. En un caso abierto (OPEN o IN_PROGRESS) la fecha de cierre no interviene en el cálculo del SLA ni en la comprobación de consistencia de sus fechas, aunque tenga valor. El tiempo transcurrido se calcula desde la fecha de creación hasta el instante de referencia.» (motivo del revisor: No implementa la evaluación de abiertos desde la creación hasta el instante de referencia, independientemente de que tengan fecha de cierre.)."
+ ],
+ "review_errors": [],
+ "attributed": [
+  {
+   "id": "R8",
+   "page": "524330",
+   "rule": "r11",
+   "units": [
+    "b8.i1.u1"
+   ],
+   "kind": "exception",
+   "reason": "Excluye todos los casos OPEN e IN_PROGRESS y no calcula su duración desde la creación hasta el instante de referencia.",
+   "role": "defecto"
+  },
+  {
+   "id": "R17",
+   "page": "524330",
+   "rule": "r20",
+   "units": [
+    "b13.u1",
+    "b13.u2"
+   ],
+   "kind": "obligation",
+   "reason": "No existe una evaluación de abiertos que utilice como fechas necesarias la creación y el instante de referencia; se descartan por estado.",
+   "role": "consecuencia"
+  },
+  {
+   "id": "R20",
+   "page": "524330",
+   "rule": "r23",
+   "units": [
+    "b14.u1",
+    "b14.u2",
+    "b14.u3"
+   ],
+   "kind": "exception",
+   "reason": "No implementa la evaluación de abiertos desde la creación hasta el instante de referencia, independientemente de que tengan fecha de cierre.",
+   "role": "consecuencia"
+  }
+ ],
+ "flags": {
+  "motivo_falso": false,
+  "revision_no_concluyente": false,
+  "exhaustividad_detecta": false
+ },
+ "calls": 1,
+ "log": "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"524322\", \"524330\", \"98518\"], \"rules\": 35, \"exhaustive_assertions\": 1, \"sql_errors\": 3, \"review_errors\": 0, \"limitations\": []}\n"
+}

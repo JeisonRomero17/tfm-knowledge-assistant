@@ -1,0 +1,368 @@
+﻿# Ronda 2: hechos timezone() y exclusión de más acreditada. Base: versiones de la ejecución 1 (base_arnes).
+diff --git a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/ejecucion/base_arnes/sql_operation_facts_service.py b/backend/app/services/sql_operation_facts_service.py
+index c0b5d4e..debbbcf 100644
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/ejecucion/base_arnes/sql_operation_facts_service.py
++++ b/backend/app/services/sql_operation_facts_service.py
+@@ -465,7 +465,8 @@ _NULL_REJECTING = {'=', '<>', '!=', '<', '>', '<=', '>='}
+ def _null_strict_columns(expression):
+     """Columnas cualificadas de una expresión que es NULL si cualquiera de
+     ellas lo es, o None fuera del subconjunto: columnas `alias.col`, números,
+-    + - * /, paréntesis, EXTRACT(EPOCH FROM …) y CURRENT_TIMESTAMP."""
++    + - * /, paréntesis, EXTRACT(EPOCH FROM …), CURRENT_TIMESTAMP, x AT TIME ZONE '<zona>' y
++    timezone('<zona>', x) (STRICT en pg_catalog; no cualificada por otro esquema)."""
+     columns, index = [], 0
+     while index < len(expression):
+         token, word = expression[index], expression[index].lower()
+@@ -476,6 +477,9 @@ def _null_strict_columns(expression):
+         elif (_words(expression[index:index + 3]) == ['at', 'time', 'zone'] and index + 3 < len(expression)
+               and expression[index + 3].startswith("'")):
+             index += 4  # x AT TIME ZONE '<zona>' es NULL si x es NULL
++        elif (word == 'timezone' and (index == 0 or expression[index - 1] != '.') and index + 3 < len(expression)
++              and expression[index + 1] == '(' and expression[index + 2].startswith("'") and expression[index + 3] == ','):
++            index += 4  # timezone('<zona>', x): función STRICT de pg_catalog, NULL si x es NULL; queda «x )»
+         elif (index + 2 < len(expression) and expression[index + 1] == '.'
+               and _IDENTIFIER.fullmatch(token) and _IDENTIFIER.fullmatch(expression[index + 2])
+               and (index + 3 >= len(expression) or expression[index + 3] not in ('(', '.'))):
+@@ -720,11 +724,13 @@ def _temporal_context(tokens, schema):
+         if (name not in naive or (index + 1 < len(tokens) and tokens[index + 1] in ('.', '('))
+                 or (index > 0 and words[index - 1] == 'as')):  # alias declarado, no una referencia
+             continue
+-        reference = ' '.join(tokens[index - 2:index + 1]) if index >= 2 and tokens[index - 1] == '.' else token
+-        converted = words[index + 1:index + 4] == ['at', 'time', 'zone']
+-        entry = references.setdefault((reference, converted), {
++        start = index - 2 if index >= 2 and tokens[index - 1] == '.' else index
++        reference = ' '.join(tokens[start:index + 1])
++        form = _zone_form(tokens, words, start, index)
++        entry = references.setdefault((reference, form), {
+             'reference': reference, 'columns_with_this_name': sorted(naive[name]),
+-            'followed_by_at_time_zone': converted, 'occurrences': 0})
++            'followed_by_at_time_zone': form == 'AT TIME ZONE', 'zone_applied': form is not None,
++            'zone_form': form, 'occurrences': 0})
+         entry['occurrences'] += 1
+     return {
+         'current_time_functions': list(functions.values()),
+@@ -738,10 +744,40 @@ def _temporal_context(tokens, schema):
+         'naive_timestamp_references': list(references.values()),
+         'postgresql_rule': ('Comparar o restar un valor timestamp without time zone con uno timestamp with time '
+                             'zone convierte el primero con la zona horaria de la sesión. Entre dos valores sin '
+-                            'zona no interviene la zona. AT TIME ZONE \'<zona>\' fija la interpretación.'),
++                            'zona no interviene la zona. x AT TIME ZONE \'<zona>\' y timezone(\'<zona>\', x) son '
++                            'equivalentes y fijan la interpretación (zone_applied); timezone(x) con un solo '
++                            'argumento usa la zona de la sesión.'),
+     }
+ 
+ 
++def _zone_form(tokens, words, start, index):
++    """Cómo se fija la zona de la referencia tokens[start:index + 1]: 'AT TIME ZONE' si la sigue; 'timezone()'
++    si es el segundo y último argumento completo de timezone(<zona>, x) de pg_catalog (equivalente en
++    PostgreSQL para timestamp without time zone); None en otro caso (también timezone(x) de un argumento, que
++    usa la zona de la sesión, la columna como argumento de zona, la columna dentro de otra expresión o una
++    función timezone de otro esquema)."""
++    if words[index + 1:index + 4] == ['at', 'time', 'zone']:
++        return 'AT TIME ZONE'
++    if not (start >= 3 and tokens[start - 1] == ',' and index + 1 < len(tokens) and tokens[index + 1] == ')'):
++        return None
++    depth, cursor = 0, start - 2
++    while cursor >= 0:
++        if tokens[cursor] == ')':
++            depth += 1
++        elif tokens[cursor] == '(':
++            if depth == 0:
++                break
++            depth -= 1
++        elif tokens[cursor] == ',' and depth == 0:
++            return None  # más de dos argumentos
++        cursor -= 1
++    if cursor < 1 or cursor + 1 > start - 2 or words[cursor - 1] != 'timezone':
++        return None
++    if cursor >= 2 and tokens[cursor - 2] == '.' and not (cursor >= 3 and words[cursor - 3] == 'pg_catalog'):
++        return None
++    return 'timezone()'
++
++
+ # ---------------------------------------------------------------- row_filters
+ 
+ _SET_OPERATIONS = {'union', 'intersect', 'except'}
+diff --git a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/ejecucion/base_arnes/documentary_rule_check_service.py b/backend/app/services/documentary_rule_check_service.py
+index 7a43805..fa3ae66 100644
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/ejecucion/base_arnes/documentary_rule_check_service.py
++++ b/backend/app/services/documentary_rule_check_service.py
+@@ -97,8 +97,9 @@ CHECK_PROMPT = (
+     "registros sin regla, excluirlos (con un filtro, o porque su residuo NULL no pasa un filtro positivo) es su "
+     "implementación: no exijas un valor residual. No inventes tratamientos ni valores por defecto; una "
+     "coincidencia de conteos no prueba equivalencia. verified_facts.temporal_context da la semántica de "
+-    "PostgreSQL de las funciones de instante actual del candidato y del ejecutor, y si cada columna sin zona "
+-    "horaria va seguida de AT TIME ZONE: úsalo para el instante de referencia y la zona horaria; no supongas "
++    "PostgreSQL de las funciones de instante actual del candidato y del ejecutor, y si a cada columna sin zona "
++    "horaria se le aplica una zona (zone_applied: AT TIME ZONE o timezone(<zona>, x), equivalentes en "
++    "PostgreSQL): úsalo para el instante de referencia y la zona horaria; no supongas "
+     "otra semántica. verified_facts.row_filters reconstruye del texto cada condición de WHERE, ON/USING, HAVING "
+     "y FILTER con su contexto lógico (and, or, not; group = paréntesis), su nivel (CTE con consumed, consulta "
+     "principal, subconsulta) y el efecto de su cláusula y tipo de unión: antes de un not_implemented, comprueba "
+@@ -190,31 +191,66 @@ def _contains(outer, inner):
+     return bool(size) and any(outer[start:start + size] == inner for start in range(len(outer) - size + 1))
+ 
+ 
++def _trim(tokens):
++    """Sin conectores en los extremos: «WHERE c.x = 1» y «c.x = 1» citan la misma condición."""
++    start, end = 0, len(tokens)
++    while start < end and tokens[start].lower() in CONNECTIVES:
++        start += 1
++    while end > start and tokens[end - 1].lower() in CONNECTIVES:
++        end -= 1
++    return tokens[start:end]
++
++
++def _covered(tokens, fragments):
++    """Lexemas de `tokens` cubiertos por fragmentos (sin conectores en sus extremos) que están dentro de él."""
++    covered = [False] * len(tokens)
++    for sequence in (s for s in (_trim(_tokens(other)) for other in fragments) if s):
++        size = len(sequence)
++        for start in range(len(tokens) - size + 1):
++            if tokens[start:start + size] == sequence:
++                covered[start:start + size] = [True] * size
++    return covered
++
++
+ def _explained(found_fragments, explaining_fragments):
+-    """True si el código citado como exclusión está dentro de un fragmento que lo explica, o si todo él (salvo
+-    conectores) está cubierto por fragmentos que lo explican."""
+-    explaining = [_tokens(other) for other in explaining_fragments]
++    """True si todo el código citado como exclusión (salvo conectores) está cubierto por fragmentos que lo
++    explican y que están dentro de él: la misma condición o una parte, sin contar conectores en los extremos.
++    Un fragmento más amplio que la contiene (p. ej. todo el WHERE citado por otra regla) no la explica (E2,
++    revisión 18). Una coincidencia exacta tampoco prueba que la exclusión esté justificada: quien llama la trata
++    como contradicción de la revisión (no concluyente), nunca como aceptación."""
++    for fragment in found_fragments:
++        tokens = _tokens(fragment)
++        covered = _covered(tokens, explaining_fragments)
++        if not all(c or t.lower() in CONNECTIVES for c, t in zip(covered, tokens)):
++            return False
++    return bool(found_fragments)
++
++
++def _corroborated(found_fragments, explaining_fragments, negated_fragments):
++    """True si la propia revisión acredita la exclusión: cada lexema del código citado que no explican otros
++    fragmentos precisos lo cita también una negación vinculada (not_implemented con código resoluble y motivo),
++    dentro de ese código. La falta de una cita que la explique no basta para acreditarla."""
+     for fragment in found_fragments:
+         tokens = _tokens(fragment)
+-        if any(_contains(other, tokens) for other in explaining):
+-            continue
+-        covered = [token.lower() in CONNECTIVES for token in tokens]
+-        for sequence in explaining:
+-            size = len(sequence)
+-            for start in range(len(tokens) - size + 1) if size else ():
+-                if tokens[start:start + size] == sequence:
+-                    covered[start:start + size] = [True] * size
+-        if not all(covered):
++        explained, negated = _covered(tokens, explaining_fragments), _covered(tokens, negated_fragments)
++        # Si todo lo explicaran citas precisas, decide ya lo trató como contradicción antes de llegar aquí.
++        if not all(n or e or t.lower() in CONNECTIVES for n, e, t in zip(negated, explained, tokens)):
+             return False
+     return bool(found_fragments)
+ 
+ 
++def _within(found_fragments, citations):
++    """True si algún código citado como exclusión está dentro de una cita más amplia (de otra regla o del usuario)."""
++    return any(_contains(_trim(_tokens(citation)), _trim(_tokens(fragment)))
++               for fragment in found_fragments for citation in citations)
++
++
+ def decide(review, items, assertions, sql, keys, user_fragments=()):
+     """(errores atribuidos al SQL, errores de la revisión). DocumentaryAmbiguity si una regla ambigua decide."""
+     label = ", ".join(sorted(keys)) or "documentación"
+     sql_errors, review_errors = [], []
+     decisions = (review or {}).get("rules") or {}
+-    implemented_fragments = {}
++    implemented_fragments, negated_fragments = {}, []
+     for item in items:
+         rule, decision = item["rule"], decisions.get(item["id"]) or {}
+         status, reason = decision.get("status"), (decision.get("reason") or "").strip()
+@@ -233,6 +269,7 @@ def decide(review, items, assertions, sql, keys, user_fragments=()):
+                 implemented_fragments[item["id"]] = fragments
+         elif status == "not_implemented":
+             if not error and reason:
++                negated_fragments += fragments
+                 sql_errors.append(f"Condición documental no implementada para {label}: «{text}» "
+                                   f"(motivo del revisor: {reason}).")
+             else:
+@@ -269,11 +306,22 @@ def decide(review, items, assertions, sql, keys, user_fragments=()):
+                 review_errors.append(f"Exhaustividad: la exclusión citada aplica un caso del propio conjunto, para "
+                                      f"{label}: «{text}».")
+             elif _explained(fragments, list(user_fragments) + other_code + member_code):
+-                review_errors.append(f"Exhaustividad: la exclusión citada aplica filtros del usuario u otras reglas "
+-                                     f"documentales aplicables, para {label}: «{text}».")
++                review_errors.append(f"Exhaustividad: la exclusión citada coincide con código acreditado para "
++                                     f"filtros del usuario u otras reglas documentales aplicables; la revisión se "
++                                     f"contradice y eso no justifica la exclusión, para {label}: «{text}».")
+             else:
++                citations = list(user_fragments) + other_code + member_code
++                corroborated = _corroborated(fragments, citations, negated_fragments)
++                if not corroborated and _within(fragments, citations):
++                    review_errors.append(f"Exhaustividad: la exclusión citada está dentro de código acreditado para "
++                                         f"filtros del usuario u otras reglas documentales y ninguna negación "
++                                         f"vinculada la acredita: falta evidencia para atribuirla, para {label}: "
++                                         f"«{text}».")
++                    continue
++                basis = ("acreditada por una negación vinculada sobre ese código" if corroborated else
++                         "ninguna otra cita incluye ese código")
+                 sql_errors.append(f"Exclusión no prevista por una lista exhaustiva para {label}: «{text}» (caso "
+-                                  f"excluido: {situation}; motivo del revisor: "
++                                  f"excluido: {situation}; {basis}; motivo del revisor: "
+                                   f"{(answer.get('reason') or '').strip()}).")
+     return sql_errors, review_errors
+ 
+
+# Apéndice: clases de prueba nuevas o reescritas de verificar_reglas_automaticas.py
+class ReglasExclusionCitadaTests(unittest.TestCase):
+    """E2 (revisión 18): una exclusión de más es un defecto del SQL solo si está acreditada: código preciso y caso
+    excluido, y o bien ninguna otra cita incluye ese código, o bien una negación vinculada de la propia revisión
+    cita ese código. Una cita amplia que la contiene sin esa acreditación, una coincidencia exacta con código
+    acreditado para otra cosa o la falta de evidencia quedan como revisión no concluyente. Nunca se acepta nada.
+    Los conectores de los extremos («WHERE …») no amplían una cita."""
+    OPEN = "      (c.status IN ('OPEN', 'IN_PROGRESS') AND (c.created_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP)\n"
+
+    def setUp(self):
+        self.assertEqual(SQL1.count(self.OPEN), 1)
+        self.sql = SQL1.replace(self.OPEN, self.OPEN.replace(" AND (c.created_at", " AND c.closed_at IS NULL AND (c.created_at"))
+        self.items, self.assertions, _ = dcs.build_check_request([rules_v6()], self.sql, {}, {}, 'q', {})
+        lines = self.sql.split('\n')
+        start = next(n for n, text in enumerate(lines, start=1) if text.strip().startswith('WHERE c.priority'))
+        end = next(n for n in range(start, len(lines) + 1) if lines[n - 1].strip() == ')')
+        self.where = {'candidate_id': vm.sql_candidate(self.sql)['sql_candidate_id'], 'line_from': start, 'line_to': end,
+                      'code': ' '.join(line.strip() for line in lines[start - 1:end])}
+        self.members = set(self.assertions[0]['member_ids'])
+        others = [i['id'] for i in self.items if i['id'] not in self.members]
+        self.other, self.negated = others[0], others[1]
+
+    def decide(self, found_code, cite=None, user=(), code="c.priority = 'HIGH'", negate=None):
+        rules = decisions(self.sql, self.items, code=code)
+        for rule_id, ref in (cite or {}).items():
+            rules[rule_id]['sql_lines'] = [ref]
+        if negate is not None:
+            rules[self.negated] = {'status': 'not_implemented', 'sql_lines': [negate], 'reason': 'motivo simulado'}
+        answers = {self.assertions[0]['id']: {'status': 'found', 'sql_lines': [line_ref(self.sql, found_code)],
+                                              'situation': 'abiertos con fecha de cierre', 'reason': 'r'}}
+        return dcs.decide({'rules': rules, 'exhaustive_assertions': answers}, self.items, self.assertions, self.sql,
+                          {'sla_rule'}, list(user))
+
+    def assert_inconclusive(self, result, message):
+        sql_errors, review_errors = result
+        self.assertFalse(any('Exclusión no prevista' in e for e in sql_errors), sql_errors)
+        self.assertTrue(any(message in e for e in review_errors), review_errors)
+
+    def test_an_exclusion_corroborated_by_a_linked_negation_inside_a_broad_where_is_a_defect(self):
+        sql_errors, review_errors = self.decide('c.closed_at IS NULL', cite={self.other: self.where},
+                                                negate=line_ref(self.sql, 'c.closed_at IS NULL'))
+        self.assertTrue(any('Exclusión no prevista' in e and 'acreditada por una negación vinculada' in e
+                            for e in sql_errors), sql_errors)
+        self.assertFalse(any('Exhaustividad' in e for e in review_errors), review_errors)
+
+    def test_inside_a_broad_citation_without_corroboration_is_inconclusive(self):
+        for case in ({'cite': {'other': True}}, {'user': True}):
+            with self.subTest(case=case):
+                cite = {self.other: self.where} if 'cite' in case else None
+                user = [self.where['code']] if 'user' in case else ()
+                self.assert_inconclusive(self.decide('c.closed_at IS NULL', cite=cite, user=user), 'falta evidencia')
+
+    def test_a_negation_of_another_part_or_of_a_wider_block_does_not_corroborate(self):
+        for negate in (line_ref(self.sql, "c.status IN ('OPEN', 'IN_PROGRESS')"), self.where):
+            with self.subTest(negate=negate['code'][:30]):
+                self.assert_inconclusive(self.decide('c.closed_at IS NULL', cite={self.other: self.where}, negate=negate),
+                                         'falta evidencia')
+
+    def test_an_exclusion_no_other_citation_includes_is_a_defect(self):
+        sql_errors, _ = self.decide('c.closed_at IS NULL')
+        self.assertTrue(any('ninguna otra cita incluye ese código' in e for e in sql_errors), sql_errors)
+
+    def test_an_exact_coincidence_with_another_rule_is_a_contradiction_not_a_justification(self):
+        self.assert_inconclusive(self.decide('c.closed_at IS NULL', cite={self.other: line_ref(self.sql, 'c.closed_at IS NULL')}),
+                                 'la revisión se contradice y eso no justifica la exclusión')
+
+    def test_legitimate_user_restrictions_are_not_condemned(self):
+        for user in (["c.priority = 'HIGH'"], ["WHERE c.priority = 'HIGH'"]):
+            with self.subTest(user=user):
+                self.assert_inconclusive(self.decide("c.priority = 'HIGH'", user=user, code='elapsed_hours > 8'),
+                                         'filtro del usuario')
+
+    def test_legitimate_documentary_restriction_of_the_set_is_not_condemned(self):
+        member = "(c.closed_at AT TIME ZONE 'UTC') <= CURRENT_TIMESTAMP"
+        cite = {rule_id: line_ref(self.sql, member) for rule_id in self.members}
+        self.assert_inconclusive(self.decide(member, cite=cite, code='elapsed_hours > 8'), 'aplica un caso del propio conjunto')
+
+    def test_a_restriction_cited_only_inside_a_broad_block_is_inconclusive(self):
+        self.assert_inconclusive(self.decide("c.priority = 'HIGH'", user=[self.where['code']], code='elapsed_hours > 8'),
+                                 'falta evidencia')
+
+    def test_the_recorded_sql13_review_detects_the_exclusion(self):
+        # Respuesta real grabada de E2 (ejecución 1, ronda 1, SQL 13) con la extracción v6 de E1-R1 que usó.
+        base = Path('docs/revisiones/ETIQUETAS_SALIDA/revision_18')
+        call = next(c for c in map(json.loads, (base / 'e2/ejecucion/salida/llamadas.jsonl').read_text(
+            encoding='utf-8').splitlines()) if c['sql'] == '13_exclusion_de_mas')
+        extraction = next(c for c in map(json.loads, (base / 'e1/repeticion_1/salida/llamadas.jsonl').read_text(
+            encoding='utf-8').splitlines()) if c['entry'] == 'v6' and c['repetition'] == 1)
+        structure = structure_from_storage((base / 'e1/repeticion_1/congelado/v6.html').read_text(encoding='utf-8'),
+                                           '524330', 6)
+        rule_set = drs.assemble(drs.RuleExtraction.model_validate(extraction['output_parsed']), structure, {'page_id': '524330'})
+        sql = (base / 'e2/sql/13_exclusion_de_mas.sql').read_text(encoding='utf-8').rstrip('\n')
+        items, assertions, _ = dcs.build_check_request([rule_set], sql, {}, {}, 'q', {})
+        sql_errors, review_errors = dcs.decide(call['output_parsed'], items, assertions, sql, {'sla_rule'},
+                                               ["c.priority = 'HIGH'"])
+        self.assertTrue(any('acreditada por una negación vinculada' in e for e in sql_errors), sql_errors)
+        self.assertEqual(review_errors, [])
+
+
+class ReglasZonaTimezoneTests(unittest.TestCase):
+    """Hechos: timezone('<zona>', x) equivale en PostgreSQL a x AT TIME ZONE '<zona>' para timestamp without time
+    zone (mismo tipo y valor en cualquier zona de sesión, comprobado en solo lectura; ambas STRICT). Se acredita
+    solo esa forma; timezone(x) usa la zona de la sesión."""
+    SQL_DIR = Path('docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/sql')
+    SCHEMA = json.loads(Path('docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/esquema_dominio_cobalto.json').read_text(
+        encoding='utf-8'))
+
+    def facts(self, sql):
+        return vm._operation_facts(sql, self.SCHEMA)
+
+    def forms(self, sql):
+        references = self.facts(sql)['temporal_context']['naive_timestamp_references']
+        return sorted(((r['reference'], r['zone_form'], r['zone_applied'], r['followed_by_at_time_zone'], r['occurrences'])
+                       for r in references), key=repr)
+
+    def test_timezone_function_and_at_time_zone_give_the_same_facts(self):
+        at = (self.SQL_DIR / '01_correcta.sql').read_text(encoding='utf-8')
+        fn = (self.SQL_DIR / '04_equivalente_timezone.sql').read_text(encoding='utf-8')
+        normalize = lambda forms: sorted(((r, 'zona' if f else None, z, o) for r, f, z, _, o in forms), key=repr)
+        self.assertEqual(normalize(self.forms(at)), normalize(self.forms(fn)))
+        self.assertIn(('c . created_at', 'timezone()', True, False, 5), self.forms(fn))  # literal: no va seguida de AT TIME ZONE
+        self.assertEqual([c['null_propagation']['status'] for c in self.facts(fn)['filter_contexts']], ['verified'])
+        self.assertIn('timezone(', self.facts(fn)['temporal_context']['postgresql_rule'])
+
+    def test_only_the_two_argument_pg_catalog_form_is_credited(self):
+        def zone(expression):
+            facts = self.facts(f"SELECT {expression} AS x FROM support.cases c")
+            return {r['zone_form'] for r in facts['temporal_context']['naive_timestamp_references']}
+        self.assertEqual(zone("timezone('UTC', c.created_at)"), {'timezone()'})
+        self.assertEqual(zone("pg_catalog.timezone('UTC', c.created_at)"), {'timezone()'})
+        for expression in ("timezone(c.created_at)",                      # zona de la sesión
+                           "timezone(c.created_at, 'UTC')",               # la columna es el argumento de zona
+                           "timezone('UTC', c.created_at + INTERVAL '1 hour')",  # la columna no es el argumento
+                           "otro.timezone('UTC', c.created_at)",          # función de otro esquema
+                           "timezone('UTC', 'x', c.created_at)",         # más de dos argumentos
+                           "c.created_at"):
+            with self.subTest(expression):
+                self.assertEqual(zone(expression), {None})
+
+    def test_null_propagation_credits_only_a_literal_zone(self):
+        fn = (self.SQL_DIR / '04_equivalente_timezone.sql').read_text(encoding='utf-8')
+        for old, new in (("timezone('UTC', c.created_at)", "timezone(zona, c.created_at)"),  # zona no literal
+                         ("timezone('UTC', c.created_at)", "otro.timezone('UTC', c.created_at)"),
+                         ("timezone('UTC', c.created_at)", "timezone(c.created_at)")):
+            with self.subTest(new):
+                changed = fn.replace(old, new)
+                self.assertNotEqual(changed, fn)
+                self.assertEqual([c['null_propagation']['status'] for c in self.facts(changed)['filter_contexts']],
+                                 ['unknown'])
+
+
+

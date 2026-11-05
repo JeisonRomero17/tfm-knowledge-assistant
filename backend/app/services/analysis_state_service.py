@@ -129,6 +129,55 @@ class AnalysisStateReview(BaseModel):
         "No autoriza borrar condiciones. [] solo si no hay problemas."
     ))
 
+
+class InheritedCriterionObjection(BaseModel):
+    error_index: int = Field(description="Posición (desde 0) en errors del error que objeta este criterio heredado.")
+    scope_id: str = Field(description="scope_id del criterio heredado objetado.")
+    key: str = Field(description="Key del criterio heredado objetado, tal como figura en previous_analysis.")
+    claim: Literal["presentation_not_membership", "other"] = Field(description=(
+        "presentation_not_membership: el error afirma que el criterio heredado describe la presentación "
+        "(límite, columnas, orden o formato) y no qué registros pertenecen. other: cualquier otra objeción."
+    ))
+
+
+class SameSelectionStateReview(AnalysisStateReview):
+    """Revisión de un seguimiento same_selection cuya selección el backend ya verificó idéntica. Tipifica las
+    objeciones a criterios heredados; solo se usa en esa vía (las demás conservan AnalysisStateReview)."""
+    inherited_criterion_objections: list[InheritedCriterionObjection] = Field(description=(
+        "Una entrada por cada error de errors que objete un criterio heredado de previous_analysis; [] si ninguno."
+    ))
+
+
+SAME_SELECTION_REVIEW_NOTE = (
+    "selection_preserved_by_backend=true: el backend comprobó que candidate_analysis conserva exactamente los "
+    "criterios de previous_analysis y la revisión de alcance declaró same_selection. Los criterios heredados "
+    "son de pertenencia; la presentación del turno anterior está aparte, en previous_request_output, y no "
+    "restringe la operación actual. Si un error objeta un criterio heredado, declara en "
+    "inherited_criterion_objections su error_index, scope_id, key y claim."
+)
+
+
+def inherited_presentation_objections(review, inherited_criteria):
+    """Índices de errors que solo objetan, como presentación, un criterio heredado de pertenencia.
+
+    Determinista: el backend ya verificó que la selección es idéntica (same_selection) y los criterios de
+    pertenencia se guardan aparte de la presentación (request_output). Cada error se resuelve solo si exactamente
+    una objeción tipificada presentation_not_membership lo vincula a una key heredada distinta de population.
+    Las demás objeciones no se resuelven.
+    """
+    objections = getattr(review, "inherited_criterion_objections", None) or []
+    by_index = {}
+    for objection in objections:
+        by_index.setdefault(objection.error_index, []).append(objection)
+    resolved = []
+    for index in range(len(review.errors)):
+        bound = by_index.get(index, [])
+        if (len(bound) == 1 and bound[0].claim == "presentation_not_membership"
+                and bound[0].key != "population"
+                and bound[0].key in (inherited_criteria or {}).get(bound[0].scope_id, ())):
+            resolved.append((index, bound[0]))
+    return resolved
+
 STATE_REVIEW_PROMPT = """
 Revisa exclusivamente los criterios de selección de las poblaciones SQL.
 No evalúes la cobertura del plan completo ni generes SQL.
@@ -405,7 +454,20 @@ El Planner debe completar también las subconsultas de otras fuentes.
 Los scopes SQL no representan necesariamente toda la pregunta.
 
 Asigna scope_id estable y reutilízalo en los seguimientos.
-Separa dominios o entidades diferentes en scopes diferentes.
+Separa dominios o entidades diferentes en scopes diferentes cuando sean
+poblaciones distintas; un atributo de otra entidad no es una población.
+
+UN PASO SQL, UNA POBLACIÓN BASE:
+Cada invocación corresponde a un único paso SQL del plan. execute_scope_ids
+debe contener exactamente un scope: la población base de ese paso.
+Los atributos de entidades relacionadas que solo se muestran, agrupan o
+etiquetan los registros de esa población (por ejemplo, un nombre o una
+categoría de otra tabla) son salida de la población: exprésalos como
+kind=output en su scope, con su cita literal; no les crees un scope propio.
+Las consultas independientes siguen separadas: el planificador las reparte
+en pasos distintos. No fusiones poblaciones independientes ni conviertas en
+salida una población que se pide contar o listar por sí misma; si el paso
+exige varias poblaciones independientes, devuélvelas y el paso se detendrá.
 Para consultas sin población SQL, scopes puede estar vacío.
 execute_scope_ids identifica qué scopes necesitan SQL en esta solicitud.
 Puedes conservar scopes y no ejecutarlos si solo se pide una explicación.
@@ -711,6 +773,7 @@ def review_analysis_state(
     selection_policy=None,
     review_retry_context=None,
     composition_only=False,
+    inherited_criteria=None,
 ):
     selected = set(state.get("execute_scope_ids", []))
 
@@ -877,6 +940,10 @@ def review_analysis_state(
         ],
         text_format=AnalysisStateReview,
     )
+    if inherited_criteria and not composition_only:
+        # Solo en un seguimiento same_selection con la selección verificada idéntica.
+        review_request["text_format"] = SameSelectionStateReview
+        review_request["input"].insert(2, {"role": "developer", "content": SAME_SELECTION_REVIEW_NOTE})
 
 
     if composition_only:
@@ -982,6 +1049,17 @@ def review_analysis_state(
         ]
 
     errors = list(review.errors)
+    inconclusive = []
+    if inherited_criteria and not composition_only:
+        resolved = inherited_presentation_objections(review, inherited_criteria)
+        inconclusive = [{"scope_id": objection.scope_id, "key": objection.key, "claim": objection.claim}
+                        for _, objection in resolved]
+        if resolved:
+            # Revisión no concluyente: no se actúa sobre ella ni consume la corrección. Solo claves, sin textos.
+            print("[ANALYSIS STATE REVIEW INCONCLUSIVE]", json.dumps({
+                "basis": "same_selection_verified", "objections": inconclusive}, ensure_ascii=False))
+            skipped = {index for index, _ in resolved}
+            errors = [error for index, error in enumerate(errors) if index not in skipped]
     if review.population_composition != "base_only":
         errors.append(
             "La composición de population requiere revisión: "
@@ -997,7 +1075,9 @@ def review_analysis_state(
         )
     if not review.normalization_preserves_selection:
         errors.append("No se acreditó la conservación de las restricciones al normalizar population.")
-    if not review.valid or errors:
+    # valid=false solo se neutraliza si TODOS sus errores quedaron no concluyentes; sin errores sigue bloqueando.
+    only_inconclusive = bool(inconclusive) and not errors and len(inconclusive) == len(review.errors)
+    if (not review.valid and not only_inconclusive) or errors:
         error = ValueError(
             "Revisión del alcance SQL: "
             + ("; ".join(errors) or "Alcance no validado.")
@@ -1490,6 +1570,17 @@ def validate_selection_preservation(previous, candidate, policy, question):
     return True
 
 
+SINGLE_POPULATION_ERROR = (
+    "Este paso SQL necesita exactamente una población base: execute_scope_ids debe "
+    "contener un único scope. Los atributos de entidades relacionadas que solo se "
+    "muestran, agrupan o etiquetan los registros de esa población son salida "
+    "(kind=output) de su scope, con su cita literal; no les crees un scope propio. "
+    "No fusiones poblaciones independientes ni conviertas en salida una población "
+    "que se pide contar o listar por sí misma: las consultas independientes van en "
+    "pasos separados. No elimines criterios de la población base para cumplir esta regla."
+)
+
+
 class AnalysisStateService:
     def __init__(self, client, model):
         self.client = client
@@ -1687,13 +1778,27 @@ class AnalysisStateService:
                 
             candidate = None
             review_started = False
+            # Un paso SQL, una población base: el defecto se comunica en la única
+            # corrección junto con los demás errores detectados en este intento.
+            scope_error = (
+                SINGLE_POPULATION_ERROR
+                if change.mode != "clarify" and len(set(change.execute_scope_ids)) != 1
+                else None
+            )
             try:
-                candidate = merge_analysis_change(
-                    previous,
-                    change,
-                    question,
-                    catalog,
-                )
+                try:
+                    candidate = merge_analysis_change(
+                        previous,
+                        change,
+                        question,
+                        catalog,
+                    )
+                except ValueError as merge_error:
+                    if scope_error is None or type(merge_error) is not ValueError:
+                        raise
+                    raise ValueError(f"{merge_error}\n{scope_error}") from merge_error
+                if scope_error is not None:
+                    raise ValueError(scope_error)
 
                 normalization_only = False
                 try:
@@ -1742,6 +1847,16 @@ class AnalysisStateService:
                     }))
                 else:
                     review_started = True
+                    # Seguimiento same_selection con la selección verificada idéntica en código: el revisor
+                    # tipifica sus objeciones a criterios heredados (ver inherited_presentation_objections).
+                    inherited_criteria = (
+                        {scope["scope_id"]: sorted(scope.get("criteria", {}))
+                         for scope in (previous or {}).get("scopes", [])
+                         if scope["scope_id"] in (previous or {}).get("execute_scope_ids", [])}
+                        if (preserved_selection and not normalization_only and not validated_noop
+                            and (selection_policy or {}).get("intent") == "same_selection")
+                        else None
+                    )
                     retry_context = (
                         {"candidate_unchanged": True,
                          "previous_rejection": rejected_review_error}
@@ -1762,6 +1877,7 @@ class AnalysisStateService:
                         selection_policy,
                         review_retry_context=retry_context,
                         composition_only=validated_noop and preserved_selection and not normalization_only,
+                        **({"inherited_criteria": inherited_criteria} if inherited_criteria else {}),
                     )
 
                 candidate["population_composition_audit"] = {

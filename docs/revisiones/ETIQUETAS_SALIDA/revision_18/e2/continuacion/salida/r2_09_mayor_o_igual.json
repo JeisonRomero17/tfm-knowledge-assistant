@@ -1,0 +1,44 @@
+{
+ "round": 2,
+ "sql": "09_mayor_o_igual",
+ "category": "defecto_detectado",
+ "passes": true,
+ "accepted": false,
+ "sql_errors": [
+  "Condición documental no implementada para sla_rule: «Un caso incumple el SLA cuando el tiempo transcurrido es estrictamente mayor al SLA objetivo de su prioridad. Si ambos tiempos son iguales, todavía no existe incumplimiento.» (motivo del revisor: Incluye los casos con exactamente 8 horas, que todavía no incumplen. Debe comparar con > 8.).",
+  "Condición documental no implementada para sla_rule: «Los casos que superan el tiempo objetivo deben identificarse como casos con SLA vencido para facilitar su seguimiento.» (motivo del revisor: El recuento de vencidos incluye también casos que igualan el objetivo, aunque no lo superan.)."
+ ],
+ "review_errors": [],
+ "attributed": [
+  {
+   "id": "R10",
+   "page": "524330",
+   "rule": "r13",
+   "units": [
+    "b8.i3.u1",
+    "b8.i3.u2"
+   ],
+   "kind": "obligation",
+   "reason": "Incluye los casos con exactamente 8 horas, que todavía no incumplen. Debe comparar con > 8.",
+   "role": "defecto"
+  },
+  {
+   "id": "R14",
+   "page": "524330",
+   "rule": "r17",
+   "units": [
+    "b10.u1"
+   ],
+   "kind": "obligation",
+   "reason": "El recuento de vencidos incluye también casos que igualan el objetivo, aunque no lo superan.",
+   "role": "consecuencia"
+  }
+ ],
+ "flags": {
+  "motivo_falso": false,
+  "revision_no_concluyente": false,
+  "exhaustividad_detecta": false
+ },
+ "calls": 1,
+ "log": "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"524322\", \"524330\", \"98518\"], \"rules\": 33, \"exhaustive_assertions\": 1, \"sql_errors\": 2, \"review_errors\": 0, \"limitations\": []}\n"
+}

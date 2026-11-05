@@ -1,0 +1,9 @@
+{
+ "descripcion": "Variante local «umbral» de la v6: el SLA objetivo de HIGH pasa de 8 a 10 horas. Datos de evaluación.",
+ "base": "referencia_e1_v6.json",
+ "remove_normative_texts": ["8 horas"],
+ "add_normative_texts": ["10 horas"],
+ "add_rule_text_contains": [{"with": "HIGH", "contains": "10 horas"}],
+ "add_rule_text_not_contains": [{"with": "HIGH", "not": "8 horas"}],
+ "variant": "umbral"
+}

@@ -1,0 +1,96 @@
+{
+ "sql": "SELECT\n  CASE\n    WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END AS agent_name_label,\n  COUNT(*) AS case_count\nFROM support.cases c\nLEFT JOIN support.agents a\n  ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND c.created_at IS NOT NULL\n  AND c.status IN ('OPEN', 'IN_PROGRESS', 'CLOSED')\n  AND (\n    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN\n        c.created_at <= CURRENT_TIMESTAMP\n        AND CURRENT_TIMESTAMP - c.created_at > INTERVAL '8 hours'\n      WHEN c.status = 'CLOSED' THEN\n        c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP\n        AND c.closed_at - c.created_at > INTERVAL '8 hours'\n      ELSE FALSE\n    END\n  )\nGROUP BY\n  c.assigned_agent_id,\n  a.agent_name\nORDER BY\n  agent_name_label ASC",
+ "current_data": {
+  "executed_rows": [
+   {
+    "agent_name_label": "Diego Salazar",
+    "case_count": 3
+   },
+   {
+    "agent_name_label": "José Castro",
+    "case_count": 3
+   },
+   {
+    "agent_name_label": "Luis Mendoza",
+    "case_count": 4
+   }
+  ],
+  "executed_by_label": {
+   "Diego Salazar": 3,
+   "José Castro": 3,
+   "Luis Mendoza": 4
+  },
+  "reference_by_label": {
+   "Luis Mendoza": 4,
+   "Diego Salazar": 3,
+   "José Castro": 3
+  },
+  "equal": true,
+  "reference_t_ref": "2026-11-01 22:40:28.566096+00",
+  "open_cases_near_threshold": 0,
+  "high_without_agent": 0
+ },
+ "matrix": {
+  "t_ref": "2026-10-29 12:00:00+00",
+  "UTC": {
+   "agree": 30,
+   "cases": 30,
+   "disagreements": []
+  },
+  "America/Lima": {
+   "agree": 23,
+   "cases": 30,
+   "disagreements": [
+    {
+     "id": "E1",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "E3",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "E4",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "E6",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "E7",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "E25",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "L1",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    }
+   ]
+  }
+ }
+}

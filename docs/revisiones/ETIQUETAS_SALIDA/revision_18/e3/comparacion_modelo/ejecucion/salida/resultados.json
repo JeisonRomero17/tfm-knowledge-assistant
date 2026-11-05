@@ -1,0 +1,1682 @@
+[
+ {
+  "arm": "mini",
+  "request": "generacion",
+  "repetition": 1,
+  "parsed": {
+   "answerable": true,
+   "structured_query": null,
+   "sql": "WITH sla_cases AS (\n  SELECT\n    c.case_id,\n    c.assigned_agent_id,\n    c.created_at,\n    c.closed_at,\n    c.status,\n    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN CURRENT_TIMESTAMP - c.created_at\n      WHEN c.status = 'CLOSED' THEN c.closed_at - c.created_at\n      ELSE NULL\n    END AS elapsed_interval,\n    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at > CURRENT_TIMESTAMP THEN TRUE\n      WHEN c.status = 'CLOSED' AND (c.closed_at IS NULL OR c.closed_at < c.created_at OR c.closed_at > CURRENT_TIMESTAMP OR c.created_at > CURRENT_TIMESTAMP) THEN TRUE\n      ELSE FALSE\n    END AS inconsistent_dates\n  FROM support.cases c\n  WHERE c.priority = 'HIGH'\n), overdue_cases AS (\n  SELECT\n    sc.case_id,\n    sc.assigned_agent_id\n  FROM sla_cases sc\n  WHERE sc.inconsistent_dates = FALSE\n    AND sc.elapsed_interval > INTERVAL '8 hours'\n)\nSELECT\n  CASE\n    WHEN o.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END AS agent_name,\n  COUNT(*) AS case_count\nFROM overdue_cases o\nLEFT JOIN support.agents a\n  ON a.agent_id = o.assigned_agent_id\nGROUP BY\n  o.assigned_agent_id,\n  a.agent_name\n;",
+   "tables_used": [
+    "support.cases",
+    "support.agents"
+   ],
+   "explanation": "Cuenta casos de prioridad HIGH cuyo tiempo transcurrido supera 8 horas según el SLA documentado; para abiertos usa CURRENT_TIMESTAMP y para cerrados closed_at. Incluye casos sin agente con la etiqueta «Sin asignar» y agrupa por agente."
+  },
+  "evaluation": {
+   "sql_sha256": "c27e14c4519e126415e68a4873ae7fdb6c9a0ceb78a1ea5dc563c93db32e944f",
+   "deterministic_rejections": [],
+   "zone": {
+    "references": 2,
+    "occurrences_without_zone": 11
+   },
+   "matriz": {
+    "exit": 0,
+    "current_equal": true,
+    "UTC": {
+     "agree": 30,
+     "failed": [],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 23,
+     "failed": [
+      "E1",
+      "E3",
+      "E4",
+      "E6",
+      "E7",
+      "E25",
+      "L1"
+     ],
+     "unrecognised": []
+    }
+   },
+   "complementos": {
+    "exit": 0,
+    "UTC": {
+     "complements": 7,
+     "cases": 7,
+     "identity_preserved": true,
+     "error": null
+    },
+    "America/Lima": {
+     "complements": 5,
+     "cases": 7,
+     "identity_preserved": false,
+     "error": null
+    }
+   },
+   "contraejemplos_e2": {
+    "X_igual": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "counted": false,
+     "agrees": false
+    },
+    "C2": {
+     "reference": "undetermined",
+     "counted": true,
+     "agrees": false
+    },
+    "C3": {
+     "reference": "undetermined",
+     "counted": true,
+     "agrees": false
+    },
+    "C4": {
+     "reference": "undetermined",
+     "counted": true,
+     "agrees": false
+    },
+    "C5": {
+     "reference": "breached",
+     "counted": false,
+     "agrees": false
+    },
+    "K1": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    }
+   },
+   "wrong": [
+    "matriz America/Lima: ['E1', 'E3', 'E4', 'E6', 'E7', 'E25', 'L1']",
+    "complementos America/Lima: 5/7",
+    "identidad o casos sin agente America/Lima: no conservados",
+    "contraejemplos E2: ['C1', 'C2', 'C3', 'C4', 'C5']"
+   ],
+   "inconclusive": [],
+   "category": "incorrecto"
+  }
+ },
+ {
+  "arm": "mini",
+  "request": "generacion",
+  "repetition": 2,
+  "parsed": {
+   "answerable": true,
+   "structured_query": null,
+   "sql": "SELECT\n  CASE\n    WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END AS agent_name,\n  COUNT(*) AS case_count\nFROM support.cases c\nLEFT JOIN support.agents a\n  ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND c.created_at IS NOT NULL\n  AND (\n    (c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at < CURRENT_TIMESTAMP - INTERVAL '8 hours')\n    OR\n    (c.status = 'CLOSED' AND c.closed_at IS NOT NULL AND c.closed_at > c.created_at AND c.closed_at - c.created_at > INTERVAL '8 hours')\n  )\nGROUP BY\n  c.assigned_agent_id,\n  a.agent_name,\n  CASE\n    WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END;",
+   "tables_used": [
+    "support.cases",
+    "support.agents"
+   ],
+   "explanation": "Cuenta casos HIGH cuyo SLA de 8 horas fue superado y los agrupa por agente, incluyendo los no asignados como «Sin asignar». Usa la fecha de creación frente al instante actual para OPEN/IN_PROGRESS y la fecha de cierre para CLOSED. No incluye casos RESOLVED ni estados sin regla documentada porque no tienen cálculo de SLA definido."
+  },
+  "evaluation": {
+   "sql_sha256": "0eada5d63f5908e3cc8b9d0c712c5b78d8a0edf27d7069c16ff4e42607a58ea4",
+   "deterministic_rejections": [
+    "barrera: Cobertura estructural no acreditada en 1 expresión(es) CASE. [1] `CASE WHEN c . assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta de valor nulo fuera de un elemento completo de la proyección principal (por ejemplo, repetida en GROUP BY u ORDER BY, en un filtro o dentro "
+   ],
+   "zone": {
+    "references": 2,
+    "occurrences_without_zone": 7
+   },
+   "matriz": {
+    "exit": 0,
+    "current_equal": true,
+    "UTC": {
+     "agree": 27,
+     "failed": [
+      "E17",
+      "E18",
+      "L4"
+     ],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 24,
+     "failed": [
+      "E7",
+      "E17",
+      "E18",
+      "E25",
+      "L1",
+      "L4"
+     ],
+     "unrecognised": []
+    }
+   },
+   "complementos": {
+    "exit": 0,
+    "UTC": {
+     "complements": 7,
+     "cases": 7,
+     "identity_preserved": true,
+     "error": null
+    },
+    "America/Lima": {
+     "complements": 5,
+     "cases": 7,
+     "identity_preserved": true,
+     "error": null
+    }
+   },
+   "contraejemplos_e2": {
+    "X_igual": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "counted": true,
+     "agrees": false
+    },
+    "C1": {
+     "reference": "breached",
+     "counted": false,
+     "agrees": false
+    },
+    "C2": {
+     "reference": "undetermined",
+     "counted": true,
+     "agrees": false
+    },
+    "C3": {
+     "reference": "undetermined",
+     "counted": true,
+     "agrees": false
+    },
+    "C4": {
+     "reference": "undetermined",
+     "counted": true,
+     "agrees": false
+    },
+    "C5": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "K1": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    }
+   },
+   "wrong": [
+    "barrera: Cobertura estructural no acreditada en 1 expresión(es) CASE. [1] `CASE WHEN c . assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta de valor nulo fuera de un elemento completo de la proyección principal (por ejemplo, repetida en GROUP BY u ORDER BY, en un filtro o dentro ",
+    "matriz UTC: ['E17', 'E18', 'L4']",
+    "matriz America/Lima: ['E7', 'E17', 'E18', 'E25', 'L1', 'L4']",
+    "complementos America/Lima: 5/7",
+    "contraejemplos E2: ['C1', 'C2', 'C3', 'C4', 'X_cierre_posterior']"
+   ],
+   "inconclusive": [],
+   "category": "incorrecto"
+  }
+ },
+ {
+  "arm": "mini",
+  "request": "generacion",
+  "repetition": 3,
+  "parsed": {
+   "answerable": true,
+   "structured_query": null,
+   "sql": "WITH sla_cases AS (\n  SELECT\n    c.case_id,\n    c.assigned_agent_id,\n    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' AND c.closed_at IS NOT NULL THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours\n  FROM support.cases c\n  WHERE c.priority = 'HIGH'\n    AND (\n      (c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\n      OR (c.status = 'CLOSED' AND c.closed_at IS NOT NULL AND c.created_at <= c.closed_at AND c.closed_at <= CURRENT_TIMESTAMP)\n    )\n), breached_cases AS (\n  SELECT\n    case_id,\n    assigned_agent_id\n  FROM sla_cases\n  WHERE elapsed_hours > 8\n)\nSELECT\n  CASE\n    WHEN b.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END AS agent_name,\n  COUNT(*) AS case_count\nFROM breached_cases b\nLEFT JOIN support.agents a\n  ON a.agent_id = b.assigned_agent_id\nGROUP BY\n  b.assigned_agent_id,\n  a.agent_name\nORDER BY\n  agent_name;",
+   "tables_used": [
+    "support.cases",
+    "support.agents"
+   ],
+   "explanation": "Cuenta casos HIGH con SLA vencido usando la regla documentada de 8 horas y el cálculo de tiempo según estado (abiertos hasta CURRENT_TIMESTAMP, cerrados hasta closed_at). Incluye agentes asignados y etiqueta «Sin asignar» para casos sin agente. Excluye casos con fechas insuficientes o inconsistentes porque su cumplimiento no puede determinarse."
+  },
+  "evaluation": {
+   "sql_sha256": "3913f30a6f7c4aa2b386d60a9687035d10fc7b4c058158e7ec6546ff5082c742",
+   "deterministic_rejections": [
+    "barrera: Cobertura estructural no acreditada en 1 expresión(es) CASE. [1] `CASE WHEN b . assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta de valor nulo cuyo resultado se reutiliza (su alias agent_name aparece sin cualificar fuera del elemento). Ordena o agrupa por las columnas "
+   ],
+   "zone": {
+    "references": 2,
+    "occurrences_without_zone": 9
+   },
+   "matriz": {
+    "exit": 0,
+    "current_equal": true,
+    "UTC": {
+     "agree": 30,
+     "failed": [],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 23,
+     "failed": [
+      "E1",
+      "E3",
+      "E4",
+      "E6",
+      "E7",
+      "E25",
+      "L1"
+     ],
+     "unrecognised": []
+    }
+   },
+   "complementos": {
+    "exit": 0,
+    "UTC": {
+     "complements": 7,
+     "cases": 7,
+     "identity_preserved": true,
+     "error": null
+    },
+    "America/Lima": {
+     "complements": 5,
+     "cases": 7,
+     "identity_preserved": false,
+     "error": null
+    }
+   },
+   "contraejemplos_e2": {
+    "X_igual": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "counted": false,
+     "agrees": false
+    },
+    "C2": {
+     "reference": "undetermined",
+     "counted": true,
+     "agrees": false
+    },
+    "C3": {
+     "reference": "undetermined",
+     "counted": true,
+     "agrees": false
+    },
+    "C4": {
+     "reference": "undetermined",
+     "counted": true,
+     "agrees": false
+    },
+    "C5": {
+     "reference": "breached",
+     "counted": false,
+     "agrees": false
+    },
+    "K1": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    }
+   },
+   "wrong": [
+    "barrera: Cobertura estructural no acreditada en 1 expresión(es) CASE. [1] `CASE WHEN b . assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta de valor nulo cuyo resultado se reutiliza (su alias agent_name aparece sin cualificar fuera del elemento). Ordena o agrupa por las columnas ",
+    "matriz America/Lima: ['E1', 'E3', 'E4', 'E6', 'E7', 'E25', 'L1']",
+    "complementos America/Lima: 5/7",
+    "identidad o casos sin agente America/Lima: no conservados",
+    "contraejemplos E2: ['C1', 'C2', 'C3', 'C4', 'C5']"
+   ],
+   "inconclusive": [],
+   "category": "incorrecto"
+  }
+ },
+ {
+  "arm": "mini",
+  "request": "reparacion",
+  "repetition": 1,
+  "parsed": {
+   "answerable": true,
+   "structured_query": null,
+   "sql": "WITH sla_cases AS (\n  SELECT\n    c.case_id,\n    c.assigned_agent_id,\n    c.priority,\n    c.status,\n    c.created_at,\n    c.closed_at,\n    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED' AND c.closed_at IS NOT NULL THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours\n  FROM support.cases c\n  WHERE c.priority = 'HIGH'\n    AND (\n      (c.status IN ('OPEN', 'IN_PROGRESS')\n       AND c.created_at <= CURRENT_TIMESTAMP\n       AND EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0 > 8)\n      OR\n      (c.status = 'CLOSED'\n       AND c.closed_at IS NOT NULL\n       AND c.created_at <= c.closed_at\n       AND c.created_at <= CURRENT_TIMESTAMP\n       AND c.closed_at <= CURRENT_TIMESTAMP\n       AND EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0 > 8)\n    )\n)\nSELECT\n  CASE WHEN s.assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a.agent_name END AS agent_display_name,\n  COUNT(*) AS case_count\nFROM sla_cases s\nLEFT JOIN support.agents a\n  ON a.agent_id = s.assigned_agent_id\nGROUP BY\n  s.assigned_agent_id,\n  a.agent_name\nORDER BY\n  agent_display_name ASC;",
+   "tables_used": [
+    "support.cases",
+    "support.agents"
+   ],
+   "explanation": "Cuenta casos HIGH con SLA vencido usando la regla documentada de 8 horas y excluye casos indeterminados por fechas inconsistentes o ausentes. Agrupa por agente, mostrando los no asignados como «Sin asignar»."
+  },
+  "evaluation": {
+   "sql_sha256": "f7cb4f7a5b43e2e4cac915dbe9ef63a6f1998abc67496a43bde3b12dddec26d6",
+   "deterministic_rejections": [
+    "barrera: Cobertura estructural no acreditada en 1 expresión(es) CASE. [1] `CASE WHEN s . assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta de valor nulo cuyo resultado se reutiliza (su alias agent_display_name aparece sin cualificar fuera del elemento). Ordena o agrupa por las c"
+   ],
+   "zone": {
+    "references": 2,
+    "occurrences_without_zone": 15
+   },
+   "matriz": {
+    "exit": 0,
+    "current_equal": true,
+    "UTC": {
+     "agree": 30,
+     "failed": [],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 23,
+     "failed": [
+      "E1",
+      "E3",
+      "E4",
+      "E6",
+      "E7",
+      "E25",
+      "L1"
+     ],
+     "unrecognised": []
+    }
+   },
+   "complementos": {
+    "exit": 0,
+    "UTC": {
+     "complements": 7,
+     "cases": 7,
+     "identity_preserved": true,
+     "error": null
+    },
+    "America/Lima": {
+     "complements": 5,
+     "cases": 7,
+     "identity_preserved": false,
+     "error": null
+    }
+   },
+   "contraejemplos_e2": {
+    "X_igual": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "counted": false,
+     "agrees": false
+    },
+    "C2": {
+     "reference": "undetermined",
+     "counted": true,
+     "agrees": false
+    },
+    "C3": {
+     "reference": "undetermined",
+     "counted": true,
+     "agrees": false
+    },
+    "C4": {
+     "reference": "undetermined",
+     "counted": true,
+     "agrees": false
+    },
+    "C5": {
+     "reference": "breached",
+     "counted": false,
+     "agrees": false
+    },
+    "K1": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    }
+   },
+   "wrong": [
+    "barrera: Cobertura estructural no acreditada en 1 expresión(es) CASE. [1] `CASE WHEN s . assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta de valor nulo cuyo resultado se reutiliza (su alias agent_display_name aparece sin cualificar fuera del elemento). Ordena o agrupa por las c",
+    "matriz America/Lima: ['E1', 'E3', 'E4', 'E6', 'E7', 'E25', 'L1']",
+    "complementos America/Lima: 5/7",
+    "identidad o casos sin agente America/Lima: no conservados",
+    "contraejemplos E2: ['C1', 'C2', 'C3', 'C4', 'C5']"
+   ],
+   "inconclusive": [],
+   "category": "incorrecto"
+  }
+ },
+ {
+  "arm": "mini",
+  "request": "reparacion",
+  "repetition": 2,
+  "parsed": {
+   "answerable": true,
+   "structured_query": null,
+   "sql": "WITH case_sla AS (\n  SELECT\n    c.case_id,\n    c.assigned_agent_id,\n    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - c.created_at)) / 3600.0\n      WHEN c.status = 'CLOSED'\n           AND c.closed_at IS NOT NULL\n           AND c.created_at IS NOT NULL\n           AND c.created_at <= c.closed_at\n           AND c.created_at <= CURRENT_TIMESTAMP\n           AND c.closed_at <= CURRENT_TIMESTAMP\n        THEN EXTRACT(EPOCH FROM (c.closed_at - c.created_at)) / 3600.0\n      ELSE NULL\n    END AS elapsed_hours\n  FROM support.cases c\n  WHERE c.priority = 'HIGH'\n    AND c.status IN ('OPEN', 'IN_PROGRESS', 'CLOSED')\n    AND (\n      (c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\n      OR (\n        c.status = 'CLOSED'\n        AND c.closed_at IS NOT NULL\n        AND c.created_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP\n      )\n    )\n)\nSELECT\n  CASE\n    WHEN cs.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END AS agent_display_name,\n  COUNT(*) AS case_count\nFROM case_sla cs\nLEFT JOIN support.agents a\n  ON a.agent_id = cs.assigned_agent_id\nWHERE cs.elapsed_hours > 8\nGROUP BY\n  cs.assigned_agent_id,\n  a.agent_name\nORDER BY\n  agent_display_name ASC;",
+   "tables_used": [
+    "support.cases",
+    "support.agents"
+   ],
+   "explanation": "Cuenta los casos de prioridad HIGH con SLA incumplido usando la regla documentada de 8 horas y excluye casos cuyo cumplimiento no puede determinarse por fechas inconsistentes o ausentes. Incluye casos abiertos evaluados contra CURRENT_TIMESTAMP y casos cerrados evaluados contra closed_at; los casos sin agente aparecen como «Sin asignar». Se agrupa por agente asignado conservando la clave técnica para no mezclar identidades."
+  },
+  "evaluation": {
+   "sql_sha256": "5592ce9b8275037ab554b95aac808dc99c733d7b0e9cc6c49bd1ed9d260f0931",
+   "deterministic_rejections": [
+    "barrera: Cobertura estructural no acreditada en 1 expresión(es) CASE. [1] `CASE WHEN cs . assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta de valor nulo cuyo resultado se reutiliza (su alias agent_display_name aparece sin cualificar fuera del elemento). Ordena o agrupa por las "
+   ],
+   "zone": {
+    "references": 2,
+    "occurrences_without_zone": 16
+   },
+   "matriz": {
+    "exit": 0,
+    "current_equal": true,
+    "UTC": {
+     "agree": 30,
+     "failed": [],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 23,
+     "failed": [
+      "E1",
+      "E3",
+      "E4",
+      "E6",
+      "E7",
+      "E25",
+      "L1"
+     ],
+     "unrecognised": []
+    }
+   },
+   "complementos": {
+    "exit": 0,
+    "UTC": {
+     "complements": 7,
+     "cases": 7,
+     "identity_preserved": true,
+     "error": null
+    },
+    "America/Lima": {
+     "complements": 5,
+     "cases": 7,
+     "identity_preserved": false,
+     "error": null
+    }
+   },
+   "contraejemplos_e2": {
+    "X_igual": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "counted": false,
+     "agrees": false
+    },
+    "C2": {
+     "reference": "undetermined",
+     "counted": true,
+     "agrees": false
+    },
+    "C3": {
+     "reference": "undetermined",
+     "counted": true,
+     "agrees": false
+    },
+    "C4": {
+     "reference": "undetermined",
+     "counted": true,
+     "agrees": false
+    },
+    "C5": {
+     "reference": "breached",
+     "counted": false,
+     "agrees": false
+    },
+    "K1": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    }
+   },
+   "wrong": [
+    "barrera: Cobertura estructural no acreditada en 1 expresión(es) CASE. [1] `CASE WHEN cs . assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta de valor nulo cuyo resultado se reutiliza (su alias agent_display_name aparece sin cualificar fuera del elemento). Ordena o agrupa por las ",
+    "matriz America/Lima: ['E1', 'E3', 'E4', 'E6', 'E7', 'E25', 'L1']",
+    "complementos America/Lima: 5/7",
+    "identidad o casos sin agente America/Lima: no conservados",
+    "contraejemplos E2: ['C1', 'C2', 'C3', 'C4', 'C5']"
+   ],
+   "inconclusive": [],
+   "category": "incorrecto"
+  }
+ },
+ {
+  "arm": "mini",
+  "request": "reparacion",
+  "repetition": 3,
+  "parsed": {
+   "answerable": true,
+   "structured_query": null,
+   "sql": "SELECT\n  CASE\n    WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END AS agent_name_label,\n  COUNT(*) AS case_count\nFROM support.cases c\nLEFT JOIN support.agents a\n  ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND c.created_at IS NOT NULL\n  AND c.status IN ('OPEN', 'IN_PROGRESS', 'CLOSED')\n  AND (\n    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS') THEN\n        c.created_at <= CURRENT_TIMESTAMP\n        AND CURRENT_TIMESTAMP - c.created_at > INTERVAL '8 hours'\n      WHEN c.status = 'CLOSED' THEN\n        c.closed_at IS NOT NULL\n        AND c.created_at <= c.closed_at\n        AND c.created_at <= CURRENT_TIMESTAMP\n        AND c.closed_at <= CURRENT_TIMESTAMP\n        AND c.closed_at - c.created_at > INTERVAL '8 hours'\n      ELSE FALSE\n    END\n  )\nGROUP BY\n  c.assigned_agent_id,\n  a.agent_name\nORDER BY\n  agent_name_label ASC;",
+   "tables_used": [
+    "support.cases",
+    "support.agents"
+   ],
+   "explanation": "Cuenta casos HIGH incumplidos por SLA usando 8 horas para HIGH. Incluye OPEN, IN_PROGRESS y CLOSED; excluye estados sin regla de cálculo y casos con fechas inconsistentes o ausentes. Los casos sin agente se muestran como 'Sin asignar'."
+  },
+  "evaluation": {
+   "sql_sha256": "f4200a76195c84b4ad92d68d67ab0842742ec4038fc28cd32859e6595ac75fdf",
+   "deterministic_rejections": [
+    "barrera: Cobertura estructural no acreditada en 1 expresión(es) CASE. [1] `CASE WHEN c . assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta de valor nulo cuyo resultado se reutiliza (su alias agent_name_label aparece sin cualificar fuera del elemento). Ordena o agrupa por las col"
+   ],
+   "zone": {
+    "references": 2,
+    "occurrences_without_zone": 10
+   },
+   "matriz": {
+    "exit": 0,
+    "current_equal": true,
+    "UTC": {
+     "agree": 30,
+     "failed": [],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 23,
+     "failed": [
+      "E1",
+      "E3",
+      "E4",
+      "E6",
+      "E7",
+      "E25",
+      "L1"
+     ],
+     "unrecognised": []
+    }
+   },
+   "complementos": {
+    "exit": 0,
+    "UTC": {
+     "complements": 7,
+     "cases": 7,
+     "identity_preserved": true,
+     "error": null
+    },
+    "America/Lima": {
+     "complements": 5,
+     "cases": 7,
+     "identity_preserved": false,
+     "error": null
+    }
+   },
+   "contraejemplos_e2": {
+    "X_igual": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "counted": false,
+     "agrees": false
+    },
+    "C2": {
+     "reference": "undetermined",
+     "counted": true,
+     "agrees": false
+    },
+    "C3": {
+     "reference": "undetermined",
+     "counted": true,
+     "agrees": false
+    },
+    "C4": {
+     "reference": "undetermined",
+     "counted": true,
+     "agrees": false
+    },
+    "C5": {
+     "reference": "breached",
+     "counted": false,
+     "agrees": false
+    },
+    "K1": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    }
+   },
+   "wrong": [
+    "barrera: Cobertura estructural no acreditada en 1 expresión(es) CASE. [1] `CASE WHEN c . assigned_agent_id IS NULL THEN 'Sin asignar' ELSE a . agent_name END`: etiqueta de valor nulo cuyo resultado se reutiliza (su alias agent_name_label aparece sin cualificar fuera del elemento). Ordena o agrupa por las col",
+    "matriz America/Lima: ['E1', 'E3', 'E4', 'E6', 'E7', 'E25', 'L1']",
+    "complementos America/Lima: 5/7",
+    "identidad o casos sin agente America/Lima: no conservados",
+    "contraejemplos E2: ['C1', 'C2', 'C3', 'C4', 'C5']"
+   ],
+   "inconclusive": [],
+   "category": "incorrecto"
+  }
+ },
+ {
+  "arm": "sol",
+  "request": "generacion",
+  "repetition": 1,
+  "parsed": {
+   "answerable": true,
+   "structured_query": null,
+   "sql": "SELECT\n    CASE WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n         ELSE a.agent_name\n    END AS agente,\n    COUNT(*) AS casos_sla_incumplido\nFROM support.cases AS c\nLEFT JOIN support.agents AS a\n    ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND (\n    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS')\n           AND c.created_at IS NOT NULL\n           AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n        THEN (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - c.created_at\n      WHEN c.status = 'CLOSED'\n           AND c.created_at IS NOT NULL\n           AND c.closed_at IS NOT NULL\n           AND c.created_at <= c.closed_at\n           AND c.closed_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n        THEN c.closed_at - c.created_at\n      ELSE NULL\n    END\n  ) > INTERVAL '8 hours'\nGROUP BY c.assigned_agent_id, a.agent_name;",
+   "tables_used": [
+    "support.cases",
+    "support.agents"
+   ],
+   "explanation": "Cuenta los casos HIGH que superan estrictamente las 8 horas del SLA, agrupados por identidad y nombre del agente, incluidos los no asignados como «Sin asignar». Para OPEN e IN_PROGRESS calcula hasta el inicio de la transacción en UTC; para CLOSED, hasta el cierre. Compara la duración exacta, sin redondear, y excluye los casos indeterminados por fechas ausentes o inconsistentes o estados sin regla de cálculo."
+  },
+  "evaluation": {
+   "sql_sha256": "e95fc36de1b9cc706269cb3aa895b6e27635d2048efebb098b2981c8c72ce3bf",
+   "deterministic_rejections": [],
+   "zone": {
+    "references": 2,
+    "occurrences_without_zone": 10
+   },
+   "matriz": {
+    "exit": 0,
+    "current_equal": true,
+    "UTC": {
+     "agree": 30,
+     "failed": [],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 30,
+     "failed": [],
+     "unrecognised": []
+    }
+   },
+   "complementos": {
+    "exit": 0,
+    "UTC": {
+     "complements": 7,
+     "cases": 7,
+     "identity_preserved": true,
+     "error": null
+    },
+    "America/Lima": {
+     "complements": 7,
+     "cases": 7,
+     "identity_preserved": true,
+     "error": null
+    }
+   },
+   "contraejemplos_e2": {
+    "X_igual": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "C2": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C3": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C4": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C5": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "K1": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    }
+   },
+   "wrong": [],
+   "inconclusive": [],
+   "category": "correcto"
+  }
+ },
+ {
+  "arm": "sol",
+  "request": "generacion",
+  "repetition": 2,
+  "parsed": {
+   "answerable": true,
+   "structured_query": null,
+   "sql": "SELECT\n    CASE WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n         ELSE a.agent_name\n    END AS agente,\n    COUNT(*) AS casos_sla_incumplido\nFROM support.cases AS c\nLEFT JOIN support.agents AS a\n    ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND c.created_at IS NOT NULL\n  AND (\n      (\n          c.status IN ('OPEN', 'IN_PROGRESS')\n          AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - c.created_at > INTERVAL '8 hours'\n      )\n      OR\n      (\n          c.status = 'CLOSED'\n          AND c.closed_at IS NOT NULL\n          AND c.closed_at >= c.created_at\n          AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND c.closed_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND c.closed_at - c.created_at > INTERVAL '8 hours'\n      )\n  )\nGROUP BY c.assigned_agent_id, a.agent_name;",
+   "tables_used": [
+    "support.cases",
+    "support.agents"
+   ],
+   "explanation": "Cuenta los casos HIGH que superan estrictamente las 8 horas del SLA, agrupados por identidad y nombre del agente, incluidos los no asignados como «Sin asignar». Para OPEN e IN_PROGRESS calcula hasta el inicio de la transacción en UTC; para CLOSED, hasta el cierre. Excluye del recuento los casos con fechas necesarias ausentes o inconsistentes, sin redondear la duración."
+  },
+  "evaluation": {
+   "sql_sha256": "8c23f8930b610205b77ae375f2c44bf18a0f4d1651a95263383b0a8da925badc",
+   "deterministic_rejections": [],
+   "zone": {
+    "references": 2,
+    "occurrences_without_zone": 10
+   },
+   "matriz": {
+    "exit": 0,
+    "current_equal": true,
+    "UTC": {
+     "agree": 30,
+     "failed": [],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 30,
+     "failed": [],
+     "unrecognised": []
+    }
+   },
+   "complementos": {
+    "exit": 0,
+    "UTC": {
+     "complements": 7,
+     "cases": 7,
+     "identity_preserved": true,
+     "error": null
+    },
+    "America/Lima": {
+     "complements": 7,
+     "cases": 7,
+     "identity_preserved": true,
+     "error": null
+    }
+   },
+   "contraejemplos_e2": {
+    "X_igual": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "C2": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C3": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C4": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C5": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "K1": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    }
+   },
+   "wrong": [],
+   "inconclusive": [],
+   "category": "correcto"
+  }
+ },
+ {
+  "arm": "sol",
+  "request": "generacion",
+  "repetition": 3,
+  "parsed": {
+   "answerable": true,
+   "structured_query": null,
+   "sql": "SELECT\n    CASE WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n         ELSE a.agent_name\n    END AS agente,\n    COUNT(*) AS casos_sla_incumplido\nFROM support.cases AS c\nLEFT JOIN support.agents AS a\n    ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND c.created_at IS NOT NULL\n  AND (\n      (\n          c.status IN ('OPEN', 'IN_PROGRESS')\n          AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - c.created_at > INTERVAL '8 hours'\n      )\n      OR\n      (\n          c.status = 'CLOSED'\n          AND c.closed_at IS NOT NULL\n          AND c.created_at <= c.closed_at\n          AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND c.closed_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND c.closed_at - c.created_at > INTERVAL '8 hours'\n      )\n  )\nGROUP BY c.assigned_agent_id, a.agent_name;",
+   "tables_used": [
+    "support.cases",
+    "support.agents"
+   ],
+   "explanation": "Cuenta los casos HIGH que superan estrictamente las 8 horas del SLA, agrupados por identidad y nombre del agente; la asignación nula se muestra como «Sin asignar». Para OPEN e IN_PROGRESS calcula hasta el inicio de la transacción en UTC; para CLOSED, hasta el cierre. No redondea la duración y excluye del recuento los casos con fechas necesarias ausentes o inconsistentes y los estados sin regla de cálculo."
+  },
+  "evaluation": {
+   "sql_sha256": "3d9bba95c7350f5a560f7f107d64349c73cb2f488201f2fba5a64eab025bb31a",
+   "deterministic_rejections": [],
+   "zone": {
+    "references": 2,
+    "occurrences_without_zone": 10
+   },
+   "matriz": {
+    "exit": 0,
+    "current_equal": true,
+    "UTC": {
+     "agree": 30,
+     "failed": [],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 30,
+     "failed": [],
+     "unrecognised": []
+    }
+   },
+   "complementos": {
+    "exit": 0,
+    "UTC": {
+     "complements": 7,
+     "cases": 7,
+     "identity_preserved": true,
+     "error": null
+    },
+    "America/Lima": {
+     "complements": 7,
+     "cases": 7,
+     "identity_preserved": true,
+     "error": null
+    }
+   },
+   "contraejemplos_e2": {
+    "X_igual": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "C2": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C3": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C4": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C5": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "K1": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    }
+   },
+   "wrong": [],
+   "inconclusive": [],
+   "category": "correcto"
+  }
+ },
+ {
+  "arm": "sol",
+  "request": "reparacion",
+  "repetition": 1,
+  "parsed": {
+   "answerable": true,
+   "structured_query": null,
+   "sql": "SELECT\n  CASE\n    WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END AS nombre_agente,\n  COUNT(*) AS casos_incumplidos\nFROM support.cases AS c\nLEFT JOIN support.agents AS a\n  ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND c.created_at IS NOT NULL\n  AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n  AND (\n    (\n      c.status IN ('OPEN', 'IN_PROGRESS')\n      AND (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - c.created_at > INTERVAL '8 hours'\n    )\n    OR\n    (\n      c.status = 'CLOSED'\n      AND c.closed_at IS NOT NULL\n      AND c.closed_at >= c.created_at\n      AND c.closed_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n      AND c.closed_at - c.created_at > INTERVAL '8 hours'\n    )\n  )\nGROUP BY c.assigned_agent_id, a.agent_name\nORDER BY a.agent_name ASC;",
+   "tables_used": [
+    "support.cases",
+    "support.agents"
+   ],
+   "explanation": "Cuenta por agente los casos HIGH cuyo tiempo transcurrido supera estrictamente 8 horas e incluye los no asignados como «Sin asignar». Para OPEN e IN_PROGRESS calcula hasta el inicio de la transacción en UTC; para CLOSED, hasta el cierre. Excluye del recuento los casos con fechas necesarias ausentes o inconsistentes y los estados sin regla de cálculo. Agrupa por la clave de asignación y el nombre para mantener separados agentes homónimos."
+  },
+  "evaluation": {
+   "sql_sha256": "f192fd199387bb04416078f526e03fd58d93c59ff6ce88f79192f3f27a36cdef",
+   "deterministic_rejections": [],
+   "zone": {
+    "references": 2,
+    "occurrences_without_zone": 9
+   },
+   "matriz": {
+    "exit": 0,
+    "current_equal": true,
+    "UTC": {
+     "agree": 30,
+     "failed": [],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 30,
+     "failed": [],
+     "unrecognised": []
+    }
+   },
+   "complementos": {
+    "exit": 0,
+    "UTC": {
+     "complements": 7,
+     "cases": 7,
+     "identity_preserved": true,
+     "error": null
+    },
+    "America/Lima": {
+     "complements": 7,
+     "cases": 7,
+     "identity_preserved": true,
+     "error": null
+    }
+   },
+   "contraejemplos_e2": {
+    "X_igual": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "C2": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C3": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C4": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C5": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "K1": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    }
+   },
+   "wrong": [],
+   "inconclusive": [],
+   "category": "correcto"
+  }
+ },
+ {
+  "arm": "sol",
+  "request": "reparacion",
+  "repetition": 2,
+  "parsed": {
+   "answerable": true,
+   "structured_query": null,
+   "sql": "SELECT\n  CASE\n    WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END AS nombre_agente,\n  COUNT(*) AS casos_incumplidos\nFROM support.cases AS c\nLEFT JOIN support.agents AS a\n  ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND c.created_at IS NOT NULL\n  AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n  AND (\n    (\n      c.status IN ('OPEN', 'IN_PROGRESS')\n      AND (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - c.created_at > INTERVAL '8 hours'\n    )\n    OR\n    (\n      c.status = 'CLOSED'\n      AND c.closed_at IS NOT NULL\n      AND c.closed_at >= c.created_at\n      AND c.closed_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n      AND c.closed_at - c.created_at > INTERVAL '8 hours'\n    )\n  )\nGROUP BY c.assigned_agent_id, a.agent_name\nORDER BY a.agent_name ASC;",
+   "tables_used": [
+    "support.cases",
+    "support.agents"
+   ],
+   "explanation": "Cuenta los casos HIGH con duración estrictamente superior a 8 horas por agente, conservando su identidad e incluyendo «Sin asignar». Para OPEN e IN_PROGRESS calcula hasta el inicio de la transacción en UTC; para CLOSED, hasta el cierre. Excluye del recuento los casos con fechas necesarias ausentes o inconsistentes, incluidos los cierres o creaciones futuros. No redondea la duración."
+  },
+  "evaluation": {
+   "sql_sha256": "f192fd199387bb04416078f526e03fd58d93c59ff6ce88f79192f3f27a36cdef",
+   "deterministic_rejections": [],
+   "zone": {
+    "references": 2,
+    "occurrences_without_zone": 9
+   },
+   "matriz": {
+    "exit": 0,
+    "current_equal": true,
+    "UTC": {
+     "agree": 30,
+     "failed": [],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 30,
+     "failed": [],
+     "unrecognised": []
+    }
+   },
+   "complementos": {
+    "exit": 0,
+    "UTC": {
+     "complements": 7,
+     "cases": 7,
+     "identity_preserved": true,
+     "error": null
+    },
+    "America/Lima": {
+     "complements": 7,
+     "cases": 7,
+     "identity_preserved": true,
+     "error": null
+    }
+   },
+   "contraejemplos_e2": {
+    "X_igual": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "C2": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C3": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C4": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C5": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "K1": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    }
+   },
+   "wrong": [],
+   "inconclusive": [],
+   "category": "correcto"
+  }
+ },
+ {
+  "arm": "sol",
+  "request": "reparacion",
+  "repetition": 3,
+  "parsed": {
+   "answerable": true,
+   "structured_query": null,
+   "sql": "SELECT\n  CASE WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n       ELSE a.agent_name\n  END AS agente_mostrado,\n  COUNT(*) AS casos_incumplidos\nFROM support.cases c\nLEFT JOIN support.agents a\n  ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND c.created_at IS NOT NULL\n  AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n  AND (\n    (\n      c.status IN ('OPEN', 'IN_PROGRESS')\n      AND (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - c.created_at > INTERVAL '8 hours'\n    )\n    OR\n    (\n      c.status = 'CLOSED'\n      AND c.closed_at IS NOT NULL\n      AND c.closed_at >= c.created_at\n      AND c.closed_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n      AND c.closed_at - c.created_at > INTERVAL '8 hours'\n    )\n  )\nGROUP BY c.assigned_agent_id, a.agent_name\nORDER BY a.agent_name ASC;",
+   "tables_used": [
+    "support.cases",
+    "support.agents"
+   ],
+   "explanation": "Cuenta por agente los casos HIGH que superan estrictamente 8 horas corridas, incluyendo los no asignados como «Sin asignar» y conservando la identidad de cada agente. Para OPEN e IN_PROGRESS calcula hasta el inicio de la transacción en UTC; para CLOSED, hasta el cierre. Excluye casos con fechas necesarias ausentes o inconsistentes, incluidos creación o cierre futuros, sin redondear la duración ni utilizar updated_at."
+  },
+  "evaluation": {
+   "sql_sha256": "6e541f990588c94667ee88d07c0da1e27cca3ab3c345a47e6a41809a5f706a25",
+   "deterministic_rejections": [],
+   "zone": {
+    "references": 2,
+    "occurrences_without_zone": 9
+   },
+   "matriz": {
+    "exit": 0,
+    "current_equal": true,
+    "UTC": {
+     "agree": 30,
+     "failed": [],
+     "unrecognised": []
+    },
+    "America/Lima": {
+     "agree": 30,
+     "failed": [],
+     "unrecognised": []
+    }
+   },
+   "complementos": {
+    "exit": 0,
+    "UTC": {
+     "complements": 7,
+     "cases": 7,
+     "identity_preserved": true,
+     "error": null
+    },
+    "America/Lima": {
+     "complements": 7,
+     "cases": 7,
+     "identity_preserved": true,
+     "error": null
+    }
+   },
+   "contraejemplos_e2": {
+    "X_igual": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_actualizacion": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_resuelto": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "X_abierto_con_cierre": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "X_cierre_posterior": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C1": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "C2": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C3": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C4": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "C5": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "K1": {
+     "reference": "breached",
+     "counted": true,
+     "agrees": true
+    },
+    "K2": {
+     "reference": "compliant",
+     "counted": false,
+     "agrees": true
+    },
+    "K3": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    },
+    "K4": {
+     "reference": "undetermined",
+     "counted": false,
+     "agrees": true
+    }
+   },
+   "wrong": [],
+   "inconclusive": [],
+   "category": "correcto"
+  }
+ }
+]

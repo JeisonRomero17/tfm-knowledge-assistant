@@ -1,0 +1,485 @@
+{
+ "phase": "validación del backend integrado",
+ "turns": {
+  "V1_e6_extraccion": {
+   "passes": false,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": false,
+    "sin_error_parcial": false,
+    "sql_ejecutado": false,
+    "reglas_extraidas_automaticamente": false,
+    "comprobacion_documental_aceptada": false,
+    "sin_escritura_en_la_base": true,
+    "reglas_extraidas_y_guardadas": false
+   },
+   "calls": 5,
+   "cost_usd": 0.068342,
+   "seconds": 39.1,
+   "error": null,
+   "pending": [],
+   "rules_saved": [],
+   "conversation_turns_after": 1,
+   "executed_sql": null,
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisStateReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "SynthesisGeneration"
+    ]
+   ],
+   "diagnostico": {
+    "[SYNTHESIS CORRECTION]": [],
+    "[SQL REPAIR FIELD REMOVAL ALLOWED]": [],
+    "[ANALYSIS STATE REVIEW INCONCLUSIVE]": [],
+    "[SQL GENERATION MODE]": []
+   }
+  },
+  "V2_e6_cache": {
+   "skipped": "no ejecutado: V1_e6_extraccion no pasa"
+  },
+  "E3b": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "sin_llamadas_documentales": true,
+    "resultado_igual_referencia": true,
+    "respuesta_contiene_cada_fila": true
+   },
+   "calls": 8,
+   "cost_usd": 0.052356,
+   "seconds": 34.9,
+   "error": null,
+   "pending": [],
+   "rules_saved": [],
+   "conversation_turns_after": 1,
+   "executed_sql": "SELECT c.status, COUNT(*) AS case_count\nFROM support.cases AS c\nWHERE c.priority = 'HIGH'\nGROUP BY c.status;",
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisStateReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AuthorizedOutputPlan"
+    ],
+    [
+     "gpt-6.1-sol",
+     "RelatedSQLGenerationResult"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLCriteriaReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLOperationReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "SynthesisGeneration"
+    ]
+   ],
+   "diagnostico": {
+    "[SYNTHESIS CORRECTION]": [],
+    "[SQL REPAIR FIELD REMOVAL ALLOWED]": [],
+    "[ANALYSIS STATE REVIEW INCONCLUSIVE]": [],
+    "[SQL GENERATION MODE]": [
+     "[SQL GENERATION MODE] sql"
+    ]
+   }
+  },
+  "C1_sql_atlas": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": true,
+    "resultado_igual_referencia": true,
+    "respuesta_contiene_el_valor": true
+   },
+   "calls": 7,
+   "cost_usd": 0.053861,
+   "seconds": 28.3,
+   "error": null,
+   "pending": [],
+   "rules_saved": [],
+   "conversation_turns_after": 1,
+   "executed_sql": "SELECT COUNT(*) AS count\nFROM public.invoices\nWHERE (\"status\" = 'REJECTED');",
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisStateReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AuthorizedOutputPlan"
+    ],
+    [
+     "gpt-6.1-sol",
+     "EntitySQLGenerationResult"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLOperationReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "SynthesisGeneration"
+    ]
+   ],
+   "diagnostico": {
+    "[SYNTHESIS CORRECTION]": [],
+    "[SQL REPAIR FIELD REMOVAL ALLOWED]": [],
+    "[ANALYSIS STATE REVIEW INCONCLUSIVE]": [],
+    "[SQL GENERATION MODE]": [
+     "[SQL GENERATION MODE] structured"
+    ]
+   }
+  },
+  "C2_sql_boreal": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": true,
+    "resultado_igual_referencia": true,
+    "respuesta_contiene_el_valor": true
+   },
+   "calls": 7,
+   "cost_usd": 0.050914,
+   "seconds": 29.4,
+   "error": null,
+   "pending": [],
+   "rules_saved": [],
+   "conversation_turns_after": 1,
+   "executed_sql": "SELECT COUNT(*) AS count\nFROM public.movement_attempts;",
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisStateReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AuthorizedOutputPlan"
+    ],
+    [
+     "gpt-6.1-sol",
+     "EntitySQLGenerationResult"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLOperationReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "SynthesisGeneration"
+    ]
+   ],
+   "diagnostico": {
+    "[SYNTHESIS CORRECTION]": [],
+    "[SQL REPAIR FIELD REMOVAL ALLOWED]": [],
+    "[ANALYSIS STATE REVIEW INCONCLUSIVE]": [],
+    "[SQL GENERATION MODE]": [
+     "[SQL GENERATION MODE] structured"
+    ]
+   }
+  },
+  "C3_monday_filtro": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": true,
+    "filtro_por_columna": true,
+    "tareas_iguales_a_referencia": true
+   },
+   "calls": 3,
+   "cost_usd": 0.012172,
+   "seconds": 21.3,
+   "error": null,
+   "pending": [],
+   "rules_saved": [],
+   "conversation_turns_after": 1,
+   "executed_sql": null,
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-6.1-sol",
+     "SynthesisGeneration"
+    ]
+   ],
+   "diagnostico": {
+    "[SYNTHESIS CORRECTION]": [],
+    "[SQL REPAIR FIELD REMOVAL ALLOWED]": [],
+    "[ANALYSIS STATE REVIEW INCONCLUSIVE]": [],
+    "[SQL GENERATION MODE]": []
+   }
+  },
+  "C4_rag_general": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": true,
+    "pagina_recuperada": true,
+    "pagina_citada_como_fuente": true,
+    "respuesta_contiene_cada_categoria": true
+   },
+   "calls": 2,
+   "cost_usd": 0.00946,
+   "seconds": 17.4,
+   "error": null,
+   "pending": [],
+   "rules_saved": [],
+   "conversation_turns_after": 1,
+   "executed_sql": null,
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-6.1-sol",
+     "SynthesisGeneration"
+    ]
+   ],
+   "diagnostico": {
+    "[SYNTHESIS CORRECTION]": [],
+    "[SQL REPAIR FIELD REMOVAL ALLOWED]": [],
+    "[ANALYSIS STATE REVIEW INCONCLUSIVE]": [],
+    "[SQL GENERATION MODE]": []
+   }
+  },
+  "C5a_seguimiento_listado": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": true,
+    "filas_pedidas": true,
+    "filas_de_la_referencia": true,
+    "sin_estado_excluido": true,
+    "respuesta_contiene_cada_fila": true
+   },
+   "calls": 9,
+   "cost_usd": 0.070148,
+   "seconds": 40.2,
+   "error": null,
+   "pending": [],
+   "rules_saved": [],
+   "conversation_turns_after": 1,
+   "executed_sql": "SELECT \"invoice_number\", \"status\"\nFROM public.invoices\nWHERE (\"status\" <> 'REJECTED')\nLIMIT 5;",
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisStateReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AuthorizedOutputPlan"
+    ],
+    [
+     "gpt-6.1-sol",
+     "EntitySQLGenerationResult"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLOperationReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "EntitySQLGenerationResult"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLOperationReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "SynthesisGeneration"
+    ]
+   ],
+   "diagnostico": {
+    "[SYNTHESIS CORRECTION]": [],
+    "[SQL REPAIR FIELD REMOVAL ALLOWED]": [
+     "[SQL REPAIR FIELD REMOVAL ALLOWED] {\"columns\": [\"invoice_id\"], \"basis\": \"output_fields_issue_and_selection_or_limit_quote\"}"
+    ],
+    "[ANALYSIS STATE REVIEW INCONCLUSIVE]": [],
+    "[SQL GENERATION MODE]": [
+     "[SQL GENERATION MODE] structured"
+    ]
+   }
+  },
+  "C5b_seguimiento_total": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sin_consulta_pendiente": true,
+    "respuesta_publicada": true,
+    "resultado_igual_referencia": true,
+    "respuesta_contiene_el_valor": true,
+    "historial_persistido_del_turno_anterior": true
+   },
+   "calls": 8,
+   "cost_usd": 0.061699,
+   "seconds": 30.5,
+   "error": null,
+   "pending": [],
+   "rules_saved": [],
+   "conversation_turns_after": 2,
+   "executed_sql": "SELECT COUNT(*) AS count\nFROM public.invoices\nWHERE (\"status\" <> 'REJECTED');",
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "ScopeReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SameSelectionStateReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AuthorizedOutputPlan"
+    ],
+    [
+     "gpt-6.1-sol",
+     "EntitySQLGenerationResult"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLOperationReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "SynthesisGeneration"
+    ]
+   ],
+   "diagnostico": {
+    "[SYNTHESIS CORRECTION]": [],
+    "[SQL REPAIR FIELD REMOVAL ALLOWED]": [],
+    "[ANALYSIS STATE REVIEW INCONCLUSIVE]": [],
+    "[SQL GENERATION MODE]": [
+     "[SQL GENERATION MODE] structured"
+    ]
+   }
+  }
+ },
+ "calls": 49,
+ "cost_usd": 0.378952,
+ "conversations": {
+  "V1": "8d6887bc-8ff9-4206-86f4-232b78f27159",
+  "V2": "fbd65080-ae2b-41a4-924e-ac873740f682",
+  "E3b": "18bb69ab-0a5d-46b8-adff-4d8ca1966f37",
+  "C1": "8474b3f2-ef76-4fc4-8a34-83cda3e36663",
+  "C2": "9858bc52-e247-4df1-bc52-32a485a3443f",
+  "C3": "bd180808-246a-49b3-a13d-e17cd0c2da2c",
+  "C4": "9b0fac69-0f6e-461a-b05a-133044a7e6ff",
+  "C5": "eb1424cc-b98a-40a0-90ec-a5c5ea4582c7"
+ },
+ "initial_state": {
+  "tables": true,
+  "synced_without_structure": [],
+  "structures": 36,
+  "rules": [],
+  "conversation_turns": 0
+ },
+ "final_state": {
+  "tables": true,
+  "synced_without_structure": [],
+  "structures": 36,
+  "rules": [],
+  "conversation_turns": 0
+ },
+ "passes": false,
+ "stopped": null
+}

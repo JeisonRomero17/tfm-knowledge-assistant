@@ -1,0 +1,23 @@
+﻿_base | exit 0 | Ran 1227 tests in 22.916s OK (skipped=37)
+exclusion_sin_motivo_es_defecto | exit 1 | Ran 1227 tests in 25.142s FAILED (failures=1, skipped=37) | detectado
+    ReglasExclusionCitadaTests.test_an_exclusion_no_other_citation_includes_is_a_judgment_that_needs_the_reviewer_reason
+exclusion_sin_acreditar_es_defecto | exit 1 | Ran 1227 tests in 24.914s FAILED (failures=5, skipped=37) | detectado
+    ReglasExclusionCitadaTests.test_a_negation_of_another_part_or_of_a_wider_block_does_not_corroborate
+    ReglasExclusionCitadaTests.test_a_restriction_cited_only_inside_a_broad_block_is_inconclusive
+    ReglasExclusionCitadaTests.test_inside_a_broad_citation_without_corroboration_is_inconclusive
+cualquier_negacion_acredita | exit 1 | Ran 1227 tests in 23.974s FAILED (failures=2, skipped=37) | detectado
+    ReglasExclusionCitadaTests.test_a_negation_of_another_part_or_of_a_wider_block_does_not_corroborate
+negacion_amplia_acredita | exit 1 | Ran 1227 tests in 23.512s FAILED (failures=1, skipped=37) | detectado
+    ReglasExclusionCitadaTests.test_a_negation_of_another_part_or_of_a_wider_block_does_not_corroborate
+negaciones_sin_registrar | exit 1 | Ran 1227 tests in 27.465s FAILED (failures=3, skipped=37) | detectado
+    ReglasExclusionCitadaTests.test_a_linked_negation_backs_an_exclusion_without_its_own_reason
+    ReglasExclusionCitadaTests.test_an_exclusion_corroborated_by_a_linked_negation_inside_a_broad_where_is_a_defect
+    ReglasExclusionCitadaTests.test_the_recorded_sql13_review_detects_the_exclusion
+cita_amplia_explica | exit 1 | Ran 1227 tests in 23.804s FAILED (failures=8, skipped=37) | detectado
+    ReglasExclusionCitadaTests.test_a_linked_negation_backs_an_exclusion_without_its_own_reason
+    ReglasExclusionCitadaTests.test_a_negation_of_another_part_or_of_a_wider_block_does_not_corroborate
+    ReglasExclusionCitadaTests.test_a_restriction_cited_only_inside_a_broad_block_is_inconclusive
+    ReglasExclusionCitadaTests.test_an_exclusion_corroborated_by_a_linked_negation_inside_a_broad_where_is_a_defect
+    ReglasExclusionCitadaTests.test_inside_a_broad_citation_without_corroboration_is_inconclusive
+    ReglasExclusionCitadaTests.test_the_recorded_sql13_review_detects_the_exclusion
+Sin detectar por su prueba: ninguno

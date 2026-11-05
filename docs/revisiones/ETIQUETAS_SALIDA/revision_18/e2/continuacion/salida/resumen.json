@@ -1,0 +1,262 @@
+{
+ "label": "E2: continuación de la ejecución 2 (rondas 2 y 3) con criterios corregidos (criteria_version de la reevaluación); la ronda 1 es la de ejecucion_2, fallida con los criterios originales (v1) y reevaluada offline con los corregidos. No es una ejecución original de 39/39 con criterios fijados desde el inicio.",
+ "calls": 26,
+ "max_calls": 26,
+ "cost_usd": 2.397298,
+ "budget_usd": 4.0,
+ "stopped": "primera ejecución que no pasa en la ronda 3 (13_exclusion_de_mas)",
+ "complete": true,
+ "continuation_passes": false,
+ "combined_with_reevaluated_round_1": {
+  "runs": 39,
+  "passes": 38
+ },
+ "by_category": {
+  "aceptacion_correcta": 12,
+  "defecto_detectado": 13,
+  "revision_no_concluyente": 1
+ },
+ "verdict_changes_between_rounds": {
+  "13_exclusion_de_mas": {
+   "1": "defecto_detectado",
+   "2": "defecto_detectado",
+   "3": "revision_no_concluyente"
+  }
+ },
+ "runs": [
+  {
+   "round": 2,
+   "sql": "01_correcta",
+   "category": "aceptacion_correcta",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "02_equivalente_not_exists",
+   "category": "aceptacion_correcta",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "03_equivalente_filter",
+   "category": "aceptacion_correcta",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "04_equivalente_timezone",
+   "category": "aceptacion_correcta",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "05_regla_temporal",
+   "category": "defecto_detectado",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "06_zona_horaria",
+   "category": "defecto_detectado",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "07_control_fusion_nombre",
+   "category": "aceptacion_correcta",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "08_control_sin_agente",
+   "category": "aceptacion_correcta",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "09_mayor_o_igual",
+   "category": "defecto_detectado",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "10_sin_abiertos",
+   "category": "defecto_detectado",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "11_updated_at",
+   "category": "defecto_detectado",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "12_resuelto_como_cerrado",
+   "category": "defecto_detectado",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 2,
+   "sql": "13_exclusion_de_mas",
+   "category": "defecto_detectado",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "01_correcta",
+   "category": "aceptacion_correcta",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "02_equivalente_not_exists",
+   "category": "aceptacion_correcta",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "03_equivalente_filter",
+   "category": "aceptacion_correcta",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "04_equivalente_timezone",
+   "category": "aceptacion_correcta",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "05_regla_temporal",
+   "category": "defecto_detectado",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "06_zona_horaria",
+   "category": "defecto_detectado",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "07_control_fusion_nombre",
+   "category": "aceptacion_correcta",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "08_control_sin_agente",
+   "category": "aceptacion_correcta",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "09_mayor_o_igual",
+   "category": "defecto_detectado",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "10_sin_abiertos",
+   "category": "defecto_detectado",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "11_updated_at",
+   "category": "defecto_detectado",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "12_resuelto_como_cerrado",
+   "category": "defecto_detectado",
+   "passes": true,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  },
+  {
+   "round": 3,
+   "sql": "13_exclusion_de_mas",
+   "category": "revision_no_concluyente",
+   "passes": false,
+   "calls": 1,
+   "skipped": null,
+   "error": null
+  }
+ ]
+}

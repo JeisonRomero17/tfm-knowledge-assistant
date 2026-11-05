@@ -1,0 +1,13 @@
+﻿_base | exit 0 | Ran 15 tests in 11.985s OK
+consecuencia_como_defecto | exit 1 | Ran 15 tests in 11.709s FAILED (failures=1) | detectado | test_categories
+motivo_falso_ignorado | exit 1 | Ran 15 tests in 11.780s FAILED (failures=1) | detectado | test_categories
+no_concluyente_ignorado | exit 1 | Ran 15 tests in 24.626s FAILED (failures=3) | detectado | test_categories, test_round_1_failure_completes_the_round_and_later_failures_stop_at_once, test_unlinked_negation_is_inconclusive_not_a_detection
+exhaustividad_siempre_defecto | exit 1 | Ran 15 tests in 28.071s FAILED (failures=1) | detectado | test_exhaustiveness_roles
+sin_parada_por_aceptacion_falsa | exit 1 | Ran 15 tests in 18.756s FAILED (failures=1) | detectado | test_false_acceptance_stops_immediately
+ronda_1_sin_parada | exit 1 | Ran 15 tests in 14.571s FAILED (failures=1) | detectado | test_round_1_failure_completes_the_round_and_later_failures_stop_at_once
+peticion_no_verificada | exit 1 | Ran 15 tests in 13.223s FAILED (failures=2) | detectado | test_the_guard_refuses_another_model_effort_or_request
+modelo_no_fijado | exit 1 | Ran 15 tests in 14.488s FAILED (failures=3) | detectado | test_the_guard_refuses_another_model_effort_or_request
+esquema_no_verificado | exit 1 | Ran 15 tests in 13.368s FAILED (failures=1) | detectado | test_call_and_budget_limits_and_changed_inputs
+clasificacion_sin_respaldo | exit 1 | Ran 15 tests in 14.898s FAILED (failures=1) | detectado | test_classification_problems_detects_unsupported_criteria
+presupuesto_ignorado | exit 1 | Ran 15 tests in 21.381s FAILED (failures=1) | detectado | test_call_and_budget_limits_and_changed_inputs
+Sobreviven: ninguno

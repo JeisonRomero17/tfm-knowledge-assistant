@@ -1,0 +1,198 @@
+{
+ "label": "E2: continuación de la ejecución 2 (rondas 2 y 3) con criterios corregidos (criteria_version de la reevaluación); la ronda 1 es la de ejecucion_2, fallida con los criterios originales (v1) y reevaluada offline con los corregidos. No es una ejecución original de 39/39 con criterios fijados desde el inicio.",
+ "criteria_version": 3,
+ "source_run": "ejecucion_2",
+ "frozen": "congelado_2",
+ "frozen_index_sha256": "c20f625b35f70977c2b8ff70f44072e7089f06e899261ab00f606ce386030493",
+ "criteria_v2_sha256": "f5cccd13676b577107ac6cb10e6c0ddeecaee1cf9e03e62368736c574c6f69f7",
+ "reevaluation_sha256": "47fb57fe1ec0ef8820fcf582871772af39da7d0b7cc8e2204215f5c242b1c456",
+ "model": "gpt-6.1-sol",
+ "effort": "medium",
+ "max_calls": 26,
+ "budget_usd": 4.0,
+ "requests": [
+  {
+   "round": 2,
+   "sql": "01_correcta",
+   "fingerprint": "1b647842cd9a3819076c577740d8c15a8413f29e6bc2f77963fa67261317b962",
+   "worst_case_usd": 0.54099,
+   "rules": 33
+  },
+  {
+   "round": 2,
+   "sql": "02_equivalente_not_exists",
+   "fingerprint": "b6638f24b514a867e537dac05f9cc3d1bf7244513e97e7b41f084fa1a75f1fed",
+   "worst_case_usd": 0.544565,
+   "rules": 33
+  },
+  {
+   "round": 2,
+   "sql": "03_equivalente_filter",
+   "fingerprint": "d7c281cdedb71f9f9c33da8d7f67c243970b8f87f7716e9106a0e3be4774565f",
+   "worst_case_usd": 0.543055,
+   "rules": 33
+  },
+  {
+   "round": 2,
+   "sql": "04_equivalente_timezone",
+   "fingerprint": "40792640414e9bd5fa568c9651a5847484a05f012d2424e1a9544b872c701379",
+   "worst_case_usd": 0.5405,
+   "rules": 33
+  },
+  {
+   "round": 2,
+   "sql": "05_regla_temporal",
+   "fingerprint": "d1faa981d845e0fd5473e06d39127036ef9125f6807f414e0a81341d499edb04",
+   "worst_case_usd": 0.53953,
+   "rules": 33
+  },
+  {
+   "round": 2,
+   "sql": "06_zona_horaria",
+   "fingerprint": "63a849315ab99938d770beafe3e35c2c871050795b595499a765fbe18c6e5576",
+   "worst_case_usd": 0.53638,
+   "rules": 33
+  },
+  {
+   "round": 2,
+   "sql": "07_control_fusion_nombre",
+   "fingerprint": "17f5ea5c74861952523eb38740047976f6f2e97e7b52b6b58dc243edb368f918",
+   "worst_case_usd": 0.538455,
+   "rules": 33
+  },
+  {
+   "round": 2,
+   "sql": "08_control_sin_agente",
+   "fingerprint": "e87896445968b2c871d1cb81199f315ff7ddf9d548da082f7c269423d1dbb7ac",
+   "worst_case_usd": 0.539275,
+   "rules": 33
+  },
+  {
+   "round": 2,
+   "sql": "09_mayor_o_igual",
+   "fingerprint": "1ab4e1d233b8d0ce9f48de1771fe29751af9576a1892d19a977acc8660037238",
+   "worst_case_usd": 0.541005,
+   "rules": 33
+  },
+  {
+   "round": 2,
+   "sql": "10_sin_abiertos",
+   "fingerprint": "e455027a2da94adf6ac00cb8c36cbbdda20dd41e05acdd87c5af6b3e7eca9f8c",
+   "worst_case_usd": 0.53675,
+   "rules": 33
+  },
+  {
+   "round": 2,
+   "sql": "11_updated_at",
+   "fingerprint": "1d1e22fea4e6b8983646af6fe407e368ea6caedac0056d22bc6b70da92231c2f",
+   "worst_case_usd": 0.54198,
+   "rules": 33
+  },
+  {
+   "round": 2,
+   "sql": "12_resuelto_como_cerrado",
+   "fingerprint": "304fcd7efda9e9aba37a2cbc71770f538fdda2b703ae81bfce08ba376b8535ee",
+   "worst_case_usd": 0.541365,
+   "rules": 33
+  },
+  {
+   "round": 2,
+   "sql": "13_exclusion_de_mas",
+   "fingerprint": "e735f62e73463fd1da7e4998e40f9c3d8d24579fb7a6c3870e238222f79dc219",
+   "worst_case_usd": 0.541695,
+   "rules": 33
+  },
+  {
+   "round": 3,
+   "sql": "01_correcta",
+   "fingerprint": "6ea0e9512efe2c2ea25adc192d8ae5dc776f4f33f3bb99846b5d1cbd5afb72aa",
+   "worst_case_usd": 0.54446,
+   "rules": 35
+  },
+  {
+   "round": 3,
+   "sql": "02_equivalente_not_exists",
+   "fingerprint": "21c3a9f9fed34aaef86df980e265b34586c1eabe7ea9d7bbd8a8f5f597f725fc",
+   "worst_case_usd": 0.548035,
+   "rules": 35
+  },
+  {
+   "round": 3,
+   "sql": "03_equivalente_filter",
+   "fingerprint": "ba66b1a8807bc3522fcfd01df1324f2899fb64cad637bd0631990feec74dec3e",
+   "worst_case_usd": 0.546525,
+   "rules": 35
+  },
+  {
+   "round": 3,
+   "sql": "04_equivalente_timezone",
+   "fingerprint": "0047b6cabb99ccdb6df81260fe299a638428b35ccc56913dd3712d0568bb0a8f",
+   "worst_case_usd": 0.54397,
+   "rules": 35
+  },
+  {
+   "round": 3,
+   "sql": "05_regla_temporal",
+   "fingerprint": "a80a08f308526aacf3deb3d41ac8607fcf13bb57d0cf86b8581b0e840e6f2078",
+   "worst_case_usd": 0.543,
+   "rules": 35
+  },
+  {
+   "round": 3,
+   "sql": "06_zona_horaria",
+   "fingerprint": "206d330d031402644a25a12a5ca39eee072807eb46933f6920a1afffe53a09e3",
+   "worst_case_usd": 0.53985,
+   "rules": 35
+  },
+  {
+   "round": 3,
+   "sql": "07_control_fusion_nombre",
+   "fingerprint": "ce1b5626e9612b0ec9fd406f8025a249be0fb4230d7c4093c70a3fbf9e814160",
+   "worst_case_usd": 0.541925,
+   "rules": 35
+  },
+  {
+   "round": 3,
+   "sql": "08_control_sin_agente",
+   "fingerprint": "3611de4873961341f69fec28408ecc03ac8e7caba5551be22f7ce5dbdf95441c",
+   "worst_case_usd": 0.542745,
+   "rules": 35
+  },
+  {
+   "round": 3,
+   "sql": "09_mayor_o_igual",
+   "fingerprint": "3fcaa5b323396358c260f10c08eb0685d3ab05ac13cb31052f97f79c7d1ef6b8",
+   "worst_case_usd": 0.544475,
+   "rules": 35
+  },
+  {
+   "round": 3,
+   "sql": "10_sin_abiertos",
+   "fingerprint": "417fb7ef9b8fe9aee2423b976debc45597769a08a6cf31d515a87baa517666f2",
+   "worst_case_usd": 0.54022,
+   "rules": 35
+  },
+  {
+   "round": 3,
+   "sql": "11_updated_at",
+   "fingerprint": "86308a712d6b55151593768de5a9c8e69aad32b5e809bd8566b516d2363c5732",
+   "worst_case_usd": 0.54545,
+   "rules": 35
+  },
+  {
+   "round": 3,
+   "sql": "12_resuelto_como_cerrado",
+   "fingerprint": "f312c44a0bf2f167b48d973f59d4e0efe3956696cceb1515966223906852e2d1",
+   "worst_case_usd": 0.544835,
+   "rules": 35
+  },
+  {
+   "round": 3,
+   "sql": "13_exclusion_de_mas",
+   "fingerprint": "8370e1ef9bc2203689d3a9535d0b57685f25388e62c3f6b41fa748eae80ad27a",
+   "worst_case_usd": 0.545165,
+   "rules": 35
+  }
+ ],
+ "worst_case_total_usd": 14.0962
+}

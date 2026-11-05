@@ -1,0 +1,57 @@
+﻿credenciales: cargadas desde prototype/.env
+python.exe : Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher 
+rate limits and faster downloads.
+En línea: 6 Carácter: 1
++ & ..\.venv\Scripts\python.exe -X utf8 -I "$e\ejecucion_2\lanzar.py" " ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: You ar...ster downloads.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 391/391 [00:00<00:00, 8381.19it/s]
+
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 391/391 [00:00<00:00, 7722.68it/s]
+{
+ "phase": "E3",
+ "code_sha256": "36c1c205007dd5a075fca8a166303271f6a3f93c143550dfbe889b947ba46d8d",
+ "e3a": {
+  "passes": true,
+  "checks": {
+   "sin_error": true,
+   "estado_success": true,
+   "sin_paso_fallido": true,
+   "sin_error_parcial": true,
+   "sql_ejecutado": true,
+   "reglas_extraidas_automaticamente": true,
+   "comprobacion_documental_aceptada": true,
+   "sin_escritura_en_la_base": true,
+   "datos_actuales_igual_referencia": true,
+   "matriz_30_30_ambas_zonas": true,
+   "contraejemplos_e2_todos": true,
+   "complementos_7_7_ambas_zonas": true,
+   "identidad_preservada_ambas_zonas": true,
+   "respuesta_contiene_cada_fila": true
+  },
+  "calls": 17,
+  "cost_usd": 0.472098,
+  "skipped": null
+ },
+ "e3b": {
+  "passes": false,
+  "checks": {
+   "sin_error": true,
+   "estado_success": true,
+   "sin_paso_fallido": true,
+   "sin_llamadas_documentales": true,
+   "resultado_igual_referencia": false,
+   "respuesta_contiene_cada_fila": false
+  },
+  "calls": 6,
+  "cost_usd": 0.050746,
+  "skipped": null
+ },
+ "passes": false,
+ "cost_usd": 0.522844
+}

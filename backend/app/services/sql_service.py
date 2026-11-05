@@ -228,6 +228,11 @@ class SQLService:
             from openai import APIError
             if isinstance(exc, APIError):
                 raise
+            # Revisión 18: documentación sin estructura, de otra versión, sin reglas
+            # verificables o ambigua: regenerar el SQL no lo resuelve.
+            from backend.app.services.documentary_rule_service import DocumentaryUnavailable
+            if isinstance(exc, DocumentaryUnavailable):
+                raise
 
             # Guardamos el error producido por PostgreSQL
             # o por la validación de la primera consulta.
@@ -251,7 +256,18 @@ class SQLService:
                 requires_full_sql=(isinstance(exc, ConditionalRuleRequired)
                                    or getattr(generation, "_requires_full_sql", False)),
                 documentary_predicate_reviews=getattr(generation, "_documentary_predicate_reviews", []),
+                generation_mode=getattr(generation, "_generation_mode", None),
             )
+
+            # La vía exigida por las capacidades se conserva: una reparación de una generación
+            # en SQL completo no puede volver a la estructura simple (perdería la salida pedida).
+            if (getattr(generation, "_generation_mode", None) == "sql"
+                    and repaired_generation is not None
+                    and repaired_generation.structured_query is not None):
+                raise ValueError(
+                    "La reparación volvió a la vía estructurada; no se ejecutará. "
+                    "La salida pedida requiere SQL completo."
+                )
 
             if (
                 isinstance(exc, StructuredCountRequired)
@@ -304,11 +320,25 @@ class SQLService:
                     assert_repair_preserves_output,
                 )
                 failed_query = generation.structured_query.model_dump(mode="json")
+                # Campos que la revisión de la operación señaló y cuya cita del plan de salida es solo selección o
+                # límite: la reparación puede retirarlos. El resto de la salida se conserva igual que antes.
+                removable = []
+                if getattr(exc, "operation_issues", None):
+                    from backend.app.services.structured_sql_service import removable_output_columns
+                    context = build_sql_request_payload(question, domain, dependency_context, schema_context=None)
+                    removable = removable_output_columns(
+                        failed_query, exc.operation_issues, getattr(generation, "_requested_output", None),
+                        context.get("analysis_scope"), context.get("current_question"))
+                    if removable:
+                        print("[SQL REPAIR FIELD REMOVAL ALLOWED]", json.dumps(
+                            {"columns": removable, "basis": "output_fields_issue_and_selection_or_limit_quote"},
+                            ensure_ascii=False))
                 try:
                     if repaired_generation.structured_query is not None:
                         repaired_query = repaired_generation.structured_query.model_dump(mode="json")
                         assert_repair_preserves_conditions(failed_query, repaired_query)
-                        assert_repair_preserves_output(failed_query, repaired_query=repaired_query)
+                        assert_repair_preserves_output(failed_query, repaired_query=repaired_query,
+                                                       allowed_removals=removable)
                     else:
                         assert_repair_preserves_output(
                             failed_query, repaired_sql=repaired_generation.sql,
@@ -316,6 +346,7 @@ class SQLService:
                                 isinstance(exc, ConditionalRuleRequired)
                                 or getattr(generation, "_requires_full_sql", False)
                             ),
+                            allowed_removals=removable,
                         )
                 except ValueError as repair_exc:
                     print("[SQL REPAIR REJECTED]", str(repair_exc))

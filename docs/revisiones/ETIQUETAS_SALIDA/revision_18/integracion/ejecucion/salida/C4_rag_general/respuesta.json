@@ -1,0 +1,86 @@
+{
+ "question": "Según el procedimiento general de soporte, ¿en qué categorías se clasifica inicialmente una incidencia?",
+ "plan": {
+  "reasoning": "La pregunta solicita una definición/procedimiento general de soporte, no un dato operativo ni una entidad de Monday o SQL. Corresponde consultar documentación general de Confluence sin proyecto específico.",
+  "status": "ready",
+  "message": null,
+  "resolved_question": null,
+  "clarification_options": [],
+  "steps": [
+   {
+    "step_id": "step_1",
+    "analysis_scope_id": null,
+    "user_fragment": null,
+    "preparation_error": null,
+    "tool": "rag_search",
+    "domain": null,
+    "query": "Según el procedimiento general de soporte, ¿en qué categorías se clasifica inicialmente una incidencia?",
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [],
+    "depends_on": []
+   }
+  ]
+ },
+ "steps": {
+  "step_1": {
+   "step_id": "step_1",
+   "tool": "rag_search",
+   "domain": null,
+   "query": "Según el procedimiento general de soporte, ¿en qué categorías se clasifica inicialmente una incidencia?",
+   "depends_on": [],
+   "status": "success",
+   "result": [
+    {
+     "chunk_id": "confluence_589825_0000",
+     "source": "confluence",
+     "domain": null,
+     "space_id": "98332",
+     "space_key": "NOVACORP",
+     "page_id": "589825",
+     "page_title": "Procedimiento general de soporte",
+     "parent_id": "98441",
+     "parent_title": "NovaCorp — Conocimiento de Proyectos",
+     "path": "NovaCorp — Conocimiento de Proyectos > Procedimiento general de soporte",
+     "section": null,
+     "heading_level": null,
+     "chunk_index": 0,
+     "version": 2,
+     "updated_at": "2026-09-22 01:11:45.741000+00:00",
+     "web_url": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/589825/Procedimiento+general+de+soporte",
+     "content_type": "page_text",
+     "content_metadata": {},
+     "text": "Objetivo\nEl procedimiento general de soporte establece las actividades iniciales para atender incidencias relacionadas con las soluciones tecnológicas de NovaCorp.\nEste procedimiento proporciona lineamientos generales. Las reglas específicas de cada sistema deben consultarse en la documentación correspondiente al proyecto afectado.\nIdentificación de la incidencia\nAl recibir un reporte se debe recopilar, cuando corresponda:\nsistema o proyecto afectado;\noperación que estaba realizando el usuario;\nfecha y hora aproximada;\nidentificador de la operación o transacción;\nmensaje de error observado;\nestado actual del proceso;\nevidencia adicional disponible.\nClasificación\nLa incidencia debe clasificarse inicialmente según su naturaleza.\nTipo: Funcional\nDescripción: Relacionada con reglas de negocio, datos o comportamiento funcional.\nTipo: Técnica\nDescripción: Relacionada con infraestructura, conectividad, disponibilidad o integración.\nTipo: Acceso\nDescripción: Relacionada con permisos, autenticación o autorización.\nTipo: Datos\nDescripción: Relacionada con inconsistencias o información no disponible.\nDiagnóstico\nEl equipo de soporte debe revisar la información disponible en los mecanismos de trazabilidad del sistema.\nCuando exista un identificador de operación o correlación, debe utilizarse para localizar los eventos relacionados.\nTambién deben revisarse los estados registrados en los sistemas involucrados antes de ejecutar acciones correctivas.\nEscalamiento\nSi la incidencia no puede resolverse mediante el procedimiento operativo correspondiente, debe escalarse al equipo responsable del sistema.\nEl escalamiento debe incluir:\ndescripción del problema;\nproyecto afectado;\nevidencia disponible;\nacciones realizadas;\nidentificadores relevantes;\nresultado de las validaciones iniciales.\nConsideraciones por proyecto\nLas acciones correctivas dependen de las reglas específicas de cada solución.\nPor ejemplo:\nAtlas contiene procedimientos específicos para facturas rechazadas y errores de facturación.\nBoreal define tratamientos específicos para movimientos de inventario y sincronización con WMS.\nCobalto dispone de reglas particulares para solicitudes, SLA y atención de casos.\nAntes de ejecutar reintentos, modificaciones de estado o acciones manuales debe consultarse la documentación específica del proyecto correspondiente.",
+     "similarity": 0.6528008191108227,
+     "retrieval_method": "semantic"
+    }
+   ],
+   "error": null
+  }
+ },
+ "answer": "Según el procedimiento general de soporte, una incidencia se clasifica inicialmente según su naturaleza en estas categorías:\n\n- **Funcional:** relacionada con reglas de negocio, datos o comportamiento funcional.\n- **Técnica:** relacionada con infraestructura, conectividad, disponibilidad o integración.\n- **Acceso:** relacionada con permisos, autenticación o autorización.\n- **Datos:** relacionada con inconsistencias o información no disponible.",
+ "sources": [
+  {
+   "source": "confluence",
+   "title": "Procedimiento general de soporte",
+   "reference": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/589825/Procedimiento+general+de+soporte",
+   "metadata": {
+    "chunk_id": "confluence_589825_0000",
+    "section": null,
+    "content_type": "page_text",
+    "retrieval_method": "semantic"
+   }
+  }
+ ],
+ "evidence_sufficient": true,
+ "status": "success",
+ "error": null,
+ "insufficiency_causes": [],
+ "context_reliable": true,
+ "analysis_state": {
+  "execute_scope_ids": []
+ },
+ "resolved_question": "Según el procedimiento general de soporte, ¿en qué categorías se clasifica inicialmente una incidencia?",
+ "pending_clarification": null
+}

@@ -1,0 +1,96 @@
+{
+ "sql": "WITH sla_violations AS (\n  SELECT\n    c.case_id,\n    c.assigned_agent_id,\n    c.closed_at,\n    c.created_at,\n    c.status,\n    CASE\n      WHEN c.status IN ('OPEN', 'IN_PROGRESS')\n           AND c.created_at <= CURRENT_TIMESTAMP\n           AND CURRENT_TIMESTAMP - c.created_at > INTERVAL '8 hours'\n        THEN TRUE\n      WHEN c.status = 'CLOSED'\n           AND c.created_at <= c.closed_at\n           AND c.created_at <= CURRENT_TIMESTAMP\n           AND c.closed_at <= CURRENT_TIMESTAMP\n           AND c.closed_at - c.created_at > INTERVAL '8 hours'\n        THEN TRUE\n      ELSE FALSE\n    END AS sla_breached\n  FROM support.cases c\n  WHERE c.priority = 'HIGH'\n    AND (\n      (c.status IN ('OPEN', 'IN_PROGRESS') AND c.created_at <= CURRENT_TIMESTAMP)\n      OR\n      (c.status = 'CLOSED' AND c.closed_at IS NOT NULL AND c.created_at <= c.closed_at AND c.created_at <= CURRENT_TIMESTAMP AND c.closed_at <= CURRENT_TIMESTAMP)\n    )\n)\nSELECT\n  CASE\n    WHEN sv.assigned_agent_id IS NULL THEN 'Sin asignar'\n    ELSE a.agent_name\n  END AS agent_name,\n  COUNT(*) AS case_count\nFROM sla_violations sv\nLEFT JOIN support.agents a\n  ON a.agent_id = sv.assigned_agent_id\nWHERE sv.sla_breached\nGROUP BY\n  sv.assigned_agent_id,\n  a.agent_name\nORDER BY\n  a.agent_name ASC NULLS FIRST",
+ "current_data": {
+  "executed_rows": [
+   {
+    "agent_name": "Diego Salazar",
+    "case_count": 3
+   },
+   {
+    "agent_name": "José Castro",
+    "case_count": 3
+   },
+   {
+    "agent_name": "Luis Mendoza",
+    "case_count": 4
+   }
+  ],
+  "executed_by_label": {
+   "Diego Salazar": 3,
+   "José Castro": 3,
+   "Luis Mendoza": 4
+  },
+  "reference_by_label": {
+   "Luis Mendoza": 4,
+   "Diego Salazar": 3,
+   "José Castro": 3
+  },
+  "equal": true,
+  "reference_t_ref": "2026-11-01 22:29:23.243354+00",
+  "open_cases_near_threshold": 0,
+  "high_without_agent": 0
+ },
+ "matrix": {
+  "t_ref": "2026-10-29 12:00:00+00",
+  "UTC": {
+   "agree": 30,
+   "cases": 30,
+   "disagreements": []
+  },
+  "America/Lima": {
+   "agree": 23,
+   "cases": 30,
+   "disagreements": [
+    {
+     "id": "E1",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "E3",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "E4",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "E6",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "E7",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "E25",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    },
+    {
+     "id": "L1",
+     "reference": "breached",
+     "counted_as_breached": false,
+     "rows": [],
+     "agrees": false
+    }
+   ]
+  }
+ }
+}

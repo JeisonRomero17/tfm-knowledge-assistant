@@ -1,0 +1,117 @@
+{
+ "target": {
+  "POSTGRES_HOST": "127.0.0.1",
+  "POSTGRES_PORT": "5544",
+  "POSTGRES_DB": "r18_prueba",
+  "POSTGRES_USER": "r18"
+ },
+ "results": [
+  {
+   "check": "esquema base creado en la base aislada",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "sin tablas nuevas, sync_page falla",
+   "ok": true,
+   "detail": "UndefinedTable: relation \"assistant_config.confluence_page_structure\" does not exist"
+  },
+  {
+   "check": "sin tablas nuevas, conserva los fragmentos previos",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "sin tablas nuevas, registra el error de sincronización",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "create_documentary_rules_tables crea las tablas",
+   "ok": true,
+   "detail": "Tablas de la revisión 18 listas: assistant_config.confluence_page_structure, assistant_config.documentary_rules"
+  },
+  {
+   "check": "create_documentary_rules_tables es idempotente",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "tabla incompatible: termina con 2 sin DDL",
+   "ok": true,
+   "detail": "[INCOMPATIBLE] assistant_config.documentary_rules: falta la columna version."
+  },
+  {
+   "check": "tras retirar la incompatible, se crea de nuevo",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "backfill sin --aplicar no escribe",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "backfill --aplicar guarda las 36 estructuras",
+   "ok": true,
+   "detail": "36"
+  },
+  {
+   "check": "backfill es idempotente",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "estructuras guardadas iguales a las congeladas (incluido storage_sha256)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "con tablas, sync_page termina synced",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "con tablas, guarda la estructura de la página",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "una versión nueva retira la estructura y las reglas anteriores",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "un fallo posterior deshace también la estructura (atomicidad)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1.ª consulta: extrae una vez y guarda en la caché",
+   "ok": true,
+   "detail": "31 reglas"
+  },
+  {
+   "check": "2.ª consulta: reutiliza la caché sin llamar al modelo",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "structures_for_fragments lee la estructura guardada",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "una versión distinta de la guardada se rechaza",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "borrar la página retira estructura y reglas",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "passed": 21,
+ "total": 21
+}

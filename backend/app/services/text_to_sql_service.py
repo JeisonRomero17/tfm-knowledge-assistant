@@ -10,6 +10,7 @@ from backend.app.models.sql_models import (
 from backend.app.services.sql_context_builder import (
     build_sql_context,
 )
+from backend.app.core.llm_config import request_options
 from backend.app.services.performance_service import measure_stage
 from backend.app.services.selection_criteria_service import assert_selection_criteria
 import re
@@ -689,6 +690,85 @@ def ordering_decision_for(plan, payload):
     return decision
 
 
+def _question_positions(quote, question):
+    """Posiciones (inicio, fin) del tramo literal único de la cita en la pregunta, o None
+    si no es literal, es ambigua o aparece varias veces."""
+    from backend.app.services.literal_quote_service import USER_TEXT, find_literal
+    span = find_literal(quote, question, USER_TEXT) if isinstance(quote, str) else None
+    if not span:
+        return None
+    starts = [match.start() for match in re.finditer(re.escape(span), question)]
+    return (starts[0], starts[0] + len(span)) if len(starts) == 1 else None
+
+
+def grouping_dimensions(output_plan, scope, question):
+    """Campos de salida que una agregación tendría que agrupar.
+
+    Capacidad del modo estructurado: un conteo solo proyecta COUNT(*), sin
+    columnas ni agrupación. Si el plan agrega (operation=count, count_target
+    distinto de none o un campo aggregate), es dimensión todo campo resuelto con
+    columnas físicas que no sea la métrica (derivation=aggregate) y no sea solo un
+    filtro. Un campo sin columnas (constante o etiqueta) no es dimensión. Es solo
+    filtro cuando su cita es un tramo único de la pregunta y cada carácter
+    alfanumérico de la cita está dentro de tramos DISCRIMINANTES de criterios de
+    pertenencia distintos de la población: la cita no añade nada a esos filtros.
+    Un tramo de filtro no discrimina si es ambiguo, si cubre toda la pregunta o si
+    es igual a la cita de la población o la contiene (cita amplia compartida); con
+    una población sin tramo único tampoco se puede comprobar. La población no
+    cubre caracteres: su cita puede incluir también la dimensión. Ante la duda es
+    dimensión: el SQL completo conserva todas sus revisiones. Determinista; no usa
+    palabras de la pregunta ni reglas de dominio.
+    """
+    if output_plan is None:
+        return []
+    aggregated = (output_plan.operation == "count" or output_plan.count_target != "none"
+                  or any(field.derivation == "aggregate" for field in output_plan.fields))
+    if not aggregated:
+        return []
+    criteria = {key: criterion for key, criterion in ((scope or {}).get("criteria") or {}).items()
+                if key != "output" and isinstance(criterion, dict)
+                and criterion.get("kind", "membership") == "membership"}
+    alnum = [index for index, char in enumerate(question) if char.isalnum()]
+
+    def whole(position):
+        return bool(alnum) and position[0] <= alnum[0] and alnum[-1] < position[1]
+    population = None
+    if "population" in criteria:
+        population = _question_positions(criteria["population"].get("evidence_quote"), question)
+    filters = []
+    if population is not None or "population" not in criteria:
+        for key, criterion in criteria.items():
+            position = _question_positions(criterion.get("evidence_quote"), question)
+            if key == "population" or position is None or whole(position):
+                continue
+            if population is not None and position[0] <= population[0] and population[1] <= position[1]:
+                continue  # igual a la población o la contiene: compartida, no discrimina
+            filters.append(position)
+
+    def only_filter(field):
+        own = _question_positions(field.request_quote, question)
+        if own is None or whole(own):
+            return False
+        covered = [index for index in range(*own) if question[index].isalnum()]
+        return bool(covered) and all(any(start <= index < end for start, end in filters) for index in covered)
+
+    return [field for field in output_plan.fields
+            if field.resolved and field.columns and field.derivation != "aggregate"
+            and not only_filter(field)]
+
+
+def full_sql_generation_format():
+    """Formato de SQL completo (structured_query debe ser null) que la generación elige cuando la estructura simple
+    no admite la salida pedida, y que la reparación conserva (generation_mode='sql')."""
+    return create_model(
+        "RelatedSQLGenerationResult", __base__=SQLGenerationResult,
+        structured_query=(type(None), Field(..., description=(
+            "Debe ser null: la salida requiere SQL completo. Conserva todos "
+            "los campos identificados y los criterios de selección."
+        ))),
+    )
+
+
 def initial_generation_format(payload, schema, output_plan=None):
     """Restringir la proyección simple a columnas físicas de la entidad base.
 
@@ -720,21 +800,22 @@ def initial_generation_format(payload, schema, output_plan=None):
             or output_plan.count_target == "rows"
         )
     )
+    # Capacidades del modo estructurado frente al plan, aunque el modelo no haya
+    # declarado group_by: una agregación con dimensiones de agrupación exige SQL completo.
+    dimensions = grouping_dimensions(output_plan, scope, payload.get("current_question") or "")
+    if dimensions:
+        print("[SQL STRUCTURED CAPABILITY] agrupación requerida por columnas:",
+              json.dumps(sorted({column for field in dimensions for column in field.columns}),
+                         ensure_ascii=False))
     if output_plan is not None and (
-        output_plan.unsupported_features or output_plan.operation == "other"
+        dimensions or output_plan.unsupported_features or output_plan.operation == "other"
         or output_plan.count_target in ("non_null_values", "distinct_values", "other")
         or (not simple_count_metric
             and any(field.derivation != "none" for field in output_plan.fields))
         or any(column.rsplit(".", 1)[0] != scope["entity"]
                for field in output_plan.fields for column in field.columns)
     ):
-        return create_model(
-            "RelatedSQLGenerationResult", __base__=SQLGenerationResult,
-            structured_query=(type(None), Field(..., description=(
-                "Debe ser null: la salida requiere SQL completo. Conserva todos "
-                "los campos identificados y los criterios de selección."
-            ))),
-        )
+        return full_sql_generation_format()
     column_type = Literal[tuple(sorted({column["name"] for column in table["columns"]}))]
     from backend.app.models.sql_models import SQLOrderItem
     order_item = create_model(
@@ -983,9 +1064,10 @@ class TextToSQLService:
                 else "structured"
             )
             print("[SQL GENERATION MODE]", payload["generation_mode"])
+        # Modelo de la generación configurable (llm_config 'sql_generation'; por defecto, el de self.model).
         response = (
             self.client.responses.parse(
-                model=self.model,
+                **request_options("sql_generation"),
 
                 input=build_sql_messages(payload),
 
@@ -1000,6 +1082,10 @@ class TextToSQLService:
             object.__setattr__(result, "_requires_full_sql", requires_full_sql)
             object.__setattr__(result, "_documentary_predicate_reviews", predicate_reviews)
             object.__setattr__(result, "_ordering_decision", ordering)
+            # Vía exigida por las capacidades ('sql' o 'structured'; None sin ámbito): la reparación la conserva.
+            object.__setattr__(result, "_generation_mode", payload.get("generation_mode"))
+            # Plan de salida de la generación: la reparación lo usa para acreditar campos retirables.
+            object.__setattr__(result, "_requested_output", payload.get("requested_output"))
         return result
 
     @measure_stage("sql.repair")
@@ -1013,6 +1099,7 @@ class TextToSQLService:
         failed_structured_query: dict | None = None,
         requires_full_sql: bool = False,
         documentary_predicate_reviews: list[dict] | None = None,
+        generation_mode: str | None = None,
     ) -> SQLGenerationResult:
         """
         Intenta corregir una consulta SQL generada previamente
@@ -1061,7 +1148,18 @@ class TextToSQLService:
 
         payload["documentary_predicate_reviews"] = documentary_predicate_reviews or []
         repair_format = SQLGenerationResult
-        if payload.get("analysis_scope") and not requires_full_sql:
+        if payload.get("analysis_scope") and not requires_full_sql and generation_mode == "sql":
+            # La generación exigió SQL completo porque la estructura simple no admite la
+            # salida pedida (capacidades frente al plan): la reparación conserva esa vía.
+            repair_format = full_sql_generation_format()
+            payload["generation_mode"] = "sql"
+            payload["repair_instruction"] += (
+                " La generación usó SQL completo porque la estructura simple no "
+                "admite la salida solicitada: la reparación debe seguir en SQL "
+                "completo con structured_query=null. Conserva los filtros, los "
+                "campos, las agrupaciones, la ordenación y el límite solicitados."
+            )
+        elif payload.get("analysis_scope") and not requires_full_sql:
             # La reparación usa el mismo contrato que la generación: columnas
             # autorizadas y dirección explícita, o structured_query=null para
             # cambiar a SQL completo. Un nombre no puede llevar fragmentos SQL.
@@ -1118,9 +1216,10 @@ class TextToSQLService:
                 "indispensable, answerable=false con plantilla vacía y lista vacía."
             )
 
+        # Mismo modelo configurable que la generación (llm_config 'sql_generation').
         response = (
             self.client.responses.parse(
-                model=self.model,
+                **request_options("sql_generation"),
                 input=build_sql_messages(payload),
                 text_format=repair_format,
             )
@@ -1133,6 +1232,7 @@ class TextToSQLService:
                 result = compile_explicit_case_repair(result)
             object.__setattr__(result, "_requires_full_sql", requires_full_sql)
             object.__setattr__(result, "_documentary_predicate_reviews", documentary_predicate_reviews or [])
+            object.__setattr__(result, "_generation_mode", generation_mode)
         return result
 
 

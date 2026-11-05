@@ -1,0 +1,272 @@
+--- a/backend/app/services/analysis_state_service.py
++++ b/backend/app/services/analysis_state_service.py
+@@ -454,7 +454,20 @@
+ Los scopes SQL no representan necesariamente toda la pregunta.
+ 
+ Asigna scope_id estable y reutilízalo en los seguimientos.
+-Separa dominios o entidades diferentes en scopes diferentes.
++Separa dominios o entidades diferentes en scopes diferentes cuando sean
++poblaciones distintas; un atributo de otra entidad no es una población.
++
++UN PASO SQL, UNA POBLACIÓN BASE:
++Cada invocación corresponde a un único paso SQL del plan. execute_scope_ids
++debe contener exactamente un scope: la población base de ese paso.
++Los atributos de entidades relacionadas que solo se muestran, agrupan o
++etiquetan los registros de esa población (por ejemplo, un nombre o una
++categoría de otra tabla) son salida de la población: exprésalos como
++kind=output en su scope, con su cita literal; no les crees un scope propio.
++Las consultas independientes siguen separadas: el planificador las reparte
++en pasos distintos. No fusiones poblaciones independientes ni conviertas en
++salida una población que se pide contar o listar por sí misma; si el paso
++exige varias poblaciones independientes, devuélvelas y el paso se detendrá.
+ Para consultas sin población SQL, scopes puede estar vacío.
+ execute_scope_ids identifica qué scopes necesitan SQL en esta solicitud.
+ Puedes conservar scopes y no ejecutarlos si solo se pide una explicación.
+@@ -1557,6 +1570,17 @@
+     return True
+ 
+ 
++SINGLE_POPULATION_ERROR = (
++    "Este paso SQL necesita exactamente una población base: execute_scope_ids debe "
++    "contener un único scope. Los atributos de entidades relacionadas que solo se "
++    "muestran, agrupan o etiquetan los registros de esa población son salida "
++    "(kind=output) de su scope, con su cita literal; no les crees un scope propio. "
++    "No fusiones poblaciones independientes ni conviertas en salida una población "
++    "que se pide contar o listar por sí misma: las consultas independientes van en "
++    "pasos separados. No elimines criterios de la población base para cumplir esta regla."
++)
++
++
+ class AnalysisStateService:
+     def __init__(self, client, model):
+         self.client = client
+@@ -1754,13 +1778,27 @@
+                 
+             candidate = None
+             review_started = False
++            # Un paso SQL, una población base: el defecto se comunica en la única
++            # corrección junto con los demás errores detectados en este intento.
++            scope_error = (
++                SINGLE_POPULATION_ERROR
++                if change.mode != "clarify" and len(set(change.execute_scope_ids)) != 1
++                else None
++            )
+             try:
+-                candidate = merge_analysis_change(
+-                    previous,
+-                    change,
+-                    question,
+-                    catalog,
+-                )
++                try:
++                    candidate = merge_analysis_change(
++                        previous,
++                        change,
++                        question,
++                        catalog,
++                    )
++                except ValueError as merge_error:
++                    if scope_error is None or type(merge_error) is not ValueError:
++                        raise
++                    raise ValueError(f"{merge_error}\n{scope_error}") from merge_error
++                if scope_error is not None:
++                    raise ValueError(scope_error)
+ 
+                 normalization_only = False
+                 try:
+--- a/verificar_reglas_automaticas.py
++++ b/verificar_reglas_automaticas.py
+@@ -1609,6 +1609,19 @@
+         self.assertEqual(sent[0]['input'], recorded['input'])
+ 
+ 
++def with_single_population_contract(messages):
++    """Petición grabada del intérprete del estado con el único cambio del contrato «un paso SQL, una población
++    base»: sustituye la línea anterior por el bloque nuevo, tomado del prompt vigente."""
++    from backend.app.services.analysis_state_service import STATE_SYSTEM_PROMPT
++    old = 'Separa dominios o entidades diferentes en scopes diferentes.\n'
++    start = STATE_SYSTEM_PROMPT.index('Separa dominios o entidades diferentes')
++    new = STATE_SYSTEM_PROMPT[start:STATE_SYSTEM_PROMPT.index('Para consultas sin población SQL', start)]
++    out = copy.deepcopy(messages)
++    assert out[0]['role'] == 'system' and out[0]['content'].count(old) == 1
++    out[0]['content'] = out[0]['content'].replace(old, new, 1)
++    return out
++
++
+ E4_RUN = Path('docs/revisiones/ETIQUETAS_SALIDA/revision_18/e4/ejecucion/salida')
+ E4_FROZEN = Path('docs/revisiones/ETIQUETAS_SALIDA/revision_18/e4/congelado/indice.json')
+ 
+@@ -1674,7 +1687,10 @@
+         self.assertIsNone(state)
+         self.assertIn('conserva la misma selección', str(error))
+         self.assertEqual(len(sent), 3)
+-        self.assertEqual(sent[0]['input'], self.ins[self.by_format['AnalysisChange'][0]]['input'])
++        # Ajuste justificado (contrato «un paso SQL, una población base»): el system del intérprete es el grabado
++        # con solo ese bloque nuevo; los mensajes de datos y de pregunta son idénticos.
++        self.assertEqual(sent[0]['input'], with_single_population_contract(
++            self.ins[self.by_format['AnalysisChange'][0]]['input']))
+         self.assertEqual(sent[1]['text_format'].__name__, 'SameSelectionStateReview')
+         self.assertEqual(sent[1]['input'][-1], self.ins[self.by_format['AnalysisStateReview'][0]]['input'][-1])
+         self.assertNotIn('[ANALYSIS STATE REVIEW INCONCLUSIVE]', log)
+@@ -2031,6 +2047,143 @@
+             self.assertEqual(llm_config.request_options('synthesis'), {'model': 'gpt-5.4-mini'})
+ 
+ 
++V1_RUN = Path('docs/revisiones/ETIQUETAS_SALIDA/revision_18/integracion/ejecucion/salida/V1_e6_extraccion')
++
++
++class ReglasPoblacionUnicaPasoTests(unittest.TestCase):
++    """V1 del backend integrado: el contrato del intérprete aclara que la invocación es un paso SQL con una población
++    base; el número de ámbitos se comprueba dentro del ciclo existente, de modo que la única corrección recibe ese
++    defecto junto con los demás. Sin fusión automática: la respuesta corregida pasa por las validaciones existentes."""
++
++    def setUp(self):
++        import backend.app.services.analysis_state_service as asm
++        self.asm = asm
++        read = lambda name: [json.loads(line) for line in (V1_RUN / name).read_text(encoding='utf-8').splitlines()]
++        self.ins = [r for r in read('entradas.jsonl') if r['format'] == 'AnalysisChange']
++        outs = read('llamadas.jsonl')
++        self.changes = [r['output_parsed'] for r in outs if r['format'] == 'AnalysisChange']
++        self.review = next(r['output_parsed'] for r in outs if r['format'] == 'AnalysisStateReview')
++        data = json.loads(self.ins[0]['input'][1]['content'])
++        self.documentary = data['documentary_context']
++        self.question = json.loads(self.ins[0]['input'][2]['content'])['current_question']
++        self.catalog = {'cobalto': {'sql': {'configured': True}, 'monday': {'detected': True},
++                                    'confluence': {'detected': True}}}
++
++    def change(self, scopes, execute=None):
++        return {'mode': 'new', 'message': None, 'scopes': scopes,
++                'execute_scope_ids': execute if execute is not None else [s['scope_id'] for s in scopes]}
++
++    def scope(self, scope_id, entity, changes):
++        return {'scope_id': scope_id, 'domain': 'cobalto', 'entity': entity, 'changes': changes}
++
++    def item(self, key, statement, quote, kind='membership', origin='user'):
++        return {'action': 'set', 'key': key, 'statement': statement, 'origin': origin, 'evidence_quote': quote,
++                'kind': kind}
++
++    def corrected(self, drop=None):
++        """Corrección válida: un único ámbito sobre support.cases; el nombre del agente y «Sin asignar», salida."""
++        items = [c for c in self.changes[1]['scopes'][0]['changes'] if c['key'] != drop]
++        items.append(self.item('agent_display', 'Mostrar el nombre del agente e incluir los casos sin agente como '
++                               '«Sin asignar».', 'Muestra el nombre del agente e incluye los casos sin agente como '
++                               '«Sin asignar».', kind='output'))
++        return self.change([self.scope('scope_1', 'support.cases', items)])
++
++    def resolve(self, replies, question=None):
++        sent = []
++
++        def parse(**kwargs):
++            sent.append(copy.deepcopy(kwargs))
++            fmt = kwargs['text_format']
++            return SimpleNamespace(output_parsed=fmt.model_validate(replies[len(sent) - 1]))
++        service = self.asm.AnalysisStateService(SimpleNamespace(responses=SimpleNamespace(parse=parse)), 'gpt-5.4-mini')
++        context = {'turns': [], 'selection_policy': None, 'documentary_context': copy.deepcopy(self.documentary)}
++        out, state, error = io.StringIO(), None, None
++        with contextlib.redirect_stdout(out):
++            try:
++                state = service.resolve(question or self.question, context, copy.deepcopy(self.catalog))
++            except ValueError as exc:
++                error = exc
++        return state, error, sent, out.getvalue()
++
++    def test_recorded_v1_correction_receives_both_defects_and_stays_blocked(self):
++        state, error, sent, log = self.resolve([self.changes[0], self.changes[1]])
++        self.assertIsNone(state)
++        self.assertEqual(len(sent), 2)  # dos intentos como máximo; la revisión no se alcanza
++        self.assertEqual(sent[0]['input'], with_single_population_contract(self.ins[0]['input']))
++        correction = sent[1]['input'][-1]['content']
++        self.assertIn('Palabras no acreditadas', correction)  # el defecto léxico
++        self.assertIn(self.asm.SINGLE_POPULATION_ERROR, correction)  # y, en la misma corrección, el de la población
++        self.assertIn(self.asm.SINGLE_POPULATION_ERROR, str(error))  # la respuesta grabada sigue con dos ámbitos
++
++    def test_a_valid_correction_goes_through_the_existing_review(self):
++        state, error, sent, _ = self.resolve([self.changes[0], self.corrected(), self.review])
++        self.assertIsNone(error, error)
++        self.assertEqual([k['text_format'].__name__ for k in sent], ['AnalysisChange', 'AnalysisChange',
++                                                                    'AnalysisStateReview'])
++        self.assertEqual(state['execute_scope_ids'], ['scope_1'])
++        scope = state['scopes'][0]
++        self.assertEqual(scope['entity'], 'support.cases')
++        self.assertEqual(set(scope['criteria']), {'population', 'priority', 'sla_rule'})
++        self.assertIn('agent_display', json.dumps(state.get('request_output'), ensure_ascii=False))
++
++    def test_a_single_scope_first_attempt_is_unchanged(self):
++        state, error, sent, log = self.resolve([self.corrected(), self.review])
++        self.assertIsNone(error, error)
++        self.assertEqual(len(sent), 2)
++        self.assertNotIn(self.asm.SINGLE_POPULATION_ERROR, log)
++        self.assertNotIn('Cambio rechazado', log)
++
++    def test_independent_populations_stay_blocked(self):
++        question = '¿Cuántos casos de prioridad HIGH hay en Cobalto y cuántos agentes hay en Cobalto?'
++        both = self.change([
++            self.scope('casos', 'support.cases', [
++                self.item('population', 'Casos de Cobalto.', 'casos de prioridad HIGH hay en Cobalto'),
++                self.item('priority', 'Casos de prioridad HIGH.', 'prioridad HIGH')]),
++            self.scope('agentes', 'support.agents', [
++                self.item('population', 'Agentes de Cobalto.', 'agentes hay en Cobalto')])])
++        state, error, sent, log = self.resolve([both, both], question)
++        self.assertIsNone(state)
++        self.assertEqual(len(sent), 2)
++        self.assertIn(self.asm.SINGLE_POPULATION_ERROR, sent[1]['input'][-1]['content'])
++        self.assertIn(self.asm.SINGLE_POPULATION_ERROR, str(error))
++        no_scope = self.change([], execute=[])
++        state, error, _, _ = self.resolve([no_scope, no_scope], question)
++        self.assertIn(self.asm.SINGLE_POPULATION_ERROR, str(error))  # ninguna población tampoco es un paso SQL
++
++    def test_a_correction_that_loses_a_criterion_is_left_to_the_existing_review(self):
++        """La regla de un ámbito no aprueba nada: una corrección de un ámbito que pierde priority llega a la revisión
++        existente; si esta la rechaza, ya no queda corrección y el paso se bloquea."""
++        rejected = {**self.review, 'valid': False, 'errors': ['Falta el criterio de prioridad HIGH pedido por el usuario.']}
++        state, error, sent, _ = self.resolve([self.changes[0], self.corrected(drop='priority'), rejected])
++        self.assertIsNone(state)
++        self.assertEqual([k['text_format'].__name__ for k in sent], ['AnalysisChange', 'AnalysisChange',
++                                                                    'AnalysisStateReview'])
++        self.assertIn('Falta el criterio de prioridad HIGH', str(error))
++        reviewed = json.loads(sent[2]['input'][-1]['content'])['candidate_analysis']
++        self.assertNotIn('priority', reviewed['scopes'][0]['criteria'])  # el revisor ve exactamente la pérdida
++
++    def test_contract_states_one_population_output_attributes_and_separate_independent_queries(self):
++        prompt = ' '.join(self.asm.STATE_SYSTEM_PROMPT.split())
++        for sentence in ('Cada invocación corresponde a un único paso SQL del plan.',
++                         'execute_scope_ids debe contener exactamente un scope: la población base de ese paso.',
++                         'son salida de la población: exprésalos como kind=output en su scope',
++                         'Las consultas independientes siguen separadas',
++                         'No fusiones poblaciones independientes'):
++            self.assertIn(sentence, prompt)
++        self.assertNotIn('Separa dominios o entidades diferentes en scopes diferentes.', prompt)
++
++    def test_clarifications_and_orchestrator_barrier_are_kept(self):
++        import inspect
++        import backend.app.services.orchestrator_service as om
++        source = inspect.getsource(om.OrchestratorService)
++        self.assertIn('if len(selected) != 1:', source)
++        self.assertIn('Este paso necesita exactamente una', source)
++        clarify = {'mode': 'clarify', 'message': '¿A qué población te refieres?', 'scopes': [], 'execute_scope_ids': []}
++        state, error, sent, _ = self.resolve([clarify])
++        self.assertEqual(len(sent), 1)
++        self.assertNotIn(self.asm.SINGLE_POPULATION_ERROR, str(error or ''))
++
++
+ class ReglasPriorApplicabilityTests(unittest.TestCase):
+     """Se conserva: la aplicabilidad de la revisión de predicados se comprueba contra el SQL actual."""
+     SCHEMA = {'tables': [{'qualified_name': 'ops.records', 'columns': [{'name': 'band'}, {'name': 'elapsed'}]}]}
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/herramientas/mutantes18.py
++++ b/docs/revisiones/ETIQUETAS_SALIDA/revision_18/herramientas/mutantes18.py
+@@ -230,6 +230,15 @@
+                                        '                model=SYNTHESIS_MODEL,\n                instructions=self.RETRIEVAL_REVIEW_PROMPT,\n',
+                                        '                **__import__("backend.app.core.llm_config", fromlist=["x"]).request_options("synthesis"),\n'
+                                        '                instructions=self.RETRIEVAL_REVIEW_PROMPT,\n', 'ReglasModeloSintesisTests'),
++    # V1 integrado: un paso SQL, una población base (contrato y ciclo de corrección).
++    'poblacion_unica_fuera_del_ciclo': (AS, '                if change.mode != "clarify" and len(set(change.execute_scope_ids)) != 1\n',
++                                        '                if False\n', 'ReglasPoblacionUnicaPasoTests'),
++    'defecto_de_poblacion_sin_los_demas': (AS, '                    raise ValueError(f"{merge_error}\\n{scope_error}") from merge_error\n',
++                                           '                    raise\n', 'ReglasPoblacionUnicaPasoTests'),
++    'defecto_de_poblacion_ignorado_sin_otros': (AS, '                if scope_error is not None:\n                    raise ValueError(scope_error)\n',
++                                                '', 'ReglasPoblacionUnicaPasoTests'),
++    'contrato_sin_aclaracion': (AS, 'Las consultas independientes siguen separadas: el planificador las reparte\n',
++                                'el planificador las reparte\n', 'ReglasPoblacionUnicaPasoTests'),
+ }
+ 
+ 

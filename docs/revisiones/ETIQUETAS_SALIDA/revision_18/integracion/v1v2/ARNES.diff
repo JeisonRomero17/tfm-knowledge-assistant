@@ -1,0 +1,70 @@
+--- a/validar_integrado.py
++++ b/validar_integrado.py
+@@ -50,7 +50,7 @@
+ 
+ e3 = load('comprobar_e3', R18 / 'e3' / 'comprobar_e3.py')
+ e4 = load('comprobar_e4', R18 / 'e4' / 'comprobar_e4.py')
+-VALIDATED = R18 / 'e4' / 'seguimiento_c5b' / 'congelado_r3' / 'indice.json'
++VALIDATED = R18 / 'integracion' / 'referencia_r4' / 'indice.json'  # código congelado tras «una población base»
+ MODELS = {**e3.ENV, 'SYNTHESIS_MODEL': 'gpt-6.1-sol', 'SYNTHESIS_EFFORT': 'medium'}  # = models_env de congelado_r3
+ LIMITS = {'budget_usd': 3.00, 'max_calls_total': 150, 'max_calls_e6': 40, 'max_calls_case': 15}
+ E4_CASES = {case['id']: case for case in e4.CASES}
+@@ -86,7 +86,8 @@
+          "AND NOT EXISTS (SELECT 1 FROM assistant_config.confluence_page_structure p "
+          "WHERE p.page_id = s.page_id AND p.version = s.version)", None),
+         ("SELECT count(*) FROM assistant_config.confluence_page_structure", None),
+-        ("SELECT page_id, model FROM assistant_config.documentary_rules ORDER BY page_id", None),
++        ("SELECT page_id, version, model, md5(rules::text) FROM assistant_config.documentary_rules "
++         "ORDER BY page_id, version, model", None),
+         ("SELECT count(*) FROM assistant_config.conversation_turns WHERE conversation_id = %s", (conversation_id or '',)),
+     ])
+     return {'tables': True, 'synced_without_structure': [list(r) for r in rows[0]], 'structures': rows[1][0][0],
+@@ -147,16 +148,25 @@
+ def evaluate(turn, result, index, guard, before, after, out):
+     formats = [r.get('format') for r in guard.records]
+     if turn['kind'] in ('e6', 'e6_cache'):
+-        new_rules = sorted({page for page, _ in after['rules']} - {page for page, _ in before['rules']})
++        new_rules = sorted({row[0] for row in after['rules']} - {row[0] for row in before['rules']})
++        extracted = sorted({json.loads(line.split('] ', 1)[1])['page_id'] for line in result['log'].splitlines()
++                            if line.startswith('[DOCUMENTARY RULE EXTRACTION] ')})
+         result = {**result, 'rules_extracted_pages': new_rules}
+         checks, contrast, _ = e3.evaluate_e3a(result, out)
+         (out / 'contraste.json').write_text(json.dumps(contrast, ensure_ascii=False, indent=1, default=str),
+                                             encoding='utf-8')
+         if turn['kind'] == 'e6':
+             checks['reglas_extraidas_y_guardadas'] = 'RuleExtraction' in formats and bool(new_rules)
++            # Cada página extraída queda guardada con el modelo de extracción configurado, y solo esas.
++            checks['paginas_extraidas_iguales_a_guardadas'] = bool(extracted) and extracted == new_rules and all(
++                row[2] == MODELS['DOCUMENTARY_EXTRACTION_MODEL'] for row in after['rules'] if row[0] in new_rules)
+         else:
+             checks.pop('reglas_extraidas_automaticamente', None)
+             checks['reglas_desde_cache_sin_extraccion'] = 'RuleExtraction' not in formats and not new_rules
++            # Reutilización: ninguna extracción registrada, filas guardadas idénticas (misma huella) y comprobación
++            # por regla ejecutada con ellas.
++            checks['reglas_guardadas_sin_cambios'] = not extracted and before['rules'] == after['rules']
++            checks['comprobacion_por_regla_con_reglas_guardadas'] = 'DocumentaryRuleReview' in formats
+         return checks
+     if turn['kind'] == 'e3b':
+         checks, _ = e3.evaluate_e3b(result, index['reference_e3b'], guard)
+@@ -204,9 +214,8 @@
+             summary['turns'][turn['id']] = {'skipped': f'no ejecutado: {stopped}'}
+             continue
+         if turn.get('after') and not summary['turns'].get(turn['after'], {}).get('passes'):
+-            if not (turn['kind'] == 'e6_cache' and summary['turns'].get(turn['after'], {}).get('rules_saved')):
+-                summary['turns'][turn['id']] = {'skipped': f'no ejecutado: {turn["after"]} no pasa'}
+-                continue
++            summary['turns'][turn['id']] = {'skipped': f'no ejecutado: {turn["after"]} no pasa'}
++            continue
+         conversation_id = ids[turn['conversation']]
+         before = state(conversation_id)
+         if turn['kind'] == 'e4' and turn.get('after') and before['conversation_turns'] < 1:
+@@ -227,7 +236,8 @@
+         summary['turns'][turn['id']] = {
+             'passes': all(checks.values()), 'checks': checks, 'calls': guard.calls, 'cost_usd': round(guard.cost, 6),
+             'seconds': result['seconds'], 'error': result['error'], 'pending': result['pending'],
+-            'rules_saved': sorted({p for p, _ in after['rules']} - {p for p, _ in before['rules']}),
++            'rules_saved': sorted({row[0] for row in after['rules']} - {row[0] for row in before['rules']}),
++            'rules_before': before['rules'], 'rules_after': after['rules'],
+             'conversation_turns_after': after['conversation_turns'], 'executed_sql': data.get('generated_sql'),
+             'calls_by_format': [[r['model'], r['format']] for r in guard.records],
+             'diagnostico': {k: [line for line in result['log'].splitlines() if line.startswith(k)] for k in (

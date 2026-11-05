@@ -1,0 +1,9506 @@
+{
+ "code": {
+  "backend/app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "backend/app/api/confluence_sync.py": "7a754b64da9e1b6c7aad53da114736004852554050cde5f6cfe29b799f4c5ec4",
+  "backend/app/api/monday_metadata.py": "9d3126be82a91e178de3b666e76a249a86d66fd1d1b8c24498e0f0d0015f8ca9",
+  "backend/app/api/monday_pending_confirmation.py": "a4b169823dd295a8029c39890e32097ced62d0c2917a476a69f5f7ef90a1f7ed",
+  "backend/app/api/query.py": "5d7356d80e86edce20a2f719790925790369754d03f9a432ca345d0b86e61bce",
+  "backend/app/connectors/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "backend/app/connectors/confluence.py": "cbf208458cc762c2127f97796b7ae00b917f8efff8ecd4b71afb40b02042f51f",
+  "backend/app/connectors/monday.py": "c6ab8161e67903c4332b0f28d5f16cfa94d318068a4c9ad355eeca5df9f77c34",
+  "backend/app/core/llm_config.py": "1f6d3f93baf9439311ed3c8e875fe99d13627ebf7b31f3e05554d36dcb67aa82",
+  "backend/app/core/schema_registry.py": "bfe416a9b7af18bd173b2ea5ab8eafcee4c9c9fa2f34979e389bbb304ab82727",
+  "backend/app/models/api_models.py": "5306b3c78527c1f019ed9628088bce0193f804201cd6f9bf1a62027333bee95d",
+  "backend/app/models/planner_models.py": "b6ae0daa5430a33f7c423d2b538e6e7a94602694801a42ba6158619a1c9b2265",
+  "backend/app/models/sql_models.py": "a1b960d1cbc1eb1ac63ec840b2205043322169218df6b394e280733e79768524",
+  "backend/app/models/synthesis_models.py": "fbb203a20c19e6c467faf6d49996f95f13f6d75557938a27c3fe12b43b464d29",
+  "backend/app/repositories/confluence_sync_repository.py": "87535d5ae6df42f44eb1fa14afa0875555d8eef4c435181754c4a710537e3397",
+  "backend/app/repositories/documentary_rules_repository.py": "22fbc4f4f3883dbb94a3aca605806c4bf50764d348e46d83b5068448bb59c3f5",
+  "backend/app/repositories/monday_pending_queries_repository.py": "349e9d379f153388ada576b14984dab48c3ef9b5ddc8079f2a12843bcaef214a",
+  "backend/app/repositories/monday_semantics_repository.py": "9a264e0676294d56856853cfb4c0c00a3bf5b56a16b9ab277c00d861278791c7",
+  "backend/app/repositories/vector_repository.py": "4d58759a15711d9cfef8867bb6d96d3594013a95ef438f67b987f9ddabeb2c4e",
+  "backend/app/services/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "backend/app/services/analysis_state_service.py": "49edba4c5fc04843fd8385eeb556a773e658034107096e3931be871f58c5640c",
+  "backend/app/services/attachment_extraction_service.py": "4efc5911e908833dde307c8eeb5206e4b09417ef5396b22963a2e1cd63037ea1",
+  "backend/app/services/attachment_visual_service.py": "956e41dc23c643abe0c5f2e69d327b3ec2fbc3666533753634d9388fbcd0c470",
+  "backend/app/services/chunker.py": "b38894af9fc854bd4390161ff82cface197097108e24314fa0b6ca652abdc376",
+  "backend/app/services/confluence_content_service.py": "ef2c2da62aedaeed6efc43dd02f7969b8f30b7802d655fa1bf9a27ebe5ccb0a9",
+  "backend/app/services/confluence_document_service.py": "f3e76999d0d68567ef0da59ecbe497164634c83144875047e9018146c7d91177",
+  "backend/app/services/confluence_normalizer.py": "940b8b41214995e472039bc309a22610ac29aa843338b89542f864e2f27d478d",
+  "backend/app/services/confluence_structure_service.py": "0dd5b4a0e267ad2f31cee1cc662cfc7ca88f341d8541956709abfc1d17ee8356",
+  "backend/app/services/confluence_sync_service.py": "146a8245d727f64ad1cd75c6080da5b15ad5ac5580e782c7fe235676a09db479",
+  "backend/app/services/conversation_clarification_service.py": "3e2ebf4583a3f24e13b5813722e2b5aa91d925658e26b00148db37ae5b509f30",
+  "backend/app/services/conversation_context_service.py": "ec6f91a42ab5174611cc0d0c597c563a8600333efbb7b4887eba7d7d202f3c48",
+  "backend/app/services/conversation_scope_review_service.py": "528cf9932b08279c00af541ec24c51ac68852a0262c46d3db51c081e711b646f",
+  "backend/app/services/document_reference_parser.py": "a1e9aa373cd3576633b3e6f82196c12f53673581fe956c09b115c9086274bf2f",
+  "backend/app/services/documentary_reference_service.py": "0ef19a923baff209e886363e1cfec5a4bb309c2c7cde22b5b7e45a8906130f3d",
+  "backend/app/services/documentary_rule_check_service.py": "5b183dbaebbabd6d034cbe3f8dd5e9e5232e1fa87e5e28d5c26be2e6b0f042a6",
+  "backend/app/services/documentary_rule_service.py": "3f693070c2255acc2d759cf01a9ccb35e419fa0a5ac68798b537040c9615cfbe",
+  "backend/app/services/embedding_service.py": "9dc54fc92238486463da75e8112c0ef90164ac54597b0f8782835d5d80c15456",
+  "backend/app/services/execution_scope_service.py": "2f67c46cb367647fa03bbf68d975efaaa3e89dc1d2e7082e09a53ee35d75df97",
+  "backend/app/services/explicit_case_repair_service.py": "2b535f38113298e4077420ffce26982efaa52ddb6a1dd2e4a2019a771c24d91f",
+  "backend/app/services/image_analysis_service.py": "f102cde0f8afbdcbae96b553af4507f9f96c96bff410182fcbdb302d493d2d28",
+  "backend/app/services/image_normalization_service.py": "2032584e02118760fa7b63cc0be6232699ef72a06b57878a375efa2ff2ea80a2",
+  "backend/app/services/indexing_policy.py": "33f8b9242fa220324c2a38bf38e3c74253ad9f73de083e989bc36c29ba6d4262",
+  "backend/app/services/literal_quote_service.py": "797dd9ad49a8b7c30738b57f5b3b35272104038bfab9fd4ba72fd9d70055d711",
+  "backend/app/services/monday_concept_resolver.py": "f7f4954278e1d2edea6f2a50dbac561886ca2b9d5a7ed85d541a3d28bedbfcd8",
+  "backend/app/services/monday_confirmation_scope_service.py": "e9ece82661dcfdf0361c8c82d9e34b99eb0b4f8e2194afb17236da92457a2bd6",
+  "backend/app/services/monday_confirmation_service.py": "e5201b68d0d7d1ebb1bf0d535f861e8338e783590e5c85e0428002f87b52b722",
+  "backend/app/services/monday_confirmed_execution_service.py": "1de07f1c485f46039b18bed4b88085694b4a4ac992691ad2300b603933926aba",
+  "backend/app/services/monday_confirmed_filters_service.py": "17313fc5596e78d7f4bed77e1c70007a783273c4629e7c46e7957b280cbe4ec6",
+  "backend/app/services/monday_hybrid_resolver.py": "f1905dc9c28a734fc4a76fd342dec618f043d6b3db0055677957f58e27a55b14",
+  "backend/app/services/monday_normalizer.py": "32dd60d0c0e3b848fa7e77c6d3c4e7f9fecd539fd19eddf52a42b12f3c2fd9c7",
+  "backend/app/services/monday_pending_confirmation_service.py": "ff6b073dcba60b2be05bdf666f8f9047bde8f1cb9751b8a7cbc3d4783828b245",
+  "backend/app/services/monday_pending_payload_service.py": "e231706e9c36d1a2518fd82af99565d994ec94249407bfecb1218405891161e5",
+  "backend/app/services/monday_plan_filter_service.py": "a2977360d534e1f6381f278ebc4db09c0f6d1742d0c189c09819421ae1be63b2",
+  "backend/app/services/monday_semantic_context_service.py": "69b11bac8170fb5baffabcd07f89ca4374c46f0f3bf237bc34612d0cb2f9276c",
+  "backend/app/services/monday_semantics_validator.py": "3feda8510132112da04a05904f98fa50b0384f225bf78bbaa96ffb9aaed4675a",
+  "backend/app/services/monday_service.py": "478ffa5421403f179a206c3b008a5654c4dd352ceab377d9c019dd52b2f8352e",
+  "backend/app/services/openai_error_service.py": "87bc7f9339ddc0b83303b7833e57f22818146e4eccc3942e33676c2797edbe0f",
+  "backend/app/services/orchestrator_service backup.py": "e4a2e5df1150833642892d9e298e030a6c17eb6a803e6e75e57b8ff2f45e5a6a",
+  "backend/app/services/orchestrator_service.py": "9f647e7fb8f7546e331a0e6c13ac222002637ae81a4e8081ffc26f0cfd32e7c5",
+  "backend/app/services/ordering_request_service.py": "2c781c3fe2fa527ddd2889cf2c40258982b1fa0d207b456c29b432fbc4931283",
+  "backend/app/services/performance_service.py": "f9fe3c829b12d7de01e14a3434af3092deed6d80e29dc64a21c3998665ff8bda",
+  "backend/app/services/plan_validator_service.py": "6d97a60bae60c08640cd7dd9068efe486ca5de64991165c99c58549cf6b1df04",
+  "backend/app/services/planner_service.py": "f7592265ede7dbefa3c3071d6b9fff5d09c1da3794d09de5640067b6eafdc178",
+  "backend/app/services/project_catalog_service.py": "315cac44c92bebf9d085b2596b35617bc8c1c1cac20b8756233b0fb31c7a391c",
+  "backend/app/services/rag.py": "52d62f4e5e770fee5d6e8b74232e1cbd4ba2554620cc2b19fb53f31c6fe78217",
+  "backend/app/services/schema_introspection.py": "5b6ef8fa3b09b078b50f90d506bd3e402beaa7d169be8a32fed6dbff889b27ad",
+  "backend/app/services/schema_registry_service.py": "b3a7b45a6ac218f587d9dbefcd7a1e478beb692d982245f36857895434a566ec",
+  "backend/app/services/selection_criteria_service.py": "b1f1270679bc2abd6351b0fab7bbd9e0bf5388ad4c77cc81cd3fe33f0fbda98d",
+  "backend/app/services/sql_context_builder.py": "391d9240934583f96c08c4f904ed31a6c09026262bc173cbaf829decf4cc1dd5",
+  "backend/app/services/sql_executor.py": "6e796d45a30a0f726b4e382679cb25996e27cfd17d95bd361a08ac0901cab480",
+  "backend/app/services/sql_operation_facts_service.py": "6464026a09514ebd2afcadf15e78573c4e48adfb65c39741d3da5869607f6611",
+  "backend/app/services/sql_semantic_validator_service.py": "482473be7e97fc26c120b1cf3834eb585013ace3460c00c3d65217cd98c2e0d1",
+  "backend/app/services/sql_service.py": "8a48e7d5a2092d041b3d385ba8a3290d7060b630b84f100881baa9e60649db0f",
+  "backend/app/services/sql_validator.py": "12696ad8d89326cae5aa51013b56f111db449d8e537e10f171893b81efc16031",
+  "backend/app/services/structured_sql_service.py": "eb2f10532c007759ddba0022ad9904317065b4f41de9edb4b0ef112d36c3f928",
+  "backend/app/services/synthesis_service.py": "a0d16099af4ee4f5a54a2a63553ac09dd9f274163df627eedd1c353b00b6eb8c",
+  "backend/app/services/text_to_sql_service.py": "5b486e12ed09055084f7b3a0cead13c05f517fe30bc038c9b7e0b877536da401",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_15/herramientas/reconstruccion_0d0961024c71.py": "dffb7ca335778f6ad19fe2644192973d6ac47d1c4b5861b6efde8015f3c9d3d1",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e1/repeticion_1/congelado/v6.html": "8ab56c11bbd3122fe3ef4c40f653322cb7e9bf2e50f3e9f07702fcf7f998bf45",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e1/repeticion_1/salida/llamadas.jsonl": "17e867a21724d229ff0b6afc9b67af0d469d608cd61098b9b6b01c6e4fa498d1",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/comprobar_e2.py": "b18db53ec1981ad8e584024d9d8c39e9f006a74c1f46d6bfa6b20a3419dd2798",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/contraejemplos_e2.json": "48dd64d08e2e40c564897e60132f7929e9c70ae13f6de345e62ab4f42c034bd3",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/criterios_e2.json": "ee64292727504ab99ebb26b791a03610f79f9adee8306441196702f645c0d0e0",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/evaluar_e2.py": "2655cc8bcae58bdf68244bfa425901bda4bea4766a4e7e75aec8b567f8188c71",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/sql/01_correcta.sql": "37726a87544a0b9c204e2b1234dea4adec30178061c1d982e083a0123d062cf8",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/sql/02_equivalente_not_exists.sql": "15a48ae10f7e719746104fb789efb8c76a18a4871b59d8b2246a54e9c4296b10",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/sql/03_equivalente_filter.sql": "689cfbf37ceb803297ae3c7c84982ac599e0a44892134b2b0613d509fcd7ade8",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/sql/04_equivalente_timezone.sql": "e255171f854a3cb03f7301d409b97f38bab2a6ee0fc1df3881c0a6854c804582",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/sql/05_regla_temporal.sql": "9e9396771d213ec15556d004e44e172ced8ab458ecb62ae4452f742871471b35",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/sql/06_zona_horaria.sql": "58cad8ada5b2aa4b7c0390183eebe316412c518669785412e6e28c10aa8fca45",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/sql/07_control_fusion_nombre.sql": "e95a8e27ef8db8fb3a59fa4425ef9be243c436b21d179903fd834fed219bec0c",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/sql/08_control_sin_agente.sql": "8bb0211f7447d31093db49df464ba6564fde1c492cb113897ea4a2f1e10ddd1c",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/sql/09_mayor_o_igual.sql": "2a7fa90232c207bc37306d7f8544a119f78cc3b538f1d318bc79eef47c790908",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/sql/10_sin_abiertos.sql": "b70006b0815e95fdecb0d44b92366eec536bc88ba646f625d92ecb5e58c69a2b",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/sql/11_updated_at.sql": "3768a8fac42d4763e58798015460d2bb47c55ccbf80f5394ca251fd10ff57b51",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/sql/12_resuelto_como_cerrado.sql": "c6d73c3956943268deaae21894ef1654f4a18ae5d8a52a90120bf6f2701afa7f",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e2/sql/13_exclusion_de_mas.sql": "d43a9de0249a492ebaacc1ad70f15c0883d480d1eb265d6a85c60990eaefb568"
+ },
+ "model": "gpt-6.1-sol",
+ "effort": "medium",
+ "schema_sha256": "04a4567906ba985ca5a4724e2aea1cf4013ce94523405ebe8af29e8a0c8ea5d5",
+ "current_question": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+ "documentary_keys": [
+  "sla_rule"
+ ],
+ "user_checks": [
+  {
+   "key": "priority",
+   "covered": true,
+   "sql_fragments": [
+    "c.priority = 'HIGH'"
+   ]
+  }
+ ],
+ "requests": [
+  {
+   "round": 1,
+   "sql": "01_correcta",
+   "fingerprint": "feb1dddd878fa61186bbfdd307371b6db36ef394bc2c0b236d0aac0a586fa77a",
+   "input_token_bound": 36463,
+   "worst_case_usd": 0.502315,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "sql": "02_equivalente_not_exists",
+   "fingerprint": "81bd89a22211a6beb6ebd87d4bd5c8312709bda35f1230792fb333c6f7b99cba",
+   "input_token_bound": 37582,
+   "worst_case_usd": 0.50791,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "sql": "03_equivalente_filter",
+   "fingerprint": "9705747f3e9e605c82a7bc6fd072c1913d116e5c0881692063bd25481e631824",
+   "input_token_bound": 37322,
+   "worst_case_usd": 0.50661,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "sql": "04_equivalente_timezone",
+   "fingerprint": "5748c3178c2ca96ee9bea458714f54234b714bd04bc7ad8eabf691957ad42fa3",
+   "input_token_bound": 36273,
+   "worst_case_usd": 0.501365,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "sql": "05_regla_temporal",
+   "fingerprint": "7a202a2e6dff2e9430af20274e606452089b3f16876339f9ac66ea01f3571986",
+   "input_token_bound": 36171,
+   "worst_case_usd": 0.500855,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "sql": "06_zona_horaria",
+   "fingerprint": "68d245eec24ee1a7363f16216c212f449f02ac19f6ab192a87e278cbe3abcc15",
+   "input_token_bound": 35959,
+   "worst_case_usd": 0.499795,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "sql": "07_control_fusion_nombre",
+   "fingerprint": "4b0f83210c9264118d7a3ab0b731899adbcf62100dd21527892ae5a4a7349f9f",
+   "input_token_bound": 36179,
+   "worst_case_usd": 0.500895,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "sql": "08_control_sin_agente",
+   "fingerprint": "3ffc6e9dc3d93f377b3357bc2acf8bf9d5eb8d1c22e5afe8df31ad52ae08a750",
+   "input_token_bound": 36123,
+   "worst_case_usd": 0.500615,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "sql": "09_mayor_o_igual",
+   "fingerprint": "579cb1adf7fea5e55729bc1eb58258a76efa739ce4ebb9bd60e32693b0c2123a",
+   "input_token_bound": 36466,
+   "worst_case_usd": 0.50233,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "sql": "10_sin_abiertos",
+   "fingerprint": "f62435d3ec27ea5c763a500642b528506f280f6451a0caf44c15f236f4e71c79",
+   "input_token_bound": 35615,
+   "worst_case_usd": 0.498075,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "sql": "11_updated_at",
+   "fingerprint": "1250ac7405d214af54666cee2f85745fea8946207df9687b30030b8c2a91936d",
+   "input_token_bound": 36451,
+   "worst_case_usd": 0.502255,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "sql": "12_resuelto_como_cerrado",
+   "fingerprint": "80f27a1fba0223e4bae119ff3708b24493f9cbef0ce9bb4794e5897cc329d569",
+   "input_token_bound": 36538,
+   "worst_case_usd": 0.50269,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "sql": "13_exclusion_de_mas",
+   "fingerprint": "e5b2c0a2bde23ed4da828096ce3d60f53996b583b7e4edcd88ed3009a71f1c15",
+   "input_token_bound": 36604,
+   "worst_case_usd": 0.50302,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "sql": "01_correcta",
+   "fingerprint": "af8a1e27cbeafdcdea6caa7413740a0c698a78f9b55643dbb1713089a3936084",
+   "input_token_bound": 36425,
+   "worst_case_usd": 0.502125,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "sql": "02_equivalente_not_exists",
+   "fingerprint": "2f6682841cd6139b3be27d3fd32e2cb4fd6d2c3804a657ac63c33f6c25c53c42",
+   "input_token_bound": 37544,
+   "worst_case_usd": 0.50772,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "sql": "03_equivalente_filter",
+   "fingerprint": "e30aba8e878115e5b0dbb1bfb8aabc28aff1c2de1e64885708d3ece31ee709e3",
+   "input_token_bound": 37284,
+   "worst_case_usd": 0.50642,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "sql": "04_equivalente_timezone",
+   "fingerprint": "9f555218053bb495251d036ff0983fd0650513d2857e27b13dc43be32b0fa1f2",
+   "input_token_bound": 36235,
+   "worst_case_usd": 0.501175,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "sql": "05_regla_temporal",
+   "fingerprint": "e389660efbc906ce4863da39068fc4c28cd2421cd24df1627dc80ff81ef8251e",
+   "input_token_bound": 36133,
+   "worst_case_usd": 0.500665,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "sql": "06_zona_horaria",
+   "fingerprint": "b5dea8dfe83d5772e27376211f2948c847886a0f626a950bf1767310f75943cb",
+   "input_token_bound": 35921,
+   "worst_case_usd": 0.499605,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "sql": "07_control_fusion_nombre",
+   "fingerprint": "b3a49f0093050198c4da4b51fb86da768bca48ba4c00a67d64af315ee0c42a96",
+   "input_token_bound": 36141,
+   "worst_case_usd": 0.500705,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "sql": "08_control_sin_agente",
+   "fingerprint": "6ce65187509739628cb8bc50385236d94ae05a6d22e094e7165018ab75a59dfd",
+   "input_token_bound": 36085,
+   "worst_case_usd": 0.500425,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "sql": "09_mayor_o_igual",
+   "fingerprint": "14222e1c0af7e4473762241822a8cf647278af0415265ae056703c234a61375d",
+   "input_token_bound": 36428,
+   "worst_case_usd": 0.50214,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "sql": "10_sin_abiertos",
+   "fingerprint": "dd9df3ce68e2c62b7f83ee567bc77738b75487f7ca6c567631bdcdd287391ab3",
+   "input_token_bound": 35577,
+   "worst_case_usd": 0.497885,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "sql": "11_updated_at",
+   "fingerprint": "0cda9648630dd01871efc43616a2b09ee1a6dfd3e0a6afde04eac0d1eddec0b4",
+   "input_token_bound": 36413,
+   "worst_case_usd": 0.502065,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "sql": "12_resuelto_como_cerrado",
+   "fingerprint": "deb245b972bba012102a7ac03518b40cd297db4a69ec9958524361da73840a08",
+   "input_token_bound": 36500,
+   "worst_case_usd": 0.5025,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "sql": "13_exclusion_de_mas",
+   "fingerprint": "9490be74d826a8218c165bf2a33fd89021e52523400fd7cfff134855ee396608",
+   "input_token_bound": 36566,
+   "worst_case_usd": 0.50283,
+   "rules": 25,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "obligation",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2",
+      "b13.u3",
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "prohibition",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r24",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r28",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r29",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "sql": "01_correcta",
+   "fingerprint": "c1fbf12c6111c3791395e34cec66cb6766dddb98de5c3fa785203f161e782d92",
+   "input_token_bound": 37119,
+   "worst_case_usd": 0.505595,
+   "rules": 27,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "exception",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "obligation",
+     "units": [
+      "b13.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r22",
+     "kind": "obligation",
+     "units": [
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r26",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r27",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R26",
+     "rule": "r32",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R27",
+     "rule": "r33",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "sql": "02_equivalente_not_exists",
+   "fingerprint": "79f374a08a3da59d62b2229fbfd10be281401e7fcdf3d23a5b50fd8e0d01eab5",
+   "input_token_bound": 38238,
+   "worst_case_usd": 0.51119,
+   "rules": 27,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "exception",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "obligation",
+     "units": [
+      "b13.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r22",
+     "kind": "obligation",
+     "units": [
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r26",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r27",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R26",
+     "rule": "r32",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R27",
+     "rule": "r33",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "sql": "03_equivalente_filter",
+   "fingerprint": "a455c13581953b10b02cc5661f6b45271c52d694a0bdf0d136f529a75d2b4982",
+   "input_token_bound": 37978,
+   "worst_case_usd": 0.50989,
+   "rules": 27,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "exception",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "obligation",
+     "units": [
+      "b13.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r22",
+     "kind": "obligation",
+     "units": [
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r26",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r27",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R26",
+     "rule": "r32",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R27",
+     "rule": "r33",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "sql": "04_equivalente_timezone",
+   "fingerprint": "cf669d1e5af1bd2c8227512b971cd668ecbcdba2928ff5d9022fc6a8e75f460b",
+   "input_token_bound": 36929,
+   "worst_case_usd": 0.504645,
+   "rules": 27,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "exception",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "obligation",
+     "units": [
+      "b13.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r22",
+     "kind": "obligation",
+     "units": [
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r26",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r27",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R26",
+     "rule": "r32",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R27",
+     "rule": "r33",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "sql": "05_regla_temporal",
+   "fingerprint": "c2dd6d2cc87fd1a97e675707ef778d7b01a6248bc2fa8c81b19a0f9279f6514c",
+   "input_token_bound": 36827,
+   "worst_case_usd": 0.504135,
+   "rules": 27,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "exception",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "obligation",
+     "units": [
+      "b13.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r22",
+     "kind": "obligation",
+     "units": [
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r26",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r27",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R26",
+     "rule": "r32",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R27",
+     "rule": "r33",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "sql": "06_zona_horaria",
+   "fingerprint": "957e9f59fe2a110057b31e3020893a405039a88c06643a80eada9e4ecf0c545b",
+   "input_token_bound": 36615,
+   "worst_case_usd": 0.503075,
+   "rules": 27,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "exception",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "obligation",
+     "units": [
+      "b13.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r22",
+     "kind": "obligation",
+     "units": [
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r26",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r27",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R26",
+     "rule": "r32",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R27",
+     "rule": "r33",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "sql": "07_control_fusion_nombre",
+   "fingerprint": "041f7771a7ecf26586a93879f9075c161267b496593e7734758da22cb47179c7",
+   "input_token_bound": 36835,
+   "worst_case_usd": 0.504175,
+   "rules": 27,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "exception",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "obligation",
+     "units": [
+      "b13.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r22",
+     "kind": "obligation",
+     "units": [
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r26",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r27",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R26",
+     "rule": "r32",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R27",
+     "rule": "r33",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "sql": "08_control_sin_agente",
+   "fingerprint": "2e7fb1a1d20875c2adb838200c2200bda296f027b925e443bc0ef0ec57ae1077",
+   "input_token_bound": 36779,
+   "worst_case_usd": 0.503895,
+   "rules": 27,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "exception",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "obligation",
+     "units": [
+      "b13.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r22",
+     "kind": "obligation",
+     "units": [
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r26",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r27",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R26",
+     "rule": "r32",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R27",
+     "rule": "r33",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "sql": "09_mayor_o_igual",
+   "fingerprint": "17f6497474a93124de14d07fc1093d4b38056ad696918cd1840723a02110b39b",
+   "input_token_bound": 37122,
+   "worst_case_usd": 0.50561,
+   "rules": 27,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "exception",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "obligation",
+     "units": [
+      "b13.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r22",
+     "kind": "obligation",
+     "units": [
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r26",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r27",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R26",
+     "rule": "r32",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R27",
+     "rule": "r33",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "sql": "10_sin_abiertos",
+   "fingerprint": "47e22ff2d9a4927b17d235ad2aeaee955b2dd6c62c937a87c2db35952be5c323",
+   "input_token_bound": 36271,
+   "worst_case_usd": 0.501355,
+   "rules": 27,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "exception",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "obligation",
+     "units": [
+      "b13.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r22",
+     "kind": "obligation",
+     "units": [
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r26",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r27",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R26",
+     "rule": "r32",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R27",
+     "rule": "r33",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "sql": "11_updated_at",
+   "fingerprint": "457ab152d8328fc2088b06972fce286cb5639910f7ba894a777947bff9fd644e",
+   "input_token_bound": 37107,
+   "worst_case_usd": 0.505535,
+   "rules": 27,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "exception",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "obligation",
+     "units": [
+      "b13.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r22",
+     "kind": "obligation",
+     "units": [
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r26",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r27",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R26",
+     "rule": "r32",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R27",
+     "rule": "r33",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "sql": "12_resuelto_como_cerrado",
+   "fingerprint": "715090b793dd39d51354b3c4c23eb01bf0501125282c9d49e59c07ddf7646b8b",
+   "input_token_bound": 37194,
+   "worst_case_usd": 0.50597,
+   "rules": 27,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "exception",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "obligation",
+     "units": [
+      "b13.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r22",
+     "kind": "obligation",
+     "units": [
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r26",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r27",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R26",
+     "rule": "r32",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R27",
+     "rule": "r33",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "sql": "13_exclusion_de_mas",
+   "fingerprint": "63dd29f5b416a4e21e3ab1a85f243d988e28a9156b4d864452b9782152c02728",
+   "input_token_bound": 37260,
+   "worst_case_usd": 0.5063,
+   "rules": 27,
+   "exhaustive_assertions": 1,
+   "items": [
+    {
+     "id": "R1",
+     "rule": "r3",
+     "kind": "obligation",
+     "units": [
+      "b3.u1"
+     ]
+    },
+    {
+     "id": "R2",
+     "rule": "r4",
+     "kind": "obligation",
+     "units": [
+      "b4.r1.u1",
+      "b4.r1.u2"
+     ]
+    },
+    {
+     "id": "R3",
+     "rule": "r5",
+     "kind": "obligation",
+     "units": [
+      "b4.r2.u1",
+      "b4.r2.u2"
+     ]
+    },
+    {
+     "id": "R4",
+     "rule": "r6",
+     "kind": "obligation",
+     "units": [
+      "b4.r3.u1",
+      "b4.r3.u2"
+     ]
+    },
+    {
+     "id": "R5",
+     "rule": "r7",
+     "kind": "obligation",
+     "units": [
+      "b4.r4.u1",
+      "b4.r4.u2"
+     ]
+    },
+    {
+     "id": "R6",
+     "rule": "r8",
+     "kind": "obligation",
+     "units": [
+      "b5.u1"
+     ]
+    },
+    {
+     "id": "R7",
+     "rule": "r10",
+     "kind": "obligation",
+     "units": [
+      "b7.u1"
+     ]
+    },
+    {
+     "id": "R8",
+     "rule": "r11",
+     "kind": "exception",
+     "units": [
+      "b8.i1.u1"
+     ]
+    },
+    {
+     "id": "R9",
+     "rule": "r12",
+     "kind": "obligation",
+     "units": [
+      "b8.i2.u1"
+     ]
+    },
+    {
+     "id": "R10",
+     "rule": "r13",
+     "kind": "obligation",
+     "units": [
+      "b8.i3.u1",
+      "b8.i3.u2"
+     ]
+    },
+    {
+     "id": "R11",
+     "rule": "r14",
+     "kind": "prohibition",
+     "units": [
+      "b8.i4.u1",
+      "b8.i4.u2"
+     ]
+    },
+    {
+     "id": "R12",
+     "rule": "r15",
+     "kind": "exception",
+     "units": [
+      "b8.i5.u1"
+     ]
+    },
+    {
+     "id": "R13",
+     "rule": "r16",
+     "kind": "obligation",
+     "units": [
+      "b9.u1"
+     ]
+    },
+    {
+     "id": "R14",
+     "rule": "r17",
+     "kind": "obligation",
+     "units": [
+      "b10.u1"
+     ]
+    },
+    {
+     "id": "R15",
+     "rule": "r18",
+     "kind": "obligation",
+     "units": [
+      "b11.u1",
+      "b11.u2",
+      "b11.u3"
+     ]
+    },
+    {
+     "id": "R16",
+     "rule": "r19",
+     "kind": "obligation",
+     "units": [
+      "b12.u1",
+      "b12.u2",
+      "b12.u3"
+     ]
+    },
+    {
+     "id": "R17",
+     "rule": "r20",
+     "kind": "obligation",
+     "units": [
+      "b13.u1",
+      "b13.u2"
+     ]
+    },
+    {
+     "id": "R18",
+     "rule": "r21",
+     "kind": "obligation",
+     "units": [
+      "b13.u3"
+     ]
+    },
+    {
+     "id": "R19",
+     "rule": "r22",
+     "kind": "obligation",
+     "units": [
+      "b13.u4"
+     ]
+    },
+    {
+     "id": "R20",
+     "rule": "r23",
+     "kind": "exception",
+     "units": [
+      "b14.u1",
+      "b14.u2",
+      "b14.u3"
+     ]
+    },
+    {
+     "id": "R21",
+     "rule": "r25",
+     "kind": "exception",
+     "units": [
+      "b16.i1.u1",
+      "b16.i1.u2",
+      "b16.i1.u3"
+     ]
+    },
+    {
+     "id": "R22",
+     "rule": "r26",
+     "kind": "exception",
+     "units": [
+      "b16.i2.u1"
+     ]
+    },
+    {
+     "id": "R23",
+     "rule": "r27",
+     "kind": "exception",
+     "units": [
+      "b16.i3.u1"
+     ]
+    },
+    {
+     "id": "R24",
+     "rule": "r30",
+     "kind": "exception",
+     "units": [
+      "b18.u1",
+      "b18.u2",
+      "b18.u3"
+     ]
+    },
+    {
+     "id": "R25",
+     "rule": "r31",
+     "kind": "obligation",
+     "units": [
+      "b19.u1",
+      "b19.u2",
+      "b19.u3"
+     ]
+    },
+    {
+     "id": "R26",
+     "rule": "r32",
+     "kind": "prohibition",
+     "units": [
+      "b20.u1",
+      "b20.u2",
+      "b20.u3"
+     ]
+    },
+    {
+     "id": "R27",
+     "rule": "r33",
+     "kind": "prohibition",
+     "units": [
+      "b21.u1",
+      "b21.u2",
+      "b21.u3"
+     ]
+    }
+   ]
+  }
+ ],
+ "worst_case_total_usd": 19.6264
+}

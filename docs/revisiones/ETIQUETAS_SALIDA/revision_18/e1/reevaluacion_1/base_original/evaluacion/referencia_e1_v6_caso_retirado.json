@@ -1,0 +1,14 @@
+{
+ "descripcion": "Variante local «caso_retirado» de la v6: se retira de la lista de fechas inconsistentes el caso del cierre posterior al instante de referencia. La afirmación de exhaustividad debe referirse a la lista restante, sin el caso retirado. Datos de evaluación.",
+ "base": "referencia_e1_v6.json",
+ "remove_normative_texts": ["en un caso cerrado, la fecha de cierre es posterior al instante de referencia"],
+ "add_absent_texts": ["la fecha de cierre es posterior al instante de referencia"],
+ "override_set_assertions": [
+  {"text_contains": "Esta lista es exhaustiva", "assertion": "exhaustive",
+   "members_contain": ["la fecha de creación es posterior al instante de referencia",
+                       "la fecha de cierre es anterior a la fecha de creación"],
+   "members_not_contain": ["la fecha de cierre es posterior al instante de referencia"]},
+  {"text_contains": "No sustituye a las reglas", "assertion": "non_substitution", "members_contain": []}
+ ],
+ "variant": "caso_retirado"
+}

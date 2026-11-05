@@ -10,6 +10,11 @@ from backend.app.repositories.vector_repository import (
     delete_chunks_by_page,
 )
 
+from backend.app.repositories.documentary_rules_repository import (
+    save_page_structure,
+    delete_page_documentary_data,
+)
+
 from backend.app.repositories.confluence_sync_repository import (
     get_synced_pages,
     delete_sync_page,
@@ -428,6 +433,13 @@ class ConfluenceSyncService:
                     source="confluence",
                 )
 
+                # Revisión 18: la estructura de la página (y la retirada de las
+                # de versiones anteriores y sus reglas) va en la misma transacción.
+                save_page_structure(
+                    connection,
+                    document["page_structure"],
+                )
+
                 mark_sync_success(
                     connection=connection,
                     page_id=page_id,
@@ -654,6 +666,11 @@ class ConfluenceSyncService:
                 connection=connection,
                 page_id=page_id,
                 source="confluence",
+            )
+
+            delete_page_documentary_data(
+                connection,
+                page_id,
             )
 
             delete_sync_page(

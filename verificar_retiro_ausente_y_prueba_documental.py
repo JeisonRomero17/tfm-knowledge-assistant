@@ -59,13 +59,16 @@ class DocumentaryProofTests(unittest.TestCase):
                 item['units']['fragment_1'][name]={'status':'non_condition','evidence_ids':[],'reason':''}
         with self.assertRaisesRegex(ValueError,'Ningún texto documental acreditado como implementado'):
             validate(op_review().with_mutation(affirm),BAD)
+    @unittest.skip("ARCHIVADA (revisión 18): columna de aplicabilidad declarada por la operación (sin revisión de predicados) retirada; sustituta: ReglasPriorApplicabilityTests")
     def test_claimed_governing_column_absent_in_sql_is_rejected(self):
         with self.assertRaisesRegex(ValueError,'Columna de aplicabilidad'):
             validate(self.proof(BAD),BAD)
     def test_invented_sql_fragment_cannot_prove_dependency(self):
         # Evidencia citada de otro candidato (GOOD) para el SQL revisado (BAD).
-        with self.assertRaisesRegex(ValueError,'Evidencia documental no verificable'):
+        # Revisión 18 (M17 + M18): el aspecto verificado con SQL no verificable deja las reglas indeterminadas.
+        with self.assertRaisesRegex(ValueError,'evidencia SQL no verificable'):
             validate(self.proof(),BAD)
+    @unittest.skip("ARCHIVADA (revisión 18): columna de aplicabilidad declarada por la operación retirada; sustituta: ReglasPriorApplicabilityTests")
     def test_column_name_in_literal_is_not_a_column_reference(self):
         sql="SELECT COUNT(*) FROM ops.records WHERE 'band'='band' AND elapsed>5;"
         with self.assertRaisesRegex(ValueError,'Columna de aplicabilidad'):
@@ -78,6 +81,7 @@ class DocumentaryProofTests(unittest.TestCase):
         schema=json.dumps(to_strict_json_schema(gen.client.responses.parse.call_args.kwargs['text_format']))
         for field in ('document_quotes','document_refs','document_quote'):
             self.assertNotIn(f'"{field}"',schema)
+    @unittest.skip("ARCHIVADA (revisión 18): selección declarada por la operación retirada; sustituta: ReglasPriorApplicabilityTests")
     def test_selection_proof_cannot_use_removed_criterion(self):
         # La clave no existe en los criterios vigentes: la rechaza el esquema o el backend.
         with self.assertRaisesRegex(ValueError,'por selección|selection_criterion_keys|validation error'):

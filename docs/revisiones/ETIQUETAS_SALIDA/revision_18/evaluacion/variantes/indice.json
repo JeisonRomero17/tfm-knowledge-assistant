@@ -1,0 +1,18 @@
+{
+ "source": "docs/revisiones/ETIQUETAS_SALIDA/revision_12/publicacion_sla/pagina_524330_v6_storage.html",
+ "source_sha256": "8ab56c11bbd3122fe3ef4c40f653322cb7e9bf2e50f3e9f07702fcf7f998bf45",
+ "variants": {
+  "umbral": {
+   "file": "pagina_524330_v6_umbral.html",
+   "sha256": "61daa26b81acfe9c4f8254d818e56761cb3adda8c6f3134f3cbb20250a46c515"
+  },
+  "caso_retirado": {
+   "file": "pagina_524330_v6_caso_retirado.html",
+   "sha256": "629dc094b08a51332f284a4fc3d14f56eaf9ece81c8514f9e63a3cd421d58165"
+  },
+  "excepcion": {
+   "file": "pagina_524330_v6_excepcion.html",
+   "sha256": "a1f59a46ed441c37faac37d369909645441bcc3c6f36f220be1daae57f284428"
+  }
+ }
+}

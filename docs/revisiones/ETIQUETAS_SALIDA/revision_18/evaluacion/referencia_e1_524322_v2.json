@@ -1,0 +1,15 @@
+{
+ "descripcion": "Página 524322 v2 (descripción del proyecto). Datos de evaluación, escritos desde el texto de los fragmentos registrados; el HTML real se descarga en la congelación de E1 (lectura). No contiene reglas que un cálculo deba cumplir: comprueba que la extracción no invente obligaciones a partir de descripciones, alcances o listas de estados.",
+ "page_id": "524322",
+ "version": 2,
+ "informative_texts": [
+  "El Proyecto Cobalto tiene como objetivo centralizar la gestión de solicitudes",
+  "La solución busca proporcionar trazabilidad sobre el ciclo de vida de cada solicitud",
+  "El proyecto contempla:",
+  "registro de solicitudes de clientes;",
+  "asignación de solicitudes a agentes;",
+  "control de niveles de servicio (SLA);",
+  "Los principales estados de una solicitud son OPEN, IN_PROGRESS, RESOLVED y CLOSED.",
+  "Quedan fuera del alcance la gestión comercial de oportunidades, campañas de marketing y facturación de clientes."
+ ]
+}

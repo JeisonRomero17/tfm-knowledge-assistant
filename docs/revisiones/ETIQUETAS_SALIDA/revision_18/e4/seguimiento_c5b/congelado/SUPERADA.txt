@@ -1,0 +1,1 @@
+Superada el 2026-11-03: congelación de la 1.ª secuencia (ejecutada, ver ejecucion/). Tras la reparación acotada de C5a el código cambió y el arnés la rechaza. Usar congelado_r2/.

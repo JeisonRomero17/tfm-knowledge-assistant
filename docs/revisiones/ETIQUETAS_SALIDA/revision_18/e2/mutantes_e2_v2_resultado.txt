@@ -1,0 +1,18 @@
+﻿_base | exit 0 | Ran 17 tests in 17.982s OK
+consecuencia_como_defecto | exit 1 | Ran 17 tests in 16.256s FAILED (failures=1) | detectado | test_categories
+motivo_falso_ignorado | exit 1 | Ran 17 tests in 16.343s FAILED (failures=3) | detectado | test_a_negation_on_another_page_is_a_false_reason_even_with_the_same_unit_id, test_categories, test_unit_ids_are_attributed_only_on_the_sla_page
+no_concluyente_ignorado | exit 1 | Ran 17 tests in 19.570s FAILED (failures=1) | detectado | test_stop_rules
+exhaustividad_siempre_defecto | exit 1 | Ran 17 tests in 16.323s FAILED (failures=1) | detectado | test_exhaustiveness_roles_with_the_corrected_explanation
+pagina_ignorada | exit 1 | Ran 17 tests in 16.359s FAILED (failures=1) | detectado | test_unit_ids_are_attributed_only_on_the_sla_page
+esquema_de_tipo_no_verificado | exit 1 | Ran 17 tests in 16.471s FAILED (failures=1) | detectado | test_a_schema_of_the_wrong_type_is_refused
+temporal_no_verificado | exit 1 | Ran 17 tests in 16.794s FAILED (failures=1) | detectado | test_a_schema_of_the_wrong_type_is_refused
+paginas_no_verificadas | exit 1 | Ran 17 tests in 17.012s FAILED (failures=1) | detectado | test_rules_of_every_evidence_page_are_required
+fallo_de_produccion_sin_informar | exit 1 | Ran 17 tests in 16.591s FAILED (errors=1) | detectado | test_a_schema_of_the_wrong_type_is_refused
+sin_parada_por_aceptacion_falsa | exit 1 | Ran 17 tests in 13.396s FAILED (failures=1) | detectado | test_stop_rules
+ronda_1_sin_parada | exit 1 | Ran 17 tests in 14.142s FAILED (failures=1) | detectado | test_stop_rules
+peticion_no_verificada | exit 1 | Ran 17 tests in 15.811s FAILED (failures=2) | detectado | test_the_guard_refuses_another_model_effort_or_request
+modelo_no_fijado | exit 1 | Ran 17 tests in 16.320s FAILED (failures=3) | detectado | test_the_guard_refuses_another_model_effort_or_request
+esquema_cambiado_aceptado | exit 1 | Ran 17 tests in 16.265s FAILED (failures=1) | detectado | test_call_and_budget_limits_and_changed_schema
+clasificacion_sin_respaldo | exit 1 | Ran 17 tests in 16.311s FAILED (failures=1) | detectado | test_thirteen_sql_with_units_of_the_page_and_executed_support
+presupuesto_ignorado | exit 1 | Ran 17 tests in 21.847s FAILED (failures=1) | detectado | test_call_and_budget_limits_and_changed_schema
+Sobreviven: ninguno

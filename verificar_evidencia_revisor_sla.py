@@ -201,7 +201,7 @@ class RecordedRunTests(unittest.TestCase):
         self.assertIn('en 2 expresión(es) CASE', failed)
         self.assertNotIn('Evidencia del revisor', failed)
         # P4a: las dos llamadas disponibles son revisiones documentales (mismo número).
-        self.assertEqual([fmt.__name__ for fmt in formats], ['AuthorizedDocumentaryOperationReview'] * 2)
+        self.assertEqual([fmt.__name__ for fmt in formats], ['SQLOperationReview'] * 2)
 
     def test_repair_addressing_every_defect_reaches_an_admitted_sql(self):
         result, database, obj, _, formats, _ = recorded_path(CAND_1, ADMITTED, [REVIEW_ADMITTED])
@@ -222,8 +222,8 @@ class RecordedRunTests(unittest.TestCase):
         # P4a: documental sobre el candidato rechazado, criterios y operación sobre
         # el reparado; tres llamadas, como antes.
         self.assertEqual([formats[0].__name__, formats[1], formats[2].__name__],
-                         ['AuthorizedDocumentaryOperationReview', vm.SQLCriteriaReview,
-                          'AuthorizedDocumentaryOperationReview'])
+                         ['SQLOperationReview', vm.SQLCriteriaReview,
+                          'SQLOperationReview'])
         self.assertEqual(len(formats), 3)
 
     def test_admitted_sql_with_line_citations_needs_no_repair(self):

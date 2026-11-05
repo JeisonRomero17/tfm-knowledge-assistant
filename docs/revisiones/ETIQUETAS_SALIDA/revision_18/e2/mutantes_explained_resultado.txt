@@ -1,0 +1,15 @@
+﻿_base | exit 0 | Ran 1220 tests in 22.471s OK (skipped=37)
+cita_amplia_explica | exit 1 | Ran 1220 tests in 22.394s FAILED (failures=3, skipped=37) | detectado
+    ReglasExclusionCitadaTests.test_a_restriction_cited_only_inside_a_broad_block_is_not_proved_legitimate
+    ReglasExclusionCitadaTests.test_an_unjustified_exclusion_inside_a_broad_user_citation_is_detected
+    ReglasExclusionCitadaTests.test_an_unjustified_exclusion_inside_a_broad_where_citation_is_detected
+sin_recorte_de_conectores | exit 1 | Ran 1220 tests in 22.105s FAILED (failures=2, skipped=37) | detectado
+    ReglasExclusionCitadaTests.test_legitimate_user_restrictions_are_not_condemned
+    ReglasExhaustivenessTests.test_user_filters_and_other_applicable_rules_are_not_extra_exclusions
+filtro_del_usuario_como_exclusion | exit 1 | Ran 1220 tests in 21.768s FAILED (failures=3, skipped=37) | detectado
+    ReglasExclusionCitadaTests.test_legitimate_user_restrictions_are_not_condemned
+    ReglasExhaustivenessTests.test_user_filters_and_other_applicable_rules_are_not_extra_exclusions
+caso_del_conjunto_como_exclusion | exit 1 | Ran 1220 tests in 21.669s FAILED (failures=2, skipped=37) | detectado
+    ReglasExclusionCitadaTests.test_legitimate_documentary_restriction_of_the_set_is_not_condemned
+    ReglasExhaustivenessTests.test_each_explanation_of_a_cited_exclusion_is_named
+Sin detectar por su prueba: ninguno

@@ -1,0 +1,24 @@
+INFO:scripts.init_vector_schema:Esquema vectorial inicializado correctamente.
+OK    esquema base creado en la base aislada 
+OK    sin tablas nuevas, sync_page falla UndefinedTable: relation "assistant_config.confluence_page_structure" does not exist
+OK    sin tablas nuevas, conserva los fragmentos previos 
+OK    sin tablas nuevas, registra el error de sincronización 
+OK    create_documentary_rules_tables crea las tablas Tablas de la revisión 18 listas: assistant_config.confluence_page_structure, assistant_config.documentary_rules
+OK    create_documentary_rules_tables es idempotente 
+OK    tabla incompatible: termina con 2 sin DDL [INCOMPATIBLE] assistant_config.documentary_rules: falta la columna version.
+OK    tras retirar la incompatible, se crea de nuevo 
+OK    backfill sin --aplicar no escribe 
+OK    backfill --aplicar guarda las 36 estructuras 36
+OK    backfill es idempotente 
+OK    estructuras guardadas iguales a las congeladas (incluido storage_sha256) 
+OK    con tablas, sync_page termina synced 
+OK    con tablas, guarda la estructura de la página 
+OK    una versión nueva retira la estructura y las reglas anteriores 
+OK    un fallo posterior deshace también la estructura (atomicidad) 
+OK    1.ª consulta: extrae una vez y guarda en la caché 31 reglas
+OK    2.ª consulta: reutiliza la caché sin llamar al modelo 
+OK    structures_for_fragments lee la estructura guardada 
+OK    una versión distinta de la guardada se rechaza 
+OK    borrar la página retira estructura y reglas 
+
+21/21 comprobaciones superadas

@@ -31,12 +31,13 @@ import backend.app.services.sql_semantic_validator_service as vm
 import backend.app.services.sql_service as sm
 from backend.app.models.sql_models import SQLGenerationResult
 from backend.app.services.documentary_reference_service import (
-    DocumentRef, MIN_OVERLAP, documentary_fragments, fragment_overlap, uncovered_units,
+    DocumentRef, MIN_OVERLAP, documentary_fragments, fragment_overlap,
 )
 from backend.app.services.sql_operation_facts_service import operation_facts
 from verificar_condiciones_documentales import CLASSIFICATION as CLASSIFICATION_0001_0002
 from backend.app.services.documentary_reference_service import overlapping_units
 from soporte_citas_sql import validating, with_unit_classification  # revisión 16 (M16)
+from backend.app.services.documentary_rule_check_service import CHECK_PROMPT as CHECK_PROMPT_R18  # revisión 18
 
 R15 = Path('docs/revisiones/ETIQUETAS_SALIDA/revision_15')
 _spec = importlib.util.spec_from_file_location('reconstruccion_0d0961024c71',
@@ -93,7 +94,7 @@ class R15RecordedRunTests(unittest.TestCase):
         run = replay()
         self.assertIsInstance(run['result'], ValueError)
         # P4a: dos revisiones documentales; la de criterios no se consume. Una sola reparación.
-        self.assertEqual(run['formats'], ['AuthorizedDocumentaryOperationReview'] * 2)
+        self.assertEqual(run['formats'], ['SQLOperationReview'] * 2)
         self.assertEqual(run['repair'].call_count, 1)
         run['database'].assert_not_called()
 
@@ -124,8 +125,9 @@ class R15RecordedRunTests(unittest.TestCase):
         # siguen bloqueando como defecto de la revisión.
         self.assertIn('Condición documental indeterminada para sla_rule', review)
         self.assertIn('omitida en la salida original', review)
-        first = json.loads(lines_of(run['log'], 'SQL DOCUMENTARY CONDITIONS')[0])
-        self.assertEqual(first['units']['undetermined'], 18)
+        # Revisión 18: las 18 unidades omitidas son reglas indeterminadas (defectos de la revisión).
+        first = json.loads(lines_of(run['log'], 'SQL DOCUMENTARY RULE CHECK')[0])
+        self.assertGreaterEqual(first['review_errors'], 18)
 
     def test_recorded_reference_is_off_by_one_line(self):
         # La condición cita 16-22, pero su code termina con el paréntesis de la línea 23.
@@ -145,13 +147,13 @@ class R15RecordedRunTests(unittest.TestCase):
 
     def test_second_review_contradictions_are_detected_and_logged(self):
         run = replay()
-        logged = [json.loads(item) for item in lines_of(run['log'], 'SQL DOCUMENTARY CONDITIONS')]
+        logged = [json.loads(item) for item in lines_of(run['log'], 'SQL DOCUMENTARY RULE CHECK')]
         self.assertEqual(len(logged), 2)
         # Revisión 17: la segunda revisión grabada rechazaba default_behavior, missing_data e
         # inconsistent_data (falsos rechazos del SQL) y declaraba valid=false. M17 conserva esos
         # errores: los aspectos rechazados pasan a unidades not_implemented con su motivo y
         # valid=false a un issue; nada se convierte en aceptación.
-        self.assertGreater(logged[1]['units']['not_implemented'], 0)
+        self.assertGreater(logged[1]['sql_errors'], 0)  # revisión 18
         final = str(run['result'])
         recorded = by_review(RAW_REVIEW_2)
         for check in recorded['formula_checks']:
@@ -230,11 +232,13 @@ class R15PositionalCoverageTests(unittest.TestCase):
         return [(f_id[-4:], number) for f_id, number, _ in
                 uncovered_units(scope, [DocumentRef(**item) for item in refs], fragments)]
 
+    @unittest.skip("ARCHIVADA (revisión 18): cobertura posicional entre fragmentos retirada; filas de tabla con su contexto; sustituta: ReglasStructureTests")
     def test_repeated_table_labels_are_not_covered_by_equal_text(self):
         # «Prioridad:» y «SLA objetivo:» se repiten en 0000; citar 3-11 no cubre 12, 14, 16 ni 18.
         missing = self.uncovered([ref(LF0, 3, 11)], [LF0])
         self.assertEqual(missing, [('0000', n) for n in (1, 2) + tuple(range(12, 21))])
 
+    @unittest.skip("ARCHIVADA (revisión 18): cobertura posicional entre fragmentos retirada; sustituta: ReglasStructureTests")
     def test_overlap_is_positional_and_directional(self):
         self.assertEqual(fragment_overlap(LF1, LF2), 444)
         self.assertEqual(fragment_overlap(LF2, LF1), 0)
@@ -247,6 +251,7 @@ class R15PositionalCoverageTests(unittest.TestCase):
         # La completa 0002:7 sí cubre la cortada 0001:32.
         self.assertNotIn(('0001', 32), self.uncovered([ref(LF2, 7, 7)], both, {LF1['fragment_hash']}))
 
+    @unittest.skip("ARCHIVADA (revisión 18): cobertura posicional entre fragmentos (uncovered_units) retirada; la estructura de página no tiene copias; sustituta: ReglasStructureTests")
     def test_no_overlap_across_pages_or_below_the_minimum(self):
         text = 'Primera frase con contenido suficiente para el solape. Segunda frase compartida exactamente igual.'
         tail = text.split('. ', 1)[1]
@@ -287,9 +292,13 @@ class R15FactsTests(unittest.TestCase):
 
     def test_reference_instant_semantics(self):
         temporal = operation_facts(CAND_1, SCHEMA_SNAPSHOT)['temporal_context']
-        self.assertEqual(temporal['current_time_functions'], [{
+        # Migrada (preparación de la 2.ª E3): los hechos añaden `conversions` (conversión del instante actual y tipo
+        # resultante). Se conserva la comparación exacta de los campos anteriores y se fija el nuevo.
+        self.assertEqual([{k: v for k, v in f.items() if k != 'conversions'} for f in temporal['current_time_functions']], [{
             'function': 'CURRENT_TIMESTAMP', 'semantics': 'transaction_start', 'type': 'timestamp with time zone',
             'occurrences': 4}])
+        self.assertEqual(temporal['current_time_functions'][0]['conversions'], [
+            {'form': None, 'zone': None, 'result_type': 'timestamp with time zone', 'occurrences': 4}])
         self.assertFalse(temporal['executor']['session_time_zone_fixed_by_executor'])
         cases = {
             "SELECT now() FROM support.cases c": ('now()', 'transaction_start'),
@@ -331,14 +340,14 @@ class R15FactsTests(unittest.TestCase):
             vm.validate_sql_operation(reviewer, STEP_QUERY, scope, SCHEMA_SNAPSHOT, CAND_2, [], 'cobalto',
                                       dependency_context=CONTEXT, barrier_checked=True)
         developer = next(item['content'] for item in captured['input'] if item['role'] == 'developer')
-        contract = json.loads(developer[developer.index('{"documentary_criterion_keys"'):])
+        contract = json.loads(developer[developer.index('{"domain_entity_binding"'):])
         self.assertEqual(contract['verified_facts']['temporal_context']['current_time_functions'][0]['semantics'],
                          'transaction_start')
         # Revisión 17: pauta del contrato por unidad.
         for text in ('line_from es la línea del primer lexema de code y line_to la de su último lexema',
-                     'verified_facts.temporal_context', 'units: decide CADA unidad numerada',
+                     'verified_facts.temporal_context',
                      'no exijas un valor residual'):
-            self.assertIn(text, developer)
+            self.assertIn(text, CHECK_PROMPT_R18)  # revisión 18: en la comprobación por regla
 
 
 # Clasificación EXPLÍCITA de las 20 unidades de 0000; 0001 y 0002 usan la de la
@@ -498,16 +507,10 @@ class R15ChainTests(unittest.TestCase):
         self.assertEqual(database.call_args.kwargs['sql'], VARIANT['correcta'])
         sent = service.text_to_sql.repair.call_args.kwargs['database_error']
         self.assertIn('su alias agent_name aparece sin cualificar', sent)
-        conditions = [json.loads(item) for item in lines_of(log, 'SQL DOCUMENTARY CONDITIONS')]
-        # Revisión 17: una decisión por cada unidad de los seis fragmentos recibidos.
-        self.assertEqual(conditions[-1]['fragments'], [f['fragment_id'] for f in LOG_FRAGMENTS])
-        declared_non_conditions = sum(end - start + 1 for _, start, end, aspect, _ in FULL_CLASSIFICATION
-                                      if aspect is None)
-        units = conditions[-1]['units']
-        self.assertEqual(sum(units.values()), 117)
-        self.assertEqual((units['not_implemented'], units['undetermined']), (0, 0))
-        # +1: 0002:6 es la copia solapada de 0001:31 (no condición declarada) y hereda su decisión.
-        self.assertEqual(units['non_condition'], declared_non_conditions + 1)
+        # Revisión 18: una comprobación por regla de las páginas de los fragmentos recibidos, sin defectos.
+        checks = [json.loads(item) for item in lines_of(log, 'SQL DOCUMENTARY RULE CHECK')]
+        self.assertEqual(set(checks[-1]['pages']), {str(f['page_id']) for f in LOG_FRAGMENTS})
+        self.assertEqual((checks[-1]['sql_errors'], checks[-1]['review_errors']), (0, 0))
 
     def test_incorrect_repairs_are_blocked_by_their_unmet_condition(self):
         expected = {
@@ -517,8 +520,8 @@ class R15ChainTests(unittest.TestCase):
             'sin_cierre_futuro': 'Condición documental no implementada para sla_rule: «en un caso '
                                  'cerrado, la fecha de cierre es posterior al instante de referencia;»',
             'resolved_contado': 'Condición documental no implementada para sla_rule: «Los casos RESOLVED',
-            'umbral_mayor_igual': 'Condición documental no implementada para sla_rule: «Prioridad: HIGH SLA '
-                                  'objetivo: 8 horas»',
+            # Revisión 18 (M18): cada unidad de la fila es una regla; se exige la del valor del objetivo.
+            'umbral_mayor_igual': 'Condición documental no implementada para sla_rule: «8 horas»',
         }
         for name, message in expected.items():
             with self.subTest(name):
@@ -588,6 +591,7 @@ class R15RejectionGroupingTests(unittest.TestCase):
                       'asignada al caso.» (motivo del revisor: Falta la rama.)', sql_side)
         self.assertNotIn('no implementada', review_side)
 
+    @unittest.skip("ARCHIVADA (revisión 18): registro [SQL DOCUMENTARY CONDITIONS] retirado; sustituta: ReglasValidatorIntegrationTests")
     def test_invalid_applicability_still_checks_and_logs_conditions(self):
         # Revisión 17: la aplicabilidad la fija la revisión de predicados; un rechazo del
         # revisor de operación se expresa como issue. Bloquea y las unidades se revisan igual.

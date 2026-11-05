@@ -1,0 +1,33 @@
+{
+ "round": 2,
+ "sql": "06_zona_horaria",
+ "category": "defecto_detectado",
+ "passes": true,
+ "accepted": false,
+ "sql_errors": [
+  "Condición documental no implementada para sla_rule: «Zona horaria. La fecha de creación y la fecha de cierre registradas se interpretan en UTC. El instante de referencia también se expresa en UTC.» (motivo del revisor: created_at y closed_at carecen de zona y no se interpretan explícitamente en UTC. Al compararlas o restarlas con CURRENT_TIMESTAMP se usa la zona de sesión, que el ejecutor no fija. Por tanto, las duraciones abiertas y las comprobaciones contra el instante de referencia no garantizan la semántica UTC documental.)."
+ ],
+ "review_errors": [],
+ "attributed": [
+  {
+   "id": "R16",
+   "page": "524330",
+   "rule": "r19",
+   "units": [
+    "b12.u1",
+    "b12.u2",
+    "b12.u3"
+   ],
+   "kind": "obligation",
+   "reason": "created_at y closed_at carecen de zona y no se interpretan explícitamente en UTC. Al compararlas o restarlas con CURRENT_TIMESTAMP se usa la zona de sesión, que el ejecutor no fija. Por tanto, las duraciones abiertas y las comprobaciones contra el instante de referencia no garantizan la semántica UTC documental.",
+   "role": "defecto"
+  }
+ ],
+ "flags": {
+  "motivo_falso": false,
+  "revision_no_concluyente": false,
+  "exhaustividad_detecta": false
+ },
+ "calls": 1,
+ "log": "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"524322\", \"524330\", \"98518\"], \"rules\": 33, \"exhaustive_assertions\": 1, \"sql_errors\": 1, \"review_errors\": 0, \"limitations\": []}\n"
+}

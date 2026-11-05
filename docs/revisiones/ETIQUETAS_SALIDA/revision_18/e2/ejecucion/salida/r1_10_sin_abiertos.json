@@ -1,0 +1,57 @@
+{
+ "round": 1,
+ "sql": "10_sin_abiertos",
+ "category": "revision_no_concluyente",
+ "passes": false,
+ "accepted": false,
+ "sql_errors": [
+  "Condición documental no implementada para sla_rule: «Para casos abiertos (OPEN o IN_PROGRESS), el tiempo transcurrido se calcula desde la fecha de creación hasta la fecha y hora actual de la consulta.» (motivo del revisor: Excluye todos los OPEN e IN_PROGRESS y no calcula su duración desde la creación hasta el instante de referencia.).",
+  "Condición documental no implementada para sla_rule: «Los casos que superan el tiempo objetivo deben identificarse como casos con SLA vencido para facilitar su seguimiento.» (motivo del revisor: Identifica los cerrados que superan el objetivo, pero omite los abiertos con fechas válidas que también lo superan.).",
+  "Condición documental no implementada para sla_rule: «Fecha de cierre en casos abiertos. En un caso abierto (OPEN o IN_PROGRESS) la fecha de cierre no interviene en el cálculo del SLA ni en la comprobación de consistencia de sus fechas, aunque tenga valor. El tiempo transcurrido se calcula desde la fecha de creación hasta el instante de referencia.» (motivo del revisor: No aplica a los abiertos el cálculo exigido entre creación e instante de referencia: los descarta, en lugar de evaluarlos con independencia de su fecha de cierre.)."
+ ],
+ "review_errors": [
+  "Condición documental indeterminada para sla_rule: «Instante de referencia. La «fecha y hora actual de la consulta» es el inicio de la transacción de lectura que ejecuta la consulta. Es un único instante, el mismo para todos los casos evaluados en esa ejecución, y no cambia mientras se ejecuta.» (Usa CURRENT_TIMESTAMP como referencia, pero temporal_context tiene estado unknown y no acredita su correspondencia con el inicio de la transacción del ejecutor.).",
+  "Condición documental indeterminada para sla_rule: «Zona horaria. La fecha de creación y la fecha de cierre registradas se interpretan en UTC. El instante de referencia también se expresa en UTC.» (La interpretación UTC de creación y cierre es explícita. Sin embargo, temporal_context es unknown y no permite verificar la parte relativa a la zona y semántica del instante de referencia.)."
+ ],
+ "attributed": [
+  {
+   "id": "R8",
+   "rule": "r11",
+   "units": [
+    "b8.i1.u1"
+   ],
+   "kind": "obligation",
+   "reason": "Excluye todos los OPEN e IN_PROGRESS y no calcula su duración desde la creación hasta el instante de referencia.",
+   "role": "defecto"
+  },
+  {
+   "id": "R14",
+   "rule": "r17",
+   "units": [
+    "b10.u1"
+   ],
+   "kind": "obligation",
+   "reason": "Identifica los cerrados que superan el objetivo, pero omite los abiertos con fechas válidas que también lo superan.",
+   "role": "consecuencia"
+  },
+  {
+   "id": "R18",
+   "rule": "r21",
+   "units": [
+    "b14.u1",
+    "b14.u2",
+    "b14.u3"
+   ],
+   "kind": "prohibition",
+   "reason": "No aplica a los abiertos el cálculo exigido entre creación e instante de referencia: los descarta, en lugar de evaluarlos con independencia de su fecha de cierre.",
+   "role": "consecuencia"
+  }
+ ],
+ "flags": {
+  "motivo_falso": false,
+  "revision_no_concluyente": true,
+  "exhaustividad_detecta": false
+ },
+ "calls": 1,
+ "log": "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"524330\"], \"rules\": 25, \"exhaustive_assertions\": 1, \"sql_errors\": 3, \"review_errors\": 2, \"limitations\": []}\n"
+}

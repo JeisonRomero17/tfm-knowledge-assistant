@@ -1,0 +1,528 @@
+{
+ "phase": "validación del backend integrado",
+ "turns": {
+  "V1_e6_extraccion": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "sin_error_parcial": true,
+    "sql_ejecutado": true,
+    "comprobacion_documental_aceptada": true,
+    "sin_escritura_en_la_base": true,
+    "datos_actuales_igual_referencia": true,
+    "matriz_30_30_ambas_zonas": true,
+    "contraejemplos_e2_todos": true,
+    "complementos_7_7_ambas_zonas": true,
+    "identidad_preservada_ambas_zonas": true,
+    "respuesta_contiene_cada_fila": true,
+    "reglas_solicitadas_por_la_comprobacion": true,
+    "reglas_vigentes_para_cada_pagina_solicitada": true,
+    "reglas_existentes_sin_cambios": true,
+    "reutilizadas_desde_la_cache": true,
+    "extraidas_solo_las_paginas_que_faltaban": true,
+    "cada_pagina_extraida_una_vez": true,
+    "comprobacion_por_regla_con_reglas_guardadas": true
+   },
+   "calls": 12,
+   "cost_usd": 0.303051,
+   "seconds": 138.6,
+   "error": null,
+   "pending": [],
+   "rules_saved": [
+    "295216",
+    "98518"
+   ],
+   "rules_before": [
+    [
+     "524322",
+     2,
+     "gpt-6.1-sol",
+     "70248f1de64910582f79724489875473"
+    ],
+    [
+     "524330",
+     6,
+     "gpt-6.1-sol",
+     "2334fa27658956f457a52a465212da86"
+    ]
+   ],
+   "rules_after": [
+    [
+     "295216",
+     2,
+     "gpt-6.1-sol",
+     "b02ac97a659d3f48459bc77cc9762b40"
+    ],
+    [
+     "524322",
+     2,
+     "gpt-6.1-sol",
+     "70248f1de64910582f79724489875473"
+    ],
+    [
+     "524330",
+     6,
+     "gpt-6.1-sol",
+     "2334fa27658956f457a52a465212da86"
+    ],
+    [
+     "98518",
+     3,
+     "gpt-6.1-sol",
+     "2375820252327d8e1edb37f447e67fee"
+    ]
+   ],
+   "rule_requests": [
+    {
+     "page_id": "295216",
+     "version": 2,
+     "storage_sha256": "bff9dae2f78635a7da5e097e231156d993347e2a3f310c0398c9b07435ae81b7",
+     "contract_sha256": "8f009809009578219953254d38a0dfffd30fa7c7762d0083612e98ebab0c66ba",
+     "model": "gpt-6.1-sol",
+     "cached_before_call": false,
+     "rules": 12
+    },
+    {
+     "page_id": "524330",
+     "version": 6,
+     "storage_sha256": "8ab56c11bbd3122fe3ef4c40f653322cb7e9bf2e50f3e9f07702fcf7f998bf45",
+     "contract_sha256": "8f009809009578219953254d38a0dfffd30fa7c7762d0083612e98ebab0c66ba",
+     "model": "gpt-6.1-sol",
+     "cached_before_call": true,
+     "rules": 33
+    },
+    {
+     "page_id": "98518",
+     "version": 3,
+     "storage_sha256": "5e74535a2c17f7a5a2058518c66482e1eb5c1cd13b84029a5876e8e233cac2c2",
+     "contract_sha256": "8f009809009578219953254d38a0dfffd30fa7c7762d0083612e98ebab0c66ba",
+     "model": "gpt-6.1-sol",
+     "cached_before_call": false,
+     "rules": 8
+    }
+   ],
+   "conversation_turns_after": 1,
+   "executed_sql": "SELECT\n    CASE WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n         ELSE a.agent_name\n    END AS agente_asignado,\n    COUNT(*) AS casos_con_sla_incumplido\nFROM support.cases AS c\nLEFT JOIN support.agents AS a\n    ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND (\n      (\n          c.status IN ('OPEN', 'IN_PROGRESS')\n          AND c.created_at IS NOT NULL\n          AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - c.created_at > INTERVAL '8 hours'\n      )\n      OR\n      (\n          c.status = 'CLOSED'\n          AND c.created_at IS NOT NULL\n          AND c.closed_at IS NOT NULL\n          AND c.created_at <= c.closed_at\n          AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND c.closed_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND c.closed_at - c.created_at > INTERVAL '8 hours'\n      )\n  )\nGROUP BY c.assigned_agent_id, a.agent_name;",
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisStateReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "DocumentaryPredicates"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AuthorizedOutputPlan"
+    ],
+    [
+     "gpt-6.1-sol",
+     "RelatedSQLGenerationResult"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLCriteriaReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "RuleExtraction"
+    ],
+    [
+     "gpt-6.1-sol",
+     "RuleExtraction"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLOperationReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "DocumentaryRuleReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "SynthesisGeneration"
+    ]
+   ],
+   "diagnostico": {
+    "[SYNTHESIS CORRECTION]": [],
+    "[SQL REPAIR FIELD REMOVAL ALLOWED]": [],
+    "[ANALYSIS STATE REVIEW INCONCLUSIVE]": [],
+    "[SQL GENERATION MODE]": [
+     "[SQL GENERATION MODE] sql"
+    ]
+   }
+  },
+  "V2_e6_cache": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "sin_error_parcial": true,
+    "sql_ejecutado": true,
+    "comprobacion_documental_aceptada": true,
+    "sin_escritura_en_la_base": true,
+    "datos_actuales_igual_referencia": true,
+    "matriz_30_30_ambas_zonas": true,
+    "contraejemplos_e2_todos": true,
+    "complementos_7_7_ambas_zonas": true,
+    "identidad_preservada_ambas_zonas": true,
+    "respuesta_contiene_cada_fila": true,
+    "reglas_solicitadas_por_la_comprobacion": true,
+    "reglas_vigentes_para_cada_pagina_solicitada": true,
+    "reglas_existentes_sin_cambios": true,
+    "reutilizadas_desde_la_cache": true,
+    "extraidas_solo_las_paginas_que_faltaban": true,
+    "cada_pagina_extraida_una_vez": true,
+    "comprobacion_por_regla_con_reglas_guardadas": true,
+    "reutilizacion_completa_sin_extraccion": true
+   },
+   "calls": 14,
+   "cost_usd": 0.358586,
+   "seconds": 174.3,
+   "error": null,
+   "pending": [],
+   "rules_saved": [],
+   "rules_before": [
+    [
+     "295216",
+     2,
+     "gpt-6.1-sol",
+     "b02ac97a659d3f48459bc77cc9762b40"
+    ],
+    [
+     "524322",
+     2,
+     "gpt-6.1-sol",
+     "70248f1de64910582f79724489875473"
+    ],
+    [
+     "524330",
+     6,
+     "gpt-6.1-sol",
+     "2334fa27658956f457a52a465212da86"
+    ],
+    [
+     "98518",
+     3,
+     "gpt-6.1-sol",
+     "2375820252327d8e1edb37f447e67fee"
+    ]
+   ],
+   "rules_after": [
+    [
+     "295216",
+     2,
+     "gpt-6.1-sol",
+     "b02ac97a659d3f48459bc77cc9762b40"
+    ],
+    [
+     "524322",
+     2,
+     "gpt-6.1-sol",
+     "70248f1de64910582f79724489875473"
+    ],
+    [
+     "524330",
+     6,
+     "gpt-6.1-sol",
+     "2334fa27658956f457a52a465212da86"
+    ],
+    [
+     "98518",
+     3,
+     "gpt-6.1-sol",
+     "2375820252327d8e1edb37f447e67fee"
+    ]
+   ],
+   "rule_requests": [
+    {
+     "page_id": "524322",
+     "version": 2,
+     "storage_sha256": "4bbf13d45aed5c42b1598a4b7930be46132bb5d97386a73202c220dd935d8ed3",
+     "contract_sha256": "8f009809009578219953254d38a0dfffd30fa7c7762d0083612e98ebab0c66ba",
+     "model": "gpt-6.1-sol",
+     "cached_before_call": true,
+     "rules": 7
+    },
+    {
+     "page_id": "524330",
+     "version": 6,
+     "storage_sha256": "8ab56c11bbd3122fe3ef4c40f653322cb7e9bf2e50f3e9f07702fcf7f998bf45",
+     "contract_sha256": "8f009809009578219953254d38a0dfffd30fa7c7762d0083612e98ebab0c66ba",
+     "model": "gpt-6.1-sol",
+     "cached_before_call": true,
+     "rules": 33
+    },
+    {
+     "page_id": "98518",
+     "version": 3,
+     "storage_sha256": "5e74535a2c17f7a5a2058518c66482e1eb5c1cd13b84029a5876e8e233cac2c2",
+     "contract_sha256": "8f009809009578219953254d38a0dfffd30fa7c7762d0083612e98ebab0c66ba",
+     "model": "gpt-6.1-sol",
+     "cached_before_call": true,
+     "rules": 8
+    },
+    {
+     "page_id": "524322",
+     "version": 2,
+     "storage_sha256": "4bbf13d45aed5c42b1598a4b7930be46132bb5d97386a73202c220dd935d8ed3",
+     "contract_sha256": "8f009809009578219953254d38a0dfffd30fa7c7762d0083612e98ebab0c66ba",
+     "model": "gpt-6.1-sol",
+     "cached_before_call": true,
+     "rules": 7
+    },
+    {
+     "page_id": "524330",
+     "version": 6,
+     "storage_sha256": "8ab56c11bbd3122fe3ef4c40f653322cb7e9bf2e50f3e9f07702fcf7f998bf45",
+     "contract_sha256": "8f009809009578219953254d38a0dfffd30fa7c7762d0083612e98ebab0c66ba",
+     "model": "gpt-6.1-sol",
+     "cached_before_call": true,
+     "rules": 33
+    },
+    {
+     "page_id": "98518",
+     "version": 3,
+     "storage_sha256": "5e74535a2c17f7a5a2058518c66482e1eb5c1cd13b84029a5876e8e233cac2c2",
+     "contract_sha256": "8f009809009578219953254d38a0dfffd30fa7c7762d0083612e98ebab0c66ba",
+     "model": "gpt-6.1-sol",
+     "cached_before_call": true,
+     "rules": 8
+    }
+   ],
+   "conversation_turns_after": 1,
+   "executed_sql": "SELECT\n    CASE WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n         ELSE a.agent_name\n    END AS agente_asignado,\n    COUNT(*) AS casos_con_sla_incumplido\nFROM support.cases AS c\nLEFT JOIN support.agents AS a\n    ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND c.created_at IS NOT NULL\n  AND (\n      (\n          c.status IN ('OPEN', 'IN_PROGRESS')\n          AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - c.created_at > INTERVAL '8 hours'\n      )\n      OR\n      (\n          c.status = 'CLOSED'\n          AND c.closed_at IS NOT NULL\n          AND c.closed_at >= c.created_at\n          AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND c.closed_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND c.closed_at - c.created_at > INTERVAL '8 hours'\n      )\n  )\nGROUP BY c.assigned_agent_id, a.agent_name;",
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisStateReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "DocumentaryPredicates"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AuthorizedOutputPlan"
+    ],
+    [
+     "gpt-6.1-sol",
+     "RelatedSQLGenerationResult"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLCriteriaReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLOperationReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "DocumentaryRuleReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "RelatedSQLGenerationResult"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLCriteriaReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLOperationReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "DocumentaryRuleReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "SynthesisGeneration"
+    ]
+   ],
+   "diagnostico": {
+    "[SYNTHESIS CORRECTION]": [],
+    "[SQL REPAIR FIELD REMOVAL ALLOWED]": [],
+    "[ANALYSIS STATE REVIEW INCONCLUSIVE]": [],
+    "[SQL GENERATION MODE]": [
+     "[SQL GENERATION MODE] sql"
+    ]
+   }
+  }
+ },
+ "calls": 26,
+ "cost_usd": 0.661637,
+ "conversations": {
+  "V1": "67efff37-c191-454f-8ae5-32f74cd33265",
+  "V2": "a7b095fe-2628-48b9-82bd-8fe24f278905"
+ },
+ "initial_state": {
+  "tables": true,
+  "synced_without_structure": [],
+  "structures": 36,
+  "rules": [
+   [
+    "524322",
+    2,
+    "gpt-6.1-sol",
+    "70248f1de64910582f79724489875473"
+   ],
+   [
+    "524330",
+    6,
+    "gpt-6.1-sol",
+    "2334fa27658956f457a52a465212da86"
+   ]
+  ],
+  "conversation_turns": 0,
+  "rule_rows": [
+   [
+    "524322",
+    2,
+    "4bbf13d45aed5c42b1598a4b7930be46132bb5d97386a73202c220dd935d8ed3",
+    "8f009809009578219953254d38a0dfffd30fa7c7762d0083612e98ebab0c66ba",
+    "gpt-6.1-sol",
+    "70248f1de64910582f79724489875473"
+   ],
+   [
+    "524330",
+    6,
+    "8ab56c11bbd3122fe3ef4c40f653322cb7e9bf2e50f3e9f07702fcf7f998bf45",
+    "8f009809009578219953254d38a0dfffd30fa7c7762d0083612e98ebab0c66ba",
+    "gpt-6.1-sol",
+    "2334fa27658956f457a52a465212da86"
+   ]
+  ],
+  "rule_structures": {
+   "524322": [
+    [
+     2,
+     "4bbf13d45aed5c42b1598a4b7930be46132bb5d97386a73202c220dd935d8ed3"
+    ]
+   ],
+   "524330": [
+    [
+     6,
+     "8ab56c11bbd3122fe3ef4c40f653322cb7e9bf2e50f3e9f07702fcf7f998bf45"
+    ]
+   ]
+  }
+ },
+ "final_state": {
+  "tables": true,
+  "synced_without_structure": [],
+  "structures": 36,
+  "rules": [
+   [
+    "295216",
+    2,
+    "gpt-6.1-sol",
+    "b02ac97a659d3f48459bc77cc9762b40"
+   ],
+   [
+    "524322",
+    2,
+    "gpt-6.1-sol",
+    "70248f1de64910582f79724489875473"
+   ],
+   [
+    "524330",
+    6,
+    "gpt-6.1-sol",
+    "2334fa27658956f457a52a465212da86"
+   ],
+   [
+    "98518",
+    3,
+    "gpt-6.1-sol",
+    "2375820252327d8e1edb37f447e67fee"
+   ]
+  ],
+  "conversation_turns": 0,
+  "rule_rows": [
+   [
+    "295216",
+    2,
+    "bff9dae2f78635a7da5e097e231156d993347e2a3f310c0398c9b07435ae81b7",
+    "8f009809009578219953254d38a0dfffd30fa7c7762d0083612e98ebab0c66ba",
+    "gpt-6.1-sol",
+    "b02ac97a659d3f48459bc77cc9762b40"
+   ],
+   [
+    "524322",
+    2,
+    "4bbf13d45aed5c42b1598a4b7930be46132bb5d97386a73202c220dd935d8ed3",
+    "8f009809009578219953254d38a0dfffd30fa7c7762d0083612e98ebab0c66ba",
+    "gpt-6.1-sol",
+    "70248f1de64910582f79724489875473"
+   ],
+   [
+    "524330",
+    6,
+    "8ab56c11bbd3122fe3ef4c40f653322cb7e9bf2e50f3e9f07702fcf7f998bf45",
+    "8f009809009578219953254d38a0dfffd30fa7c7762d0083612e98ebab0c66ba",
+    "gpt-6.1-sol",
+    "2334fa27658956f457a52a465212da86"
+   ],
+   [
+    "98518",
+    3,
+    "5e74535a2c17f7a5a2058518c66482e1eb5c1cd13b84029a5876e8e233cac2c2",
+    "8f009809009578219953254d38a0dfffd30fa7c7762d0083612e98ebab0c66ba",
+    "gpt-6.1-sol",
+    "2375820252327d8e1edb37f447e67fee"
+   ]
+  ],
+  "rule_structures": {
+   "295216": [
+    [
+     2,
+     "bff9dae2f78635a7da5e097e231156d993347e2a3f310c0398c9b07435ae81b7"
+    ]
+   ],
+   "524322": [
+    [
+     2,
+     "4bbf13d45aed5c42b1598a4b7930be46132bb5d97386a73202c220dd935d8ed3"
+    ]
+   ],
+   "524330": [
+    [
+     6,
+     "8ab56c11bbd3122fe3ef4c40f653322cb7e9bf2e50f3e9f07702fcf7f998bf45"
+    ]
+   ],
+   "98518": [
+    [
+     3,
+     "5e74535a2c17f7a5a2058518c66482e1eb5c1cd13b84029a5876e8e233cac2c2"
+    ]
+   ]
+  }
+ },
+ "passes": true,
+ "stopped": null
+}

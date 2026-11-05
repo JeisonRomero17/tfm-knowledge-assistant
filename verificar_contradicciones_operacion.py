@@ -25,6 +25,7 @@ import backend.app.services.sql_semantic_validator_service as vm
 from backend.app.services.sql_operation_facts_service import operation_facts
 from soporte_citas_sql import document_fragments, with_document_refs
 from soporte_citas_sql import validating, with_unit_classification  # revisión 16 (M16)
+from backend.app.services.documentary_rule_check_service import CHECK_PROMPT as CHECK_PROMPT_R18  # revisión 18
 
 R10 = json.loads(Path('docs/revisiones/ETIQUETAS_SALIDA/revision_10/herramientas/registro_16d17b837188.json')
                  .read_text(encoding='utf-8'))
@@ -434,9 +435,9 @@ class OperationIssueContractTests(unittest.TestCase):
             vm.validate_sql_operation(reviewer, QUESTION, DOC_SCOPE, SCHEMA, REPAIRED, [], 'cobalto',
                                       dependency_context=DEPENDENCY)
         developer = next(item['content'] for item in captured['input'] if item['role'] == 'developer')
-        self.assertIn('null_propagation tiene status=verified', developer)
+        self.assertIn('null_propagation tiene status=verified', CHECK_PROMPT_R18)
         # Revisión 17: misma advertencia, reformulada en la pauta por unidad.
-        self.assertIn('eso no acredita los datos inconsistentes', developer)
+        self.assertIn('eso no acredita los datos inconsistentes', CHECK_PROMPT_R18)
         self.assertIn('claim', json.dumps(captured['text_format'].model_json_schema()))
 
 

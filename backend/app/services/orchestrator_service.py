@@ -1620,6 +1620,20 @@ class OrchestratorService:
         if provider_error is not None:
             return provider_error
 
+        # Revisión 18: la documentación no permite validar con fiabilidad (sin
+        # estructura sincronizada, versión distinta, reglas no verificables o
+        # ambigüedad que afecta a la consulta). Fallo controlado del paso, con
+        # su motivo y la cita cuando la hay; nunca una aceptación.
+        from backend.app.services.documentary_rule_service import DocumentaryUnavailable
+        if isinstance(error, DocumentaryUnavailable):
+            return {
+                "type": error.error_type,
+                "message": str(error),
+                "retryable": False,
+                "service": "confluence",
+                "status_code": None,
+            }
+
         # Filtro de Monday no ejecutable por una causa del propio filtro
         # (no soportado, columna ambigua o reglas inválidas). No es un fallo
         # externo: los errores del servicio se clasifican más abajo.

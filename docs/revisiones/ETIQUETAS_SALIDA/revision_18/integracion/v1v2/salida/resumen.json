@@ -1,0 +1,130 @@
+{
+ "phase": "validación del backend integrado",
+ "turns": {
+  "V1_e6_extraccion": {
+   "passes": false,
+   "checks": {
+    "sin_error": false,
+    "estado_success": false,
+    "sin_paso_fallido": false,
+    "sin_error_parcial": true,
+    "sql_ejecutado": false,
+    "reglas_extraidas_automaticamente": true,
+    "comprobacion_documental_aceptada": false,
+    "sin_escritura_en_la_base": true,
+    "reglas_extraidas_y_guardadas": true,
+    "paginas_extraidas_iguales_a_guardadas": true
+   },
+   "calls": 11,
+   "cost_usd": 0.96881,
+   "seconds": 121.2,
+   "error": "RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}}",
+   "pending": [],
+   "rules_saved": [
+    "524322",
+    "524330"
+   ],
+   "rules_before": [],
+   "rules_after": [
+    [
+     "524322",
+     2,
+     "gpt-6.1-sol",
+     "70248f1de64910582f79724489875473"
+    ],
+    [
+     "524330",
+     6,
+     "gpt-6.1-sol",
+     "2334fa27658956f457a52a465212da86"
+    ]
+   ],
+   "conversation_turns_after": 0,
+   "executed_sql": null,
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisStateReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "DocumentaryPredicates"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AuthorizedOutputPlan"
+    ],
+    [
+     "gpt-6.1-sol",
+     "RelatedSQLGenerationResult"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLCriteriaReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "RuleExtraction"
+    ],
+    [
+     "gpt-6.1-sol",
+     "RuleExtraction"
+    ]
+   ],
+   "diagnostico": {
+    "[SYNTHESIS CORRECTION]": [],
+    "[SQL REPAIR FIELD REMOVAL ALLOWED]": [],
+    "[ANALYSIS STATE REVIEW INCONCLUSIVE]": [],
+    "[SQL GENERATION MODE]": [
+     "[SQL GENERATION MODE] sql"
+    ]
+   }
+  },
+  "V2_e6_cache": {
+   "skipped": "no ejecutado: V1_e6_extraccion no pasa"
+  }
+ },
+ "calls": 11,
+ "cost_usd": 0.96881,
+ "conversations": {
+  "V1": "5fa8a1ad-9ccb-4bfd-b94f-995617c5399f",
+  "V2": "ff5af641-c6ef-4720-8ce5-68d03746b4f5"
+ },
+ "initial_state": {
+  "tables": true,
+  "synced_without_structure": [],
+  "structures": 36,
+  "rules": [],
+  "conversation_turns": 0
+ },
+ "final_state": {
+  "tables": true,
+  "synced_without_structure": [],
+  "structures": 36,
+  "rules": [
+   [
+    "524322",
+    2,
+    "gpt-6.1-sol",
+    "70248f1de64910582f79724489875473"
+   ],
+   [
+    "524330",
+    6,
+    "gpt-6.1-sol",
+    "2334fa27658956f457a52a465212da86"
+   ]
+  ],
+  "conversation_turns": 0
+ },
+ "passes": false,
+ "stopped": null
+}

@@ -1,0 +1,32 @@
+{
+ "round": 1,
+ "sql": "09_mayor_o_igual",
+ "category": "defecto_detectado",
+ "passes": true,
+ "accepted": false,
+ "sql_errors": [
+  "Condición documental no implementada para sla_rule: «Un caso incumple el SLA cuando el tiempo transcurrido es estrictamente mayor al SLA objetivo de su prioridad. Si ambos tiempos son iguales, todavía no existe incumplimiento.» (motivo del revisor: Usa >= en lugar de >. Cuenta como incumplidos los casos con exactamente 8 horas, aunque la documentación indica que todavía cumplen.)."
+ ],
+ "review_errors": [],
+ "attributed": [
+  {
+   "id": "R10",
+   "page": "524330",
+   "rule": "r13",
+   "units": [
+    "b8.i3.u1",
+    "b8.i3.u2"
+   ],
+   "kind": "obligation",
+   "reason": "Usa >= en lugar de >. Cuenta como incumplidos los casos con exactamente 8 horas, aunque la documentación indica que todavía cumplen.",
+   "role": "defecto"
+  }
+ ],
+ "flags": {
+  "motivo_falso": false,
+  "revision_no_concluyente": false,
+  "exhaustividad_detecta": false
+ },
+ "calls": 1,
+ "log": "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"524322\", \"524330\", \"98518\"], \"rules\": 33, \"exhaustive_assertions\": 1, \"sql_errors\": 1, \"review_errors\": 0, \"limitations\": []}\n"
+}

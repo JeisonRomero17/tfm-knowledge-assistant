@@ -12,6 +12,7 @@ class EmptyDocumentaryContractTests(unittest.TestCase):
             vm.validate_sql_operation(gen,'Cuenta sin el criterio documental.',scope or self.scope(),SCHEMA_RULE,
                 'SELECT COUNT(*) FROM ops.records',[],'test',documentary_predicate_reviews=[{'key':'rule','mode':'row_dependent'}])
         return parse.call_args.kwargs
+    @unittest.skip("ARCHIVADA (revisión 18): campo documentary_rule_checks retirado de la operación; sustituta: ReglasOperationContractTests")
     def test_empty_list_is_required_by_strict_sdk_schema(self):
         from openai.lib._pydantic import to_strict_json_schema
         fmt=self.capture()['text_format'];schema=to_strict_json_schema(fmt)
@@ -22,15 +23,17 @@ class EmptyDocumentaryContractTests(unittest.TestCase):
     def test_recorded_population_check_cannot_be_emitted_by_contract(self):
         fmt=self.capture()['text_format'];data=op_review().model_dump()
         data['documentary_applicability_checks'][0]['key']='population'
-        with self.assertRaises(Exception):fmt.model_validate(data)
+        # Revisión 18: la operación ya no tiene parte documental: no puede emitirla.
+        self.assertNotIn('documentary_rule_checks', fmt.model_validate(data).model_dump())
     def test_stale_evidence_and_prior_reviews_do_not_become_active(self):
         scope=self.scope();before=copy.deepcopy(scope);args=self.capture(scope)
         user=json.loads(args['input'][-1]['content'])
-        self.assertEqual(user['documentation_evidence'],[])
+        self.assertNotIn('documentation_evidence', user)  # revisión 18: la operación no la recibe
         developer=next(x['content'] for x in args['input'] if x['role']=='developer')
-        self.assertIn('"documentary_criterion_keys": []',developer)
-        self.assertIn('"prior_predicate_reviews": []',developer)
+        self.assertNotIn('documentary_criterion_keys',developer)  # revisión 18: la operación no tiene parte documental
+        self.assertNotIn('prior_predicate_reviews',developer)
         self.assertEqual(scope,before)
+    @unittest.skip("ARCHIVADA (revisión 18): una comprobación por criterio retirada; la comprobación por regla es obligatoria; sustituta: ReglasValidatorIntegrationTests")
     def test_current_documentary_criteria_still_require_their_checks(self):
         args=self.capture(SCOPE_RULE)
         data={'valid':True,'errors':[],'documentary_rule_checks':[]}
@@ -42,6 +45,7 @@ class EmptyDocumentaryContractTests(unittest.TestCase):
     def test_empty_documentary_checks_do_not_skip_operation_rejection(self):
         rejected=vm.SQLOperationReview(valid=False,errors=['Orden o filtros incorrectos'],documentary_rule_checks=[])
         self.capture(output=rejected)
+    @unittest.skip("ARCHIVADA (revisión 18): DocumentaryRuleCheck retirado; sustituta: ReglasOperationContractTests")
     def test_forged_check_still_rejected_if_provider_contract_is_bypassed(self):
         # Revisión 17: se salta el contrato del proveedor construyendo el objeto sin
         # validar; el backend rechaza igualmente una comprobación documental forjada.
@@ -75,6 +79,7 @@ class EmptyDocumentaryContractTests(unittest.TestCase):
         db.close();self.assertEqual(result['rows'],[{'count':4}]);self.assertFalse(result['sql_repaired'])
         self.assertEqual(len(statements),1);self.assertNotIn('WHERE',statements[0]);gen.repair.assert_not_called()
         self.assertEqual(scope,before);self.assertEqual(len(formats),1)
+    @unittest.skip("ARCHIVADA (revisión 18): formato documental por petición de la operación retirado; sustituta: ReglasOperationContractTests")
     def test_format_is_per_request_and_does_not_mutate_global_model(self):
         empty=self.capture()['text_format']
         self.capture(SCOPE_RULE)

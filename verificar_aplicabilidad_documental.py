@@ -9,6 +9,7 @@ from soporte_citas_sql import (sql_refs,request_refs,request_sql,with_sql_refs,F
     with_document_refs,document_fragments,document_ref,request_fragments,FOREIGN_FRAGMENT_HASH)
 from soporte_citas_sql import validating, to_rule_checks
 import copy
+import soporte_citas_sql as SOPORTE_R18  # revisión 18: fragmentos y respuesta que recibe la comprobación
 
 DOC='El objetivo depende de la banda: A tiene objetivo 5; B tiene objetivo 20.'
 SCOPE_RULE={'scope_id':'records','domain':'test','entity':'ops.records','criteria':{
@@ -64,6 +65,7 @@ class DocumentaryApplicabilityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Aplicabilidad documental rechazada'):
             validate(op_review(False),BAD)
 
+    @unittest.skip("ARCHIVADA (revisión 18): comprobaciones por criterio duplicadas u omitidas: imposibles con el formato cerrado; sustituta: ReglasCheckFormatTests")
     def test_missing_duplicate_or_wrong_criterion_checks_are_rejected(self):
         for checks in [[],[{'key':'other','valid':True,'reason':'ok'}],
                        [{'key':'rule','valid':True,'reason':'ok'}]*2]:
@@ -78,7 +80,11 @@ class DocumentaryApplicabilityTests(unittest.TestCase):
                 'status':'non_condition','evidence_ids':[],'reason':''}
         gen=validate(op_review().with_mutation(classify_context),dependency='current documents')
         payload=json.loads(gen.client.responses.parse.call_args.kwargs['input'][-1]['content'])
-        self.assertEqual(payload['documentation_evidence'],SCOPE_RULE['documentation_evidence'])
+        # Revisión 18: la documentación (histórica y actual) llega a la comprobación por regla, no a la operación.
+        self.assertNotIn('documentation_evidence', payload)
+        texts = [fragment['text'] for fragment in SOPORTE_R18._M18['fragments']]
+        self.assertIn(SCOPE_RULE['documentation_evidence'][0]['text'], texts)
+        self.assertIn('current documents', texts)
         self.assertEqual(payload['dependency_context'],'current documents')
 
     def test_conditional_rule_routes_to_full_sql(self):
@@ -131,6 +137,7 @@ class DocumentaryApplicabilityTests(unittest.TestCase):
             for key,value in scope['criteria'].items()}}
         self.assertIsNone(cached_count_query(GOOD,scope))
 
+    @unittest.skip("ARCHIVADA (revisión 18): contrato de aplicabilidad en el esquema de la operación retirado; sustituta: ReglasCheckFormatTests")
     def test_applicability_contract_is_required_by_strict_sdk_schema(self):
         from openai.lib._pydantic import to_strict_json_schema
         schema=to_strict_json_schema(vm.SQLOperationReview)

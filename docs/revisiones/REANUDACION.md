@@ -580,6 +580,64 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    versiones anteriores (E1-R1, E2, E3a, E3b, E4 C1-C4); procedimiento con línea base git (110 cambios sin confirmar
    en prototype) y reversión; ruta de frontend en 8001 con 5 preguntas. Validaciones propuestas: ≤ 130 llamadas,
    esperado 0,9-1,3 USD, tope 6,00; sin autorizar.
+   **Integración preparada (2026-11-05)** (`.../revision_18/integracion/INTEGRACION.md`): respaldo en la rama
+   `respaldo/antes-revision-18` (commit 514b02a, sin .env ni credenciales; directorio de trabajo en esa rama).
+   Previas: código = congelado_r3, regresión 1270/1233/37/0, sin cambios en prototype tras la copia; simulación de la
+   integración (36 ficheros + subárbol docs/revision_18) con regresión 1270/0; backfill en simulación contra la base
+   activa (solo lectura): 36 páginas, 0 omitidas; base activa sin las 2 tablas nuevas. Base aislada (contenedor
+   desechable 5544): 21/21 (sync sin tablas falla, tablas idempotentes e incompatibles sin DDL, backfill, atomicidad,
+   caché). Operaciones exactas sobre la base activa documentadas (§2). Validación integrada preparada
+   (validar_integrado.py, 8/8 sin red): V1/V2 E6 (extracción y caché), E3b, C1-C4, C5a→C5b con historial
+   persistido; ≤ 150 llamadas, tope efectivo 3,00 USD, esperado 1,1-1,4. Nada integrado ni escrito.
+   **Integración aplicada en la rama `integracion/revision-18` (2026-11-05, sin commit, sin fusión con main)**
+   (`.../integracion/ejecucion/RESULTADO.md`): 36 ficheros + subárbol docs/revision_18 con sha256 verificados;
+   regresión 1270/1233/37/0; backend = congelado_r3; tablas creadas y 36 estructuras cargadas; arranque en 8001 con
+   health 200. Validación: **no pasa** (7/8 ejecutados pasan; V2 omitido). V1 (E6) falló en la preparación del estado:
+   el intérprete (mini) creó un 2.º ámbito support.agents solo con la salida → barrera «exactamente una población
+   SQL» → respuesta parcial documental sin cifras. E3b, C1-C4, C5a, C5b pasan; historial persistido comprobado
+   (C5b cargó C5a desde la base); FIELD REMOVAL validada en real en C5a; caché de reglas sin comprobar en real
+   (documentary_rules = 0). 49 llamadas, 0,3790 USD. Gasto acumulado 10,05 USD. Opciones para V1 pendientes.
+   **Diagnóstico de V1 (offline, sin implementar)** (`.../integracion/v1_diagnostico/DIAGNOSTICO.md`): el contrato
+   dice «separa entidades diferentes en scopes diferentes» y no comunica que el paso tiene una sola población; la
+   regla la comprueba el orquestador tras resolve (0 correcciones) y la única corrección solo recibió el error léxico.
+   Ya la 1.ª respuesta tenía 2 ámbitos (únicas 2 de 23 respuestas grabadas). Propuesta mínima: añadir la regla al
+   error del intento (la única corrección recibe ambos defectos) y aceptar la reducción a un ámbito solo con G1-G5
+   (entidad conservada existente; ámbito retirado ya con kind=output; sin filtros propios; FK acreditada; citas
+   cubiertas); sin fusión automática ni cambio de prompt; peticiones aprobadas idénticas. Pendiente de aprobación.
+   **Por decisión del usuario, implementado primero el contrato y el ciclo (sin G1-G5)**
+   (`.../integracion/poblacion_unica/CAMBIOS.md`, en prototype rama integracion/revision-18 sin commit y en
+   prototype_r18): bloque «UN PASO SQL, UNA POBLACIÓN BASE» en STATE_SYSTEM_PROMPT (+849 caracteres; cambia el
+   system de TODAS las peticiones del intérprete; revisor sin cambios) y SINGLE_POPULATION_ERROR dentro del ciclo de
+   resolve (la única corrección recibe ese defecto junto con el léxico; 2 intentos; barrera del orquestador
+   conservada). Pruebas: V1 grabado (ambos defectos en la corrección; bloqueo con la 2.ª respuesta grabada),
+   corrección válida por la revisión existente, poblaciones independientes y pérdida de criterios bloqueadas.
+   1277 pruebas (1240, 37, 0); mutantes 4/4. Consecuencia: ningún caso aprobado con este código exacto y el backend ya
+   no coincide con congelado_r3 (validar_integrado.py requiere nueva referencia). V1/V2 no repetidos.
+   **Referencia r4 y repetición V1 → V2 preparadas (sin llamadas)** (`.../integracion/v1v2/PREPARACION.md`,
+   `.../integracion/referencia_r4/`): backend distinto de congelado_r3 solo en analysis_state_service.py, con diff
+   idéntico al documentado. Arnés: referencia r4, V2 solo si V1 pasa, extracción frente a reutilización por
+   llamadas RuleExtraction, log y huella md5 de documentary_rules (13/13 sin red). Estado previo (lectura):
+   documentary_rules 0, 36 estructuras (incluidas 295216 v2, 524330 v6, 98518 v3); no se borra nada. Límites: 40
+   llamadas por turno, 80 en total, tope efectivo 2,00 USD; esperado 0,8-1,1. Sin autorizar.
+   **V1 → V2 ejecutada (2026-11-05)** (`.../integracion/v1v2/RESULTADO.md`): **V1 interrumpido por falta de crédito
+   en OpenAI** (429 insufficient_quota en la 3.ª extracción, 98518, y en la síntesis); V2 no ejecutado. SQL generado
+   pero no ejecutado; sin respuesta publicada. Intérprete: un único ámbito al 1.er intento. Reglas extraídas y
+   guardadas en la base activa: 524322 v2 (7) y 524330 v6 (33), con modelo y páginas coherentes; reutilización sin
+   comprobar. 11 llamadas (9 completadas); coste real 0,1663 USD (la guarda imputó 0,9688 por las 2 fallidas a peor
+   caso). Gasto real acumulado ≈ 10,22 USD. Para repetir: recargar crédito y decidir qué hacer con las 2 filas de
+   reglas (el arnés exige caché vacía): borrar (autorización expresa) o adaptar la parada previa a «falta alguna
+   página».
+
+   **Continuación V1 → V2 con caché parcial (opción b), ejecutada y aprobada (2026-11-05)**
+   (`.../integracion/v1v2_b/RESULTADO.md`): reglas previas comprobadas (versión, hash, contrato, modelo) y
+   congeladas por md5. V1 20/20: extrajo solo las que faltaban (295216, 98518) y reutilizó 524330. V2 21/21:
+   reutilización completa (524322, 524330, 98518 desde la base; 0 RuleExtraction). Exactitud E6 completa en
+   ambos y respuesta publicada. documentary_rules 2 → 4 (previas intactas); conversation_turns 382 → 384.
+   26 llamadas, 0,6616 USD reales; acumulado ≈ 10,88 USD. Limitación documentada y no corregida: revisión
+   documental «no concluyente» en la 1.ª comprobación de V2, que consumió la única reparación.
+   **Prueba breve desde el frontend preparada** (`.../integracion/prueba_frontend/INSTRUCCIONES.md`): arranque
+   comprobado gratis en el 8001 (backend = referencia_r4, modelos de la validación, salud y CORS); E6 y
+   listado → total de Atlas. La ejecuta el usuario; sin guarda de gasto (≈ 0,45-0,65 USD).
 
 ## Reglas de trabajo vigentes
 

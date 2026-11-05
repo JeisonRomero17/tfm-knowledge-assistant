@@ -1,0 +1,6 @@
+destino: localhost 5433 tfm_prototype
+estructuras: 36
+reglas guardadas: 0 []
+estructuras de las páginas de E6: [('295216', 2), ('524330', 6), ('98518', 3)]
+conversation_turns: 382
+monday_pending_queries: 42

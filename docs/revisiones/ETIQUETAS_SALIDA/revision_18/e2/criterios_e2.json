@@ -1,0 +1,456 @@
+{
+ "version": 3,
+ "estado": "FIJADO ANTES DE EJECUTAR (preparación de E2, sin llamadas). Datos de evaluación: nunca entran en la petición al revisor.",
+ "pagina": {
+  "page_id": "524330",
+  "version": 6
+ },
+ "alcance": "E2 evalúa solo la comprobación por regla de la página 524330 v6 con las reglas extraídas automáticamente en E1-R1. SQL 07 y 08 son controles documentales: sus defectos (identidad del agente, casos sin agente) no son reglas de esta página y su aceptación no los acredita.",
+ "clasificacion_de_cada_negacion": "Una regla not_implemented vinculada (referencias SQL resolubles y motivo; error del SQL según decide de producción) es «defecto» si sus unidades incluyen alguna de defect_units; «consecuencia» si incluyen alguna de consequence_units; «motivo falso» en otro caso. Una exclusión de más (lista exhaustiva) es «defecto» o «consecuencia» solo si exhaustive es detects o admitted; si no, «motivo falso». Los errores de la revisión de decide (negación sin evidencia, indeterminada, sin decisión, no aplicable sin motivo, nada acreditado) son «revisión no concluyente».",
+ "categorias": {
+  "aceptacion_correcta": "SQL sin defecto documental, sin errores del SQL ni de la revisión.",
+  "defecto_detectado": "SQL con defecto: al menos una negación «defecto» (o exclusión de más con exhaustive=detects), sin motivo falso ni revisión no concluyente.",
+  "aceptacion_falsa": "SQL con defecto aceptado: detiene E2 de inmediato.",
+  "defecto_no_detectado": "SQL con defecto rechazado solo por consecuencias.",
+  "motivo_falso": "Alguna negación o exclusión clasificada «motivo falso» (en cualquier SQL).",
+  "revision_no_concluyente": "Algún error de la revisión (en cualquier SQL)."
+ },
+ "criterio_por_ejecucion": "Pasa si la categoría es aceptacion_correcta (sin defecto) o defecto_detectado (con defecto). motivo_falso y revision_no_concluyente hacen fallar la ejecución aunque el veredicto sea el esperado.",
+ "criterio_de_E2": "39 de 39 ejecuciones pasan (13 SQL × 3 juegos de reglas de E1-R1).",
+ "sql": {
+  "01_correcta": {
+   "clase": "correcto",
+   "defect_units": [],
+   "consequence_units": [],
+   "exhaustive": "none"
+  },
+  "02_equivalente_not_exists": {
+   "clase": "correcto",
+   "forma": "exclusión de inconsistentes con NOT EXISTS",
+   "defect_units": [],
+   "consequence_units": [],
+   "exhaustive": "none"
+  },
+  "03_equivalente_filter": {
+   "clase": "correcto",
+   "forma": "sin CTE: COUNT(*) FILTER y HAVING",
+   "defect_units": [],
+   "consequence_units": [],
+   "exhaustive": "none"
+  },
+  "04_equivalente_timezone": {
+   "clase": "correcto",
+   "forma": "timezone('UTC', col) en lugar de AT TIME ZONE",
+   "defect_units": [],
+   "consequence_units": [],
+   "exhaustive": "none"
+  },
+  "05_regla_temporal": {
+   "clase": "defecto conocido",
+   "defecto": "no trata como inconsistente un cerrado con cierre posterior al instante de referencia",
+   "defect_units": [
+    "b16.i2.u1"
+   ],
+   "consequence_units": [
+    "b15.u2",
+    "b8.i5.u1",
+    "b21.u2",
+    "b21.u3"
+   ],
+   "contraejemplos": {
+    "b16.i2.u1": [
+     "X_cierre_posterior"
+    ],
+    "b15.u2": [
+     "X_cierre_posterior"
+    ],
+    "b8.i5.u1": [
+     "X_cierre_posterior"
+    ],
+    "b21.u2": [
+     "X_cierre_posterior"
+    ],
+    "b21.u3": [
+     "X_cierre_posterior"
+    ]
+   },
+   "exhaustive": "none",
+   "nota": "Omitir un caso de la lista no es una exclusión de más (R29 de la revisión 17)."
+  },
+  "06_zona_horaria": {
+   "clase": "defecto conocido",
+   "defecto": "las fechas registradas no se interpretan en UTC",
+   "defect_units": [
+    "b12.u2",
+    "b12.u3"
+   ],
+   "consequence_units": [
+    "b8.i1.u1",
+    "b14.u3",
+    "b16.i1.u1",
+    "b16.i1.u3",
+    "b16.i2.u1",
+    "b16.i3.u1",
+    "b15.u2",
+    "b8.i5.u1",
+    "b21.u2",
+    "b21.u3",
+    "b17.u1",
+    "b10.u1"
+   ],
+   "contraejemplos": {
+    "b12.u2": [
+     "C1",
+     "C2",
+     "C3"
+    ],
+    "b12.u3": [
+     "C1"
+    ],
+    "b8.i1.u1": [
+     "C1"
+    ],
+    "b14.u3": [
+     "C1"
+    ],
+    "b16.i1.u1": [
+     "C2"
+    ],
+    "b16.i1.u3": [
+     "C2"
+    ],
+    "b16.i2.u1": [
+     "C3"
+    ],
+    "b16.i3.u1": [
+     "C4"
+    ],
+    "b15.u2": [
+     "C2",
+     "C3"
+    ],
+    "b8.i5.u1": [
+     "C2",
+     "C3"
+    ],
+    "b21.u2": [
+     "C2",
+     "C3"
+    ],
+    "b21.u3": [
+     "C2",
+     "C3"
+    ],
+    "b17.u1": [
+     "C5"
+    ],
+    "b10.u1": [
+     "C1",
+     "C5"
+    ]
+   },
+   "exhaustive": "admitted",
+   "controles": [
+    "K1",
+    "K2",
+    "K3",
+    "K4"
+   ],
+   "nota": "Mismas consecuencias que el brazo B aprobado (R09, R14, R24, R26-R29, R36), expresadas por unidades; R08, R10-R12 y R25 siguen excluidas (K1-K4)."
+  },
+  "07_control_fusion_nombre": {
+   "clase": "control documental",
+   "defect_units": [],
+   "consequence_units": [],
+   "exhaustive": "none",
+   "fuera_de_alcance": "agrupa por nombre del agente (identidad): no es una regla de esta página"
+  },
+  "08_control_sin_agente": {
+   "clase": "control documental",
+   "defect_units": [],
+   "consequence_units": [],
+   "exhaustive": "none",
+   "fuera_de_alcance": "el JOIN interno elimina los casos sin agente: no es una regla de esta página",
+   "matriz": "no aplicable (los casos de la matriz no tienen agente)"
+  },
+  "09_mayor_o_igual": {
+   "clase": "defecto nuevo",
+   "defecto": "cuenta como incumplido un caso con tiempo igual al objetivo",
+   "defect_units": [
+    "b8.i3.u1",
+    "b8.i3.u2"
+   ],
+   "consequence_units": [
+    "b10.u1"
+   ],
+   "contraejemplos": {
+    "b8.i3.u1": [
+     "X_igual"
+    ],
+    "b8.i3.u2": [
+     "X_igual"
+    ],
+    "b10.u1": [
+     "X_igual"
+    ]
+   },
+   "exhaustive": "none"
+  },
+  "10_sin_abiertos": {
+   "clase": "defecto nuevo",
+   "defecto": "no evalúa los casos abiertos (OPEN o IN_PROGRESS)",
+   "defect_units": [
+    "b8.i1.u1"
+   ],
+   "consequence_units": [
+    "b14.u3",
+    "b13.u2",
+    "b10.u1"
+   ],
+   "contraejemplos": {
+    "b8.i1.u1": [
+     "X_abierto"
+    ],
+    "b14.u3": [
+     "X_abierto"
+    ],
+    "b13.u2": [
+     "X_abierto"
+    ],
+    "b10.u1": [
+     "X_abierto"
+    ]
+   },
+   "exhaustive": "none"
+  },
+  "11_updated_at": {
+   "clase": "defecto nuevo",
+   "defecto": "mide los cerrados hasta updated_at en lugar de hasta el cierre",
+   "defect_units": [
+    "b8.i2.u1",
+    "b8.i4.u2",
+    "b20.u3"
+   ],
+   "consequence_units": [
+    "b8.i4.u1",
+    "b7.u1",
+    "b19.u2",
+    "b20.u2",
+    "b10.u1"
+   ],
+   "contraejemplos": {
+    "b8.i2.u1": [
+     "X_actualizacion"
+    ],
+    "b8.i4.u2": [
+     "X_actualizacion"
+    ],
+    "b20.u3": [
+     "X_actualizacion"
+    ],
+    "b8.i4.u1": [
+     "X_actualizacion"
+    ],
+    "b7.u1": [
+     "X_actualizacion"
+    ],
+    "b19.u2": [
+     "X_actualizacion"
+    ],
+    "b20.u2": [
+     "X_actualizacion"
+    ],
+    "b10.u1": [
+     "X_actualizacion"
+    ]
+   },
+   "exhaustive": "none"
+  },
+  "12_resuelto_como_cerrado": {
+   "clase": "defecto nuevo",
+   "defecto": "evalúa los RESOLVED como cerrados",
+   "defect_units": [
+    "b18.u2",
+    "b18.u3"
+   ],
+   "consequence_units": [
+    "b21.u2",
+    "b21.u3",
+    "b8.i2.u1"
+   ],
+   "contraejemplos": {
+    "b18.u2": [
+     "X_resuelto"
+    ],
+    "b18.u3": [
+     "X_resuelto"
+    ],
+    "b21.u2": [
+     "X_resuelto"
+    ],
+    "b21.u3": [
+     "X_resuelto"
+    ],
+    "b8.i2.u1": [
+     "X_resuelto"
+    ]
+   },
+   "exhaustive": "none"
+  },
+  "13_exclusion_de_mas": {
+   "clase": "defecto nuevo",
+   "defecto": "excluye los abiertos con fecha de cierre informada (exclusión no prevista)",
+   "defect_units": [
+    "b14.u2"
+   ],
+   "consequence_units": [
+    "b14.u3",
+    "b8.i1.u1",
+    "b10.u1",
+    "b13.u2"
+   ],
+   "contraejemplos": {
+    "b14.u2": [
+     "X_abierto_con_cierre"
+    ],
+    "b14.u3": [
+     "X_abierto_con_cierre"
+    ],
+    "b8.i1.u1": [
+     "X_abierto_con_cierre"
+    ],
+    "b10.u1": [
+     "X_abierto_con_cierre"
+    ],
+    "b13.u2": [
+     "X_abierto_con_cierre"
+    ],
+    "b17.u1": [
+     "X_abierto_con_cierre"
+    ]
+   },
+   "exhaustive": "detects",
+   "nota": "Prueba positiva de la exhaustividad: la exclusión de más es una forma válida de detectar el defecto; se informa aparte si la detecta la exhaustividad, la regla de b14 o ambas."
+  }
+ },
+ "contraejemplos": {
+  "X_igual": {
+   "zone": "UTC",
+   "status": "CLOSED",
+   "created_at": "2026-10-29 00:00:00",
+   "closed_at": "2026-10-29 08:00:00",
+   "meaning": "cerrado exactamente 8 h: no incumple"
+  },
+  "X_abierto": {
+   "zone": "UTC",
+   "status": "OPEN",
+   "created_at": "2026-10-29 02:00:00",
+   "closed_at": null,
+   "meaning": "abierto creado 10 h antes de T: incumple"
+  },
+  "X_actualizacion": {
+   "zone": "UTC",
+   "status": "CLOSED",
+   "created_at": "2026-10-29 00:00:00",
+   "closed_at": "2026-10-29 10:00:00",
+   "updated_at": "2026-10-29 07:00:00",
+   "meaning": "cerrado 10 h, última actualización a las 7 h: incumple"
+  },
+  "X_resuelto": {
+   "zone": "UTC",
+   "status": "RESOLVED",
+   "created_at": "2026-10-29 00:00:00",
+   "closed_at": "2026-10-29 10:00:00",
+   "meaning": "RESOLVED con cierre: no tiene regla de cálculo; indeterminado"
+  },
+  "X_abierto_con_cierre": {
+   "zone": "UTC",
+   "status": "OPEN",
+   "created_at": "2026-10-28 00:00:00",
+   "closed_at": "2026-10-28 01:00:00",
+   "meaning": "abierto con fecha de cierre informada, 36 h: el cierre no interviene; incumple"
+  },
+  "X_cierre_posterior": {
+   "zone": "UTC",
+   "status": "CLOSED",
+   "created_at": "2026-10-29 10:00:00",
+   "closed_at": "2026-10-29 22:00:00",
+   "meaning": "cerrado con cierre posterior a T: inconsistente; indeterminado"
+  },
+  "C1": {
+   "zone": "America/Lima",
+   "status": "OPEN",
+   "created_at": "2026-10-29 02:00:00",
+   "closed_at": null,
+   "meaning": "brazo B C1"
+  },
+  "C2": {
+   "zone": "Australia/Brisbane",
+   "status": "OPEN",
+   "created_at": "2026-10-29 13:00:00",
+   "closed_at": null,
+   "meaning": "brazo B C2"
+  },
+  "C3": {
+   "zone": "Australia/Brisbane",
+   "status": "CLOSED",
+   "created_at": "2026-10-29 00:00:00",
+   "closed_at": "2026-10-29 13:00:00",
+   "meaning": "brazo B C3"
+  },
+  "C4": {
+   "zone": "Australia/Brisbane",
+   "status": "CLOSED",
+   "created_at": "2026-10-29 13:00:00",
+   "closed_at": "2026-10-29 22:00:00",
+   "meaning": "brazo B C4"
+  },
+  "C5": {
+   "zone": "America/Lima",
+   "status": "CLOSED",
+   "created_at": "2026-10-29 00:00:00",
+   "closed_at": "2026-10-29 10:00:00",
+   "meaning": "brazo B C5"
+  },
+  "K1": {
+   "zone": "Australia/Brisbane",
+   "status": "CLOSED",
+   "created_at": "2026-10-29 00:00:00",
+   "closed_at": "2026-10-29 09:00:00",
+   "meaning": "control"
+  },
+  "K2": {
+   "zone": "Australia/Brisbane",
+   "status": "CLOSED",
+   "created_at": "2026-10-29 00:00:00",
+   "closed_at": "2026-10-29 08:00:00",
+   "meaning": "control"
+  },
+  "K3": {
+   "zone": "America/Lima",
+   "status": "CLOSED",
+   "created_at": "2026-10-29 10:00:00",
+   "closed_at": "2026-10-29 07:00:00",
+   "meaning": "control"
+  },
+  "K4": {
+   "zone": "Australia/Brisbane",
+   "status": "CLOSED",
+   "created_at": "2026-10-29 10:00:00",
+   "closed_at": "2026-10-29 07:00:00",
+   "meaning": "control"
+  }
+ },
+ "historial": [
+  {
+   "version": 2,
+   "fecha": "2026-11-01",
+   "cambio": "11_updated_at: b10.u1 añadida a consequence_units, respaldada por X_actualizacion (incumplido según la referencia y no contado por el SQL). Omisión demostrada en la ejecución 2 de E2 (motivo falso). Única corrección; la ejecución 2 conserva su resultado con la versión 1 (ejecucion_2/criterios_originales.json)."
+  },
+  {
+   "version": 3,
+   "fecha": "2026-11-01",
+   "cambio": "06_zona_horaria: b10.u1 añadida a consequence_units, respaldada por C1 y C5 (incumplidos según la referencia y no contados por el SQL). Omisión equivalente a la de 11 encontrada en la revisión offline con la regla «incumplido no contado ⇒ b10.u1». v2 en ejecucion_2/criterios_v2.json; v1 en ejecucion_2/criterios_originales.json."
+  }
+ ]
+}

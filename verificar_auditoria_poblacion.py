@@ -48,7 +48,12 @@ class PopulationAuditTests(unittest.TestCase):
     def test_legacy_exact_preservation_does_not_skip_new_audit(self):
         state,client=run(prior_state(),[change([]),base_review()],policy=True)
         self.assertEqual(client.responses.parse.call_count,2)
-        self.assertEqual(client.responses.parse.call_args_list[-1].kwargs['text_format'],AnalysisStateReview)
+        # Ajuste justificado (revisión 18, C5b de E4): en same_selection con la selección verificada idéntica, la
+        # revisión usa SameSelectionStateReview, subclase con los mismos campos de auditoría más las objeciones
+        # tipificadas a criterios heredados. Lo que fija esta prueba se conserva: la auditoría completa se ejecuta.
+        fmt=client.responses.parse.call_args_list[-1].kwargs['text_format']
+        self.assertTrue(issubclass(fmt,AnalysisStateReview))
+        self.assertEqual(set(AnalysisStateReview.model_fields)-set(fmt.model_fields),set())
         self.assertIn('population_composition_audit',state)
     def test_same_selection_policy_allows_reviewed_population_only_normalization(self):
         state,client=run(prior_state(mixed=True),[

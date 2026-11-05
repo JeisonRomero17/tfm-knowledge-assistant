@@ -1,0 +1,254 @@
+--- a/backend/app/core/llm_config.py
++++ b/backend/app/core/llm_config.py
+@@ -4,8 +4,10 @@
+ - 'sql_generation': la llamada final de generación de SQL y la de reparación (TextToSQLService.generate y
+   repair). No afecta a la revisión de predicados ni al plan de salida previos a la generación, ni a las revisiones
+   de criterios y de operación, que conservan su modelo.
++- 'synthesis': la generación inicial de la síntesis y su única corrección (SynthesisService.synthesize). No afecta
++  al revisor de afirmaciones de recuperación, que conserva su modelo.
+ 
+-El planificador, el estado de análisis y la síntesis conservan su modelo. Se leen del entorno del proceso; sin
++El planificador y el estado de análisis conservan su modelo. Se leen del entorno del proceso; sin
+ valor, se usa el modelo de producción actual y el esfuerzo por defecto del modelo (no se envía `reasoning`), de
+ modo que las peticiones son las mismas que sin esta configuración.
+ """
+@@ -16,12 +18,13 @@
+     "extraction": ("DOCUMENTARY_EXTRACTION_MODEL", "DOCUMENTARY_EXTRACTION_EFFORT"),
+     "check": ("DOCUMENTARY_CHECK_MODEL", "DOCUMENTARY_CHECK_EFFORT"),
+     "sql_generation": ("SQL_GENERATION_MODEL", "SQL_GENERATION_EFFORT"),
++    "synthesis": ("SYNTHESIS_MODEL", "SYNTHESIS_EFFORT"),
+ }
+ EFFORTS = {"none", "minimal", "low", "medium", "high", "xhigh", "max"}
+ 
+ 
+ def documentary_model(stage):
+-    """(modelo, esfuerzo o None) de la etapa ('extraction', 'check' o 'sql_generation')."""
++    """(modelo, esfuerzo o None) de la etapa ('extraction', 'check', 'sql_generation' o 'synthesis')."""
+     model_name, effort_name = SETTINGS[stage]
+     model = (os.environ.get(model_name) or DEFAULT_MODEL).strip()
+     effort = (os.environ.get(effort_name) or "").strip() or None
+--- a/backend/app/services/synthesis_service.py
++++ b/backend/app/services/synthesis_service.py
+@@ -422,8 +422,10 @@
+             evidence=evidence,
+         )
+ 
++        # Modelo y esfuerzo configurables (llm_config 'synthesis'); sin configuración, SYNTHESIS_MODEL sin reasoning.
++        from backend.app.core.llm_config import request_options
+         response = self.client.responses.parse(
+-            model=SYNTHESIS_MODEL,
++            **request_options("synthesis"),
+             instructions=SYNTHESIS_SYSTEM_PROMPT,
+             input=user_prompt,
+             text_format=SynthesisGeneration,
+@@ -502,8 +504,9 @@
+             )
+             debug_run = self._debug_claims(None, 1, "retry", generation, defects, correction)
+             try:
++                # La única corrección usa el mismo modelo configurable que la generación inicial.
+                 response = self.client.responses.parse(
+-                    model=SYNTHESIS_MODEL,
++                    **request_options("synthesis"),
+                     instructions=SYNTHESIS_SYSTEM_PROMPT,
+                     input=(
+                         user_prompt
+--- a/verificar_reglas_automaticas.py
++++ b/verificar_reglas_automaticas.py
+@@ -1965,6 +1965,72 @@
+             assert_repair_preserves_output(self.failed, repaired_query=self.repaired)  # sin acreditación: igual que antes
+ 
+ 
++SYNTH_RUN = Path('docs/revisiones/ETIQUETAS_SALIDA/revision_18/e4/seguimiento_c5b/ejecucion_2/salida/C5a_seguimiento_listado')
++
++
++class ReglasModeloSintesisTests(unittest.TestCase):
++    """llm_config 'synthesis': la generación inicial de la síntesis y su única corrección usan el modelo y el esfuerzo
++    configurados; sin configuración, mini sin reasoning (peticiones iguales a las grabadas). El revisor de
++    afirmaciones de recuperación conserva su modelo. Prompt, contrato, validaciones y correcciones no cambian."""
++
++    def setUp(self):
++        import backend.app.services.synthesis_service as ssm
++        self.ssm = ssm
++        read = lambda name: [json.loads(line) for line in (SYNTH_RUN / name).read_text(encoding='utf-8').splitlines()]
++        self.ins = [r for r in read('entradas.jsonl') if r['format'] == 'SynthesisGeneration']
++        self.outs = [r for r in read('llamadas.jsonl') if r['format'] == 'SynthesisGeneration']
++        self.steps = json.loads((SYNTH_RUN / 'respuesta.json').read_text(encoding='utf-8'))['steps']
++        self.question = 'Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.'
++
++    def run_synthesis(self, env, review=False):
++        sent = []
++        replies = [self.outs[0]['output_parsed'], self.outs[1]['output_parsed']]
++
++        def parse(**kwargs):
++            sent.append(kwargs)
++            fmt = kwargs['text_format']
++            if fmt.__name__ == 'RetrievalAssertionReview':
++                return SimpleNamespace(output_parsed=fmt.model_validate({'assertions': []}))
++            return SimpleNamespace(output_parsed=fmt.model_validate(replies.pop(0)))
++        service = self.ssm.SynthesisService.__new__(self.ssm.SynthesisService)
++        service.client = SimpleNamespace(responses=SimpleNamespace(parse=parse))
++        with patch.dict(os.environ, env), contextlib.redirect_stdout(io.StringIO()), \
++                patch.object(self.ssm.SynthesisService, '_retrieval_review_needed', staticmethod(lambda steps: review)):
++            try:
++                service.synthesize(question=self.question, step_results=copy.deepcopy(self.steps))
++            except self.ssm.SynthesisEvidenceError:
++                pass  # las respuestas grabadas terminan rechazadas, como en la ejecución real
++        return sent
++
++    def test_default_requests_are_the_recorded_ones(self):
++        sent = self.run_synthesis({'SYNTHESIS_MODEL': '', 'SYNTHESIS_EFFORT': ''})
++        self.assertEqual([k['text_format'].__name__ for k in sent], ['SynthesisGeneration'] * 2)
++        for kwargs, record in zip(sent, self.ins):
++            self.assertEqual((kwargs['model'], kwargs.get('reasoning')), ('gpt-5.4-mini', None))
++            self.assertEqual(kwargs['input'], record['input'])
++            self.assertEqual(kwargs['model'], record['model'])
++
++    def test_configured_sol_changes_only_model_and_reasoning_of_synthesis_calls(self):
++        default = self.run_synthesis({'SYNTHESIS_MODEL': '', 'SYNTHESIS_EFFORT': ''}, review=True)
++        sol = self.run_synthesis({'SYNTHESIS_MODEL': 'gpt-6.1-sol', 'SYNTHESIS_EFFORT': 'medium'}, review=True)
++        self.assertEqual([k['text_format'].__name__ for k in sol], [k['text_format'].__name__ for k in default])
++        for a, b in zip(default, sol):
++            if b['text_format'].__name__ == 'SynthesisGeneration':
++                self.assertEqual((b['model'], b['reasoning']), ('gpt-6.1-sol', {'effort': 'medium'}))
++                self.assertEqual({k for k in set(a) | set(b) if a.get(k) != b.get(k)}, {'model', 'reasoning'})
++            else:  # revisor de afirmaciones de recuperación: sin cambios
++                self.assertEqual(b, a)
++                self.assertEqual((b['model'], b.get('reasoning')), ('gpt-5.4-mini', None))
++        self.assertEqual(sum(1 for k in sol if k['text_format'].__name__ == 'SynthesisGeneration'), 2)  # una corrección
++
++    def test_invalid_effort_is_rejected(self):
++        from backend.app.core import llm_config
++        with patch.dict(os.environ, {'SYNTHESIS_EFFORT': 'altísimo'}), self.assertRaises(ValueError):
++            llm_config.request_options('synthesis')
++        with patch.dict(os.environ, {'SYNTHESIS_MODEL': '', 'SYNTHESIS_EFFORT': ''}):
++            self.assertEqual(llm_config.request_options('synthesis'), {'model': 'gpt-5.4-mini'})
++
++
+ class ReglasPriorApplicabilityTests(unittest.TestCase):
+     """Se conserva: la aplicabilidad de la revisión de predicados se comprueba contra el SQL actual."""
+     SCHEMA = {'tables': [{'qualified_name': 'ops.records', 'columns': [{'name': 'band'}, {'name': 'elapsed'}]}]}
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/herramientas/mutantes18.py
++++ b/docs/revisiones/ETIQUETAS_SALIDA/revision_18/herramientas/mutantes18.py
+@@ -217,6 +217,19 @@
+     'plan_de_salida_no_registrado': (TS, '            object.__setattr__(result, "_requested_output", payload.get("requested_output"))\n',
+                                      '            object.__setattr__(result, "_requested_output", None)\n',
+                                      'ReglasReparacionCampoNoPedidoTests'),
++    # Síntesis configurable (llm_config 'synthesis').
++    'sintesis_inicial_con_modelo_fijo': ('backend/app/services/synthesis_service.py',
++                                         '            **request_options("synthesis"),\n            instructions=SYNTHESIS_SYSTEM_PROMPT,\n',
++                                         '            model=SYNTHESIS_MODEL,\n            instructions=SYNTHESIS_SYSTEM_PROMPT,\n',
++                                         'ReglasModeloSintesisTests'),
++    'correccion_de_sintesis_con_modelo_fijo': ('backend/app/services/synthesis_service.py',
++                                               '                    **request_options("synthesis"),\n                    instructions=SYNTHESIS_SYSTEM_PROMPT,\n',
++                                               '                    model=SYNTHESIS_MODEL,\n                    instructions=SYNTHESIS_SYSTEM_PROMPT,\n',
++                                               'ReglasModeloSintesisTests'),
++    'revisor_con_modelo_de_sintesis': ('backend/app/services/synthesis_service.py',
++                                       '                model=SYNTHESIS_MODEL,\n                instructions=self.RETRIEVAL_REVIEW_PROMPT,\n',
++                                       '                **__import__("backend.app.core.llm_config", fromlist=["x"]).request_options("synthesis"),\n'
++                                       '                instructions=self.RETRIEVAL_REVIEW_PROMPT,\n', 'ReglasModeloSintesisTests'),
+ }
+ 
+ 
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e4/seguimiento_c5b/repetir_c5.py
++++ b/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e4/seguimiento_c5b/repetir_c5.py
+@@ -1,5 +1,7 @@
+ """Secuencia C5a → C5b de E4 (NO EJECUTADA), una vez, en la misma conversación, tras el cambio de C5b.
+ 
++Síntesis: Sol medium (SYNTHESIS_ENV) para validar la etapa configurable; los demás modelos, los de E3.
++
+ Reutiliza `comprobar_e4.py` sin modificarlo: el mismo turno por `OrchestratorService.ask` (`run_turn`), el
+ historial en memoria con el contrato de producción (`MemoryConversationDB`), los mismos criterios (`evaluate`) y
+ la guarda de llamadas de E3. Los demás casos de E4 no se repiten. C5b solo se ejecuta si C5a pasa.
+@@ -13,12 +15,14 @@
+     ..\\.venv\\Scripts\\python.exe -X utf8 -I <este script> ejecutar --autorizado <dir_salida> <dir_congelado>
+ """
+ import hashlib
++import os
+ import importlib.util
+ import json
+ import shutil
+ import sys
+ import uuid
+ from pathlib import Path
++from unittest.mock import patch
+ 
+ sys.path.insert(0, '.')
+ 
+@@ -31,6 +35,9 @@
+ SEQUENCE = ['C5a_seguimiento_listado', 'C5b_seguimiento_total']
+ CASES = [case for case in e4.CASES if case['id'] in SEQUENCE]
+ LIMITS = {'max_calls_total': 30, 'max_calls_case': 15, 'budget_usd': 1.00}
++# Validación de la síntesis configurable (llm_config 'synthesis'): Sol medium en la generación inicial y la
++# corrección de la síntesis; el resto, como comprobar_e3.ENV. Producción conserva mini por defecto.
++SYNTHESIS_ENV = {'SYNTHESIS_MODEL': 'gpt-6.1-sol', 'SYNTHESIS_EFFORT': 'medium'}
+ 
+ 
+ def code_version():
+@@ -59,7 +66,7 @@
+     current = code_version()
+     index = {'code': current, 'pages': source['pages'], 'cases': CASES,
+              'references': {case_id: source['references'][case_id] for case_id in SEQUENCE},
+-             'models_env': e4.e3.ENV, 'limits': LIMITS,
++             'models_env': {**e4.e3.ENV, **SYNTHESIS_ENV}, 'limits': LIMITS,
+              'base_frozen': {'dir': base.name, 'indice_sha256': e4.e3.lf_sha256(base / 'indice.json')},
+              'code_changed_since_base': sorted(p for p in set(current) | set(source['code'])
+                                                if current.get(p) != source['code'].get(p))}
+@@ -107,8 +114,9 @@
+         guard = e4.e3.Guard(case_out, max_calls=min(LIMITS['max_calls_case'], LIMITS['max_calls_total'] - summary['calls']),
+                             budget_usd=round(LIMITS['budget_usd'] - summary['cost_usd'], 6))
+         loads_before = len(conversations.loads)
+-        result = e4.run_turn(case['question'], conversation_id, case_out, guard, structures, conversations,
+-                             orchestrator_factory)
++        with patch.dict(os.environ, SYNTHESIS_ENV):
++            result = e4.run_turn(case['question'], conversation_id, case_out, guard, structures, conversations,
++                                 orchestrator_factory)
+         checks = e4.evaluate(case, result, index['references'][case['id']], guard)
+         loads = conversations.loads[loads_before:]
+         if case.get('after'):
+--- a/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e4/seguimiento_c5b/prueba_c5_offline.py
++++ b/docs/revisiones/ETIQUETAS_SALIDA/revision_18/e4/seguimiento_c5b/prueba_c5_offline.py
+@@ -40,9 +40,12 @@
+ 
+ class SequenceOrchestrator(e4tests.FakeOrchestrator):
+     seen = []
++    environments = []
+ 
+     def ask(self, question, conversation_id=None):
+         SequenceOrchestrator.seen.append(conversation_id)
++        SequenceOrchestrator.environments.append({k: os.environ.get(k) for k in (
++            'SYNTHESIS_MODEL', 'SYNTHESIS_EFFORT', 'SQL_GENERATION_MODEL', 'SQL_GENERATION_EFFORT')})
+         return super().ask(question, conversation_id)
+ 
+ 
+@@ -65,7 +68,7 @@
+     def run_sequence(self, fail_first=False):
+         frozen, _ = self.frozen()
+         e4tests.FakeOrchestrator.answers = answers(fail_first)
+-        SequenceOrchestrator.seen = []
++        SequenceOrchestrator.seen, SequenceOrchestrator.environments = [], []
+         out = Path(tempfile.mkdtemp()) / 's'
+         return out, c5.ejecutar(out, frozen, fetch=fetch(), references=lambda: copy.deepcopy(REFS),
+                                 orchestrator_factory=SequenceOrchestrator)
+@@ -76,7 +79,9 @@
+         self.assertEqual(index['references'], REFS)
+         self.assertEqual(REFS['C5b_seguimiento_total'], {'count': 18})
+         self.assertEqual(index['limits'], {'max_calls_total': 30, 'max_calls_case': 15, 'budget_usd': 1.00})
+-        self.assertEqual(index['models_env'], c5.e4.e3.ENV)
++        # Ajuste justificado (síntesis configurable): el entorno de modelos es el de E3 más Sol medium en la síntesis.
++        self.assertEqual(index['models_env'], {**c5.e4.e3.ENV, 'SYNTHESIS_MODEL': 'gpt-6.1-sol',
++                                               'SYNTHESIS_EFFORT': 'medium'})
+         self.assertIn('docs/revisiones/ETIQUETAS_SALIDA/revision_18/e4/seguimiento_c5b/repetir_c5.py', index['code'])
+ 
+     def test_both_turns_share_one_conversation_and_only_these_cases_run(self):
+@@ -87,6 +92,11 @@
+         self.assertEqual(SequenceOrchestrator.seen[0], summary['conversation_id'])
+         self.assertEqual(summary['cases']['C5b_seguimiento_total']['history_loads'][-1]['turns'], 1)
+         self.assertEqual(summary['history_rows_in_memory'], 2)
++        # Cada turno ve Sol medium en la síntesis y la generación SQL de E3; fuera de la secuencia no queda nada.
++        self.assertEqual(SequenceOrchestrator.environments, [{'SYNTHESIS_MODEL': 'gpt-6.1-sol', 'SYNTHESIS_EFFORT': 'medium',
++                                                              'SQL_GENERATION_MODEL': 'gpt-6.1-sol',
++                                                              'SQL_GENERATION_EFFORT': 'medium'}] * 2)
++        self.assertIsNone(os.environ.get('SYNTHESIS_MODEL'))
+ 
+     def test_follow_up_only_if_listing_passes(self):
+         _, summary = self.run_sequence(fail_first=True)
