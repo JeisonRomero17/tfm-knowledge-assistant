@@ -1,0 +1,22 @@
+{
+ "sql": "V2_candidato_1.sql",
+ "exacto": true,
+ "checks": {
+  "datos_actuales_igual_referencia": true,
+  "matriz_30_30_ambas_zonas": true,
+  "contraejemplos_e2_todos": true,
+  "complementos_7_7_ambas_zonas": true,
+  "identidad_preservada_ambas_zonas": true
+ },
+ "detalle": {
+  "matriz": {
+   "UTC": 30,
+   "America/Lima": 30
+  },
+  "contraejemplos_fallidos": [],
+  "complementos": {
+   "UTC": 7,
+   "America/Lima": 7
+  }
+ }
+}
