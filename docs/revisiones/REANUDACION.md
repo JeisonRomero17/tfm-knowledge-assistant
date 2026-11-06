@@ -721,6 +721,11 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    sin summary y reason vacío en implemented; decide sin cambios. Simulación sobre 29 respuestas reales: decide idéntico 29/29; salida
    estimada -35 % (B) o -47 % (C). Pruebas 11/11. No prueba que el modelo responda igual: falta comparación real (18 llamadas, sin autorizar).
 
+   **Preparación del cierre (2026-11-05):** M2 guardada (`ccd6b94`); queda para una rama separada, empezando por B, sin implementar ni
+   llamadas. **E3b preparado, sin ejecutar** (`.../integracion/validacion_e3b/PREPARACION.md`): 1 petición, 7 criterios, máx. 15 intentos,
+   tope 2,00 USD; sin C1 ni C2; pruebas 6/6 sin red. `CLAUDE.md` y `README.md` actualizados con el comportamiento y los modelos validados,
+   sin leer ni modificar `.env`. Sin commit todavía de esto y sin fusión: la decide el usuario. Estado: `.../revision_18/CIERRE.md` §0.
+
 ## Reglas de trabajo vigentes
 
 - **Secretos:** no leer, inspeccionar ni modificar `.env`, ni mostrar

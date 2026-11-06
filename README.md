@@ -12,7 +12,7 @@ Este repositorio es un **prototipo académico local**, no una aplicación prepar
 
 - **Backend:** Python, FastAPI.
 - **Frontend:** React (servidor de desarrollo Vite).
-- **Modelo de lenguaje:** OpenAI `gpt-5.4-mini` (requiere acceso autorizado a la API).
+- **Modelos de lenguaje:** OpenAI `gpt-5.4-mini` por defecto; la configuración validada usa además `gpt-6.1-sol` en cuatro etapas (sección 5.1). Requiere acceso autorizado a la API.
 - **Embeddings:** `BAAI/bge-m3` (1024 dimensiones).
 - **Base de datos:** PostgreSQL 17 con extensión `pgvector`.
 - **Fuentes externas:** Confluence y Monday.com.
@@ -88,6 +88,30 @@ POSTGRES_PASSWORD=
 
 No subir `.env`, claves de API ni contraseñas al repositorio. Mantener `.env.example` únicamente como plantilla.
 
+### 5.1. Modelos validados
+
+El código usa `gpt-5.4-mini` por defecto. **La configuración validada** ejecuta cuatro etapas con `gpt-6.1-sol` y esfuerzo `medium`, mediante estas variables:
+
+```dotenv
+DOCUMENTARY_EXTRACTION_MODEL=gpt-6.1-sol
+DOCUMENTARY_EXTRACTION_EFFORT=medium
+DOCUMENTARY_CHECK_MODEL=gpt-6.1-sol
+DOCUMENTARY_CHECK_EFFORT=medium
+SQL_GENERATION_MODEL=gpt-6.1-sol
+SQL_GENERATION_EFFORT=medium
+SYNTHESIS_MODEL=gpt-6.1-sol
+SYNTHESIS_EFFORT=medium
+```
+
+| Etapa | Modelo validado |
+|---|---|
+| Extracción de reglas, comprobación por regla, generación y reparación de SQL, síntesis y su corrección | `gpt-6.1-sol`, esfuerzo `medium` (configurable) |
+| Planificador, intérprete del estado, revisión de predicados, plan de salida, revisiones de criterios y de operación | `gpt-5.4-mini` (fijo) |
+
+- **Sin estas variables** todas las etapas usan `gpt-5.4-mini`. Esa configuración **no** es la validada, y la extracción guardaría reglas aparte, porque la caché de reglas incluye el modelo.
+- **Dónde definirlas:** en `.env` o en la consola del backend; la variable de la consola tiene prioridad. Las validaciones se hicieron con las variables en la consola. `verificar_arranque.py` solo mira las de la consola.
+- **Producción no fija `max_output_tokens`** y usa los reintentos por defecto del SDK.
+
 ## 6. Instalación del backend
 
 Ejecutar desde `prototype/`:
@@ -128,6 +152,9 @@ python -m scripts.init_vector_schema
 python -m scripts.init_operational_schema
 python -m scripts.init_sync_schema
 python -m scripts.create_conversation_turns_table
+python -m scripts.create_monday_semantics_table
+python -m scripts.create_monday_pending_queries_table
+python -m scripts.create_documentary_rules_tables
 ```
 
 Estos scripts preparan:
@@ -139,6 +166,8 @@ Estos scripts preparan:
   - Si la tabla ya existe, comprueba que sea compatible con el servicio y, como mucho, añade el índice que falte.
   - Si la tabla es incompatible, informa del problema y termina con código 2 sin modificar nada.
   - Comprobación: `SELECT to_regclass('assistant_config.conversation_turns');` no debe devolver `NULL`.
+- Tablas `assistant_config.monday_board_semantics` y `assistant_config.monday_pending_queries`, que necesita el flujo de consulta. Hay que crearlas en ese orden: la primera crea el esquema.
+- Tablas `assistant_config.confluence_page_structure` y `assistant_config.documentary_rules` (reglas documentales automáticas). El script es idempotente; si una tabla es incompatible, informa y termina con código 2 sin modificar nada. **Deben existir antes de sincronizar:** la sincronización guarda la estructura junto con los fragmentos.
 
 No es necesario ejecutar manualmente en pgAdmin las sentencias `CREATE EXTENSION`, `CREATE TABLE` y `ALTER TABLE` utilizadas durante el desarrollo: están incorporadas en los scripts de inicialización.
 
@@ -174,17 +203,30 @@ Invoke-RestMethod `
     -Method POST | ConvertTo-Json -Depth 6
 ```
 
-En una base vacía, las páginas detectadas como nuevas se procesarán y se generarán sus chunks y embeddings. En sincronizaciones posteriores, las páginas sin cambios no deberían reindexarse y las modificadas se actualizarán selectivamente. El procesamiento puede tardar varios minutos y consumir recursos de CPU/memoria; no lanzar peticiones simultáneas.
+En una base vacía, las páginas detectadas como nuevas se procesarán y se generarán sus chunks y embeddings, y se guardará la estructura de cada página. En sincronizaciones posteriores, las páginas sin cambios no deberían reindexarse y las modificadas se actualizarán selectivamente. El procesamiento puede tardar varios minutos y consumir recursos de CPU/memoria; no lanzar peticiones simultáneas.
 
 **Seguridad:** el endpoint actual invoca `sync(allow_deletions=False)`; no elimina automáticamente las páginas que hayan dejado de aparecer en el listado remoto. El endpoint está destinado a pruebas locales y todavía no incorpora autenticación ni control de concurrencia para despliegue público.
 
-### 8.2. Scripts de indexación antiguos
+### 8.2. Reglas documentales
+
+Las preguntas que aplican una regla documental a datos (por ejemplo, un SLA) se comprueban regla por regla. Las reglas se extraen automáticamente de la estructura de las páginas de Confluence, sin listas manuales, y se guardan por página, versión, hash, contrato y modelo. La primera consulta sobre una página las extrae y paga esa llamada; las siguientes las reutilizan.
+
+Si la base ya tenía páginas sincronizadas antes de estas tablas, guardar su estructura no requiere reindexar:
+
+```powershell
+python -m scripts.backfill_page_structure            # informe, sin escribir
+python -m scripts.backfill_page_structure --aplicar
+```
+
+Sin estructura de la versión de la evidencia, la consulta falla de forma controlada; nunca acepta sin comprobar.
+
+### 8.3. Scripts de indexación antiguos
 
 Los scripts `index_confluence.py`, `chunk_confluence.py` y `embed_confluence.py` pertenecen al flujo de indexación completa. **No utilizar `embed_confluence.py` como actualización incremental sobre una base existente:** su procedimiento elimina previamente los chunks de la fuente Confluence antes de reconstruirlos.
 
 `bootstrap_confluence_sync_state.py` está destinado a registrar en `confluence_sync_pages` páginas **ya indexadas** durante una migración. No es necesario para una instalación nueva que utilice directamente la sincronización incremental.
 
-### 8.3. Limitación de reproducibilidad documental
+### 8.4. Limitación de reproducibilidad documental
 
 La documentación de Confluence no se crea con Docker Compose ni con los scripts SQL. El evaluador necesitará acceso a un espacio autorizado con contenido de demostración o un conjunto documental alternativo preparado expresamente para evaluación. **No se garantiza obtener exactamente las mismas respuestas documentales sin las mismas fuentes e índice.**
 
@@ -268,6 +310,9 @@ Estas pruebas utilizan simulaciones para ciertos componentes y **no sustituyen**
 - **Sincronización:** las eliminaciones automáticas permanecen deshabilitadas; falta verificación segura de páginas ausentes.
 - **Seguridad:** el endpoint de sincronización no debe exponerse públicamente sin autenticación, autorización y control de concurrencia.
 - **Reproducibilidad:** la secuencia completa en una base y equipo limpios aún no ha sido validada de extremo a extremo.
+- **Latencia:** una pregunta con regla documental tarda ≈ 80-90 s en lo medido y puede llegar a ≈ 180 s si necesita una reparación. Casi la mitad es la comprobación por regla.
+- **Variabilidad:** los casos se validaron pocas veces. El modelo puede pedir una aclaración en un seguimiento, o rechazar un SQL correcto de una forma no acreditada, en cuyo caso el paso falla de forma controlada.
+- **Sincronización de una página modificada:** probada con reglas en una base aislada, no con un cambio real en Confluence.
 
 ## 14. Alcance académico
 
@@ -279,5 +324,6 @@ Los datos operacionales son simulados. Las fuentes Confluence y Monday.com requi
 - Frontend React: implementado y utilizado en pruebas funcionales.
 - PostgreSQL y pgvector: integrados; esquema y datos operacionales inicializables mediante scripts.
 - Confluence: consulta RAG y sincronización incremental implementadas y probadas localmente con una actualización de página.
+- Reglas documentales automáticas: implementadas; validadas por `POST /api/query` con la configuración de la sección 5.1 (registro y límites en `docs/revisiones/ETIQUETAS_SALIDA/revision_18/CIERRE.md`).
 - Monday.com: conector implementado; requiere acceso externo para reproducir consultas.
 - Instalación completa en entorno limpio: **pendiente de validación**.

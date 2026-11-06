@@ -14,7 +14,8 @@
 | `e91a968` | `referencia_r7`: M1 y diagnóstico de latencia |
 | `9d3d7f3`, `59a4db2` | Comparación M1 v2 (preparación y resultado) |
 | `3209a96`, `6317322` | Control de fechas (preparación y resultado); preparación de la medición de E6 |
-| el siguiente | Medición de E6 con r7, análisis de afectación y este cierre |
+| `5229cf0` | Medición de E6 con r7, análisis de afectación y este cierre |
+| `ccd6b94` | Propuesta M2 y sus pruebas (sin implementar) |
 
 - `main` no ha avanzado desde el respaldo: la fusión sería un avance rápido.
 - **Sin fusión con `main`:** la decides tú.
@@ -79,9 +80,9 @@ hicieron sin registro.
 
 | # | Pendiente | Estado comprobado |
 |---|---|---|
-| A1 | **Validar E3b con el código vigente** (recomendado); C1 y C2, opcionales | Análisis en `integracion/afectacion_casos/AFECTACION.md`: su única exposición a r4-r7 es el prompt del intérprete (+849 caracteres); r5, r6 y r7 no se activan en ellos. **No se repiten** C3 y C4 (no recorren el código cambiado), C5a y C5b (pasaron con r6 y r7 no cambia sus hechos) ni E6 (pasó con r7) |
-| A2 | **Documentación del proyecto** | `CLAUDE.md` sigue diciendo «Revision 18 (plan only …) not implemented» y no describe reglas automáticas, caché, `llm_config` ni r4-r7. El `README.md` no incluye `create_documentary_rules_tables` ni `backfill_page_structure` (§7.2), ni las variables de modelo |
-| A3 | **Configuración de modelos** | Las 8 variables validadas solo se fijan en la consola del servidor. Decidir si pasan a `.env` (lo haces tú; no lo leo) |
+| A1 | **Validar E3b con el código vigente.** C1 y C2 no se incluyen, por decisión | **Preparada, sin ejecutar y pendiente de autorización:** `integracion/validacion_e3b/PREPARACION.md` (1 petición, 7 criterios, máx. 15 intentos, tope 2,00 USD, esperado ≈ 0,05-0,10). Análisis en `integracion/afectacion_casos/AFECTACION.md`: su única exposición a r4-r7 es el prompt del intérprete (+849 caracteres); r5, r6 y r7 no se activan en ellos. **No se repiten** C3 y C4 (no recorren el código cambiado), C5a y C5b (pasaron con r6 y r7 no cambia sus hechos) ni E6 (pasó con r7) |
+| A2 | **Documentación del proyecto** | **Hecha, sin commit:** `CLAUDE.md` y `README.md` describen las reglas automáticas, la caché, `llm_config`, r4-r7, los scripts y las variables de modelo |
+| A3 | **Configuración de modelos** | Las 8 variables están documentadas (`README.md` §5.1). Decidir si pasan a `.env` (lo haces tú; no lo leo). **Probado sin red:** se leen de un fichero cargado con `load_dotenv` y la consola tiene prioridad. **No validado en real por esa vía,** y `verificar_arranque.py` solo mira el entorno del proceso |
 | A4 | **Fusión con `main`** | Pendiente de tu decisión, después de A1-A3 |
 
 **B. Limitaciones conocidas** (documentadas; no impiden cerrar si se aceptan):
@@ -105,7 +106,7 @@ hicieron sin registro.
 - **Contabilidad del registrador HTTP:** imputa a peor caso los intentos sin uso.
 
 **C. Mejoras opcionales:**
-- **M2:** salida compacta de la comprobación por regla (propuesta en `integracion/latencia_e6/`; sin implementar).
+- **M2, siguiente mejora, en una rama separada:** salida compacta de la comprobación por regla (`integracion/latencia_e6/propuesta_m2/PROPUESTA.md`; sin implementar). Se empieza evaluando **B**, que conserva las explicaciones por regla. Los tokens son una métrica intermedia; también se miden latencia total, exactitud y reparaciones.
 - Etiqueta del log `source=resolved_question` cuando se valida la pregunta literal.
 - Hacer configurable el modelo del intérprete y del planificador (hoy fijo en mini).
 - Medir la variabilidad (varias ejecuciones por caso).
