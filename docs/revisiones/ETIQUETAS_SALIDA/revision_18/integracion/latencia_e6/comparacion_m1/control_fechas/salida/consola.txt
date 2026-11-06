@@ -1,0 +1,11 @@
+credenciales: cargadas desde /.env
+{
+ "calls": 3,
+ "cost_usd": 0.2097,
+ "stopped": null,
+ "completa": true,
+ "clases": {
+  "deteccion_correcta": 3
+ }
+}
+exit 0

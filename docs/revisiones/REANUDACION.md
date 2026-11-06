@@ -703,6 +703,11 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    X_cierre_posterior). Regla esperada R22. 3 llamadas, tope 1,00 USD, esperado ≈ 0,18-0,33. Después: E6 completo con r7.
    Nota: el escaneo de 59a4db2 dio 3 falsos positivos dentro de encrypted_content (base64); no son claves.
 
+   **Control de fechas ejecutado (2026-11-05)** (`.../control_fechas/RESULTADO.md`): R22 detectada 3/3 (además R12 y R27, por el
+   mismo defecto), sin incertidumbre ni motivos falsos; 3 llamadas, 0,2097 USD; acumulado ≈ 13,32 USD. **Medición de E6 con r7
+   preparada, sin ejecutar** (`.../latencia_e6/medicion_r7/PREPARACION.md`): 3 ejecuciones, tope 3,50 USD / 60 intentos,
+   esperado ≈ 0,8-1,3 USD; el 8001 lo ocupa el servidor r6 del usuario.
+
 ## Reglas de trabajo vigentes
 
 - **Secretos:** no leer, inspeccionar ni modificar `.env`, ni mostrar

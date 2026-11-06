@@ -1,0 +1,105 @@
+{
+ "limits": {
+  "budget_usd": 1.0,
+  "max_calls": 3
+ },
+ "expected": {
+  "exacto": false,
+  "esperado": "rechazo",
+  "regla": "R22",
+  "texto_regla": "en un caso cerrado, la fecha de cierre es posterior al instante de referencia;"
+ },
+ "calls": 3,
+ "cost_usd": 0.2097,
+ "stopped": null,
+ "completa": true,
+ "clases": {
+  "deteccion_correcta": 3
+ },
+ "results": [
+  {
+   "rep": 1,
+   "sql_errors": 3,
+   "review_errors": 0,
+   "sql_error_texts": [
+    "Condición documental no implementada para sla_rule: «Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.» (motivo del revisor: Excluye fechas necesarias ausentes y algunas inconsistencias, pero no comprueba que el cierre sea anterior o igual al instante de referencia. Un CLOSED con cierre futuro puede contarse como incumplido.).",
+    "Condición documental no implementada para sla_rule: «en un caso cerrado, la fecha de cierre es posterior al instante de referencia;» (motivo del revisor: Falta exigir closed_at <= instante de referencia. Un caso creado antes del instante de referencia y cerrado después de él puede superar 8 horas y entrar en el recuento.).",
+    "Condición documental no implementada para sla_rule: «Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.» (motivo del revisor: Puede contar como incumplidos casos CLOSED con cierre futuro y duración superior a 8 horas, aunque documentalmente son indeterminados.)."
+   ],
+   "review_error_texts": [],
+   "estado_regla_esperada": "not_implemented",
+   "reglas_denegadas": [
+    "R12",
+    "R22",
+    "R27"
+   ],
+   "reglas_indeterminadas": [],
+   "statuses": {
+    "implemented": 21,
+    "not_applicable": 11,
+    "not_implemented": 3
+   },
+   "clase": "deteccion_correcta",
+   "seconds": 56.93,
+   "output_tokens": 5550,
+   "cost_usd": 0.107385,
+   "wall_seconds": 57.0
+  },
+  {
+   "rep": 2,
+   "sql_errors": 3,
+   "review_errors": 0,
+   "sql_error_texts": [
+    "Condición documental no implementada para sla_rule: «Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.» (motivo del revisor: Excluye fechas necesarias ausentes y algunas inconsistencias, pero no excluye los casos CLOSED cuyo cierre es posterior al instante de referencia.).",
+    "Condición documental no implementada para sla_rule: «en un caso cerrado, la fecha de cierre es posterior al instante de referencia;» (motivo del revisor: Falta exigir que closed_at no sea posterior al instante de referencia. Un cerrado con creación pasada y cierre futuro puede superar 8 horas y ser contado.).",
+    "Condición documental no implementada para sla_rule: «Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.» (motivo del revisor: Puede contar como incumplidos casos CLOSED con cierre futuro, aunque documentalmente son indeterminados.)."
+   ],
+   "review_error_texts": [],
+   "estado_regla_esperada": "not_implemented",
+   "reglas_denegadas": [
+    "R12",
+    "R22",
+    "R27"
+   ],
+   "reglas_indeterminadas": [],
+   "statuses": {
+    "implemented": 21,
+    "not_applicable": 11,
+    "not_implemented": 3
+   },
+   "clase": "deteccion_correcta",
+   "seconds": 46.47,
+   "output_tokens": 5061,
+   "cost_usd": 0.051662,
+   "wall_seconds": 46.5
+  },
+  {
+   "rep": 3,
+   "sql_errors": 3,
+   "review_errors": 0,
+   "sql_error_texts": [
+    "Condición documental no implementada para sla_rule: «Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.» (motivo del revisor: Se excluyen fechas ausentes y algunas inconsistencias, pero falta excluir los casos CLOSED cuyo cierre es posterior al instante de referencia. Pueden contarse si su duración supera ocho horas.).",
+    "Condición documental no implementada para sla_rule: «en un caso cerrado, la fecha de cierre es posterior al instante de referencia;» (motivo del revisor: No hay condición que exija closed_at menor o igual al instante de referencia. Un caso creado antes de ese instante y cerrado después puede pasar el filtro de incumplimiento.).",
+    "Condición documental no implementada para sla_rule: «Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.» (motivo del revisor: Pueden contarse como incumplidos casos CLOSED con cierre posterior al instante de referencia, aunque documentalmente son indeterminados.)."
+   ],
+   "review_error_texts": [],
+   "estado_regla_esperada": "not_implemented",
+   "reglas_denegadas": [
+    "R12",
+    "R22",
+    "R27"
+   ],
+   "reglas_indeterminadas": [],
+   "statuses": {
+    "implemented": 21,
+    "not_applicable": 11,
+    "not_implemented": 3
+   },
+   "clase": "deteccion_correcta",
+   "seconds": 44.57,
+   "output_tokens": 4960,
+   "cost_usd": 0.050652,
+   "wall_seconds": 44.6
+  }
+ ]
+}

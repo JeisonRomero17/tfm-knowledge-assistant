@@ -224,6 +224,10 @@ def ejecutar(out_dir, state=None, references=None, start=None, post=None, free=N
             if turn.get('after') and not summary['turns'].get(turn['after'], {}).get('passes'):
                 summary['turns'][turn['id']] = {'skipped': f'no ejecutado: {turn["after"]} no pasa'}
                 continue
+            # Opcional: conversación nueva, pero solo si el turno indicado pasó (no se gasta más tras un fallo).
+            if turn.get('requires_passed') and not summary['turns'].get(turn['requires_passed'], {}).get('passes'):
+                summary['turns'][turn['id']] = {'skipped': f'no ejecutado: {turn["requires_passed"]} no pasa'}
+                continue
             conversation_id = conversations.get(turn.get('after'))
             before = state(conversation_id)
             if turn.get('after') and before['conversation_turns'] < 1:
