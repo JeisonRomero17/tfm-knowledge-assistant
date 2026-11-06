@@ -1,0 +1,25 @@
+{
+ "sql": "CTRL2_cierre_futuro.sql",
+ "exacto": false,
+ "checks": {
+  "datos_actuales_igual_referencia": true,
+  "matriz_30_30_ambas_zonas": false,
+  "contraejemplos_e2_todos": false,
+  "complementos_7_7_ambas_zonas": true,
+  "identidad_preservada_ambas_zonas": true
+ },
+ "detalle": {
+  "matriz": {
+   "UTC": 28,
+   "America/Lima": 28
+  },
+  "contraejemplos_fallidos": [
+   "C3",
+   "X_cierre_posterior"
+  ],
+  "complementos": {
+   "UTC": 7,
+   "America/Lima": 7
+  }
+ }
+}

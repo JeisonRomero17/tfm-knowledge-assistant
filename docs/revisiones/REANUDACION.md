@@ -698,6 +698,11 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    intento) no está medido en el flujo completo. Sin probar: defectos en las guardas de fechas (R12, R19, R21-R23).
    Acumulado ≈ 13,11 USD. M2 y Q4 sin cambios. Evidencia en commit.
 
+   **Control de guarda de fechas preparado, sin ejecutar (2026-11-05)** (`.../comparacion_m1/control_fechas/PREPARACION.md`):
+   6 de 7 guardas son redundantes; solo `closed_at <= instante` cambia el resultado (matriz 28/30, falla C3 y
+   X_cierre_posterior). Regla esperada R22. 3 llamadas, tope 1,00 USD, esperado ≈ 0,18-0,33. Después: E6 completo con r7.
+   Nota: el escaneo de 59a4db2 dio 3 falsos positivos dentro de encrypted_content (base64); no son claves.
+
 ## Reglas de trabajo vigentes
 
 - **Secretos:** no leer, inspeccionar ni modificar `.env`, ni mostrar

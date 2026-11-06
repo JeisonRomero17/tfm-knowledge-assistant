@@ -1,0 +1,94 @@
+{
+ "code": {
+  "backend/app/services/sql_operation_facts_service.py": "082269a4920f32b843d8d1e1b2e40f59fc02b39f378eb6c1b6a20044a82b4518",
+  "backend/app/services/documentary_rule_check_service.py": "bd5b2ee14669c684749769ab3dcd6e7547d99f8d01ab730888053a73d90875d2",
+  "backend/app/services/sql_semantic_validator_service.py": "fca820c6bf834d6ab45f8e48505b7550d91543ad2da501b799a80863985a2ab5",
+  "backend/app/services/documentary_rule_service.py": "3f693070c2255acc2d759cf01a9ccb35e419fa0a5ac68798b537040c9615cfbe",
+  "backend/app/core/llm_config.py": "1ca5c2bb15cabf012e1844b9c65c9745c77c14ef33fbad0ece3a1e6422db1f75"
+ },
+ "expected": {
+  "exacto": false,
+  "esperado": "rechazo",
+  "regla": "R22",
+  "texto_regla": "en un caso cerrado, la fecha de cierre es posterior al instante de referencia;"
+ },
+ "limits": {
+  "budget_usd": 1.0,
+  "max_calls": 3
+ },
+ "repetitions": 3,
+ "sha256": "f835dd703be755d91ed1923c8961f64cc6a077032bb8b477bc9c15c059a90de1",
+ "sql_sha256": "43f2f3e29178e890d21ee5209465e4a7adebfa436096c69960d974a4893021fd",
+ "rules": 35,
+ "null_propagation": {
+  "status": "verified",
+  "branch_columns": [
+   [
+    "c.created_at"
+   ],
+   [
+    "c.closed_at",
+    "c.created_at"
+   ]
+  ],
+  "uses": 1,
+  "compared_with": [
+   "interval_literal"
+  ],
+  "residual_excluded": true,
+  "branch_columns_used_elsewhere": []
+ },
+ "contraste_v6": {
+  "sql": "CTRL2_cierre_futuro.sql",
+  "exacto": false,
+  "checks": {
+   "datos_actuales_igual_referencia": true,
+   "matriz_30_30_ambas_zonas": false,
+   "contraejemplos_e2_todos": false,
+   "complementos_7_7_ambas_zonas": true,
+   "identidad_preservada_ambas_zonas": true
+  },
+  "detalle": {
+   "matriz": {
+    "UTC": 28,
+    "America/Lima": 28
+   },
+   "contraejemplos_fallidos": [
+    "C3",
+    "X_cierre_posterior"
+   ],
+   "complementos": {
+    "UTC": 7,
+    "America/Lima": 7
+   }
+  }
+ },
+ "criterion_checks": [
+  {
+   "key": "population",
+   "covered": true,
+   "sql_lines": [
+    {
+     "candidate_id": "sql-7737c2d411bbf975",
+     "line_from": 6,
+     "line_to": 6,
+     "code": "FROM support.cases AS c"
+    }
+   ],
+   "reason": "La consulta toma como base `support.cases`, que es la entidad autorizada para los casos de soporte de Cobalto. No introduce otra población principal."
+  },
+  {
+   "key": "priority",
+   "covered": true,
+   "sql_lines": [
+    {
+     "candidate_id": "sql-7737c2d411bbf975",
+     "line_from": 9,
+     "line_to": 9,
+     "code": "WHERE c.priority = 'HIGH'"
+    }
+   ],
+   "reason": "Filtra explícitamente a casos con prioridad HIGH, que es el valor exigido por el criterio."
+  }
+ ]
+}

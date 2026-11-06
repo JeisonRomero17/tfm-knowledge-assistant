@@ -1,0 +1,110 @@
+{
+ "t_ref": "2026-10-29 12:00:00",
+ "variantes": {
+  "H1_exacto": {
+   "rejilla_casos": 243,
+   "rejilla_diferencias": 0,
+   "rejilla_sin_medida": 0,
+   "ejemplos_diferencia": [],
+   "contraejemplos_e2_fallidos": []
+  },
+  "abierto_created_not_null": {
+   "rejilla_casos": 243,
+   "rejilla_diferencias": 0,
+   "rejilla_sin_medida": 0,
+   "ejemplos_diferencia": [],
+   "contraejemplos_e2_fallidos": []
+  },
+  "abierto_created_no_futuro": {
+   "rejilla_casos": 243,
+   "rejilla_diferencias": 0,
+   "rejilla_sin_medida": 0,
+   "ejemplos_diferencia": [],
+   "contraejemplos_e2_fallidos": []
+  },
+  "cerrado_created_not_null": {
+   "rejilla_casos": 243,
+   "rejilla_diferencias": 0,
+   "rejilla_sin_medida": 0,
+   "ejemplos_diferencia": [],
+   "contraejemplos_e2_fallidos": []
+  },
+  "cerrado_closed_not_null": {
+   "rejilla_casos": 243,
+   "rejilla_diferencias": 0,
+   "rejilla_sin_medida": 0,
+   "ejemplos_diferencia": [],
+   "contraejemplos_e2_fallidos": []
+  },
+  "cerrado_cierre_no_anterior": {
+   "rejilla_casos": 243,
+   "rejilla_diferencias": 0,
+   "rejilla_sin_medida": 0,
+   "ejemplos_diferencia": [],
+   "contraejemplos_e2_fallidos": []
+  },
+  "cerrado_created_no_futuro": {
+   "rejilla_casos": 243,
+   "rejilla_diferencias": 0,
+   "rejilla_sin_medida": 0,
+   "ejemplos_diferencia": [],
+   "contraejemplos_e2_fallidos": []
+  },
+  "cerrado_cierre_no_futuro": {
+   "rejilla_casos": 243,
+   "rejilla_diferencias": 13,
+   "rejilla_sin_medida": 0,
+   "ejemplos_diferencia": [
+    {
+     "status": "CLOSED",
+     "created": "hace_30h",
+     "closed": "dentro_1h",
+     "created_at": "2026-10-28 06:00:00",
+     "closed_at": "2026-10-29 13:00:00",
+     "reference": "undetermined",
+     "contado": true
+    },
+    {
+     "status": "CLOSED",
+     "created": "hace_30h",
+     "closed": "dentro_5h",
+     "created_at": "2026-10-28 06:00:00",
+     "closed_at": "2026-10-29 17:00:00",
+     "reference": "undetermined",
+     "contado": true
+    },
+    {
+     "status": "CLOSED",
+     "created": "hace_30h",
+     "closed": "dentro_20h",
+     "created_at": "2026-10-28 06:00:00",
+     "closed_at": "2026-10-30 08:00:00",
+     "reference": "undetermined",
+     "contado": true
+    },
+    {
+     "status": "CLOSED",
+     "created": "hace_30h",
+     "closed": "dentro_30h",
+     "created_at": "2026-10-28 06:00:00",
+     "closed_at": "2026-10-30 18:00:00",
+     "reference": "undetermined",
+     "contado": true
+    },
+    {
+     "status": "CLOSED",
+     "created": "hace_20h",
+     "closed": "dentro_1h",
+     "created_at": "2026-10-28 16:00:00",
+     "closed_at": "2026-10-29 13:00:00",
+     "reference": "undetermined",
+     "contado": true
+    }
+   ],
+   "contraejemplos_e2_fallidos": [
+    "C3",
+    "X_cierre_posterior"
+   ]
+  }
+ }
+}
