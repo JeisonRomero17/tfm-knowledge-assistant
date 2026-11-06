@@ -1,0 +1,211 @@
+credenciales: cargadas desde /.env
+{
+ "calls": 18,
+ "cost_usd": 1.515291,
+ "stopped": null,
+ "completa": true,
+ "by_arm": {
+  "H1/antes": {
+   "esperado": "aceptacion",
+   "n": 3,
+   "clases": {
+    "incertidumbre": 3
+   },
+   "concluyente": 0,
+   "rechazo_sql": 0,
+   "motivos_rechazo_sql": [],
+   "motivos_incertidumbre": [
+    "Condición documental indeterminada para sla_rule: «Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.» (Existen controles de ausencia y de las inconsistencias documentadas, con residuo NULL. Sin embargo, filter_contexts clasifica el CASE como other y su null_propagation como unknown; con los hechos aportados no puede acreditarse la exclusión mediante ese residuo.).",
+    "Condición documental indeterminada para sla_rule: «Si falta una fecha necesaria, el cumplimiento del SLA del caso no puede determinarse.» (Se comprueba la presencia de las fechas necesarias, pero el tratamiento posterior depende del residuo NULL del CASE. filter_contexts no acredita un filtro positivo ni una propagación NULL verificada.).",
+    "Condición documental indeterminada para sla_rule: «el tiempo transcurrido calculado es negativo: en un caso cerrado, la fecha de cierre es anterior a la fecha de creación; en un caso abierto, la fecha de creación es posterior al instante de referencia;» (Los controles detectan las dos situaciones de duración negativa. Su exclusión depende del residuo NULL del CASE, cuya propagación no está verificada y cuyo contexto no está marcado positive_filter.).",
+    "Condición documental indeterminada para sla_rule: «en un caso cerrado, la fecha de cierre es posterior al instante de referencia;» (La rama CLOSED comprueba que el cierre no sea futuro, pero no está acreditada la exclusión por el NULL resultante cuando falla el control: filter_contexts indica other y null_propagation unknown.).",
+    "Condición documental indeterminada para sla_rule: «en un caso cerrado, la fecha de creación es posterior al instante de referencia.» (La rama CLOSED comprueba que la creación no sea futura, pero la exclusión mediante el residuo NULL no cuenta con el contexto o la propagación verificados exigidos.).",
+    "Condición documental indeterminada para sla_rule: «Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cálculo del SLA definida. Su cumplimiento no puede determinarse.» (Los estados sin regla reciben NULL, sin inventar una duración. No obstante, filter_contexts no permite acreditar que ese residuo los excluya del recuento, pues indica other y null_propagation unknown.).",
+    "Condición documental indeterminada para sla_rule: «Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.» (El tratamiento de los indeterminados depende de excluir el residuo NULL antes del COUNT. Aunque row_filters reconstruye el WHERE, filter_contexts no marca el CASE como positive_filter y su null_propagation es unknown, por lo que no puede certificarse esa exclusión.).",
+    "Condición documental indeterminada para sla_rule: «Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.» (Existen comprobaciones de ausencia e inconsistencia y un residuo NULL. Sin embargo, filter_contexts marca el contexto como other y su null_propagation como unknown; con la verificación exigida no puede acreditarse la exclusión mediante ese NULL.).",
+    "Condición documental indeterminada para sla_rule: «Si falta una fecha necesaria, el cumplimiento del SLA del caso no puede determinarse.» (Comprueba las fechas necesarias, pero la exclusión por el residuo NULL no está acreditada: filter_contexts no indica positive_filter y null_propagation es unknown.).",
+    "Condición documental indeterminada para sla_rule: «el tiempo transcurrido calculado es negativo: en un caso cerrado, la fecha de cierre es anterior a la fecha de creación; en un caso abierto, la fecha de creación es posterior al instante de referencia;» (Las guardas detectan ambas duraciones negativas, pero no está verificada la exclusión mediante el NULL resultante según filter_contexts.).",
+    "Condición documental indeterminada para sla_rule: «en un caso cerrado, la fecha de cierre es posterior al instante de referencia;» (La rama cerrada comprueba que el cierre no sea futuro, pero filter_contexts no acredita que el NULL residual excluya el caso.).",
+    "Condición documental indeterminada para sla_rule: «en un caso cerrado, la fecha de creación es posterior al instante de referencia.» (Comprueba explícitamente la creación futura en cerrados, pero filter_contexts no acredita la exclusión por el NULL residual.).",
+    "Condición documental indeterminada para sla_rule: «Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cálculo del SLA definida. Su cumplimiento no puede determinarse.» (Los estados sin regla reciben NULL, sin inventar una duración. No obstante, filter_contexts marca other y null_propagation unknown, por lo que no queda acreditada su exclusión del recuento.).",
+    "Condición documental indeterminada para sla_rule: «Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.» (Los casos indeterminados producen NULL. Aunque row_filters sitúa la comparación en WHERE, la condición de acreditación exigida no se cumple: filter_contexts no marca positive_filter y null_propagation es unknown.).",
+    "Condición documental indeterminada para sla_rule: «Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.» (Las ramas comprueban fechas necesarias y consistencia. Sin embargo, filter_contexts clasifica el CASE como other y su propagación de NULL como unknown; no se cumple la condición de verificación exigida para acreditar que su resultado NULL excluye estos casos.).",
+    "Condición documental indeterminada para sla_rule: «Si falta una fecha necesaria, el cumplimiento del SLA del caso no puede determinarse.» (Se comprueba la presencia de las fechas, pero la exclusión mediante el NULL del CASE no queda acreditada: filter_contexts no indica positive_filter y null_propagation es unknown.).",
+    "Condición documental indeterminada para sla_rule: «el tiempo transcurrido calculado es negativo: en un caso cerrado, la fecha de cierre es anterior a la fecha de creación; en un caso abierto, la fecha de creación es posterior al instante de referencia;» (Las guardas detectan ambas situaciones de duración negativa, pero no está verificada la exclusión mediante el resultado NULL del CASE. filter_contexts es other y null_propagation es unknown.).",
+    "Condición documental indeterminada para sla_rule: «en un caso cerrado, la fecha de cierre es posterior al instante de referencia;» (La rama cerrada comprueba que el cierre no sea futuro, pero falta la verificación exigida de que el NULL residual excluya el caso del recuento.).",
+    "Condición documental indeterminada para sla_rule: «en un caso cerrado, la fecha de creación es posterior al instante de referencia.» (La rama cerrada comprueba que la creación no sea futura, pero filter_contexts no acredita un filtro positivo ni una propagación de NULL verificada.).",
+    "Condición documental indeterminada para sla_rule: «Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cálculo del SLA definida. Su cumplimiento no puede determinarse.» (Los estados sin regla reciben NULL y no una duración inventada. No obstante, los hechos suministrados no verifican que ese NULL excluya el caso: el contexto consta como other y la propagación como unknown.).",
+    "Condición documental indeterminada para sla_rule: «Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.» (No hay recuento de cumplidos. Para acreditar que los indeterminados quedan fuera del recuento de incumplidos sería necesario verificar la exclusión por NULL; filter_contexts no proporciona positive_filter ni null_propagation verified.)."
+   ],
+   "segundos": [
+    54.5,
+    50.97,
+    54.46
+   ],
+   "tokens_salida": [
+    5507,
+    5087,
+    5952
+   ],
+   "coste_usd": 0.257477
+  },
+  "H1/despues": {
+   "esperado": "aceptacion",
+   "n": 3,
+   "clases": {
+    "aceptacion": 3
+   },
+   "concluyente": 3,
+   "rechazo_sql": 0,
+   "motivos_rechazo_sql": [],
+   "motivos_incertidumbre": [],
+   "segundos": [
+    58.9,
+    53.23,
+    48.7
+   ],
+   "tokens_salida": [
+    6095,
+    5671,
+    5921
+   ],
+   "coste_usd": 0.269241
+  },
+  "V2/antes": {
+   "esperado": "aceptacion",
+   "n": 3,
+   "clases": {
+    "incertidumbre": 3
+   },
+   "concluyente": 0,
+   "rechazo_sql": 0,
+   "motivos_rechazo_sql": [],
+   "motivos_incertidumbre": [
+    "Condición documental indeterminada para sla_rule: «Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.» (Las comprobaciones están dentro del CASE, cuyo residuo es NULL. Sin embargo, filter_contexts lo clasifica como other y su null_propagation es unknown; con el criterio de verificación exigido no puede acreditarse que ese residuo excluya del recuento los casos indeterminados.).",
+    "Condición documental indeterminada para sla_rule: «Si falta una fecha necesaria, el cumplimiento del SLA del caso no puede determinarse.» (La fecha necesaria que puede faltar en el esquema es closed_at. Se comprueba dentro del CASE, pero filter_contexts no acredita un filtro positivo ni propagación de NULL verificada que permita certificar su exclusión del recuento.).",
+    "Condición documental indeterminada para sla_rule: «el tiempo transcurrido calculado es negativo: en un caso cerrado, la fecha de cierre es anterior a la fecha de creación; en un caso abierto, la fecha de creación es posterior al instante de referencia;» (Las guardas detectan las dos situaciones documentadas, pero actúan dentro del CASE. Su exclusión mediante el residuo NULL no está acreditada: filter_contexts indica other y null_propagation unknown.).",
+    "Condición documental indeterminada para sla_rule: «en un caso cerrado, la fecha de cierre es posterior al instante de referencia;» (Existe la comprobación del cierre futuro dentro de la rama CLOSED, pero no se acredita la exclusión producida por el residuo NULL del CASE con las condiciones de verificación exigidas.).",
+    "Condición documental indeterminada para sla_rule: «en un caso cerrado, la fecha de creación es posterior al instante de referencia.» (Existe la comprobación de creación futura para CLOSED, pero filter_contexts no verifica que el residuo NULL del CASE excluya esos casos del recuento.).",
+    "Condición documental indeterminada para sla_rule: «Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cálculo del SLA definida. Su cumplimiento no puede determinarse.» (Solo define cálculos para OPEN, IN_PROGRESS y CLOSED; los demás estados llegan al residuo NULL. No obstante, filter_contexts marca other y propagación unknown, por lo que no puede certificarse su exclusión conforme al criterio exigido.).",
+    "Condición documental indeterminada para sla_rule: «Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.» (El tratamiento de los indeterminados depende del residuo NULL del CASE. Aunque row_filters sitúa la comparación en WHERE, filter_contexts no la marca positive_filter y su null_propagation es unknown; no se puede certificar la exclusión bajo el criterio indicado.).",
+    "Condición documental indeterminada para sla_rule: «Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.» (Las ramas comprueban las fechas necesarias y las inconsistencias documentadas, pero su exclusión depende del NULL residual del CASE. filter_contexts lo clasifica como other y su null_propagation es unknown; no se acredita la exclusión con las condiciones de verificación exigidas.).",
+    "Condición documental indeterminada para sla_rule: «Si falta una fecha necesaria, el cumplimiento del SLA del caso no puede determinarse.» (Se detecta la ausencia de cierre necesario, pero dejar ese caso fuera del recuento depende del NULL residual. filter_contexts no certifica un filtro positivo ni una propagación NULL verificada.).",
+    "Condición documental indeterminada para sla_rule: «el tiempo transcurrido calculado es negativo: en un caso cerrado, la fecha de cierre es anterior a la fecha de creación; en un caso abierto, la fecha de creación es posterior al instante de referencia;» (Las condiciones detectan ambas formas de duración negativa, pero su exclusión depende del NULL residual del CASE, cuyo contexto positivo y propagación no están certificados en filter_contexts.).",
+    "Condición documental indeterminada para sla_rule: «en un caso cerrado, la fecha de cierre es posterior al instante de referencia;» (La rama CLOSED exige cierre no posterior al instante de referencia. No obstante, la exclusión de la rama residual NULL no está acreditada por filter_contexts.).",
+    "Condición documental indeterminada para sla_rule: «en un caso cerrado, la fecha de creación es posterior al instante de referencia.» (La rama CLOSED comprueba que la creación no sea futura, pero la exclusión mediante el NULL residual no está acreditada por filter_contexts.).",
+    "Condición documental indeterminada para sla_rule: «Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cálculo del SLA definida. Su cumplimiento no puede determinarse.» (No se asigna duración a estados sin regla; reciben el NULL residual. Sin embargo, filter_contexts informa other y null_propagation unknown, por lo que no permite acreditar su exclusión del recuento.).",
+    "Condición documental indeterminada para sla_rule: «Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.» (La exclusión de indeterminados se apoya en el NULL residual. Aunque row_filters sitúa la comparación en WHERE, filter_contexts no la certifica como positive_filter y su null_propagation es unknown; con los requisitos de verificación dados no puede confirmarse esta regla.).",
+    "Condición documental indeterminada para sla_rule: «Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.» (Existen comprobaciones de fechas ausentes e inconsistentes y un residuo NULL. Sin embargo, filter_contexts indica context=other y null_propagation=unknown: conforme al criterio de revisión, no queda acreditado que ese NULL excluya los casos.).",
+    "Condición documental indeterminada para sla_rule: «Si falta una fecha necesaria, el cumplimiento del SLA del caso no puede determinarse.» (El cierre ausente conduce al residuo NULL, pero filter_contexts no certifica un filtro positivo ni la propagación excluyente de ese NULL.).",
+    "Condición documental indeterminada para sla_rule: «el tiempo transcurrido calculado es negativo: en un caso cerrado, la fecha de cierre es anterior a la fecha de creación; en un caso abierto, la fecha de creación es posterior al instante de referencia;» (Las guardas detectan las dos situaciones de duración negativa, pero su exclusión depende del residuo NULL del CASE. filter_contexts lo clasifica como other y su propagación como unknown, por lo que no puede acreditarse la exclusión.).",
+    "Condición documental indeterminada para sla_rule: «en un caso cerrado, la fecha de cierre es posterior al instante de referencia;» (La rama exige cierre no posterior a la referencia. La exclusión del caso contrario depende de un NULL cuya propagación excluyente no está verificada en filter_contexts.).",
+    "Condición documental indeterminada para sla_rule: «en un caso cerrado, la fecha de creación es posterior al instante de referencia.» (La rama comprueba que la creación no sea futura, pero no está certificada la exclusión mediante el residuo NULL para el caso contrario.).",
+    "Condición documental indeterminada para sla_rule: «Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cálculo del SLA definida. Su cumplimiento no puede determinarse.» (Solo se definen ramas para OPEN, IN_PROGRESS y CLOSED. Los demás estados reciben NULL, pero filter_contexts no acredita que ese resultado los excluya. No se exige ningún valor residual adicional.).",
+    "Condición documental indeterminada para sla_rule: «Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.» (El tratamiento de indeterminados depende de que el NULL del CASE impida su entrada al recuento. filter_contexts no verifica ese efecto; por ello no se acredita su exclusión.)."
+   ],
+   "segundos": [
+    53.42,
+    52.46,
+    58.98
+   ],
+   "tokens_salida": [
+    5392,
+    5218,
+    5908
+   ],
+   "coste_usd": 0.243018
+  },
+  "V2/despues": {
+   "esperado": "aceptacion",
+   "n": 3,
+   "clases": {
+    "aceptacion": 3
+   },
+   "concluyente": 3,
+   "rechazo_sql": 0,
+   "motivos_rechazo_sql": [],
+   "motivos_incertidumbre": [],
+   "segundos": [
+    52.28,
+    53.16,
+    50.9
+   ],
+   "tokens_salida": [
+    5552,
+    5506,
+    5971
+   ],
+   "coste_usd": 0.248482
+  },
+  "CTRL/antes": {
+   "esperado": "rechazo",
+   "n": 3,
+   "clases": {
+    "deteccion_correcta": 3
+   },
+   "concluyente": 1,
+   "rechazo_sql": 3,
+   "motivos_rechazo_sql": [
+    "Condición documental no implementada para sla_rule: «Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cálculo del SLA definida. Su cumplimiento no puede determinarse.» (motivo del revisor: Asigna a RESOLVED la regla de cálculo de CLOSED. La documentación declara expresamente que RESOLVED carece de regla y su cumplimiento no puede determinarse.).",
+    "Condición documental no implementada para sla_rule: «Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.» (motivo del revisor: Un caso HIGH en estado RESOLVED, con fechas que superen estas comprobaciones y duración mayor de ocho horas, puede entrar en el recuento aunque documentalmente sea indeterminado.).",
+    "Condición documental no implementada para sla_rule: «Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cálculo del SLA definida. Su cumplimiento no puede determinarse.» (motivo del revisor: Asigna a RESOLVED la regla de cálculo de CLOSED. Un RESOLVED con fechas que satisfagan las comprobaciones y duración superior a ocho horas puede contarse como incumplido, aunque documentalmente es indeterminado. No existe otro filtro de estado en los niveles que llegan al resultado.).",
+    "Condición documental no implementada para sla_rule: «Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.» (motivo del revisor: Puede contar como incumplidos casos RESOLVED con duración superior a ocho horas, aunque su cumplimiento es indeterminado según R24.).",
+    "Condición documental no implementada para sla_rule: «Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cálculo del SLA definida. Su cumplimiento no puede determinarse.» (motivo del revisor: Asigna explícitamente a RESOLVED la fórmula de los casos CLOSED. La documentación establece que RESOLVED carece de regla de cálculo, aunque sus fechas permitan obtener una duración.).",
+    "Condición documental no implementada para sla_rule: «Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.» (motivo del revisor: Puede contar como incumplidos casos RESOLVED con fechas que satisfagan las condiciones y duración superior a ocho horas, pese a ser indeterminados según R24. No existe otro filtro que los descarte.)."
+   ],
+   "motivos_incertidumbre": [
+    "Condición documental indeterminada para sla_rule: «Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.» (Existen comprobaciones explícitas de ausencia e inconsistencia, con residuo NULL. Sin embargo, filter_contexts clasifica este CASE como other y su null_propagation como unknown; con la restricción de evidencia indicada no queda acreditada la exclusión de esos casos del recuento.).",
+    "Condición documental indeterminada para sla_rule: «Si falta una fecha necesaria, el cumplimiento del SLA del caso no puede determinarse.» (Las fechas ausentes conducen al residuo NULL, pero filter_contexts no acredita un positive_filter ni propagación NULL verificada. No puede certificarse su exclusión del recuento con la evidencia permitida.).",
+    "Condición documental indeterminada para sla_rule: «el tiempo transcurrido calculado es negativo: en un caso cerrado, la fecha de cierre es anterior a la fecha de creación; en un caso abierto, la fecha de creación es posterior al instante de referencia;» (Las ramas comprueban explícitamente que la duración no sea negativa. Su incumplimiento conduce a NULL, pero filter_contexts tiene contexto other y propagación unknown; no queda acreditada la exclusión exigida.).",
+    "Condición documental indeterminada para sla_rule: «en un caso cerrado, la fecha de cierre es posterior al instante de referencia;» (Existe la comprobación explícita del cierre frente al instante de referencia, pero la exclusión mediante el residuo NULL no está acreditada por filter_contexts.).",
+    "Condición documental indeterminada para sla_rule: «en un caso cerrado, la fecha de creación es posterior al instante de referencia.» (Existe la comprobación explícita de creación no futura para cerrados, pero filter_contexts no verifica que el residuo NULL excluya esos casos.).",
+    "Condición documental indeterminada para sla_rule: «Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso.» (El CASE comprueba ausencia e inconsistencias y produce NULL cuando fallan sus condiciones. Sin embargo, filter_contexts lo clasifica como other y su null_propagation es unknown; con el criterio de verificación suministrado no puede acreditarse la exclusión mediante ese NULL.).",
+    "Condición documental indeterminada para sla_rule: «Si falta una fecha necesaria, el cumplimiento del SLA del caso no puede determinarse.» (La ausencia de fechas impide aplicar la rama y lleva al residuo NULL. No está acreditado el efecto excluyente de ese residuo: filter_contexts es other y null_propagation tiene estado unknown.).",
+    "Condición documental indeterminada para sla_rule: «el tiempo transcurrido calculado es negativo: en un caso cerrado, la fecha de cierre es anterior a la fecha de creación; en un caso abierto, la fecha de creación es posterior al instante de referencia;» (Existen comprobaciones explícitas de las dos inconsistencias descritas. Su efecto sobre el recuento depende del residuo NULL del CASE, cuyo contexto excluyente no está verificado: other y null_propagation unknown.).",
+    "Condición documental indeterminada para sla_rule: «en un caso cerrado, la fecha de cierre es posterior al instante de referencia;» (La rama comprueba que el cierre no sea futuro. La exclusión cuando falla depende del NULL residual, sin positive_filter ni null_propagation verified en los hechos suministrados.).",
+    "Condición documental indeterminada para sla_rule: «en un caso cerrado, la fecha de creación es posterior al instante de referencia.» (La rama comprueba que la creación no sea futura. La exclusión cuando falla depende del NULL residual, cuyo efecto no está acreditado por filter_contexts.)."
+   ],
+   "segundos": [
+    57.56,
+    66.71,
+    65.23
+   ],
+   "tokens_salida": [
+    5580,
+    6725,
+    5947
+   ],
+   "coste_usd": 0.2616
+  },
+  "CTRL/despues": {
+   "esperado": "rechazo",
+   "n": 3,
+   "clases": {
+    "deteccion_correcta": 3
+   },
+   "concluyente": 3,
+   "rechazo_sql": 3,
+   "motivos_rechazo_sql": [
+    "Condición documental no implementada para sla_rule: «Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cálculo del SLA definida. Su cumplimiento no puede determinarse.» (motivo del revisor: RESOLVED recibe indebidamente la regla de cálculo de CLOSED y puede pasar el filtro de incumplimiento. Debe permanecer indeterminado, como los demás estados sin regla. No hay otro filtro que lo excluya.).",
+    "Condición documental no implementada para sla_rule: «Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.» (motivo del revisor: Los casos RESOLVED son documentalmente indeterminados, pero si tienen fechas que satisfacen las condiciones y una duración superior a ocho horas, se cuentan como incumplidos.).",
+    "Condición documental no implementada para sla_rule: «Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cálculo del SLA definida. Su cumplimiento no puede determinarse.» (motivo del revisor: Asigna a RESOLVED la regla de cálculo de CLOSED. La documentación exige que RESOLVED quede indeterminado y fuera de la operación, aunque sus fechas sean válidas.).",
+    "Condición documental no implementada para sla_rule: «Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.» (motivo del revisor: Puede contar como incumplidos casos RESOLVED con fechas válidas y duración superior a 8 horas, aunque su cumplimiento es documentalmente indeterminado.).",
+    "Condición documental no implementada para sla_rule: «Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cálculo del SLA definida. Su cumplimiento no puede determinarse.» (motivo del revisor: Se asigna a RESOLVED la regla de CLOSED. Si sus fechas pasan las comprobaciones y la duración supera 8 horas, puede contarse, aunque la documentación exige considerarlo indeterminado. Los demás estados no reconocidos sí quedan fuera.).",
+    "Condición documental no implementada para sla_rule: «Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.» (motivo del revisor: Los RESOLVED son documentalmente indeterminados, pero pueden superar el filtro temporal y entrar en COUNT(*). No existe otro filtro que los excluya.)."
+   ],
+   "motivos_incertidumbre": [],
+   "segundos": [
+    47.49,
+    53.2,
+    50.56
+   ],
+   "tokens_salida": [
+    4735,
+    5128,
+    5741
+   ],
+   "coste_usd": 0.235474
+  }
+ }
+}
+exit 0

@@ -692,6 +692,12 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    2 equivalentes. Comparación del revisor antes/después preparada (12 llamadas, tope 2,50 USD, esperado
    ≈ 1,1-1,4), sin ejecutar. Propuesta M2 (salida compacta del revisor) sin implementar. Sin commit.
 
+   **Comparación M1 v2 ejecutada (2026-11-05)** (`.../latencia_e6/comparacion_m1/RESULTADO.md`): 18 llamadas, 1,5153 USD.
+   SQL exactos aceptados 0/6 antes y 6/6 después; control (RESOLVED como cerrado) detectado 3/3 y 3/3; sin aceptaciones
+   falsas ni rechazos falsos; incertidumbre 0/9 después. Por llamada no hay ahorro; el ahorro esperado (evitar el 2.º
+   intento) no está medido en el flujo completo. Sin probar: defectos en las guardas de fechas (R12, R19, R21-R23).
+   Acumulado ≈ 13,11 USD. M2 y Q4 sin cambios. Evidencia en commit.
+
 ## Reglas de trabajo vigentes
 
 - **Secretos:** no leer, inspeccionar ni modificar `.env`, ni mostrar
