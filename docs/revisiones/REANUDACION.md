@@ -721,10 +721,16 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    sin summary y reason vacío en implemented; decide sin cambios. Simulación sobre 29 respuestas reales: decide idéntico 29/29; salida
    estimada -35 % (B) o -47 % (C). Pruebas 11/11. No prueba que el modelo responda igual: falta comparación real (18 llamadas, sin autorizar).
 
-   **Preparación del cierre (2026-11-05):** M2 guardada (`ccd6b94`); queda para una rama separada, empezando por B, sin implementar ni
-   llamadas. **E3b preparado, sin ejecutar** (`.../integracion/validacion_e3b/PREPARACION.md`): 1 petición, 7 criterios, máx. 15 intentos,
-   tope 2,00 USD; sin C1 ni C2; pruebas 6/6 sin red. `CLAUDE.md` y `README.md` actualizados con el comportamiento y los modelos validados,
-   sin leer ni modificar `.env`. Sin commit todavía de esto y sin fusión: la decide el usuario. Estado: `.../revision_18/CIERRE.md` §0.
+   **Pausa antes de cerrar la revisión 18 (2026-11-05), commit cec0cc9 en integracion/revision-18:**
+   - **E3b NO se ha ejecutado** con r7. Preparado en .../integracion/validacion_e3b/PREPARACION.md: 1 petición, 7 criterios, máx. 15
+     intentos, tope 2,00 USD, esperado 0,05-0,10 USD. El criterio de la respuesta exige las parejas CLOSED → 2, IN_PROGRESS → 4 y
+     OPEN → 4 y rechaza totales intercambiados; pruebas 9/9 sin red. Sin C1 ni C2.
+   - **M2 NO se ha implementado** ni tiene llamadas (propuesta en ccd6b94): siguiente mejora, rama separada, empezando por B.
+   - **Sin fusión con main.** CLAUDE.md y README.md ya describen el comportamiento y los modelos validados; .env no se leyó ni modificó.
+   - **Comando preparado (solo tras autorización expresa), desde prototype/ y con el puerto 8001 libre:**
+     python -X utf8 docs/revisiones/ETIQUETAS_SALIDA/revision_18/e4/ejecucion/lanzar.py .env docs/revisiones/ETIQUETAS_SALIDA/revision_18/integracion/validacion_e3b/validar_e3b_r7.py ejecutar --autorizado docs/revisiones/ETIQUETAS_SALIDA/revision_18/integracion/validacion_e3b/salida
+   - **Siguiente paso:** el usuario decide si autoriza E3b. Si pasa: commit de la evidencia (tras revisar secretos) y decisión de fusión
+     con main. Si falla: conservar la evidencia y diagnosticar antes de corregir o repetir.
 
 ## Reglas de trabajo vigentes
 
