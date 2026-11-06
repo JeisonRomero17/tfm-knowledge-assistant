@@ -1,0 +1,27 @@
+credenciales: cargadas desde /.env
+{
+ "passes": true,
+ "calls": 30,
+ "cost_usd": 0.702077,
+ "turns": {
+  "E6_r1": {
+   "passes": true,
+   "calls": 10,
+   "cost_usd": 0.254438,
+   "skipped": null
+  },
+  "E6_r2": {
+   "passes": true,
+   "calls": 10,
+   "cost_usd": 0.21397,
+   "skipped": null
+  },
+  "E6_r3": {
+   "passes": true,
+   "calls": 10,
+   "cost_usd": 0.233672,
+   "skipped": null
+  }
+ }
+}
+exit 0

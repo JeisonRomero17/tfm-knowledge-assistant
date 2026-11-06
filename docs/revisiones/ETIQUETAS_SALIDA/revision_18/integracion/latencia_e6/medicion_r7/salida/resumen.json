@@ -1,0 +1,469 @@
+{
+ "phase": "validación por POST /api/query",
+ "limits": {
+  "budget_usd": 3.5,
+  "max_attempts": 60
+ },
+ "initial_state": {
+  "tables": true,
+  "rules": [
+   [
+    "295216",
+    2,
+    "gpt-6.1-sol",
+    "b02ac97a659d3f48459bc77cc9762b40"
+   ],
+   [
+    "524322",
+    2,
+    "gpt-6.1-sol",
+    "70248f1de64910582f79724489875473"
+   ],
+   [
+    "524330",
+    6,
+    "gpt-6.1-sol",
+    "2334fa27658956f457a52a465212da86"
+   ],
+   [
+    "98518",
+    3,
+    "gpt-6.1-sol",
+    "2375820252327d8e1edb37f447e67fee"
+   ]
+  ],
+  "conversation_turns": 0,
+  "conversation_turns_total": 397
+ },
+ "references": {
+  "C5a_seguimiento_listado": {
+   "rows": [
+    [
+     "INV-1001",
+     "PROCESSED"
+    ],
+    [
+     "INV-1002",
+     "PROCESSED"
+    ],
+    [
+     "INV-1004",
+     "PENDING"
+    ],
+    [
+     "INV-1006",
+     "PROCESSED"
+    ],
+    [
+     "INV-1007",
+     "PROCESSED"
+    ],
+    [
+     "INV-1009",
+     "PENDING"
+    ],
+    [
+     "INV-1011",
+     "PROCESSED"
+    ],
+    [
+     "INV-1012",
+     "PROCESSED"
+    ],
+    [
+     "INV-1014",
+     "PENDING"
+    ],
+    [
+     "INV-1016",
+     "PROCESSED"
+    ],
+    [
+     "INV-1017",
+     "PROCESSED"
+    ],
+    [
+     "INV-1019",
+     "PENDING"
+    ],
+    [
+     "INV-1021",
+     "PROCESSED"
+    ],
+    [
+     "INV-1022",
+     "PROCESSED"
+    ],
+    [
+     "INV-1024",
+     "PENDING"
+    ],
+    [
+     "INV-1026",
+     "PROCESSED"
+    ],
+    [
+     "INV-1027",
+     "PROCESSED"
+    ],
+    [
+     "INV-1029",
+     "PENDING"
+    ]
+   ]
+  },
+  "C5b_seguimiento_total": {
+   "count": 18
+  }
+ },
+ "turns": {
+  "E6_r1": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "sin_error_parcial": true,
+    "sql_ejecutado": true,
+    "comprobacion_documental_aceptada": true,
+    "sin_escritura_en_la_base": true,
+    "datos_actuales_igual_referencia": true,
+    "matriz_30_30_ambas_zonas": true,
+    "contraejemplos_e2_todos": true,
+    "complementos_7_7_ambas_zonas": true,
+    "identidad_preservada_ambas_zonas": true,
+    "respuesta_contiene_cada_fila": true,
+    "reglas_previas_sin_cambios": true,
+    "respuesta_http_publicada": true
+   },
+   "http_status": 200,
+   "seconds": 90.4,
+   "conversation_id": "3ca869ad-e095-4d29-9862-8518e07e97c5",
+   "calls": 10,
+   "cost_usd": 0.254438,
+   "refused_attempts": [],
+   "retries": [],
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisStateReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "DocumentaryPredicates"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AuthorizedOutputPlan"
+    ],
+    [
+     "gpt-6.1-sol",
+     "RelatedSQLGenerationResult"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLCriteriaReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLOperationReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "DocumentaryRuleReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "SynthesisGeneration"
+    ]
+   ],
+   "conversation_turns_after": 1,
+   "rules_after": [
+    [
+     "295216",
+     2,
+     "gpt-6.1-sol",
+     "b02ac97a659d3f48459bc77cc9762b40"
+    ],
+    [
+     "524322",
+     2,
+     "gpt-6.1-sol",
+     "70248f1de64910582f79724489875473"
+    ],
+    [
+     "524330",
+     6,
+     "gpt-6.1-sol",
+     "2334fa27658956f457a52a465212da86"
+    ],
+    [
+     "98518",
+     3,
+     "gpt-6.1-sol",
+     "2375820252327d8e1edb37f447e67fee"
+    ]
+   ],
+   "diagnostico": [
+    "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"524322\", \"524330\", \"98518\"], \"rules\": 35, \"exhaustive_assertions\": 1, \"sql_errors\": 0, \"review_errors\": 0, \"limitations\": []}"
+   ]
+  },
+  "E6_r2": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "sin_error_parcial": true,
+    "sql_ejecutado": true,
+    "comprobacion_documental_aceptada": true,
+    "sin_escritura_en_la_base": true,
+    "datos_actuales_igual_referencia": true,
+    "matriz_30_30_ambas_zonas": true,
+    "contraejemplos_e2_todos": true,
+    "complementos_7_7_ambas_zonas": true,
+    "identidad_preservada_ambas_zonas": true,
+    "respuesta_contiene_cada_fila": true,
+    "reglas_previas_sin_cambios": true,
+    "respuesta_http_publicada": true
+   },
+   "http_status": 200,
+   "seconds": 90.7,
+   "conversation_id": "19043cea-dab2-4b1b-8e10-fa79bf01e828",
+   "calls": 10,
+   "cost_usd": 0.21397,
+   "refused_attempts": [],
+   "retries": [],
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisStateReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "DocumentaryPredicates"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AuthorizedOutputPlan"
+    ],
+    [
+     "gpt-6.1-sol",
+     "RelatedSQLGenerationResult"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLCriteriaReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLOperationReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "DocumentaryRuleReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "SynthesisGeneration"
+    ]
+   ],
+   "conversation_turns_after": 1,
+   "rules_after": [
+    [
+     "295216",
+     2,
+     "gpt-6.1-sol",
+     "b02ac97a659d3f48459bc77cc9762b40"
+    ],
+    [
+     "524322",
+     2,
+     "gpt-6.1-sol",
+     "70248f1de64910582f79724489875473"
+    ],
+    [
+     "524330",
+     6,
+     "gpt-6.1-sol",
+     "2334fa27658956f457a52a465212da86"
+    ],
+    [
+     "98518",
+     3,
+     "gpt-6.1-sol",
+     "2375820252327d8e1edb37f447e67fee"
+    ]
+   ],
+   "diagnostico": [
+    "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"524322\", \"524330\", \"98518\"], \"rules\": 35, \"exhaustive_assertions\": 1, \"sql_errors\": 0, \"review_errors\": 0, \"limitations\": []}"
+   ]
+  },
+  "E6_r3": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "sin_error_parcial": true,
+    "sql_ejecutado": true,
+    "comprobacion_documental_aceptada": true,
+    "sin_escritura_en_la_base": true,
+    "datos_actuales_igual_referencia": true,
+    "matriz_30_30_ambas_zonas": true,
+    "contraejemplos_e2_todos": true,
+    "complementos_7_7_ambas_zonas": true,
+    "identidad_preservada_ambas_zonas": true,
+    "respuesta_contiene_cada_fila": true,
+    "reglas_previas_sin_cambios": true,
+    "respuesta_http_publicada": true
+   },
+   "http_status": 200,
+   "seconds": 82.3,
+   "conversation_id": "6edc0855-d6a4-467d-8fdb-5f1f1c63ea15",
+   "calls": 10,
+   "cost_usd": 0.233672,
+   "refused_attempts": [],
+   "retries": [],
+   "calls_by_format": [
+    [
+     "gpt-5.4-mini",
+     "QueryPlan"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisChange"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AnalysisStateReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "DocumentaryPredicates"
+    ],
+    [
+     "gpt-5.4-mini",
+     "AuthorizedOutputPlan"
+    ],
+    [
+     "gpt-6.1-sol",
+     "RelatedSQLGenerationResult"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLCriteriaReview"
+    ],
+    [
+     "gpt-5.4-mini",
+     "SQLOperationReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "DocumentaryRuleReview"
+    ],
+    [
+     "gpt-6.1-sol",
+     "SynthesisGeneration"
+    ]
+   ],
+   "conversation_turns_after": 1,
+   "rules_after": [
+    [
+     "295216",
+     2,
+     "gpt-6.1-sol",
+     "b02ac97a659d3f48459bc77cc9762b40"
+    ],
+    [
+     "524322",
+     2,
+     "gpt-6.1-sol",
+     "70248f1de64910582f79724489875473"
+    ],
+    [
+     "524330",
+     6,
+     "gpt-6.1-sol",
+     "2334fa27658956f457a52a465212da86"
+    ],
+    [
+     "98518",
+     3,
+     "gpt-6.1-sol",
+     "2375820252327d8e1edb37f447e67fee"
+    ]
+   ],
+   "diagnostico": [
+    "[SQL DOCUMENTARY RULE CHECK] {\"keys\": [\"sla_rule\"], \"pages\": [\"295216\", \"524330\", \"98518\"], \"rules\": 45, \"exhaustive_assertions\": 1, \"sql_errors\": 0, \"review_errors\": 0, \"limitations\": [\"r12: remisión no resuelta en la página: «el procedimiento de reapertura autorizada»\"]}"
+   ]
+  }
+ },
+ "server": {
+  "pid": 28852,
+  "port": 8001,
+  "budget_usd": 3.5,
+  "max_attempts": 60,
+  "models_env": {
+   "DOCUMENTARY_EXTRACTION_MODEL": "gpt-6.1-sol",
+   "DOCUMENTARY_EXTRACTION_EFFORT": "medium",
+   "DOCUMENTARY_CHECK_MODEL": "gpt-6.1-sol",
+   "DOCUMENTARY_CHECK_EFFORT": "medium",
+   "SQL_GENERATION_MODEL": "gpt-6.1-sol",
+   "SQL_GENERATION_EFFORT": "medium",
+   "SYNTHESIS_MODEL": "gpt-6.1-sol",
+   "SYNTHESIS_EFFORT": "medium"
+  },
+  "backend_code_sha256": "43fbdd405d0d4f53355558150c4d6db45ca8619ba678dad01e149c8c4551ad89"
+ },
+ "calls": 30,
+ "cost_usd": 0.702077,
+ "final_state": {
+  "tables": true,
+  "rules": [
+   [
+    "295216",
+    2,
+    "gpt-6.1-sol",
+    "b02ac97a659d3f48459bc77cc9762b40"
+   ],
+   [
+    "524322",
+    2,
+    "gpt-6.1-sol",
+    "70248f1de64910582f79724489875473"
+   ],
+   [
+    "524330",
+    6,
+    "gpt-6.1-sol",
+    "2334fa27658956f457a52a465212da86"
+   ],
+   [
+    "98518",
+    3,
+    "gpt-6.1-sol",
+    "2375820252327d8e1edb37f447e67fee"
+   ]
+  ],
+  "conversation_turns": 0,
+  "conversation_turns_total": 400
+ },
+ "passes": true
+}

@@ -1,0 +1,196 @@
+{
+ "E3b": {
+  "pregunta": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?",
+  "herramientas": [
+   "AnalysisChange",
+   "AnalysisStateReview",
+   "AuthorizedOutputPlan",
+   "QueryPlan",
+   "RelatedSQLGenerationResult",
+   "SQLCriteriaReview",
+   "SQLOperationReview",
+   "SynthesisGeneration"
+  ],
+  "pasa_entonces": true,
+  "llamadas": 8,
+  "coste_usd": 0.052356,
+  "sql": true,
+  "r4_llama_interprete": true,
+  "r4_prompt_estado_igual_al_vigente": false,
+  "r4_ambitos_ejecutados": [
+   1
+  ],
+  "r4_ambitos_propuestos": [
+   1
+  ],
+  "r5_ambito_no_ejecutado_con_salida": [],
+  "r6_defectos_de_fragmento": [],
+  "r6_prompt_planificador_incluido": true,
+  "r7_hechos_iguales_a_r6": true,
+  "r7_filter_contexts": [],
+  "m2_llama_comprobacion_por_regla": false
+ },
+ "C1_sql_atlas": {
+  "pregunta": "¿Cuántas facturas de Atlas están en estado rechazado?",
+  "herramientas": [
+   "AnalysisChange",
+   "AnalysisStateReview",
+   "AuthorizedOutputPlan",
+   "EntitySQLGenerationResult",
+   "QueryPlan",
+   "SQLOperationReview",
+   "SynthesisGeneration"
+  ],
+  "pasa_entonces": true,
+  "llamadas": 7,
+  "coste_usd": 0.053861,
+  "sql": true,
+  "r4_llama_interprete": true,
+  "r4_prompt_estado_igual_al_vigente": false,
+  "r4_ambitos_ejecutados": [
+   1
+  ],
+  "r4_ambitos_propuestos": [
+   1
+  ],
+  "r5_ambito_no_ejecutado_con_salida": [],
+  "r6_defectos_de_fragmento": [],
+  "r6_prompt_planificador_incluido": true,
+  "r7_hechos_iguales_a_r6": true,
+  "r7_filter_contexts": [],
+  "m2_llama_comprobacion_por_regla": false
+ },
+ "C2_sql_boreal": {
+  "pregunta": "¿Cuántos intentos de movimiento hay en Boreal?",
+  "herramientas": [
+   "AnalysisChange",
+   "AnalysisStateReview",
+   "AuthorizedOutputPlan",
+   "EntitySQLGenerationResult",
+   "QueryPlan",
+   "SQLOperationReview",
+   "SynthesisGeneration"
+  ],
+  "pasa_entonces": true,
+  "llamadas": 7,
+  "coste_usd": 0.050914,
+  "sql": true,
+  "r4_llama_interprete": true,
+  "r4_prompt_estado_igual_al_vigente": false,
+  "r4_ambitos_ejecutados": [
+   1
+  ],
+  "r4_ambitos_propuestos": [
+   1
+  ],
+  "r5_ambito_no_ejecutado_con_salida": [],
+  "r6_defectos_de_fragmento": [],
+  "r6_prompt_planificador_incluido": true,
+  "r7_hechos_iguales_a_r6": true,
+  "r7_filter_contexts": [],
+  "m2_llama_comprobacion_por_regla": false
+ },
+ "C3_monday_filtro": {
+  "pregunta": "¿Qué tareas del proyecto Boreal tienen prioridad Alta?",
+  "herramientas": [
+   "QueryPlan",
+   "SynthesisGeneration"
+  ],
+  "pasa_entonces": true,
+  "llamadas": 3,
+  "coste_usd": 0.012172,
+  "sql": false,
+  "r4_llama_interprete": false,
+  "r4_prompt_estado_igual_al_vigente": null,
+  "r4_ambitos_ejecutados": [],
+  "r4_ambitos_propuestos": [],
+  "r5_ambito_no_ejecutado_con_salida": [],
+  "r6_defectos_de_fragmento": [],
+  "r6_prompt_planificador_incluido": true,
+  "r7_hechos_iguales_a_r6": null,
+  "r7_filter_contexts": null,
+  "m2_llama_comprobacion_por_regla": false
+ },
+ "C4_rag_general": {
+  "pregunta": "Según el procedimiento general de soporte, ¿en qué categorías se clasifica inicialmente una incidencia?",
+  "herramientas": [
+   "QueryPlan",
+   "SynthesisGeneration"
+  ],
+  "pasa_entonces": true,
+  "llamadas": 2,
+  "coste_usd": 0.00946,
+  "sql": false,
+  "r4_llama_interprete": false,
+  "r4_prompt_estado_igual_al_vigente": null,
+  "r4_ambitos_ejecutados": [],
+  "r4_ambitos_propuestos": [],
+  "r5_ambito_no_ejecutado_con_salida": [],
+  "r6_defectos_de_fragmento": [],
+  "r6_prompt_planificador_incluido": true,
+  "r7_hechos_iguales_a_r6": null,
+  "r7_filter_contexts": null,
+  "m2_llama_comprobacion_por_regla": false
+ },
+ "C5a_seguimiento_listado": {
+  "pregunta": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+  "herramientas": [
+   "AnalysisChange",
+   "AnalysisStateReview",
+   "AuthorizedOutputPlan",
+   "EntitySQLGenerationResult",
+   "QueryPlan",
+   "SQLOperationReview",
+   "SynthesisGeneration"
+  ],
+  "pasa_entonces": true,
+  "llamadas": 9,
+  "coste_usd": 0.070148,
+  "sql": true,
+  "r4_llama_interprete": true,
+  "r4_prompt_estado_igual_al_vigente": false,
+  "r4_ambitos_ejecutados": [
+   1
+  ],
+  "r4_ambitos_propuestos": [
+   1
+  ],
+  "r5_ambito_no_ejecutado_con_salida": [],
+  "r6_defectos_de_fragmento": [],
+  "r6_prompt_planificador_incluido": true,
+  "r7_hechos_iguales_a_r6": true,
+  "r7_filter_contexts": [],
+  "m2_llama_comprobacion_por_regla": false
+ },
+ "C5b_seguimiento_total": {
+  "pregunta": "¿Y cuántas son en total?",
+  "herramientas": [
+   "AnalysisChange",
+   "AuthorizedOutputPlan",
+   "EntitySQLGenerationResult",
+   "QueryPlan",
+   "SQLOperationReview",
+   "SameSelectionStateReview",
+   "ScopeReview",
+   "SynthesisGeneration"
+  ],
+  "pasa_entonces": true,
+  "llamadas": 8,
+  "coste_usd": 0.061699,
+  "sql": true,
+  "r4_llama_interprete": true,
+  "r4_prompt_estado_igual_al_vigente": false,
+  "r4_ambitos_ejecutados": [
+   1
+  ],
+  "r4_ambitos_propuestos": [
+   1
+  ],
+  "r5_ambito_no_ejecutado_con_salida": [],
+  "r6_defectos_de_fragmento": [],
+  "r6_prompt_planificador_incluido": true,
+  "r7_hechos_iguales_a_r6": true,
+  "r7_filter_contexts": [],
+  "m2_llama_comprobacion_por_regla": false
+ }
+}

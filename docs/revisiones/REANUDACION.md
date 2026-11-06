@@ -708,6 +708,15 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    preparada, sin ejecutar** (`.../latencia_e6/medicion_r7/PREPARACION.md`): 3 ejecuciones, tope 3,50 USD / 60 intentos,
    esperado ≈ 0,8-1,3 USD; el 8001 lo ocupa el servidor r6 del usuario.
 
+   **Medición de E6 con r7 ejecutada (2026-11-05)** (`.../latencia_e6/medicion_r7/RESULTADO.md`): 3/3 pasan (v6 completo), 82-90 s,
+   sin 2.º intento; 30 intentos, 0,7021 USD; acumulado ≈ 14,02 USD. Solo E6_r2 usó la forma CASE y evalúa M1 (aceptación
+   inicial con null_propagation verified); r1 y r3 fueron booleanas. El revisor fue más rápido (129-140 tokens/s): el descenso
+   no es todo de M1. Backend r6 del 8001 detenido. Evidencia en commit.
+
+   **Cierre actualizado a r7 (2026-11-05)** (`.../revision_18/CIERRE.md` §0): E6 resuelto con r7. Análisis de afectación
+   (`.../integracion/afectacion_casos/AFECTACION.md`): no repetir C3, C4, C5a, C5b ni E6; E3b recomendado (prompt de r4 y
+   agrupación), C1 y C2 opcionales. Pendientes: E3b, documentación, variables de modelo y fusión. Siguiente: propuesta M2.
+
 ## Reglas de trabajo vigentes
 
 - **Secretos:** no leer, inspeccionar ni modificar `.env`, ni mostrar

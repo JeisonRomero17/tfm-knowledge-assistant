@@ -1,0 +1,244 @@
+{
+ "E6_r1": {
+  "total_s": 90.4,
+  "llm_s": 77.8,
+  "fuera_llm_s": 12.6,
+  "intentos_http": 10,
+  "reintentos_sdk": 0,
+  "usd_con_uso": 0.254438,
+  "usd_reserva": 0,
+  "segundo_intento": false,
+  "segundo_intento_s": 0,
+  "segundo_intento_usd": 0,
+  "extraccion_reglas": 0,
+  "correccion_fragmentos": false,
+  "comprobaciones": [
+   {
+    "forma": "otra forma",
+    "null_propagation": [],
+    "review_errors": 0,
+    "sql_errors": 0,
+    "reglas": 35
+   }
+  ],
+  "m1_evaluable": false,
+  "fases": {
+   "planificador": {
+    "n": 1,
+    "segundos": 4.24,
+    "usd": 0.007047,
+    "tokens_salida": 348
+   },
+   "estado": {
+    "n": 2,
+    "segundos": 3.91,
+    "usd": 0.009363,
+    "tokens_salida": 295
+   },
+   "predicados": {
+    "n": 1,
+    "segundos": 2.38,
+    "usd": 0.006481,
+    "tokens_salida": 115
+   },
+   "plan_salida": {
+    "n": 1,
+    "segundos": 3.14,
+    "usd": 0.006212,
+    "tokens_salida": 268
+   },
+   "generacion_sql": {
+    "n": 1,
+    "segundos": 7.04,
+    "usd": 0.05192,
+    "tokens_salida": 500
+   },
+   "revision_criterios": {
+    "n": 1,
+    "segundos": 2.88,
+    "usd": 0.005645,
+    "tokens_salida": 230
+   },
+   "revision_operacion": {
+    "n": 1,
+    "segundos": 2.95,
+    "usd": 0.008685,
+    "tokens_salida": 176
+   },
+   "comprobacion_reglas": {
+    "n": 1,
+    "segundos": 38.28,
+    "usd": 0.102335,
+    "tokens_salida": 4942
+   },
+   "sintesis": {
+    "n": 1,
+    "segundos": 12.99,
+    "usd": 0.05675,
+    "tokens_salida": 816
+   }
+  }
+ },
+ "E6_r2": {
+  "total_s": 90.4,
+  "llm_s": 81.5,
+  "fuera_llm_s": 8.9,
+  "intentos_http": 10,
+  "reintentos_sdk": 0,
+  "usd_con_uso": 0.21397,
+  "usd_reserva": 0,
+  "segundo_intento": false,
+  "segundo_intento_s": 0,
+  "segundo_intento_usd": 0,
+  "extraccion_reglas": 0,
+  "correccion_fragmentos": false,
+  "comprobaciones": [
+   {
+    "forma": "CASE … > INTERVAL",
+    "null_propagation": [
+     "verified"
+    ],
+    "review_errors": 0,
+    "sql_errors": 0,
+    "reglas": 35
+   }
+  ],
+  "m1_evaluable": true,
+  "fases": {
+   "planificador": {
+    "n": 1,
+    "segundos": 2.9,
+    "usd": 0.002245,
+    "tokens_salida": 356
+   },
+   "estado": {
+    "n": 2,
+    "segundos": 3.5,
+    "usd": 0.003629,
+    "tokens_salida": 314
+   },
+   "predicados": {
+    "n": 1,
+    "segundos": 2.3,
+    "usd": 0.006671,
+    "tokens_salida": 151
+   },
+   "plan_salida": {
+    "n": 1,
+    "segundos": 2.8,
+    "usd": 0.005099,
+    "tokens_salida": 277
+   },
+   "generacion_sql": {
+    "n": 1,
+    "segundos": 6.89,
+    "usd": 0.052245,
+    "tokens_salida": 491
+   },
+   "revision_criterios": {
+    "n": 1,
+    "segundos": 2.44,
+    "usd": 0.00558,
+    "tokens_salida": 221
+   },
+   "revision_operacion": {
+    "n": 1,
+    "segundos": 2.52,
+    "usd": 0.006598,
+    "tokens_salida": 163
+   },
+   "comprobacion_reglas": {
+    "n": 1,
+    "segundos": 43.29,
+    "usd": 0.094902,
+    "tokens_salida": 5595
+   },
+   "sintesis": {
+    "n": 1,
+    "segundos": 14.82,
+    "usd": 0.037001,
+    "tokens_salida": 881
+   }
+  }
+ },
+ "E6_r3": {
+  "total_s": 82.3,
+  "llm_s": 74.3,
+  "fuera_llm_s": 8.0,
+  "intentos_http": 10,
+  "reintentos_sdk": 0,
+  "usd_con_uso": 0.233672,
+  "usd_reserva": 0,
+  "segundo_intento": false,
+  "segundo_intento_s": 0,
+  "segundo_intento_usd": 0,
+  "extraccion_reglas": 0,
+  "correccion_fragmentos": false,
+  "comprobaciones": [
+   {
+    "forma": "otra forma",
+    "null_propagation": [],
+    "review_errors": 0,
+    "sql_errors": 0,
+    "reglas": 45
+   }
+  ],
+  "m1_evaluable": false,
+  "fases": {
+   "planificador": {
+    "n": 1,
+    "segundos": 3.1,
+    "usd": 0.002182,
+    "tokens_salida": 342
+   },
+   "estado": {
+    "n": 2,
+    "segundos": 3.05,
+    "usd": 0.003552,
+    "tokens_salida": 306
+   },
+   "predicados": {
+    "n": 1,
+    "segundos": 2.5,
+    "usd": 0.006626,
+    "tokens_salida": 144
+   },
+   "plan_salida": {
+    "n": 1,
+    "segundos": 2.68,
+    "usd": 0.004973,
+    "tokens_salida": 254
+   },
+   "generacion_sql": {
+    "n": 1,
+    "segundos": 7.54,
+    "usd": 0.05259,
+    "tokens_salida": 550
+   },
+   "revision_criterios": {
+    "n": 1,
+    "segundos": 2.41,
+    "usd": 0.005626,
+    "tokens_salida": 219
+   },
+   "revision_operacion": {
+    "n": 1,
+    "segundos": 2.64,
+    "usd": 0.007112,
+    "tokens_salida": 248
+   },
+   "comprobacion_reglas": {
+    "n": 1,
+    "segundos": 39.82,
+    "usd": 0.115275,
+    "tokens_salida": 5590
+   },
+   "sintesis": {
+    "n": 1,
+    "segundos": 10.52,
+    "usd": 0.035736,
+    "tokens_salida": 757
+   }
+  }
+ }
+}

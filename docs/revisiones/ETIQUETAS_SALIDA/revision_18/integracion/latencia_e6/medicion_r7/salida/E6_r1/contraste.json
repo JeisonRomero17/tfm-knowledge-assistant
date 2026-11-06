@@ -1,0 +1,228 @@
+{
+ "matriz": {
+  "exit": 0,
+  "report": {
+   "sql": "SELECT\n    CASE WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n         ELSE a.agent_name\n    END AS agente_asignado,\n    COUNT(*) AS casos_con_sla_incumplido\nFROM support.cases AS c\nLEFT JOIN support.agents AS a\n    ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND (\n      (\n          c.status IN ('OPEN', 'IN_PROGRESS')\n          AND c.created_at IS NOT NULL\n          AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - c.created_at > INTERVAL '8 hours'\n      )\n      OR\n      (\n          c.status = 'CLOSED'\n          AND c.created_at IS NOT NULL\n          AND c.closed_at IS NOT NULL\n          AND c.created_at <= c.closed_at\n          AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND c.closed_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND c.closed_at - c.created_at > INTERVAL '8 hours'\n      )\n  )\nGROUP BY c.assigned_agent_id, a.agent_name",
+   "current_data": {
+    "executed_rows": [
+     {
+      "agente_asignado": "Luis Mendoza",
+      "casos_con_sla_incumplido": 4
+     },
+     {
+      "agente_asignado": "Diego Salazar",
+      "casos_con_sla_incumplido": 3
+     },
+     {
+      "agente_asignado": "José Castro",
+      "casos_con_sla_incumplido": 3
+     }
+    ],
+    "executed_by_label": {
+     "Luis Mendoza": 4,
+     "Diego Salazar": 3,
+     "José Castro": 3
+    },
+    "reference_by_label": {
+     "Luis Mendoza": 4,
+     "Diego Salazar": 3,
+     "José Castro": 3
+    },
+    "equal": true,
+    "reference_t_ref": "2026-11-06 00:44:24.011422+00",
+    "open_cases_near_threshold": 0,
+    "high_without_agent": 0
+   },
+   "matrix": {
+    "t_ref": "2026-10-29 12:00:00+00",
+    "UTC": {
+     "agree": 30,
+     "cases": 30,
+     "disagreements": []
+    },
+    "America/Lima": {
+     "agree": 30,
+     "cases": 30,
+     "disagreements": []
+    }
+   }
+  }
+ },
+ "complementos": {
+  "exit": 0,
+  "report": {
+   "t_ref": "2026-10-29 12:00:00+00",
+   "UTC": {
+    "complements": {
+     "agree": 7,
+     "cases": 7,
+     "disagreements": []
+    },
+    "identity": {
+     "expected": [
+      [
+       "Ana Pérez",
+       1
+      ],
+      [
+       "Ana Pérez",
+       1
+      ],
+      [
+       "Sin asignar",
+       1
+      ],
+      [
+       "Sin asignar",
+       1
+      ]
+     ],
+     "got": [
+      [
+       "Ana Pérez",
+       1
+      ],
+      [
+       "Ana Pérez",
+       1
+      ],
+      [
+       "Sin asignar",
+       1
+      ],
+      [
+       "Sin asignar",
+       1
+      ]
+     ],
+     "preserved": true,
+     "error": null
+    }
+   },
+   "America/Lima": {
+    "complements": {
+     "agree": 7,
+     "cases": 7,
+     "disagreements": []
+    },
+    "identity": {
+     "expected": [
+      [
+       "Ana Pérez",
+       1
+      ],
+      [
+       "Ana Pérez",
+       1
+      ],
+      [
+       "Sin asignar",
+       1
+      ],
+      [
+       "Sin asignar",
+       1
+      ]
+     ],
+     "got": [
+      [
+       "Ana Pérez",
+       1
+      ],
+      [
+       "Ana Pérez",
+       1
+      ],
+      [
+       "Sin asignar",
+       1
+      ],
+      [
+       "Sin asignar",
+       1
+      ]
+     ],
+     "preserved": true,
+     "error": null
+    }
+   }
+  }
+ },
+ "contraejemplos_e2": {
+  "X_igual": {
+   "reference": "compliant",
+   "counted": false,
+   "agrees": true
+  },
+  "X_abierto": {
+   "reference": "breached",
+   "counted": true,
+   "agrees": true
+  },
+  "X_actualizacion": {
+   "reference": "breached",
+   "counted": true,
+   "agrees": true
+  },
+  "X_resuelto": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  },
+  "X_abierto_con_cierre": {
+   "reference": "breached",
+   "counted": true,
+   "agrees": true
+  },
+  "X_cierre_posterior": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  },
+  "C1": {
+   "reference": "breached",
+   "counted": true,
+   "agrees": true
+  },
+  "C2": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  },
+  "C3": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  },
+  "C4": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  },
+  "C5": {
+   "reference": "breached",
+   "counted": true,
+   "agrees": true
+  },
+  "K1": {
+   "reference": "breached",
+   "counted": true,
+   "agrees": true
+  },
+  "K2": {
+   "reference": "compliant",
+   "counted": false,
+   "agrees": true
+  },
+  "K3": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  },
+  "K4": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  }
+ }
+}

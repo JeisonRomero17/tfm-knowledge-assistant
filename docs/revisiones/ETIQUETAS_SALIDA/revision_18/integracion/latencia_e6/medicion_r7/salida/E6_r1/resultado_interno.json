@@ -1,0 +1,406 @@
+{
+ "question": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+ "plan": {
+  "reasoning": "La pregunta combina una regla documental de SLA de Cobalto y un cálculo operacional sobre casos de soporte. Primero se debe recuperar la definición documentada del SLA aplicable a casos de prioridad HIGH en Cobalto, y luego consultar los casos en PostgreSQL agrupando por agente asignado, incluyendo los casos sin agente como «Sin asignar».",
+  "status": "ready",
+  "message": null,
+  "resolved_question": null,
+  "clarification_options": [],
+  "steps": [
+   {
+    "step_id": "step_1",
+    "analysis_scope_id": null,
+    "user_fragment": null,
+    "preparation_error": null,
+    "tool": "rag_search",
+    "domain": "cobalto",
+    "query": "SLA documentado de Cobalto para casos de prioridad HIGH: condiciones, tiempo permitido y criterio de incumplimiento.",
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [],
+    "depends_on": []
+   },
+   {
+    "step_id": "step_2",
+    "analysis_scope_id": "step_1",
+    "user_fragment": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+    "preparation_error": null,
+    "tool": "sql_query",
+    "domain": "cobalto",
+    "query": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"step_1\", \"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"statement\": \"Casos de soporte de Cobalto.\", \"origin\": \"user\", \"evidence_quote\": \"¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado?\"}, \"priority\": {\"statement\": \"Casos con prioridad HIGH.\", \"origin\": \"user\", \"evidence_quote\": \"de prioridad HIGH\"}, \"sla_rule\": {\"statement\": \"Casos que han incumplido su SLA documentado de Cobalto.\", \"origin\": \"documentation\", \"evidence_quote\": \"han incumplido su SLA\"}}}",
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [],
+    "depends_on": [
+     "step_1"
+    ]
+   }
+  ]
+ },
+ "steps": {
+  "step_1": {
+   "step_id": "step_1",
+   "tool": "rag_search",
+   "domain": "cobalto",
+   "query": "SLA documentado de Cobalto para casos de prioridad HIGH: condiciones, tiempo permitido y criterio de incumplimiento.",
+   "depends_on": [],
+   "status": "success",
+   "result": [
+    {
+     "chunk_id": "confluence_524330_0000",
+     "source": "confluence",
+     "domain": "cobalto",
+     "space_id": "98332",
+     "space_key": "NOVACORP",
+     "page_id": "524330",
+     "page_title": "Cobalto - Gestión de SLA",
+     "parent_id": "393218",
+     "parent_title": "Proyecto Cobalto",
+     "path": "NovaCorp — Conocimiento de Proyectos > Proyecto Cobalto > Cobalto - Gestión de SLA",
+     "section": null,
+     "heading_level": null,
+     "chunk_index": 0,
+     "version": 6,
+     "updated_at": "2026-10-29 21:22:56.673000+00:00",
+     "web_url": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA",
+     "content_type": "page_text",
+     "content_metadata": {},
+     "text": "Niveles de servicio\nCobalto utiliza niveles de servicio para establecer el tiempo objetivo de atención de las solicitudes.\nEl SLA depende de la prioridad asignada al caso.\nPrioridad: CRITICAL\nSLA objetivo: 2 horas\nPrioridad: HIGH\nSLA objetivo: 8 horas\nPrioridad: MEDIUM\nSLA objetivo: 24 horas\nPrioridad: LOW\nSLA objetivo: 48 horas\nLos casos de prioridad CRITICAL deben recibir atención prioritaria y tienen un SLA objetivo de 2 horas.",
+     "similarity": 0.7276565810478092,
+     "retrieval_method": "semantic"
+    },
+    {
+     "chunk_id": "confluence_524330_0001",
+     "source": "confluence",
+     "domain": "cobalto",
+     "space_id": "98332",
+     "space_key": "NOVACORP",
+     "page_id": "524330",
+     "page_title": "Cobalto - Gestión de SLA",
+     "parent_id": "393218",
+     "parent_title": "Proyecto Cobalto",
+     "path": "NovaCorp — Conocimiento de Proyectos > Proyecto Cobalto > Cobalto - Gestión de SLA",
+     "section": "Cálculo del cumplimiento del SLA",
+     "heading_level": 3,
+     "chunk_index": 1,
+     "version": 6,
+     "updated_at": "2026-10-29 21:22:56.673000+00:00",
+     "web_url": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA",
+     "content_type": "page_text",
+     "content_metadata": {},
+     "text": "El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre, en horas corridas. Para casos abiertos ( OPEN o IN_PROGRESS ), el tiempo transcurrido se calcula desde la fecha de creación hasta la fecha y hora actual de la consulta. Para casos cerrados ( CLOSED ), se calcula desde la fecha de creación hasta la fecha de cierre. Un caso incumple el SLA cuando el tiempo transcurrido es estrictamente mayor al SLA objetivo de su prioridad. Si ambos tiempos son iguales, todavía no existe incumplimiento. La fecha de última actualización registra cambios en el caso. No detiene ni reinicia el plazo del SLA y no debe utilizarse como sustituto de la fecha de cierre ni del momento actual. Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso. El SLA objetivo aplicable a cada prioridad corresponde a la tabla de niveles de servicio de esta página. Los casos que superan el tiempo objetivo deben identificarse como casos con SLA vencido para facilitar su seguimiento. Instante de referencia. La «fecha y hora actual de la consulta» es el inicio de la transacción de lectura que ejecuta la consulta. Es un único instante, el mismo para todos los casos evaluados en esa ejecución, y no cambia mientras se ejecuta. Zona horaria. La fecha de creación y la fecha de cierre registradas se interpretan en UTC. El instante de referencia también se expresa en UTC. Fechas necesarias. Para un caso abierto ( OPEN o IN_PROGRESS ) son necesarias la fecha de creación y el instante de referencia. Para un caso cerrado ( CLOSED ) son necesarias la fecha de creación y la fecha de cierre. Si falta una fecha necesaria, el cumplimiento del SLA del caso no puede determinarse. Fecha de cierre en casos abiertos. En un caso abierto ( OPEN o IN_PROGRESS ) la fecha de cierre no interviene en el cálculo del SLA ni en la comprobación de consistencia de sus fechas, aunque tenga valor. El tiempo transcurrido se calcula desde la fecha de creación hasta el instante de referencia. Fechas inconsistentes. Son inconsistentes, y el cumplimiento del SLA del caso no puede determinarse, las fechas de un caso en estas situaciones: el tiempo transcurrido calculado es negativo: en un caso cerrado, la fecha de cierre es anterior a la fecha de creación; en un caso abierto, la fecha de creación es posterior al instante de referencia; en un caso cerrado, la fecha de cierre es posterior al instante de referencia; en un caso cerrado, la fecha de creación es posterior al instante de referencia. Esta lista es exhaustiva para las inconsistencias temporales de este cálculo. No sustituye a",
+     "similarity": 0.6909264098493614,
+     "retrieval_method": "semantic"
+    },
+    {
+     "chunk_id": "confluence_98518_0000",
+     "source": "confluence",
+     "domain": "cobalto",
+     "space_id": "98332",
+     "space_key": "NOVACORP",
+     "page_id": "98518",
+     "page_title": "Cobalto - Reglas de negocio",
+     "parent_id": "393218",
+     "parent_title": "Proyecto Cobalto",
+     "path": "NovaCorp — Conocimiento de Proyectos > Proyecto Cobalto > Cobalto - Reglas de negocio",
+     "section": null,
+     "heading_level": null,
+     "chunk_index": 0,
+     "version": 3,
+     "updated_at": "2026-09-23 01:15:23.889000+00:00",
+     "web_url": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/98518/Cobalto+-+Reglas+de+negocio",
+     "content_type": "page_text",
+     "content_metadata": {},
+     "text": "Código: COB-BR-01\nRegla: Toda solicitud debe contar con un número de caso único.\nCódigo: COB-BR-02\nRegla: Toda solicitud debe tener una prioridad asignada.\nCódigo: COB-BR-03\nRegla: El SLA objetivo se determina según la prioridad del caso.\nCódigo: COB-BR-04\nRegla: Los casos críticos deben recibir atención prioritaria.\nCódigo: COB-BR-05\nRegla: Un caso CLOSED no puede modificarse directamente.\nCódigo: COB-BR-06\nRegla: La reapertura de un caso cerrado requiere autorización.\nCódigo: COB-BR-07\nRegla: Los cambios de estado deben conservarse en el historial de atención.\nCódigo: COB-BR-08\nRegla: Las operaciones relevantes deben mantener información suficiente para su trazabilidad.",
+     "similarity": 0.6605236338944919,
+     "retrieval_method": "semantic"
+    },
+    {
+     "chunk_id": "confluence_524330_0002",
+     "source": "confluence",
+     "domain": "cobalto",
+     "space_id": "98332",
+     "space_key": "NOVACORP",
+     "page_id": "524330",
+     "page_title": "Cobalto - Gestión de SLA",
+     "parent_id": "393218",
+     "parent_title": "Proyecto Cobalto",
+     "path": "NovaCorp — Conocimiento de Proyectos > Proyecto Cobalto > Cobalto - Gestión de SLA",
+     "section": "Cálculo del cumplimiento del SLA",
+     "heading_level": 3,
+     "chunk_index": 2,
+     "version": 6,
+     "updated_at": "2026-10-29 21:22:56.673000+00:00",
+     "web_url": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA",
+     "content_type": "page_text",
+     "content_metadata": {},
+     "text": "transcurrido calculado es negativo: en un caso cerrado, la fecha de cierre es anterior a la fecha de creación; en un caso abierto, la fecha de creación es posterior al instante de referencia; en un caso cerrado, la fecha de cierre es posterior al instante de referencia; en un caso cerrado, la fecha de creación es posterior al instante de referencia. Esta lista es exhaustiva para las inconsistencias temporales de este cálculo. No sustituye a las reglas sobre fechas ausentes, estados sin regla de cálculo ni otras condiciones documentadas del SLA. Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cálculo del SLA definida. Su cumplimiento no puede determinarse. Medida. El tiempo transcurrido es la diferencia exacta entre las dos fechas, con la precisión con que están registradas, incluidos los microsegundos. No se trunca ni se redondea antes de compararlo con el SLA objetivo. Tratamiento de las fechas. Las fechas ausentes o inconsistentes no se corrigen ni se sustituyen para calcular el SLA. No se sustituyen por la fecha de última actualización ni por ninguna otra fecha, y una duración negativa no se convierte en cero. Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos.",
+     "similarity": 0.6519800839447921,
+     "retrieval_method": "semantic"
+    },
+    {
+     "chunk_id": "confluence_524322_0001",
+     "source": "confluence",
+     "domain": "cobalto",
+     "space_id": "98332",
+     "space_key": "NOVACORP",
+     "page_id": "524322",
+     "page_title": "Cobalto - Contexto y alcance",
+     "parent_id": "393218",
+     "parent_title": "Proyecto Cobalto",
+     "path": "NovaCorp — Conocimiento de Proyectos > Proyecto Cobalto > Cobalto - Contexto y alcance",
+     "section": "Alcance",
+     "heading_level": 2,
+     "chunk_index": 1,
+     "version": 2,
+     "updated_at": "2026-09-22 01:06:26.441000+00:00",
+     "web_url": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524322/Cobalto+-+Contexto+y+alcance",
+     "content_type": "page_text",
+     "content_metadata": {},
+     "text": "El proyecto contempla:\nregistro de solicitudes de clientes;\nclasificación por tipo y prioridad;\nasignación de solicitudes a agentes;\nseguimiento del estado de los casos;\ncontrol de niveles de servicio (SLA);\nintegración con el CRM corporativo;\ngestión de reaperturas;\nconsulta del historial de atención;\nsupervisión de casos críticos.\nLos principales estados de una solicitud son OPEN, IN_PROGRESS, RESOLVED y CLOSED.\nQuedan fuera del alcance la gestión comercial de oportunidades, campañas de marketing y facturación de clientes.",
+     "similarity": 0.6340859212670514,
+     "retrieval_method": "semantic"
+    },
+    {
+     "chunk_id": "confluence_524322_0000",
+     "source": "confluence",
+     "domain": "cobalto",
+     "space_id": "98332",
+     "space_key": "NOVACORP",
+     "page_id": "524322",
+     "page_title": "Cobalto - Contexto y alcance",
+     "parent_id": "393218",
+     "parent_title": "Proyecto Cobalto",
+     "path": "NovaCorp — Conocimiento de Proyectos > Proyecto Cobalto > Cobalto - Contexto y alcance",
+     "section": "Descripción general",
+     "heading_level": 2,
+     "chunk_index": 0,
+     "version": 2,
+     "updated_at": "2026-09-22 01:06:26.441000+00:00",
+     "web_url": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524322/Cobalto+-+Contexto+y+alcance",
+     "content_type": "page_text",
+     "content_metadata": {},
+     "text": "El Proyecto Cobalto tiene como objetivo centralizar la gestión de solicitudes de atención al cliente de NovaCorp mediante un portal que permita registrar, clasificar, asignar y realizar seguimiento de casos.\nLa solución busca proporcionar trazabilidad sobre el ciclo de vida de cada solicitud y facilitar el cumplimiento de los niveles de servicio definidos por la organización.",
+     "similarity": null,
+     "retrieval_method": "neighbor_context"
+    }
+   ],
+   "error": null
+  },
+  "step_2": {
+   "step_id": "step_2",
+   "tool": "sql_query",
+   "domain": "cobalto",
+   "query": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"step_1\", \"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"statement\": \"Casos de soporte de Cobalto.\", \"origin\": \"user\", \"evidence_quote\": \"¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado?\"}, \"priority\": {\"statement\": \"Casos con prioridad HIGH.\", \"origin\": \"user\", \"evidence_quote\": \"de prioridad HIGH\"}, \"sla_rule\": {\"statement\": \"Casos que han incumplido su SLA documentado de Cobalto.\", \"origin\": \"documentation\", \"evidence_quote\": \"han incumplido su SLA\"}}}",
+   "depends_on": [
+    "step_1"
+   ],
+   "status": "success",
+   "result": {
+    "source": "postgresql",
+    "domain": "cobalto",
+    "question": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"step_1\", \"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"statement\": \"Casos de soporte de Cobalto.\", \"origin\": \"user\", \"evidence_quote\": \"¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado?\"}, \"priority\": {\"statement\": \"Casos con prioridad HIGH.\", \"origin\": \"user\", \"evidence_quote\": \"de prioridad HIGH\"}, \"sla_rule\": {\"statement\": \"Casos que han incumplido su SLA documentado de Cobalto.\", \"origin\": \"documentation\", \"evidence_quote\": \"han incumplido su SLA\"}}}",
+    "generated_sql": "SELECT\n    CASE WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n         ELSE a.agent_name\n    END AS agente_asignado,\n    COUNT(*) AS casos_con_sla_incumplido\nFROM support.cases AS c\nLEFT JOIN support.agents AS a\n    ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND (\n      (\n          c.status IN ('OPEN', 'IN_PROGRESS')\n          AND c.created_at IS NOT NULL\n          AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - c.created_at > INTERVAL '8 hours'\n      )\n      OR\n      (\n          c.status = 'CLOSED'\n          AND c.created_at IS NOT NULL\n          AND c.closed_at IS NOT NULL\n          AND c.created_at <= c.closed_at\n          AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND c.closed_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND c.closed_at - c.created_at > INTERVAL '8 hours'\n      )\n  )\nGROUP BY c.assigned_agent_id, a.agent_name;",
+    "selection_contract": null,
+    "original_sql": "SELECT\n    CASE WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n         ELSE a.agent_name\n    END AS agente_asignado,\n    COUNT(*) AS casos_con_sla_incumplido\nFROM support.cases AS c\nLEFT JOIN support.agents AS a\n    ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND (\n      (\n          c.status IN ('OPEN', 'IN_PROGRESS')\n          AND c.created_at IS NOT NULL\n          AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - c.created_at > INTERVAL '8 hours'\n      )\n      OR\n      (\n          c.status = 'CLOSED'\n          AND c.created_at IS NOT NULL\n          AND c.closed_at IS NOT NULL\n          AND c.created_at <= c.closed_at\n          AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND c.closed_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          AND c.closed_at - c.created_at > INTERVAL '8 hours'\n      )\n  )\nGROUP BY c.assigned_agent_id, a.agent_name;",
+    "sql_repaired": false,
+    "repair_error": null,
+    "declared_tables": [
+     "support.cases",
+     "support.agents"
+    ],
+    "validated_tables": [
+     "support.agents",
+     "support.cases"
+    ],
+    "explanation": "Cuenta los casos HIGH cuyo tiempo transcurrido supera estrictamente 8 horas, agrupados por identidad y nombre del agente, incluyendo «Sin asignar». Para OPEN e IN_PROGRESS calcula hasta el inicio de la transacción en UTC; para CLOSED, hasta el cierre. Excluye del recuento los casos con fechas necesarias ausentes o inconsistentes, sin redondear la duración ni utilizar la última actualización.",
+    "columns": [
+     "agente_asignado",
+     "casos_con_sla_incumplido"
+    ],
+    "rows": [
+     {
+      "agente_asignado": "Luis Mendoza",
+      "casos_con_sla_incumplido": 4
+     },
+     {
+      "agente_asignado": "Diego Salazar",
+      "casos_con_sla_incumplido": 3
+     },
+     {
+      "agente_asignado": "José Castro",
+      "casos_con_sla_incumplido": 3
+     }
+    ],
+    "row_count": 3,
+    "returned_row_count": 3,
+    "total_row_count": 3,
+    "truncated": false
+   },
+   "error": null
+  }
+ },
+ "answer": "Los casos de prioridad HIGH con SLA incumplido por agente son:\n\n- **Luis Mendoza: 4 casos.**\n- **Diego Salazar: 3 casos.**\n- **José Castro: 3 casos.**\n- **Sin asignar:** no se encontraron casos con SLA incumplido.\n\nEl SLA documentado para HIGH se incumple al superar estrictamente las **8 horas corridas** desde la creación: hasta el momento de la consulta para casos abiertos y hasta el cierre para casos cerrados. Los casos cuyo cumplimiento no puede determinarse quedan fuera del recuento.",
+ "sources": [
+  {
+   "source": "confluence",
+   "title": "Cobalto - Gestión de SLA",
+   "reference": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA",
+   "metadata": {
+    "chunk_id": "confluence_524330_0000",
+    "section": null,
+    "content_type": "page_text",
+    "retrieval_method": "semantic"
+   }
+  },
+  {
+   "source": "confluence",
+   "title": "Cobalto - Gestión de SLA",
+   "reference": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA",
+   "metadata": {
+    "chunk_id": "confluence_524330_0001",
+    "section": "Cálculo del cumplimiento del SLA",
+    "content_type": "page_text",
+    "retrieval_method": "semantic"
+   }
+  },
+  {
+   "source": "confluence",
+   "title": "Cobalto - Gestión de SLA",
+   "reference": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA",
+   "metadata": {
+    "chunk_id": "confluence_524330_0002",
+    "section": "Cálculo del cumplimiento del SLA",
+    "content_type": "page_text",
+    "retrieval_method": "semantic"
+   }
+  },
+  {
+   "source": "postgresql",
+   "title": "support.agents",
+   "reference": "support.agents",
+   "metadata": {}
+  },
+  {
+   "source": "postgresql",
+   "title": "support.cases",
+   "reference": "support.cases",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "status": "success",
+ "error": null,
+ "insufficiency_causes": [],
+ "context_reliable": true,
+ "analysis_state": {
+  "request_mode": "new",
+  "scopes": [
+   {
+    "scope_id": "step_1",
+    "domain": "cobalto",
+    "entity": "support.cases",
+    "criteria": {
+     "population": {
+      "statement": "Casos de soporte de Cobalto.",
+      "origin": "user",
+      "evidence_quote": "¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado?"
+     },
+     "priority": {
+      "statement": "Casos con prioridad HIGH.",
+      "origin": "user",
+      "evidence_quote": "de prioridad HIGH"
+     },
+     "sla_rule": {
+      "statement": "Casos que han incumplido su SLA documentado de Cobalto.",
+      "origin": "documentation",
+      "evidence_quote": "han incumplido su SLA"
+     }
+    },
+    "documentation_evidence": [
+     {
+      "step_id": "step_1",
+      "chunk_id": "confluence_524330_0000",
+      "source": "confluence",
+      "domain": "cobalto",
+      "page_title": "Cobalto - Gestión de SLA",
+      "version": 6,
+      "updated_at": "2026-10-29 21:22:56.673000+00:00",
+      "web_url": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA",
+      "text": "Niveles de servicio\nCobalto utiliza niveles de servicio para establecer el tiempo objetivo de atención de las solicitudes.\nEl SLA depende de la prioridad asignada al caso.\nPrioridad: CRITICAL\nSLA objetivo: 2 horas\nPrioridad: HIGH\nSLA objetivo: 8 horas\nPrioridad: MEDIUM\nSLA objetivo: 24 horas\nPrioridad: LOW\nSLA objetivo: 48 horas\nLos casos de prioridad CRITICAL deben recibir atención prioritaria y tienen un SLA objetivo de 2 horas."
+     },
+     {
+      "step_id": "step_1",
+      "chunk_id": "confluence_524330_0001",
+      "source": "confluence",
+      "domain": "cobalto",
+      "page_title": "Cobalto - Gestión de SLA",
+      "version": 6,
+      "updated_at": "2026-10-29 21:22:56.673000+00:00",
+      "web_url": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA",
+      "text": "El SLA mide el tiempo transcurrido desde la creación del caso hasta su cierre, en horas corridas. Para casos abiertos ( OPEN o IN_PROGRESS ), el tiempo transcurrido se calcula desde la fecha de creación hasta la fecha y hora actual de la consulta. Para casos cerrados ( CLOSED ), se calcula desde la fecha de creación hasta la fecha de cierre. Un caso incumple el SLA cuando el tiempo transcurrido es estrictamente mayor al SLA objetivo de su prioridad. Si ambos tiempos son iguales, todavía no existe incumplimiento. La fecha de última actualización registra cambios en el caso. No detiene ni reinicia el plazo del SLA y no debe utilizarse como sustituto de la fecha de cierre ni del momento actual. Si faltan las fechas necesarias o son inconsistentes, no puede determinarse el cumplimiento del SLA de ese caso. El SLA objetivo aplicable a cada prioridad corresponde a la tabla de niveles de servicio de esta página. Los casos que superan el tiempo objetivo deben identificarse como casos con SLA vencido para facilitar su seguimiento. Instante de referencia. La «fecha y hora actual de la consulta» es el inicio de la transacción de lectura que ejecuta la consulta. Es un único instante, el mismo para todos los casos evaluados en esa ejecución, y no cambia mientras se ejecuta. Zona horaria. La fecha de creación y la fecha de cierre registradas se interpretan en UTC. El instante de referencia también se expresa en UTC. Fechas necesarias. Para un caso abierto ( OPEN o IN_PROGRESS ) son necesarias la fecha de creación y el instante de referencia. Para un caso cerrado ( CLOSED ) son necesarias la fecha de creación y la fecha de cierre. Si falta una fecha necesaria, el cumplimiento del SLA del caso no puede determinarse. Fecha de cierre en casos abiertos. En un caso abierto ( OPEN o IN_PROGRESS ) la fecha de cierre no interviene en el cálculo del SLA ni en la comprobación de consistencia de sus fechas, aunque tenga valor. El tiempo transcurrido se calcula desde la fecha de creación hasta el instante de referencia. Fechas inconsistentes. Son inconsistentes, y el cumplimiento del SLA del caso no puede determinarse, las fechas de un caso en estas situaciones: el tiempo transcurrido calculado es negativo: en un caso cerrado, la fecha de cierre es anterior a la fecha de creación; en un caso abierto, la fecha de creación es posterior al instante de referencia; en un caso cerrado, la fecha de cierre es posterior al instante de referencia; en un caso cerrado, la fecha de creación es posterior al instante de referencia. Esta lista es exhaustiva para las inconsistencias temporales de este cálculo. No sustituye a"
+     },
+     {
+      "step_id": "step_1",
+      "chunk_id": "confluence_98518_0000",
+      "source": "confluence",
+      "domain": "cobalto",
+      "page_title": "Cobalto - Reglas de negocio",
+      "version": 3,
+      "updated_at": "2026-09-23 01:15:23.889000+00:00",
+      "web_url": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/98518/Cobalto+-+Reglas+de+negocio",
+      "text": "Código: COB-BR-01\nRegla: Toda solicitud debe contar con un número de caso único.\nCódigo: COB-BR-02\nRegla: Toda solicitud debe tener una prioridad asignada.\nCódigo: COB-BR-03\nRegla: El SLA objetivo se determina según la prioridad del caso.\nCódigo: COB-BR-04\nRegla: Los casos críticos deben recibir atención prioritaria.\nCódigo: COB-BR-05\nRegla: Un caso CLOSED no puede modificarse directamente.\nCódigo: COB-BR-06\nRegla: La reapertura de un caso cerrado requiere autorización.\nCódigo: COB-BR-07\nRegla: Los cambios de estado deben conservarse en el historial de atención.\nCódigo: COB-BR-08\nRegla: Las operaciones relevantes deben mantener información suficiente para su trazabilidad."
+     },
+     {
+      "step_id": "step_1",
+      "chunk_id": "confluence_524330_0002",
+      "source": "confluence",
+      "domain": "cobalto",
+      "page_title": "Cobalto - Gestión de SLA",
+      "version": 6,
+      "updated_at": "2026-10-29 21:22:56.673000+00:00",
+      "web_url": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA",
+      "text": "transcurrido calculado es negativo: en un caso cerrado, la fecha de cierre es anterior a la fecha de creación; en un caso abierto, la fecha de creación es posterior al instante de referencia; en un caso cerrado, la fecha de cierre es posterior al instante de referencia; en un caso cerrado, la fecha de creación es posterior al instante de referencia. Esta lista es exhaustiva para las inconsistencias temporales de este cálculo. No sustituye a las reglas sobre fechas ausentes, estados sin regla de cálculo ni otras condiciones documentadas del SLA. Estados sin regla de cálculo. Los casos RESOLVED, los de cualquier otro estado no indicado en esta sección y los que no tienen estado no tienen una regla de cálculo del SLA definida. Su cumplimiento no puede determinarse. Medida. El tiempo transcurrido es la diferencia exacta entre las dos fechas, con la precisión con que están registradas, incluidos los microsegundos. No se trunca ni se redondea antes de compararlo con el SLA objetivo. Tratamiento de las fechas. Las fechas ausentes o inconsistentes no se corrigen ni se sustituyen para calcular el SLA. No se sustituyen por la fecha de última actualización ni por ninguna otra fecha, y una duración negativa no se convierte en cero. Casos indeterminados. Un caso cuyo cumplimiento no puede determinarse no se cuenta como incumplido ni como cumplido: queda fuera de ambos recuentos."
+     },
+     {
+      "step_id": "step_1",
+      "chunk_id": "confluence_524322_0001",
+      "source": "confluence",
+      "domain": "cobalto",
+      "page_title": "Cobalto - Contexto y alcance",
+      "version": 2,
+      "updated_at": "2026-09-22 01:06:26.441000+00:00",
+      "web_url": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524322/Cobalto+-+Contexto+y+alcance",
+      "text": "El proyecto contempla:\nregistro de solicitudes de clientes;\nclasificación por tipo y prioridad;\nasignación de solicitudes a agentes;\nseguimiento del estado de los casos;\ncontrol de niveles de servicio (SLA);\nintegración con el CRM corporativo;\ngestión de reaperturas;\nconsulta del historial de atención;\nsupervisión de casos críticos.\nLos principales estados de una solicitud son OPEN, IN_PROGRESS, RESOLVED y CLOSED.\nQuedan fuera del alcance la gestión comercial de oportunidades, campañas de marketing y facturación de clientes."
+     },
+     {
+      "step_id": "step_1",
+      "chunk_id": "confluence_524322_0000",
+      "source": "confluence",
+      "domain": "cobalto",
+      "page_title": "Cobalto - Contexto y alcance",
+      "version": 2,
+      "updated_at": "2026-09-22 01:06:26.441000+00:00",
+      "web_url": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524322/Cobalto+-+Contexto+y+alcance",
+      "text": "El Proyecto Cobalto tiene como objetivo centralizar la gestión de solicitudes de atención al cliente de NovaCorp mediante un portal que permita registrar, clasificar, asignar y realizar seguimiento de casos.\nLa solución busca proporcionar trazabilidad sobre el ciclo de vida de cada solicitud y facilitar el cumplimiento de los niveles de servicio definidos por la organización."
+     }
+    ]
+   }
+  ],
+  "execute_scope_ids": [
+   "step_1"
+  ],
+  "request_output": {
+   "step_1": {
+    "agent_grouping": {
+     "statement": "Agrupar por agente asignado e incluir los casos sin agente como «Sin asignar».",
+     "evidence_quote": "por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar»."
+    }
+   }
+  }
+ },
+ "resolved_question": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+ "pending_clarification": null
+}
