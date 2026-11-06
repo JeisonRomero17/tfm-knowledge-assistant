@@ -717,6 +717,10 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    (`.../integracion/afectacion_casos/AFECTACION.md`): no repetir C3, C4, C5a, C5b ni E6; E3b recomendado (prompt de r4 y
    agrupación), C1 y C2 opcionales. Pendientes: E3b, documentación, variables de modelo y fusión. Siguiente: propuesta M2.
 
+   **Propuesta M2 sin implementar (2026-11-05)** (`.../latencia_e6/propuesta_m2/PROPUESTA.md`): evidencia en tabla, candidate_id una vez,
+   sin summary y reason vacío en implemented; decide sin cambios. Simulación sobre 29 respuestas reales: decide idéntico 29/29; salida
+   estimada -35 % (B) o -47 % (C). Pruebas 11/11. No prueba que el modelo responda igual: falta comparación real (18 llamadas, sin autorizar).
+
 ## Reglas de trabajo vigentes
 
 - **Secretos:** no leer, inspeccionar ni modificar `.env`, ni mostrar

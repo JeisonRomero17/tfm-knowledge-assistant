@@ -1,5 +1,7 @@
 # M2: reducir la salida de la comprobación por regla (solo propuesta; no implementada)
 
+> **Sustituida por `propuesta_m2/PROPUESTA.md`** (2026-11-05), con simulación sobre las respuestas grabadas. Se conserva como registro.
+
 **Base medida** (`desglose_salida_revisor.py` → `desglose_salida_revisor.txt`, 5 respuestas grabadas de V1, V2 y H1):
 - **Tamaño:** ≈ 14.400-15.600 caracteres y ≈ 5.000-5.600 tokens por respuesta (≈ 2,8 caracteres por token, por el
   JSON).
