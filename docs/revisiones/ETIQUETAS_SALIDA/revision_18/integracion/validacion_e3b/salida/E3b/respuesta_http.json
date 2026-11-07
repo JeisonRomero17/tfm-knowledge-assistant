@@ -1,0 +1,19 @@
+{
+ "question": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?",
+ "status": "success",
+ "answer": "Casos de prioridad HIGH en Cobalto, por estado:\n\n- CLOSED: **2** casos.\n- IN_PROGRESS: **4** casos.\n- OPEN: **4** casos.",
+ "sources": [
+  {
+   "source": "postgresql",
+   "title": "support.cases",
+   "reference": "support.cases",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "error": null,
+ "conversation_id": "ac4c232b-21fb-40bc-8ec0-10431150a8c8",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

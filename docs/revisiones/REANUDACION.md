@@ -721,7 +721,7 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    sin summary y reason vacío en implemented; decide sin cambios. Simulación sobre 29 respuestas reales: decide idéntico 29/29; salida
    estimada -35 % (B) o -47 % (C). Pruebas 11/11. No prueba que el modelo responda igual: falta comparación real (18 llamadas, sin autorizar).
 
-   **Pausa antes de cerrar la revisión 18 (2026-11-05), commit cec0cc9 en integracion/revision-18:**
+   **Pausa antes de cerrar la revisión 18 (2026-11-05; superada por la entrada siguiente), commit cec0cc9 en integracion/revision-18:**
    - **E3b NO se ha ejecutado** con r7. Preparado en .../integracion/validacion_e3b/PREPARACION.md: 1 petición, 7 criterios, máx. 15
      intentos, tope 2,00 USD, esperado 0,05-0,10 USD. El criterio de la respuesta exige las parejas CLOSED → 2, IN_PROGRESS → 4 y
      OPEN → 4 y rechaza totales intercambiados; pruebas 9/9 sin red. Sin C1 ni C2.
@@ -731,6 +731,12 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
      python -X utf8 docs/revisiones/ETIQUETAS_SALIDA/revision_18/e4/ejecucion/lanzar.py .env docs/revisiones/ETIQUETAS_SALIDA/revision_18/integracion/validacion_e3b/validar_e3b_r7.py ejecutar --autorizado docs/revisiones/ETIQUETAS_SALIDA/revision_18/integracion/validacion_e3b/salida
    - **Siguiente paso:** el usuario decide si autoriza E3b. Si pasa: commit de la evidencia (tras revisar secretos) y decisión de fusión
      con main. Si falla: conservar la evidencia y diagnosticar antes de corregir o repetir.
+
+   **E3b aprobado con r7 (2026-11-06)** (`.../integracion/validacion_e3b/RESULTADO.md`): ejecución única autorizada, 7/7, 28,5 s, 8 intentos,
+   sin reparación, 0,0839 USD; acumulado ≈ 14,10 USD. Una ejecución es una señal, no una tasa. El usuario terminó las muestras manuales de
+   la interfaz; `servidor_capturas.log` se conserva, fuera de Git.
+   - **M2 NO se ha implementado** y **no hay fusión con main**: la decide el usuario. Estado: `.../revision_18/CIERRE.md` §0.
+   - **Siguiente paso:** decidir la fusión y definir la batería de mediciones del TFM.
 
 ## Reglas de trabajo vigentes
 

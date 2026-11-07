@@ -1,6 +1,6 @@
 # Cierre de la revisión 18
 
-## 0. Estado final (2026-11-05): integrada, versión vigente referencia_r7
+## 0. Estado final (2026-11-06): integrada, versión vigente referencia_r7
 
 **Rama:** `integracion/revision-18`, desde el respaldo `514b02a`.
 
@@ -16,6 +16,8 @@
 | `3209a96`, `6317322` | Control de fechas (preparación y resultado); preparación de la medición de E6 |
 | `5229cf0` | Medición de E6 con r7, análisis de afectación y este cierre |
 | `ccd6b94` | Propuesta M2 y sus pruebas (sin implementar) |
+| `cec0cc9`, `691369d` | Preparación de E3b, documentación y nota de reanudación |
+| el siguiente | Resultado de E3b y este cierre |
 
 - `main` no ha avanzado desde el respaldo: la fusión sería un avance rápido.
 - **Sin fusión con `main`:** la decides tú.
@@ -37,6 +39,7 @@ huella `43fbdd40…`.
 
 | Caso | Código | Ejecución | Resultado |
 |---|---|---|---|
+| **E3b por `POST /api/query`, 1 ejecución** | **r7** | `integracion/validacion_e3b/` | **aprobado 7/7**, 28,5 s, 8 intentos, sin reparación, 0,084 USD |
 | **E6 por `POST /api/query`, 3 ejecuciones** | **r7** | `integracion/latencia_e6/medicion_r7/` | **aprobado 3/3**, contraste v6 completo, 82-90 s, sin 2.º intento, 0,70 USD. Solo 1 evalúa M1 (ver límites) |
 | **Revisor antes y después de M1 (18 llamadas)** | **r7** | `integracion/latencia_e6/comparacion_m1/` | SQL exactos aceptados 0/6 → 6/6; control RESOLVED detectado 3/3 y 3/3; sin aceptaciones falsas ni rechazos falsos |
 | **Control de guarda de fechas (3 llamadas)** | **r7** | `integracion/latencia_e6/comparacion_m1/control_fechas/` | R22 detectada 3/3, sin incertidumbre ni motivos falsos |
@@ -54,7 +57,7 @@ huella `43fbdd40…`.
   ejecuciones posteriores;
 - historial de conversación y aclaraciones persistidas.
 
-**Gasto real acumulado:** ≈ **14,02 USD** (con las tarifas de cota de los arneses), más las pruebas manuales del frontend, que se
+**Gasto real acumulado:** ≈ **14,10 USD** (con las tarifas de cota de los arneses), más las pruebas manuales del frontend, que se
 hicieron sin registro.
 
 ### Medición de E6 con r7: resultados y límites
@@ -80,10 +83,10 @@ hicieron sin registro.
 
 | # | Pendiente | Estado comprobado |
 |---|---|---|
-| A1 | **Validar E3b con el código vigente.** C1 y C2 no se incluyen, por decisión | **Preparada, sin ejecutar y pendiente de autorización:** `integracion/validacion_e3b/PREPARACION.md` (1 petición, 7 criterios, máx. 15 intentos, tope 2,00 USD, esperado ≈ 0,05-0,10). Análisis en `integracion/afectacion_casos/AFECTACION.md`: su única exposición a r4-r7 es el prompt del intérprete (+849 caracteres); r5, r6 y r7 no se activan en ellos. **No se repiten** C3 y C4 (no recorren el código cambiado), C5a y C5b (pasaron con r6 y r7 no cambia sus hechos) ni E6 (pasó con r7) |
-| A2 | **Documentación del proyecto** | **Hecha, sin commit:** `CLAUDE.md` y `README.md` describen las reglas automáticas, la caché, `llm_config`, r4-r7, los scripts y las variables de modelo |
+| A1 | **Validar E3b con el código vigente.** C1 y C2 no se incluyen, por decisión | **Hecha: aprobado 7/7 con r7** (`integracion/validacion_e3b/RESULTADO.md`; 1 ejecución, 8 intentos, 0,084 USD). Análisis en `integracion/afectacion_casos/AFECTACION.md`: su única exposición a r4-r7 es el prompt del intérprete (+849 caracteres); r5, r6 y r7 no se activan en ellos. **No se repiten** C3 y C4 (no recorren el código cambiado), C5a y C5b (pasaron con r6 y r7 no cambia sus hechos) ni E6 (pasó con r7) |
+| A2 | **Documentación del proyecto** | **Hecha (`cec0cc9`):** `CLAUDE.md` y `README.md` describen las reglas automáticas, la caché, `llm_config`, r4-r7, los scripts y las variables de modelo |
 | A3 | **Configuración de modelos** | Las 8 variables están documentadas (`README.md` §5.1). Decidir si pasan a `.env` (lo haces tú; no lo leo). **Probado sin red:** se leen de un fichero cargado con `load_dotenv` y la consola tiene prioridad. **No validado en real por esa vía,** y `verificar_arranque.py` solo mira el entorno del proceso |
-| A4 | **Fusión con `main`** | Pendiente de tu decisión, después de A1-A3 |
+| A4 | **Fusión con `main`** | Pendiente de tu decisión. A1 y A2 están hechas; A3 no la impide |
 
 **B. Limitaciones conocidas** (documentadas; no impiden cerrar si se aceptan):
 - **Estabilidad:** cada caso se validó pocas veces; la variabilidad no está medida. Variación observada: la misma pregunta de
@@ -117,6 +120,7 @@ hicieron sin registro.
 - **Requisito central:** las reglas se extraen automáticamente de Confluence (estructura, contexto y procedencia), se guardan y se
   reutilizan sin listas manuales.
 - **E6 con el código vigente:** aprobado 3/3 con r7.
+- **E3b con el código vigente:** aprobado 7/7 con r7, en una ejecución.
 - **Bloqueo falso de la forma `CASE … > INTERVAL`:** resuelto en lo medido (0/6 → 6/6 en el revisor; 1/1 en el flujo completo).
 - **Persistencia:** tablas, estructuras, caché de reglas e historial, en la base activa.
 - **Ámbito no ejecutado con salidas:** diagnóstico ejercitado en real y eficaz (prueba manual 2).

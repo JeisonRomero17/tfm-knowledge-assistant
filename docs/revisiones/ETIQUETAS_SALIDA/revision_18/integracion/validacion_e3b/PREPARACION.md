@@ -1,4 +1,6 @@
-# E3b con referencia_r7: preparación de la ejecución única (NO EJECUTADA)
+# E3b con referencia_r7: preparación de la ejecución única
+
+> **Ejecutada una vez el 2026-11-06 y aprobada, 7/7:** `RESULTADO.md`. Este documento se conserva como la preparación vigente entonces.
 
 Fecha: 2026-11-05. Requiere autorización expresa. C1 y C2 no se incluyen, por decisión. Por qué basta este caso:
 `../afectacion_casos/AFECTACION.md`.

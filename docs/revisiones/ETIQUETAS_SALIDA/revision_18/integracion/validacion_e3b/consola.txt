@@ -1,0 +1,14 @@
+credenciales: cargadas desde /.env
+{
+ "passes": true,
+ "calls": 8,
+ "cost_usd": 0.083924,
+ "turns": {
+  "E3b": {
+   "passes": true,
+   "calls": 8,
+   "cost_usd": 0.083924,
+   "skipped": null
+  }
+ }
+}
