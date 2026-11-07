@@ -97,7 +97,8 @@ hicieron sin registro.
   - si la reparación se rechaza, el paso falla de forma controlada.
 - **Controles del revisor:** dos defectos probados (R24 y R22), 3 repeticiones cada uno, sobre un solo SQL. R12, R19, R21 y R23 no se
   pueden probar quitando una sola guarda de este SQL, porque esas eliminaciones no cambian el resultado.
-- **Corrección de fragmentos (r6):** solo probada offline; no se ha activado en real (≈ 1 de 40 pasos).
+- **Corrección de fragmentos (r6):** implementada y probada solo offline; no se ha activado en real (el fallo que la motivó apareció en
+  ≈ 1 de 40 pasos). El seguimiento aprobado no la valida, porque no la recorrió.
 - **Sincronización de una página modificada:** probada en la base aislada (`prueba_persistencia_aislada.py`, 21/21), no de extremo a
   extremo con un cambio real en Confluence.
 - **Del inventario:**
@@ -124,7 +125,8 @@ hicieron sin registro.
 - **Bloqueo falso de la forma `CASE … > INTERVAL`:** resuelto en lo medido (0/6 → 6/6 en el revisor; 1/1 en el flujo completo).
 - **Persistencia:** tablas, estructuras, caché de reglas e historial, en la base activa.
 - **Ámbito no ejecutado con salidas:** diagnóstico ejercitado en real y eficaz (prueba manual 2).
-- **Seguimiento con `user_fragment` ausente:** corregido (r6) y seguimiento aprobado por HTTP y desde el frontend.
+- **Seguimiento de listado a total:** aprobado en real con r6, por HTTP y desde el frontend. En esas ejecuciones los fragmentos ya eran
+  válidos: no acredita la corrección de fragmentos, que sigue en la sección B.
 - **Aclaraciones desde el frontend:** la opción elegida consume la aclaración pendiente (prueba manual 3).
 - **Instrucciones de arranque:** exigen r7 (`verificar_arranque.py` e `INSTRUCCIONES.md`).
 - **Logs de las evidencias:** en el repositorio (`*.log` añadidos con `-f` tras revisar secretos).
