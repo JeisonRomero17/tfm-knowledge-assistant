@@ -205,7 +205,7 @@ Documentary SQL criteria are checked rule by rule against rules extracted automa
 
 `prueba_frontend/verificar_arranque.py` (under `revision_18/integracion/`) checks the code against the current reference and these variables **in the process environment** before starting a server; it does not load `.env`. Production does not set `max_output_tokens`.
 
-**Real validation on the integrated code:** E6 passed 3/3 over `POST /api/query` with r7 (82-90 s, no second attempt; only one run used the `CASE … > INTERVAL` form that evaluates M1). The Atlas listing with its follow-up passed with r6. Reviewer controls detected R24 and R22. Each case ran only a few times, so these are signals, not rates. `integracion/afectacion_casos/AFECTACION.md` records which earlier cases touch which changes.
+**Real validation on the integrated code:** E6 passed 3/3 over `POST /api/query` with r7 (82-90 s, no second attempt; only one run used the `CASE … > INTERVAL` form that evaluates M1). E3b (grouped SQL, no documentation) passed 7/7 over `POST /api/query` with r7 in one run (28.5 s, no repair). The Atlas listing with its follow-up passed with r6. Reviewer controls detected R24 and R22. Each case ran only a few times, so these are signals, not rates. `integracion/afectacion_casos/AFECTACION.md` records which earlier cases touch which changes.
 
 **Next improvement, not implemented:** M2 (compact reviewer output), in a separate branch, evaluating variant B first (`integracion/latencia_e6/propuesta_m2/PROPUESTA.md`).
 
