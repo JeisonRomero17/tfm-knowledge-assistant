@@ -20,3 +20,8 @@ DETECTADO | muestra límites sin comprobar | Ran 32 tests in 0.034s FAILED (fail
 DETECTADO | inventa un límite ausente | Ran 32 tests in 0.034s FAILED (errors=1)
 DETECTADO | sin la zona | Ran 32 tests in 0.036s FAILED (failures=5)
 sobreviven: ['no pasa los límites']
+
+# Repetición del superviviente tras añadir su prueba directa
+BASE 0 Ran 33 tests in 0.046s OK
+DETECTADO | no pasa los límites | Ran 33 tests in 0.036s FAILED (errors=1)
+sobreviven: []

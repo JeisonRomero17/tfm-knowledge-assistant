@@ -1,0 +1,374 @@
+diff --git a/backend/app/models/sql_models.py b/backend/app/models/sql_models.py
+index 657b48d..d43ed9e 100644
+--- a/backend/app/models/sql_models.py
++++ b/backend/app/models/sql_models.py
+@@ -61,12 +61,14 @@ class SQLCriterionBinding(BaseModel):
+ class SQLTemporalCondition(SQLCondition):
+     """Condición con un límite relativo al día actual. Solo se ofrece cuando el backend lo acredita en la solicitud."""
+ 
+-    value_source: Literal['literal', 'derived', 'documentation', 'before_current_day'] | None = Field(
++    value_source: Literal['literal', 'derived', 'documentation', 'before_current_day', 'current_day', 'previous_day',
++                          'current_week', 'last_seven_days'] | None = Field(
+         default=None,
+         description=(
+-            "Procedencia de values, como en SQLCondition. before_current_day: solo para la clave de "
+-            "accredited_temporal_bounds, con kind=column sobre una columna temporal autorizada, operator=lt, "
+-            "values=[] y value_quote con el fragmento acreditado. El backend compila columna < CURRENT_DATE."
++            "Procedencia de values, como en SQLCondition. Los periodos relativos (before_current_day, current_day, "
++            "previous_day, current_week, last_seven_days) solo para la clave de accredited_temporal_bounds, con "
++            "kind=column sobre una columna temporal autorizada y los operator, values y value_quote acreditados. "
++            "El backend compila el intervalo en UTC."
+         ),
+     )
+ 
+diff --git a/backend/app/services/execution_scope_service.py b/backend/app/services/execution_scope_service.py
+index 3c32818..d13d5bd 100644
+--- a/backend/app/services/execution_scope_service.py
++++ b/backend/app/services/execution_scope_service.py
+@@ -112,6 +112,24 @@ def result_limit_notes(step_results):
+     return notes
+ 
+ 
++RELATIVE_PERIOD_LABELS = {"before_current_day": "antes de hoy", "current_day": "hoy", "previous_day": "ayer",
++                          "current_week": "esta semana", "last_seven_days": "últimos siete días"}
++
++
++def _relative_bound_text(label, condition, reference):
++    """Intervalo realmente aplicado, leído en la transacción de la consulta; nunca un límite sin comprobar."""
++    reference = reference or {}
++    name = RELATIVE_PERIOD_LABELS[condition["value_source"]]
++    bound = next((item for item in reference.get("relative_bounds") or []
++                  if item.get("column") == condition.get("column") and item.get("period") == condition["value_source"]), None)
++    if bound is None or not reference.get("day_verified"):
++        return f"{label}, {name} (límites no comprobados)"
++    end = f"{bound['to']} 00:00 UTC (excluido)"
++    if bound.get("from") is None:
++        return f"{label}, {name}: anterior a {end}"
++    return f"{label}, {name}: desde {bound['from']} 00:00 UTC (incluido) hasta {end}"
++
++
+ def scope_descriptions(step_results):
+     descriptions = []
+     for step in step_results.values():
+@@ -160,13 +178,8 @@ def scope_descriptions(step_results):
+                 if kind == "column":
+                     column = _text(condition.get("column", "Campo"))
+                     label = labels.get(column, column)
+-                    if condition.get("value_source") == "before_current_day":
+-                        reference = data.get("temporal_reference") or {}
+-                        parts.append(
+-                            f"{label}: antes de {reference['transaction_day_utc']} (día actual UTC de esta consulta)"
+-                            if reference.get("day_verified")
+-                            else f"{label}: antes del día actual de esta consulta (día no comprobado)"
+-                        )
++                    if condition.get("value_source") in RELATIVE_PERIOD_LABELS:
++                        parts.append(_relative_bound_text(label, condition, data.get("temporal_reference")))
+                     elif operator == "eq":
+                         parts.append(f"{label}: {values}")
+                     else:
+diff --git a/backend/app/services/sql_executor.py b/backend/app/services/sql_executor.py
+index da50233..36eef83 100644
+--- a/backend/app/services/sql_executor.py
++++ b/backend/app/services/sql_executor.py
+@@ -23,6 +23,7 @@ def execute_read_only_sql(
+     sql: str,
+     domain: str,
+     max_rows: int = DEFAULT_MAX_ROWS,
++    relative_bounds: tuple | list = (),
+ ) -> dict:
+ 
+     # Un límite no positivo devolvería un resultado vacío o parcial
+@@ -66,10 +67,21 @@ def execute_read_only_sql(
+ 
+             # Solo si la consulta usa el instante actual, y en su misma transacción.
+             transaction_instant = transaction_current_date = None
++            evaluated_bounds = []
+             if uses_current_time(sql):
+                 cursor.execute(TRANSACTION_INSTANT_SQL)
+                 transaction_instant, transaction_current_date = cursor.fetchone()
+ 
++            # Límites de los periodos, con las mismas expresiones que usa la consulta y en su transacción.
++            if relative_bounds:
++                expressions = [item for bound in relative_bounds for item in (bound["lower"], bound["upper"]) if item]
++                cursor.execute("SELECT " + ", ".join(f"({item})::date::text" for item in expressions) + ";")
++                values = iter(cursor.fetchone())
++                evaluated_bounds = [
++                    {**bound, "from": next(values) if bound["lower"] else None, "to": next(values)}
++                    for bound in relative_bounds
++                ]
++
+             cursor.execute(sql)
+ 
+             # Una consulta SELECT debería devolver
+@@ -134,7 +146,8 @@ def execute_read_only_sql(
+                 ),
+                 "truncated": truncated,
+                 **(
+-                    {"transaction_instant": transaction_instant, "transaction_current_date": transaction_current_date}
++                    {"transaction_instant": transaction_instant, "transaction_current_date": transaction_current_date,
++                     "transaction_relative_bounds": evaluated_bounds}
+                     if transaction_instant
+                     else {}
+                 ),
+diff --git a/backend/app/services/sql_operation_facts_service.py b/backend/app/services/sql_operation_facts_service.py
+index f601696..1bdf6c8 100644
+--- a/backend/app/services/sql_operation_facts_service.py
++++ b/backend/app/services/sql_operation_facts_service.py
+@@ -1184,7 +1184,7 @@ def uses_current_time(sql):
+         return False
+ 
+ 
+-def temporal_reference(sql, instant, schema, current_date=None):
++def temporal_reference(sql, instant, schema, current_date=None, relative_bounds=None):
+     """Referencia temporal de una consulta que usa el instante actual, o None.
+ 
+     Solo describe: el instante de la transacción, las zonas que el SQL aplica, las columnas sin zona que usa cuya
+@@ -1209,7 +1209,7 @@ def temporal_reference(sql, instant, schema, current_date=None):
+     day_zones = {(item['zone'] or 'UTC').strip("'").upper() for item in days}
+     day_basis = None if not days else ('utc_transaction_day' if day_zones == {'UTC'} else 'other_zone')
+     return {'instant_utc': instant, 'session_time_zone': 'UTC', 'zones_applied_by_sql': applied,
+-            'day_basis': day_basis, 'transaction_day_utc': instant[:10],
++            'day_basis': day_basis, 'transaction_day_utc': instant[:10], 'relative_bounds': relative_bounds or [],
+             'day_verified': day_basis == 'utc_transaction_day' and current_date == instant[:10],
+             'columns_without_documented_zone': sorted(undocumented), 'schema_available': schema is not None}
+ 
+diff --git a/backend/app/services/sql_service.py b/backend/app/services/sql_service.py
+index a5b645c..9212c75 100644
+--- a/backend/app/services/sql_service.py
++++ b/backend/app/services/sql_service.py
+@@ -156,14 +156,16 @@ class SQLService:
+             if validation_errors:
+                 raise ValueError("\n".join(validation_errors))
+ 
+-        execution = execute_read_only_sql(sql=generation.sql, domain=domain)
++        bounds = (compiled or {}).get("relative_bounds") or []
++        execution = execute_read_only_sql(sql=generation.sql, domain=domain, **({"relative_bounds": bounds} if bounds else {}))
+         if execution.get("transaction_instant"):
+             try:
+                 schema = get_domain_schema(domain)
+             except Exception:  # el aviso sigue siendo cierto sin el detalle de las columnas
+                 schema = None
+             execution["temporal_reference"] = temporal_reference(
+-                generation.sql, execution["transaction_instant"], schema, execution.get("transaction_current_date")
++                generation.sql, execution["transaction_instant"], schema, execution.get("transaction_current_date"),
++                execution.get("transaction_relative_bounds"),
+             )
+         if compiled is not None:
+             execution["selection_contract"] = compiled["selection_contract"]
+diff --git a/backend/app/services/structured_sql_service.py b/backend/app/services/structured_sql_service.py
+index 465ba50..bea282b 100644
+--- a/backend/app/services/structured_sql_service.py
++++ b/backend/app/services/structured_sql_service.py
+@@ -39,10 +39,20 @@ SEMANTIC_CONSTANTS = (
+ )
+ # Una negación cercana no capturada arriba vuelve ambiguo un signo.
+ NEGATION_BEFORE = r'(?:\b(?:no|sin|ni|nunca|excepto|salvo|excluy\w*|distint\w*|not|without|except)\b\W+(?:\w+\W+){0,2})$'
+-# Único límite relativo que la vía estructurada representa. Léxico cerrado: cualquier otra expresión temporal no se acredita.
+-CURRENT_DAY_BOUND = re.compile(r'(?<!\w)antes\s+de\s+hoy(?!\w)', re.IGNORECASE)
++# Periodos relativos que la vía estructurada representa. Léxico cerrado: cualquier otra expresión temporal no se acredita.
++# (value_source, expresión, operador, límite inferior incluido o None, límite superior excluido), sobre el día UTC de la transacción.
++_WEEK_START = "date_trunc('week', CURRENT_DATE)::date"
++RELATIVE_PERIODS = (
++    ('before_current_day', r'antes\s+de\s+hoy', 'lt', None, 'CURRENT_DATE'),
++    ('last_seven_days', r'[uú]ltimos\s+(?:siete|7)\s+d[ií]as', 'eq', 'CURRENT_DATE - 6', 'CURRENT_DATE + 1'),
++    ('current_week', r'esta\s+semana', 'eq', _WEEK_START, f'{_WEEK_START} + 7'),
++    ('previous_day', r'ayer', 'eq', 'CURRENT_DATE - 1', 'CURRENT_DATE'),
++    ('current_day', r'(?:el\s+d[ií]a\s+de\s+)?hoy', 'eq', 'CURRENT_DATE', 'CURRENT_DATE + 1'),
++)
++RELATIVE_SOURCES = {item[0] for item in RELATIVE_PERIODS}
+ OTHER_TIME_EXPRESSION = re.compile(
+-    r'(?<!\w)(?:ayer|ma[nñ]ana|semanas?|mes(?:es)?|a[nñ]os?|anterior(?:es)?|posterior(?:es)?|desde|hasta|horas?|d[ií]as?|\d+)(?!\w)',
++    r'(?<!\w)(?:antes|despu[eé]s|ayer|hoy|ma[nñ]ana|semanas?|mes(?:es)?|a[nñ]os?|anterior(?:es)?|posterior(?:es)?|pasad[oa]s?|'
++    r'pr[oó]xim[oa]s?|[uú]ltim[oa]s?|desde|hasta|horas?|d[ií]as?|a\s+las)(?!\w)',
+     re.IGNORECASE,
+ )
+ NUMERIC_TYPE = r'\b(?:smallint|integer|bigint|int[248]?|numeric|decimal|real|double precision|float[48]?|money)\b'
+@@ -88,53 +98,75 @@ def accredited_derivation(statement):
+     }
+ 
+ 
+-def _bound_text_is_clean(text):
+-    matches = list(CURRENT_DAY_BOUND.finditer(text or ''))
+-    return (len(matches) == 1 and not OTHER_TIME_EXPRESSION.search(text)
+-            and not re.search(NEGATION_BEFORE, text[:matches[0].start()].casefold()))
++def _relative_period(text, strict=True):
++    """(value_source, expresión) si el texto contiene exactamente un periodo admitido, sin negación ni otra expresión temporal."""
++    original, remaining, found = text or '', text or '', []
++    for source, pattern, *_ in RELATIVE_PERIODS:
++        expression = re.compile(r'(?<!\w)' + pattern + r'(?!\w)', re.IGNORECASE)
++        found.extend((source, match.group(), match.start()) for match in expression.finditer(remaining))
++        remaining = expression.sub(lambda match: ' ' * len(match.group()), remaining)
++    if len(found) != 1 or OTHER_TIME_EXPRESSION.search(remaining) or (strict and re.search(r'\d', remaining)):
++        return None
++    source, matched, start = found[0]
++    return None if re.search(NEGATION_BEFORE, original[:start].casefold()) else (source, matched)
+ 
+ 
+ def accredited_temporal_bound(key, criterion, question):
+-    """Límite «antes de hoy» acreditado por el backend, o None.
++    """Periodo relativo acreditado por el backend, o None.
+ 
+-    Solo desde texto del usuario: un criterio origin=user, distinto de population, cuya statement y cuya cita
+-    literal de la pregunta contienen la expresión una vez, sin negación ni otra expresión temporal. Una declaración
+-    del modelo no lo activa. question=None solo se admite al reutilizar un binding ya acreditado.
++    Solo desde texto del usuario: un criterio origin=user, distinto de population, cuya statement y cuya cita literal
++    de la pregunta contienen el mismo periodo una vez, sin negación ni otra expresión temporal. Una declaración del
++    modelo no lo activa. question=None solo se admite al reutilizar un binding ya acreditado.
+     """
+     from backend.app.services.literal_quote_service import USER_TEXT, is_literal
+     if key == 'population' or not isinstance(criterion, dict) or criterion.get('origin') != 'user':
+         return None
+     statement, evidence = criterion.get('statement') or '', criterion.get('evidence_quote') or ''
+-    if not _bound_text_is_clean(statement) or not _bound_text_is_clean(evidence):
+-        return None
+-    if question is not None and (not is_literal(evidence, question, USER_TEXT) or not _bound_text_is_clean(question)):
++    in_statement, in_evidence = _relative_period(statement), _relative_period(evidence)
++    if in_statement is None or in_evidence is None or in_statement[0] != in_evidence[0]:
+         return None
++    if question is not None:
++        in_question = _relative_period(question, strict=False)
++        if in_question is None or in_question[0] != in_statement[0] or not is_literal(evidence, question, USER_TEXT):
++            return None
++    source, matched = in_statement
++    operator = next(item[2] for item in RELATIVE_PERIODS if item[0] == source)
+     return {
+-        'value_source': 'before_current_day', 'operator': 'lt', 'values': [],
+-        'value_quote': CURRENT_DAY_BOUND.search(statement).group(),
++        'value_source': source, 'operator': operator, 'values': [], 'value_quote': matched,
+         'instruction': ('Para esta clave usa una condición kind=column sobre la columna temporal autorizada que indica la '
+-                        'solicitud, con estos value_source, operator, values y value_quote. El backend compila '
+-                        'columna < CURRENT_DATE. No declares answerable=false por este límite.'),
++                        'solicitud, con estos value_source, operator, values y value_quote. El backend compila el intervalo '
++                        'en UTC. No declares answerable=false por este periodo.'),
+     }
+ 
+ 
+-def validate_current_day_bound(key, condition, criterion, columns, question, reused):
+-    """Un límite relativo solo se compila si el backend lo acredita y su forma es exactamente la acreditada."""
++def accredited_bound_for_request(key, criterion, scope, question):
++    """Periodo acreditado para esta solicitud: un seguimiento que conserva un periodo ya acreditado no necesita repetirlo."""
++    contract = (scope or {}).get('selection_contract') or {}
++    previous = contract.get('bindings', {}).get(key, {}) if contract.get('version') == 1 else {}
++    snapshot = {name: (criterion or {}).get(name) for name in ('statement', 'origin')}
++    kept = previous.get('criterion') == snapshot and any(
++        condition.get('value_source') in RELATIVE_SOURCES for condition in (previous.get('binding') or {}).get('conditions', []))
++    return accredited_temporal_bound(key, criterion, None if kept else question)
++
++
++def validate_current_day_bound(key, condition, criterion, columns, question, reused, source):
++    """Un periodo relativo solo se compila si el backend lo acredita y su forma es exactamente la acreditada."""
+     if not reused and question is None:
+-        raise ValueError(f'{key}: before_current_day requiere la pregunta actual para acreditarse.')
++        raise ValueError(f'{key}: {source} requiere la pregunta actual para acreditarse.')
+     accredited = accredited_temporal_bound(key, criterion, None if reused else question)
+-    if accredited is None:
++    if accredited is None or accredited['value_source'] != source:
+         raise ValueError(
+-            f'{key}: before_current_day no está acreditado por el texto del usuario. '
+-            'Si el límite no puede representarse, declara answerable=false.'
++            f'{key}: {source} no está acreditado por el texto del usuario. '
++            'Si el periodo no puede representarse, declara answerable=false.'
+         )
+     if condition['kind'] != 'column' or condition['duration'] is not None:
+-        raise ValueError(f'{key}: before_current_day requiere una condición de columna.')
+-    if condition['operator'] != 'lt' or condition['values'] or not CURRENT_DAY_BOUND.fullmatch(_plain(condition.get('value_quote'))):
+-        raise ValueError(f'{key}: before_current_day solo admite operator=lt, values=[] y value_quote con la expresión acreditada.')
++        raise ValueError(f'{key}: {source} requiere una condición de columna.')
++    quoted = _relative_period(condition.get('value_quote') or '')
++    if condition['operator'] != accredited['operator'] or condition['values'] or quoted is None or quoted[0] != source:
++        raise ValueError(f'{key}: {source} solo admite operator={accredited["operator"]}, values=[] y value_quote con la expresión acreditada.')
+     kind = str(columns[condition['column']].get('type', '')).lower()
+     if 'timestamp' not in kind and kind != 'date':
+-        raise ValueError(f'{key}: before_current_day solo se compara con columnas temporales.')
++        raise ValueError(f'{key}: {source} solo se compara con columnas temporales.')
+ 
+ 
+ def validate_derived_constant(key, condition, criterion, columns):
+@@ -318,7 +350,7 @@ def assert_repair_preserves_conditions(failed_query, repaired_query):
+         return found
+     before, after = comparisons(failed_query), comparisons(repaired_query)
+     for key, conditions in before.items():
+-        kept = [c for c in after.get(key, []) if c.get('values') or c.get('value_source') == 'before_current_day']
++        kept = [c for c in after.get(key, []) if c.get('values') or c.get('value_source') in RELATIVE_SOURCES]
+         if len(kept) < len(conditions):
+             raise SQLCompilationError(
+                 f'{key}: la reparación eliminó una comparación o su operando. '
+@@ -436,6 +468,7 @@ def compile_structured_query(query, scope, schema, dependency_context=None, ques
+         )
+     texts = evidence_texts(scope, dependency_context)
+     bindings, checks, all_predicates = {}, [], []
++    relative_bounds = []
+     all_values = set()
+ 
+     for key, criterion in criteria.items():
+@@ -447,7 +480,7 @@ def compile_structured_query(query, scope, schema, dependency_context=None, ques
+             raise ValueError(f'Falta la representación estructurada de {key}.')
+         # Validar también lo recuperado del estado; nunca confiar en SQL almacenado.
+         from backend.app.models.sql_models import SQLTemporalCriterionBinding
+-        # Admite before_current_day; solo se compila si validate_current_day_bound lo acredita.
++        # Admite periodos relativos; solo se compilan si validate_current_day_bound los acredita.
+         binding = SQLTemporalCriterionBinding.model_validate(binding).model_dump()
+         if key == 'population' and criterion.get('origin') == 'user':
+             # population identifica la entidad: su statement puede incluir la
+@@ -503,10 +536,12 @@ def compile_structured_query(query, scope, schema, dependency_context=None, ques
+                     f'{key}: los valores de un criterio documental proceden de la '
+                     'documentación (value_source=documentation).'
+                 )
+-            if source == 'before_current_day':
++            if source in RELATIVE_SOURCES:
+                 expression = column(condition['column'] or '')
+-                validate_current_day_bound(key, condition, criterion, columns, question, bool(reuse and key not in offered))
+-                predicates.append(f'{expression} < CURRENT_DATE')
++                validate_current_day_bound(key, condition, criterion, columns, question, bool(reuse), source)
++                lower, upper = next(item[3:] for item in RELATIVE_PERIODS if item[0] == source)
++                predicates.append(f'{expression} >= {lower} AND {expression} < {upper}' if lower else f'{expression} < {upper}')
++                relative_bounds.append({'key': key, 'column': condition['column'], 'period': source, 'lower': lower, 'upper': upper})
+                 continue
+             if condition['kind'] == 'column':
+                 if condition['duration'] is not None:
+@@ -615,6 +650,9 @@ def compile_structured_query(query, scope, schema, dependency_context=None, ques
+         # Este control no acredita por sí solo toda la semántica del lenguaje.
+         # Impide sustituir u omitir cantidades explícitas del criterio vigente.
+         expected_numbers = numbers(criterion.get("statement"))
++        for condition in binding['conditions']:
++            if condition.get('value_source') in RELATIVE_SOURCES:  # el 7 de «últimos 7 días» es parte del periodo
++                expected_numbers -= numbers(condition.get('value_quote'))
+ 
+         if (
+             criterion.get("origin") == "user"
+@@ -676,7 +714,7 @@ def compile_structured_query(query, scope, schema, dependency_context=None, ques
+     if query.operation == 'list' and limit is not None:
+         sql += f'\nLIMIT {limit}'
+     sql += ';'
+-    return {'sql': sql, 'tables': [table['qualified_name']], 'checks': checks,
++    return {'sql': sql, 'tables': [table['qualified_name']], 'checks': checks, 'relative_bounds': relative_bounds,
+             'selection_contract': {'version': 1, 'domain': scope['domain'], 'entity': scope['entity'], 'bindings': copy.deepcopy(bindings)}}
+ 
+ def cached_count_query(sql, scope):
+diff --git a/backend/app/services/text_to_sql_service.py b/backend/app/services/text_to_sql_service.py
+index 2c4536a..54a1b41 100644
+--- a/backend/app/services/text_to_sql_service.py
++++ b/backend/app/services/text_to_sql_service.py
+@@ -390,11 +390,11 @@ def build_sql_request_payload(
+         }
+         if accredited:
+             payload["accredited_derivations"] = accredited
+-        from backend.app.services.structured_sql_service import accredited_temporal_bound
++        from backend.app.services.structured_sql_service import accredited_bound_for_request
+         bounds = {
+             key: bound
+             for key, criterion in scope["criteria"].items()
+-            for bound in [accredited_temporal_bound(key, criterion, payload["current_question"])]
++            for bound in [accredited_bound_for_request(key, criterion, scope, payload["current_question"])]
+             if bound
+         }
+         if bounds:
+@@ -824,6 +824,8 @@ def initial_generation_format(payload, schema, output_plan=None):
+         or any(column.rsplit(".", 1)[0] != scope["entity"]
+                for field in output_plan.fields for column in field.columns)
+     ):
++        # SQL completo no ofrece el tipo: la acreditación no debe llegar a una solicitud que no puede usarla.
++        payload.pop("accredited_temporal_bounds", None)
+         return full_sql_generation_format()
+     column_type = Literal[tuple(sorted({column["name"] for column in table["columns"]}))]
+     from backend.app.models.sql_models import SQLOrderItem

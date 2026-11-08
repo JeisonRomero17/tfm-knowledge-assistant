@@ -145,6 +145,10 @@ Si B cumple, C (quitar también `reason` en `implemented`) se valoraría despué
 - **Que el backend numere de antemano las condiciones del SQL** para citarlas por id: ahorraría más y evitaría copias erróneas, pero es
   otro diseño, más amplio. Se puede valorar después si M2 se queda corto.
 
+## Actualización del diseño de comparación (2026-11-08)
+
+El plan de pruebas anterior comparaba con medias grabadas. **Lo sustituye** la comparación intercalada de `../../../cierre_pre_mediciones/PLAN_CIERRE_ALCANCE.md`: control contemporáneo, entradas iguales, bloques intercalados y tokens, tiempo del revisor y tiempo completo medidos por separado. El histórico solo es contexto.
+
 ## Decisión (2026-11-05)
 
 - **M2 queda como siguiente mejora, en una rama separada,** después de cerrar la revisión 18. No se implementa ni se ejecuta todavía.

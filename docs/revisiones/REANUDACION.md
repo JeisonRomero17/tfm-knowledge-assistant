@@ -748,7 +748,8 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    **Ejecución única de r9 (2026-11-08): pasa** (`.../revalidacion_r9/RESULTADO.md`). T1 y T2 con el tipo estructurado y E6 × 3 (74-86 s, sin reparación, forma `CASE … > INTERVAL`). 5 peticiones, 47 intentos, 0,8199 USD, sin reserva; acumulado ≈ 15,18 USD.
    Sin push ni fusión; `prototipo-r18-r7` intacta.
    **`referencia_r10` preparada (2026-11-08):** solo corrige el texto de «antes de hoy» en «Criterios aplicados»; la evidencia aplicable y las limitaciones están en `.../revision_18/CIERRE.md`.
-   **Siguiente paso:** decisión del usuario sobre la fusión y la etiqueta de la versión medida, y la batería de mediciones. M2 sigue fuera.
+   **Plan consolidado (2026-11-08)** (`.../cierre_pre_mediciones/PLAN_CIERRE_ALCANCE.md`): A periodos, B M2 con comparación contemporánea e intercalada, instalación aislada al final. **Cambio A implementado sin llamadas** en la rama `alcance/temporal` (`referencia_r11`); r10 queda como punto de control en `48f9ca6`.
+   **Siguiente paso:** autorización de la validación real (`.../validacion_periodos/PREPARACION.md`). M2 sin implementar; sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
 
 ## Reglas de trabajo vigentes
 
