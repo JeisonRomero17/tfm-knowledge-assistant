@@ -58,6 +58,23 @@ class SQLCriterionBinding(BaseModel):
     conditions: list[SQLCondition]
 
 
+class SQLTemporalCondition(SQLCondition):
+    """Condición con un límite relativo al día actual. Solo se ofrece cuando el backend lo acredita en la solicitud."""
+
+    value_source: Literal['literal', 'derived', 'documentation', 'before_current_day'] | None = Field(
+        default=None,
+        description=(
+            "Procedencia de values, como en SQLCondition. before_current_day: solo para la clave de "
+            "accredited_temporal_bounds, con kind=column sobre una columna temporal autorizada, operator=lt, "
+            "values=[] y value_quote con el fragmento acreditado. El backend compila columna < CURRENT_DATE."
+        ),
+    )
+
+
+class SQLTemporalCriterionBinding(SQLCriterionBinding):
+    conditions: list[SQLTemporalCondition]
+
+
 class SQLOrderItem(BaseModel):
     column: str = Field(
         description="Nombre físico de la columna; nunca SQL ni dirección."

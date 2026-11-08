@@ -96,7 +96,7 @@ class SQLService:
             )
             try:
                 compiled = compile_structured_query(
-                    structured, scope, schema, dependency_context,
+                    structured, scope, schema, dependency_context, question=payload["current_question"],
                 )
             except ValueError as exc:
                 from backend.app.services.structured_sql_service import SQLCompilationError

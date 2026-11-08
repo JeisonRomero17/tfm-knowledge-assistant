@@ -390,6 +390,15 @@ def build_sql_request_payload(
         }
         if accredited:
             payload["accredited_derivations"] = accredited
+        from backend.app.services.structured_sql_service import accredited_temporal_bound
+        bounds = {
+            key: bound
+            for key, criterion in scope["criteria"].items()
+            for bound in [accredited_temporal_bound(key, criterion, payload["current_question"])]
+            if bound
+        }
+        if bounds:
+            payload["accredited_temporal_bounds"] = bounds
 
     return payload
 
@@ -826,9 +835,15 @@ def initial_generation_format(payload, schema, output_plan=None):
     # crear criterios corresponde a la preparación del estado.
     from backend.app.models.sql_models import SQLCriterionBinding
     contract_keys = tuple(key for key in (scope.get("criteria") or {}) if key != "output")
+    # El tipo con límite temporal solo se ofrece si el backend lo acreditó: el resto de solicitudes no cambia.
+    from backend.app.models.sql_models import SQLTemporalCondition
+    temporal_fields = (
+        {"conditions": (list[SQLTemporalCondition], Field(...))} if payload.get("accredited_temporal_bounds") else {}
+    )
     binding_format = create_model(
         "ContractBinding", __base__=SQLCriterionBinding,
         key=(Literal[contract_keys], Field(..., description="Key del contrato vigente.")),
+        **temporal_fields,
     ) if contract_keys else SQLCriterionBinding
     simple_query = create_model(
         "EntityStructuredQuery", __base__=SQLStructuredQuery,

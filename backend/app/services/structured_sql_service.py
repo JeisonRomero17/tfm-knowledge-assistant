@@ -39,6 +39,12 @@ SEMANTIC_CONSTANTS = (
 )
 # Una negación cercana no capturada arriba vuelve ambiguo un signo.
 NEGATION_BEFORE = r'(?:\b(?:no|sin|ni|nunca|excepto|salvo|excluy\w*|distint\w*|not|without|except)\b\W+(?:\w+\W+){0,2})$'
+# Único límite relativo que la vía estructurada representa. Léxico cerrado: cualquier otra expresión temporal no se acredita.
+CURRENT_DAY_BOUND = re.compile(r'(?<!\w)antes\s+de\s+hoy(?!\w)', re.IGNORECASE)
+OTHER_TIME_EXPRESSION = re.compile(
+    r'(?<!\w)(?:ayer|ma[nñ]ana|semanas?|mes(?:es)?|a[nñ]os?|anterior(?:es)?|posterior(?:es)?|desde|hasta|horas?|d[ií]as?|\d+)(?!\w)',
+    re.IGNORECASE,
+)
 NUMERIC_TYPE = r'\b(?:smallint|integer|bigint|int[248]?|numeric|decimal|real|double precision|float[48]?|money)\b'
 
 
@@ -80,6 +86,55 @@ def accredited_derivation(statement):
         'operators': list(operators),
         'values': ['0'],
     }
+
+
+def _bound_text_is_clean(text):
+    matches = list(CURRENT_DAY_BOUND.finditer(text or ''))
+    return (len(matches) == 1 and not OTHER_TIME_EXPRESSION.search(text)
+            and not re.search(NEGATION_BEFORE, text[:matches[0].start()].casefold()))
+
+
+def accredited_temporal_bound(key, criterion, question):
+    """Límite «antes de hoy» acreditado por el backend, o None.
+
+    Solo desde texto del usuario: un criterio origin=user, distinto de population, cuya statement y cuya cita
+    literal de la pregunta contienen la expresión una vez, sin negación ni otra expresión temporal. Una declaración
+    del modelo no lo activa. question=None solo se admite al reutilizar un binding ya acreditado.
+    """
+    from backend.app.services.literal_quote_service import USER_TEXT, is_literal
+    if key == 'population' or not isinstance(criterion, dict) or criterion.get('origin') != 'user':
+        return None
+    statement, evidence = criterion.get('statement') or '', criterion.get('evidence_quote') or ''
+    if not _bound_text_is_clean(statement) or not _bound_text_is_clean(evidence):
+        return None
+    if question is not None and (not is_literal(evidence, question, USER_TEXT) or not _bound_text_is_clean(question)):
+        return None
+    return {
+        'value_source': 'before_current_day', 'operator': 'lt', 'values': [],
+        'value_quote': CURRENT_DAY_BOUND.search(statement).group(),
+        'instruction': ('Para esta clave usa una condición kind=column sobre la columna temporal autorizada que indica la '
+                        'solicitud, con estos value_source, operator, values y value_quote. El backend compila '
+                        'columna < CURRENT_DATE. No declares answerable=false por este límite.'),
+    }
+
+
+def validate_current_day_bound(key, condition, criterion, columns, question, reused):
+    """Un límite relativo solo se compila si el backend lo acredita y su forma es exactamente la acreditada."""
+    if not reused and question is None:
+        raise ValueError(f'{key}: before_current_day requiere la pregunta actual para acreditarse.')
+    accredited = accredited_temporal_bound(key, criterion, None if reused else question)
+    if accredited is None:
+        raise ValueError(
+            f'{key}: before_current_day no está acreditado por el texto del usuario. '
+            'Si el límite no puede representarse, declara answerable=false.'
+        )
+    if condition['kind'] != 'column' or condition['duration'] is not None:
+        raise ValueError(f'{key}: before_current_day requiere una condición de columna.')
+    if condition['operator'] != 'lt' or condition['values'] or not CURRENT_DAY_BOUND.fullmatch(_plain(condition.get('value_quote'))):
+        raise ValueError(f'{key}: before_current_day solo admite operator=lt, values=[] y value_quote con la expresión acreditada.')
+    kind = str(columns[condition['column']].get('type', '')).lower()
+    if 'timestamp' not in kind and kind != 'date':
+        raise ValueError(f'{key}: before_current_day solo se compara con columnas temporales.')
 
 
 def validate_derived_constant(key, condition, criterion, columns):
@@ -263,7 +318,7 @@ def assert_repair_preserves_conditions(failed_query, repaired_query):
         return found
     before, after = comparisons(failed_query), comparisons(repaired_query)
     for key, conditions in before.items():
-        kept = [c for c in after.get(key, []) if c.get('values')]
+        kept = [c for c in after.get(key, []) if c.get('values') or c.get('value_source') == 'before_current_day']
         if len(kept) < len(conditions):
             raise SQLCompilationError(
                 f'{key}: la reparación eliminó una comparación o su operando. '
@@ -301,7 +356,7 @@ def evidence_texts(scope, dependency_context):
     return texts
 
 @measure_stage("sql.compile")
-def compile_structured_query(query, scope, schema, dependency_context=None):
+def compile_structured_query(query, scope, schema, dependency_context=None, question=None):
     if scope:
         assert_selection_criteria(scope.get('criteria', {}))
     # Validar también si se recibe una instancia construida sin validación.
@@ -391,8 +446,9 @@ def compile_structured_query(query, scope, schema, dependency_context=None):
         if binding is None:
             raise ValueError(f'Falta la representación estructurada de {key}.')
         # Validar también lo recuperado del estado; nunca confiar en SQL almacenado.
-        from backend.app.models.sql_models import SQLCriterionBinding
-        binding = SQLCriterionBinding.model_validate(binding).model_dump()
+        from backend.app.models.sql_models import SQLTemporalCriterionBinding
+        # Admite before_current_day; solo se compila si validate_current_day_bound lo acredita.
+        binding = SQLTemporalCriterionBinding.model_validate(binding).model_dump()
         if key == 'population' and criterion.get('origin') == 'user':
             # population identifica la entidad: su statement puede incluir la
             # descripción autorizada del catálogo, que no restringe. Una
@@ -447,6 +503,11 @@ def compile_structured_query(query, scope, schema, dependency_context=None):
                     f'{key}: los valores de un criterio documental proceden de la '
                     'documentación (value_source=documentation).'
                 )
+            if source == 'before_current_day':
+                expression = column(condition['column'] or '')
+                validate_current_day_bound(key, condition, criterion, columns, question, bool(reuse and key not in offered))
+                predicates.append(f'{expression} < CURRENT_DATE')
+                continue
             if condition['kind'] == 'column':
                 if condition['duration'] is not None:
                     raise ValueError('Una condición de columna no admite duración.')
