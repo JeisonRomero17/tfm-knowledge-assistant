@@ -19,15 +19,21 @@ from backend.app.api.monday_pending_confirmation import (
     router as monday_pending_confirmation_router,
 )
 
+# Importar los servicios carga .env (load_dotenv), antes de comprobar la configuración de modelos.
 from backend.app.services.orchestrator_service import (
     OrchestratorService,
 )
+
+from backend.app.core.llm_config import announce_configuration
 
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     import time
+
+    # Antes de cargar BGE-M3: una configuración incompleta no debe llegar a servir consultas.
+    announce_configuration()
 
     print("Inicializando Orchestrator y modelo BGE-M3...")
 

@@ -5,7 +5,9 @@ validación por POST /api/query:
 1. backend/app/**/*.py (sin copias « OLD») y backend/main.py idénticos a la referencia vigente;
 2. las 8 variables de modelo del proceso iguales a las de esa referencia, y llm_config.request_options las resuelve así
    en cada etapa;
-3. opcional, con --salud URL: GET <URL>/api/health del servidor ya arrancado (gratuito).
+3. opcional, con --salud URL: GET <URL>/api/health del servidor ya arrancado (gratuito);
+4. opcional, con --cargar-env FICHERO: carga ese fichero sin mostrarlo y sin sustituir las variables del proceso, para
+   comprobar la configuración definida en .env.
 
 No lee ni muestra .env: las variables de modelo deben estar en el entorno del proceso, que tiene precedencia sobre .env
 porque el backend llama a load_dotenv() sin override.
@@ -39,6 +41,9 @@ MODELS = json.loads(codigo.REFERENCE.read_text(encoding='utf-8'))['models_env']
 
 
 def main(argv):
+    if '--cargar-env' in argv:
+        from dotenv import load_dotenv
+        load_dotenv(argv[argv.index('--cargar-env') + 1], override=False)
     problems = codigo.problems(MODELS)
     report = {'referencia': codigo.REFERENCE.parent.name, 'problemas': problems,
               'huella_backend': codigo.backend_digest()[:16],
