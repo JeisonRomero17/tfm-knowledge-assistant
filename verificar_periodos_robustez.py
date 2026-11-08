@@ -129,7 +129,8 @@ class SecuenciaPeriodoPerdidoTests(unittest.TestCase):
     def test_observed_sequence_is_reproduced_and_stops_before_any_sql(self):
         orchestrator, plan, service = prepare_recorded()
         step = plan.steps[0]
-        self.assertEqual([call['text_format'].__name__ for call in service.client.calls], ['AnalysisChange', 'AnalysisChange', 'AnalysisStateReview'])
+        # D3: la corrección que pierde el periodo se rechaza antes de la revisión, que en r11 la aceptó y ya no se paga.
+        self.assertEqual([call['text_format'].__name__ for call in service.client.calls], ['AnalysisChange', 'AnalysisChange'])
         self.assertIn('ayer', step.preparation_error)
         self.assertIn('no quedó en los criterios', step.preparation_error)
         orchestrator.sql_service = Mock()
@@ -236,6 +237,133 @@ class EstadoActualHoyTests(unittest.TestCase):
         with patch.object(om, 'bind_analysis_criteria', side_effect=lambda *a, **k: None):
             _, plan = self.prepare(question, criteria)
         self.assertIsNone(plan.steps[0].preparation_error)
+
+
+R12_RECORDED = Path('docs/revisiones/ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/validacion_periodos_r12/salida/F_periodos')
+QUESTION_P7 = 'Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.'
+QUESTION_P3 = '¿Cuántos casos de Cobalto se crearon esta semana?'
+
+
+def r12_attempts(first, last):
+    entries = [json.loads(line) for line in (R12_RECORDED / 'registro/entradas.jsonl').read_text(encoding='utf-8').splitlines()]
+    replies = [json.loads(line) for line in (R12_RECORDED / 'registro/respuestas.jsonl').read_text(encoding='utf-8').splitlines()]
+    found = {}
+    for entry, reply in zip(entries, replies):
+        if first <= entry['attempt'] <= last:
+            text = next(c['text'] for o in reply['body']['output'] for c in o.get('content') or [] if c.get('text'))
+            found.setdefault(entry['body']['text']['format']['name'], []).append(text)
+    return found
+
+
+def p7_correction(with_period):
+    """Fixture: la salida grabada de P7 con population limpia y, si with_period, el periodo en su key (P7 real nunca llegó a corregirse)."""
+    change = json.loads(r12_attempts(57, 57)['AnalysisChange'][0])
+    population = next(item for item in change['scopes'][0]['changes'] if item['key'] == 'population')
+    population.update(statement='Facturas de Atlas.', evidence_quote='facturas de Atlas')
+    if with_period:
+        change['scopes'][0]['changes'].append({'action': 'set', 'key': 'created_before', 'statement': 'Creadas antes de hoy.', 'origin': 'user', 'evidence_quote': 'creadas antes de hoy', 'kind': 'membership'})
+    return json.dumps(change, ensure_ascii=False)
+
+
+def prepare_replies(question, replies, domain='atlas'):
+    plan = QueryPlan.model_validate_json(replies['QueryPlan'][0])
+    plan.steps[0].user_fragment = question
+    service = AnalysisStateService.__new__(AnalysisStateService)
+    service.client, service.model = Client(replies), 'mock'
+    orchestrator = om.OrchestratorService.__new__(om.OrchestratorService)
+    orchestrator.analysis_state_service = service
+    with contextlib.redirect_stdout(io.StringIO()):
+        orchestrator._prepare_sql_steps(question, plan, {'status': 'available', 'turns': []}, {domain: {'sql': {'configured': True}, 'monday': {'detected': False}, 'confluence': {'detected': False}}})
+    return orchestrator, plan, service
+
+
+def formats(service):
+    return [call['text_format'].__name__ for call in service.client.calls]
+
+
+class CorreccionPeriodoPropioTests(unittest.TestCase):
+    def p7(self, with_period):
+        replies = r12_attempts(56, 58)
+        replies['AnalysisChange'].append(p7_correction(with_period))
+        return prepare_replies(QUESTION_P7, replies)
+
+    def test_recorded_p7_uses_the_existing_correction_and_continues(self):
+        _, plan, service = self.p7(True)
+        self.assertEqual(formats(service), ['AnalysisChange', 'AnalysisChange', 'AnalysisStateReview'])
+        step = plan.steps[0]
+        self.assertIsNone(step.preparation_error)
+        self.assertEqual(step.analysis_scope_id, 'atlas.invoices')
+        self.assertIn('created_before', step.query)
+
+    def test_corrected_p7_period_is_accredited_for_the_typed_bound(self):
+        criterion_value = {'statement': 'Creadas antes de hoy.', 'origin': 'user', 'evidence_quote': 'creadas antes de hoy'}
+        self.assertTrue(accredited_temporal_bound('created_before', criterion_value, QUESTION_P7))
+
+    def test_correction_names_the_period_of_p7(self):
+        _, _, service = self.p7(True)
+        correction = service.client.calls[1]['input'][-1]['content']
+        self.assertIn('«antes de hoy»', correction)
+        self.assertIn('key propia', correction)
+        self.assertIn('no quedó en los criterios', correction)
+
+    def test_p7_without_the_period_again_stops_without_sql_or_count(self):
+        orchestrator, plan, service = self.p7(False)
+        self.assertEqual(formats(service), ['AnalysisChange', 'AnalysisChange'])
+        step = plan.steps[0]
+        self.assertIn('«antes de hoy»', step.preparation_error)
+        self.assertIsNone(step.analysis_scope_id)
+        orchestrator.sql_service = Mock()
+        outcome = orchestrator._execute_step_safely(step, None)
+        self.assertEqual((outcome['status'], outcome['error']['type'], outcome['result']), ('failed', 'analysis_preparation_failed', None))
+        orchestrator.sql_service.ask.assert_not_called()
+
+    def test_initially_valid_recorded_plan_adds_no_call(self):
+        _, plan, service = prepare_replies(QUESTION_P3, r12_attempts(17, 19), domain='cobalto')
+        self.assertEqual(formats(service), ['AnalysisChange', 'AnalysisStateReview'])
+        self.assertIsNone(plan.steps[0].preparation_error)
+
+    def cobalto(self, question, changes):
+        replies = r12_attempts(17, 19)
+        change = json.loads(replies['AnalysisChange'][0])
+        change['scopes'][0]['changes'] = changes
+        replies['AnalysisChange'] = [json.dumps(change, ensure_ascii=False)]
+        return prepare_replies(question, replies, domain='cobalto')
+
+    POPULATION = {'action': 'set', 'key': 'population', 'statement': 'Casos de Cobalto.', 'origin': 'user', 'evidence_quote': 'casos de Cobalto', 'kind': 'membership'}
+
+    def test_question_without_period_adds_no_call(self):
+        _, plan, service = self.cobalto('¿Cuántos casos de Cobalto hay?', [self.POPULATION])
+        self.assertEqual(formats(service), ['AnalysisChange', 'AnalysisStateReview'])
+        self.assertIsNone(plan.steps[0].preparation_error)
+
+    def test_state_today_keeps_current_state_without_correction(self):
+        _, plan, service = self.cobalto('¿Cuántos casos de Cobalto están abiertos hoy?', [self.POPULATION])
+        self.assertEqual(formats(service), ['AnalysisChange', 'AnalysisStateReview'])
+        self.assertIsNone(plan.steps[0].preparation_error)
+
+    def test_ambiguous_today_asks_without_spending_the_correction(self):
+        replies = r12_attempts(17, 19)
+        change = json.loads(replies['AnalysisChange'][0])
+        change['scopes'][0]['changes'] = [self.POPULATION]
+        replies['AnalysisChange'] = [json.dumps(change, ensure_ascii=False)]
+        with self.assertRaises(ScopeClarificationRequired) as raised:
+            prepare_replies('¿Cuántos casos de Cobalto de hoy?', replies, domain='cobalto')
+        self.assertIn('estado actual', str(raised.exception))
+
+    def test_hint_never_pushes_a_state_or_ambiguous_reading_to_a_period(self):
+        for question in ('¿Cuántos casos de Cobalto están abiertos hoy?', '¿Cuántos casos abiertos hoy?', '¿Cuántos casos de hoy?'):
+            with self.subTest(question=question):
+                self.assertEqual(temporal_period_hint(question), '')
+
+    def test_final_guard_remains_if_a_candidate_ever_reaches_it(self):
+        candidate = {'scopes': [{'scope_id': 's', 'domain': 'atlas', 'entity': 'public.invoices', 'criteria': {
+            'population': {'statement': 'Facturas de Atlas.', 'origin': 'user', 'evidence_quote': QUESTION_P7}}}], 'execute_scope_ids': ['s']}
+        plan = QueryPlan.model_validate_json(r12_attempts(56, 56)['QueryPlan'][0])
+        orchestrator = om.OrchestratorService.__new__(om.OrchestratorService)
+        orchestrator.analysis_state_service = SimpleNamespace(resolve=Mock(return_value=candidate))
+        with contextlib.redirect_stdout(io.StringIO()):
+            orchestrator._prepare_sql_steps(QUESTION_P7, plan, {'status': 'available', 'turns': []}, {'atlas': {'sql': {'configured': True}, 'monday': {'detected': False}, 'confluence': {'detected': False}}})
+        self.assertIn('no quedó en los criterios', plan.steps[0].preparation_error)
 
 
 if __name__ == '__main__':

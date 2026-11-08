@@ -142,9 +142,16 @@ def temporal_period_lost(question, scope):
             if not any(_plain(matched) in _plain(criterion.get('evidence_quote')) for criterion in criteria)]
 
 
+def lost_period_message(periods):
+    """Mensaje único del periodo perdido: lo comparten la corrección del estado y la guarda final."""
+    names = ', '.join(f'«{item}»' for item in periods)
+    return (f'La pregunta indica {names}, pero ese periodo no quedó en los criterios de la selección. '
+            'No se ejecuta la consulta para no publicar un resultado sin ese periodo.')
+
+
 def temporal_period_hint(question):
-    """Orientación para la corrección única del estado: no añade intentos."""
-    if temporal_reading(question) in (None, 'state'):
+    """Orientación para la corrección única del estado: no añade intentos. Una lectura ambigua no se orienta: se aclara."""
+    if temporal_reading(question) != 'event':
         return ''
     names = ', '.join(f'«{matched}»' for _, matched in _period_mentions(question))
     return (f'La pregunta indica el periodo {names}: consérvalo en una key propia, distinta de population, '

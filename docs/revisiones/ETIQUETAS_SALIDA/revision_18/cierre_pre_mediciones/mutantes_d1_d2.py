@@ -11,7 +11,7 @@ PY = REPO.parent / '.venv/Scripts/python.exe'
 S = 'backend/app/services/structured_sql_service.py'
 O = 'backend/app/services/orchestrator_service.py'
 A = 'backend/app/services/analysis_state_service.py'
-CLASSES = ['LiteralesTemporalesTests', 'SecuenciaPeriodoPerdidoTests', 'EstadoActualHoyTests']
+CLASSES = ['LiteralesTemporalesTests', 'SecuenciaPeriodoPerdidoTests', 'EstadoActualHoyTests', 'CorreccionPeriodoPropioTests']
 MUTANTS = [
     ('literal sin validar', S, "                validate_temporal_literals(key, name, columns[name].get('type'), values)\n", ''),
     ('sin validar el calendario', S, "                datetime.fromisoformat(text.replace('Z', '+00:00'))\n", '                pass\n'),
@@ -28,6 +28,10 @@ MUTANTS = [
     ('ayer leído como estado', S, "    if EVENT_WORDS.search(question) or len(mentions) > 1 or mentions[0][0] != 'current_day':\n", "    if EVENT_WORDS.search(question) or len(mentions) > 1:\n"),
     ('clave acreditada sin tipo', S, "            if required and not any(c.get('value_source') == required['value_source'] for c in binding['conditions']):\n", '            if False:\n'),
     ('corrección sin nombrar el periodo', A, '                            + temporal_period_hint(question)\n', ''),
+    ('D3: resolve no detecta', A, '                if temporal_reading(question) == "event":\n', '                if False:\n'),
+    ('D3: resolve corrige lo ambiguo', A, '                if temporal_reading(question) == "event":\n', '                if temporal_reading(question) in ("event", "ambiguous"):\n'),
+    ('D3: pista en lectura ambigua', S, "    if temporal_reading(question) != 'event':\n        return ''\n", "    if temporal_reading(question) in (None, 'state'):\n        return ''\n"),
+    ('D3: revisa antes de rechazar', A, '                            raise ValueError(lost_period_message(lost_periods))\n', '                            review_analysis_state(self.client, self.model, question, {}, candidate, sql_capabilities, catalog, None, None); raise ValueError(lost_period_message(lost_periods))\n'),
 ]
 
 

@@ -767,7 +767,7 @@ class OrchestratorService:
                     )
 
                 # Un periodo pedido que no quedó en la selección nunca se publica como si se hubiera aplicado.
-                from backend.app.services.structured_sql_service import temporal_period_lost, temporal_reading
+                from backend.app.services.structured_sql_service import lost_period_message, temporal_period_lost, temporal_reading
                 selected_scope = next((item for item in candidate.get("scopes", []) if item.get("scope_id") == scope_id), {})
                 lost_periods = temporal_period_lost(fragment, selected_scope)
                 if lost_periods:
@@ -776,10 +776,7 @@ class OrchestratorService:
                         raise ScopeClarificationRequired(
                             f"¿Quieres el estado actual o los registros creados {names}? Indícalo para continuar."
                         )
-                    raise ValueError(
-                        f"La pregunta indica {names}, pero ese periodo no quedó en los criterios de la selección. "
-                        "No se ejecuta la consulta para no publicar un resultado sin ese periodo."
-                    )
+                    raise ValueError(lost_period_message(lost_periods))
 
                 # Validar una copia antes de modificar el plan.
                 local_step = step.model_copy(deep=True)

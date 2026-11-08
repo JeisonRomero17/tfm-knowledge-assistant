@@ -1866,6 +1866,24 @@ class AnalysisStateService:
                         raise
                     normalization_only = True
 
+                # Un hecho fechado sin key propia para su periodo usa aquí la corrección única.
+                # Una lectura ambigua no se corrige: la aclara la guarda final del orquestador.
+                from backend.app.services.structured_sql_service import (
+                    lost_period_message,
+                    temporal_period_lost,
+                    temporal_reading,
+                )
+
+                if temporal_reading(question) == "event":
+                    executed = set(candidate.get("execute_scope_ids", []))
+                    for item in candidate.get("scopes", []):
+                        lost_periods = (
+                            temporal_period_lost(question, item)
+                            if item.get("scope_id") in executed else []
+                        )
+                        if lost_periods:
+                            raise ValueError(lost_period_message(lost_periods))
+
                 # La igualdad de criterios no acredita su composición histórica.
                 # Solo reutilizar la auditoría si todos los ámbitos seleccionados
                 # ya pasaron esta versión de revisión con esos mismos criterios.
