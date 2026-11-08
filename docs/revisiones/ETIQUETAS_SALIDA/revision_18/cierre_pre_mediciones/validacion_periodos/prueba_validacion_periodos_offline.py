@@ -150,6 +150,9 @@ class EjecucionPeriodosTests(unittest.TestCase):
     def test_wrong_column_fails(self):
         self.failing('P1', 'sql_forma_exacta', generated_sql=sql_for(CASE['P1']).replace('created_at', 'updated_at'))
 
+    def test_unrequested_extra_filter_fails(self):
+        self.failing('P1', 'sql_forma_exacta', generated_sql=sql_for(CASE['P1']).replace(';', '\n  AND ("priority" = \'HIGH\');'))
+
     def test_period_must_be_typed(self):
         self.failing('P1', 'periodo_tipado_en_la_seleccion', selection_contract={'bindings': {}})
 

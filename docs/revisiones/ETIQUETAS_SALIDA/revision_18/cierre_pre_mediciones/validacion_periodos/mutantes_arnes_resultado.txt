@@ -1,0 +1,17 @@
+BASE 0 Ran 31 tests in 1.694s OK
+DETECTADO | no se detiene al primer fallo | Ran 31 tests in 2.304s FAILED (failures=1)
+DETECTADO | no exige la forma del SQL | Ran 31 tests in 1.935s FAILED (failures=6)
+DETECTADO | admite cualquier periodo | Ran 31 tests in 1.700s FAILED (failures=2)
+SOBREVIVE | admite conjuntos extra | Ran 31 tests in 1.705s OK
+DETECTADO | no exige el periodo tipado | Ran 31 tests in 1.686s FAILED (failures=1)
+DETECTADO | no compara los límites | Ran 31 tests in 1.725s FAILED (failures=1)
+DETECTADO | no comprueba el día | Ran 31 tests in 1.666s FAILED (failures=1)
+DETECTADO | no exige verlos | Ran 31 tests in 1.702s FAILED (failures=1)
+DETECTADO | no exige el aviso | Ran 31 tests in 1.656s FAILED (failures=1)
+DETECTADO | no comprueba el control | Ran 31 tests in 1.729s FAILED (failures=1)
+DETECTADO | no exige nueva transacción | Ran 31 tests in 1.701s FAILED (failures=1)
+DETECTADO | el cero de una fecha cuenta | Ran 31 tests in 1.682s FAILED (failures=1)
+DETECTADO | responde a cualquier aclaración | Ran 31 tests in 1.630s FAILED (failures=1)
+DETECTADO | la respuesta no lleva el identificador | Ran 31 tests in 1.627s FAILED (errors=1)
+DETECTADO | sin comprobación de fronteras | Ran 31 tests in 1.610s FAILED (failures=1)
+sobreviven: ['admite conjuntos extra']

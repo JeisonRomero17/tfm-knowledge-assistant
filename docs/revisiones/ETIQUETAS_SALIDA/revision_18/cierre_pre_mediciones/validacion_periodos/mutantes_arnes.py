@@ -44,7 +44,8 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
     target = folder / TARGET
     original = target.read_bytes().decode('utf-8').replace('\r\n', '\n')
     survived = []
-    for name, old, new in MUTANTS:
+    import sys
+    for name, old, new in [m for m in MUTANTS if not sys.argv[1:] or m[0] in sys.argv[1:]]:
         assert original.count(old) == 1, (name, original.count(old))
         target.write_bytes(original.replace(old, new).encode('utf-8'))
         code, text = run(folder)
