@@ -1,6 +1,7 @@
 import copy
 import json
 import re
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from backend.app.services.performance_service import measure_stage
 from backend.app.services.selection_criteria_service import assert_selection_criteria
@@ -55,6 +56,19 @@ OTHER_TIME_EXPRESSION = re.compile(
     r'pr[oó]xim[oa]s?|[uú]ltim[oa]s?|desde|hasta|horas?|d[ií]as?|a\s+las)(?!\w)',
     re.IGNORECASE,
 )
+# Lectura de un periodo en la pregunta: un hecho fechado exige el periodo; «están abiertos hoy» es el estado actual.
+EVENT_WORDS = re.compile(
+    r'(?<!\w)(?:cre[aáeó]\w*|registr\w*|emiti\w*|emit\w*|recib\w*|cerr\w*|abri\w*|actualiz\w*|modific\w*|gener\w*|solicit\w*|ingres\w*)(?!\w)',
+    re.IGNORECASE,
+)
+STATE_WORDS = re.compile(r'(?<!\w)(?:est[aá]n?|hay|sigue|siguen)(?!\w)', re.IGNORECASE)
+_DATE = r'\d{4}-\d{2}-\d{2}'
+_TIME = r'[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?'
+TEMPORAL_LITERALS = {
+    'date': re.compile(_DATE),
+    'timestamp': re.compile(_DATE + f'(?:{_TIME})?'),
+    'timestamptz': re.compile(_DATE + f'(?:{_TIME}(?:Z|[+-]\\d{{2}}(?::\\d{{2}})?)?)?'),
+}
 NUMERIC_TYPE = r'\b(?:smallint|integer|bigint|int[248]?|numeric|decimal|real|double precision|float[48]?|money)\b'
 
 
@@ -98,6 +112,67 @@ def accredited_derivation(statement):
     }
 
 
+def _period_mentions(text):
+    """Todas las expresiones del léxico presentes en el texto, sin juzgar si son admisibles."""
+    remaining, found = text or '', []
+    for source, pattern, *_ in RELATIVE_PERIODS:
+        expression = re.compile(r'(?<!\w)' + pattern + r'(?!\w)', re.IGNORECASE)
+        found.extend((source, match.group()) for match in expression.finditer(remaining))
+        remaining = expression.sub(lambda match: ' ' * len(match.group()), remaining)
+    return found
+
+
+def temporal_reading(question):
+    """Cómo se lee el periodo de la pregunta: None sin periodo, state, event o ambiguous."""
+    mentions = _period_mentions(question)
+    if not mentions:
+        return None
+    if EVENT_WORDS.search(question) or len(mentions) > 1 or mentions[0][0] != 'current_day':
+        return 'event'
+    return 'state' if STATE_WORDS.search(question) else 'ambiguous'
+
+
+def temporal_period_lost(question, scope):
+    """Expresiones de periodo de la pregunta sin un criterio propio del usuario que las cite. Vacío si es estado actual."""
+    if temporal_reading(question) in (None, 'state'):
+        return []
+    criteria = [criterion for key, criterion in ((scope or {}).get('criteria') or {}).items()
+                if key != 'population' and isinstance(criterion, dict) and criterion.get('origin') == 'user']
+    return [matched for _, matched in _period_mentions(question)
+            if not any(_plain(matched) in _plain(criterion.get('evidence_quote')) for criterion in criteria)]
+
+
+def temporal_period_hint(question):
+    """Orientación para la corrección única del estado: no añade intentos."""
+    if temporal_reading(question) in (None, 'state'):
+        return ''
+    names = ', '.join(f'«{matched}»' for _, matched in _period_mentions(question))
+    return (f'La pregunta indica el periodo {names}: consérvalo en una key propia, distinta de population, '
+            'con un evidence_quote literal que lo contenga. No lo elimines. ')
+
+
+def validate_temporal_literals(key, name, column_type, values):
+    """Sobre una columna temporal, un literal debe ser una fecha o un instante explícitos y válidos para su tipo."""
+    kind = str(column_type or '').lower()
+    family = ('date' if kind == 'date' else 'timestamptz' if 'timestamp' in kind and 'with time zone' in kind else
+              'timestamp' if 'timestamp' in kind else None)
+    if family is None:
+        return
+    for value in values:
+        text = str(value).strip()
+        valid = TEMPORAL_LITERALS[family].fullmatch(text) is not None
+        if valid:
+            try:
+                datetime.fromisoformat(text.replace('Z', '+00:00'))
+            except ValueError:
+                valid = False
+        if not valid:
+            raise ValueError(
+                f'{key}: {name} solo admite fechas o instantes explícitos válidos para su tipo; «{value}» no lo es. '
+                'Un periodo relativo no se escribe como literal. Si no puede representarse, declara answerable=false.'
+            )
+
+
 def _relative_period(text, strict=True):
     """(value_source, expresión) si el texto contiene exactamente un periodo admitido, sin negación ni otra expresión temporal."""
     original, remaining, found = text or '', text or '', []
@@ -120,6 +195,8 @@ def accredited_temporal_bound(key, criterion, question):
     """
     from backend.app.services.literal_quote_service import USER_TEXT, is_literal
     if key == 'population' or not isinstance(criterion, dict) or criterion.get('origin') != 'user':
+        return None
+    if question is not None and temporal_reading(question) == 'state':
         return None
     statement, evidence = criterion.get('statement') or '', criterion.get('evidence_quote') or ''
     in_statement, in_evidence = _relative_period(statement), _relative_period(evidence)
@@ -549,6 +626,7 @@ def compile_structured_query(query, scope, schema, dependency_context=None, ques
                 name = condition['column']
                 expression = column(name)
                 enum_values(name, values)
+                validate_temporal_literals(key, name, columns[name].get('type'), values)
                 if source == 'derived':
                     validate_derived_constant(key, condition, criterion, columns)
                 else:
@@ -649,6 +727,10 @@ def compile_structured_query(query, scope, schema, dependency_context=None, ques
 
         # Este control no acredita por sí solo toda la semántica del lenguaje.
         # Impide sustituir u omitir cantidades explícitas del criterio vigente.
+        if question is not None and not reuse:
+            required = accredited_temporal_bound(key, criterion, question)
+            if required and not any(c.get('value_source') == required['value_source'] for c in binding['conditions']):
+                raise ValueError(f'{key}: el periodo acreditado debe representarse con value_source={required["value_source"]}.')
         expected_numbers = numbers(criterion.get("statement"))
         for condition in binding['conditions']:
             if condition.get('value_source') in RELATIVE_SOURCES:  # el 7 de «últimos 7 días» es parte del periodo

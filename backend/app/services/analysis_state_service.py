@@ -1947,6 +1947,8 @@ class AnalysisStateService:
                 ):
                     raise
 
+                from backend.app.services.structured_sql_service import temporal_period_hint
+
                 print(
                     "[ANALYSIS STATE] Cambio rechazado; "
                     "un intento de corrección:",
@@ -2029,6 +2031,7 @@ class AnalysisStateService:
                             "origin=documentation. " + QUOTE_RULE + " El historial identifica "
                             "la regla, pero no autoriza citas en este campo. "
                             + correction_instruction
+                            + temporal_period_hint(question)
                             + "\n"
                             + mode_repair_instruction
                             + "\nCorrige las operaciones propuestas. "
