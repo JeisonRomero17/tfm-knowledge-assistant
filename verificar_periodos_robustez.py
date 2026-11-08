@@ -182,7 +182,7 @@ class SecuenciaPeriodoPerdidoTests(unittest.TestCase):
     def test_accredited_key_must_use_the_typed_period(self):
         question, statement, evidence, *_ = CASES['previous_day']
         with self.assertRaises(ValueError):
-            compile_structured_query(period_query({'kind': 'column', 'column': 'created_at', 'duration': None, 'operator': 'ge', 'values': ['2026-11-07'], 'value_quote': '2026-11-07', 'value_source': 'literal', 'derivation': None}),
+            compile_structured_query(period_query({'kind': 'column', 'column': 'priority', 'duration': None, 'operator': 'eq', 'values': ['HIGH'], 'value_quote': 'HIGH', 'value_source': 'literal', 'derivation': None}),
                                      period_scope(statement, evidence, question), SCHEMA_T, None, question=question)
 
     def test_questions_without_a_period_get_no_hint(self):

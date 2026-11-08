@@ -1,0 +1,17 @@
+BASE 0 Ran 27 tests in 0.117s OK
+DETECTADO | literal sin validar | Ran 27 tests in 0.099s FAILED (failures=46)
+DETECTADO | sin validar el calendario | Ran 27 tests in 0.093s FAILED (failures=3)
+DETECTADO | timestamp admite zona | Ran 27 tests in 0.099s FAILED (failures=2)
+DETECTADO | date admite hora | Ran 27 tests in 0.082s FAILED (failures=1)
+DETECTADO | solo el primer valor | Ran 27 tests in 0.082s FAILED (failures=1)
+DETECTADO | guarda desactivada | Ran 27 tests in 0.086s FAILED (failures=3, errors=1)
+DETECTADO | aclaración se vuelve fallo | Ran 27 tests in 0.091s FAILED (failures=1)
+DETECTADO | population cuenta como periodo | Ran 27 tests in 0.105s FAILED (failures=5, errors=1)
+DETECTADO | criterio documental cuenta | Ran 27 tests in 0.084s FAILED (failures=1)
+DETECTADO | estado exige periodo | Ran 27 tests in 0.093s FAILED (failures=2)
+DETECTADO | estado ofrece el tipo | Ran 27 tests in 0.144s FAILED (failures=1)
+DETECTADO | hecho leído como estado | Ran 27 tests in 0.082s FAILED (failures=3)
+DETECTADO | ayer leído como estado | Ran 27 tests in 0.093s FAILED (failures=1)
+SOBREVIVE | clave acreditada sin tipo | Ran 27 tests in 0.102s OK
+DETECTADO | corrección sin nombrar el periodo | Ran 27 tests in 0.087s FAILED (failures=1)
+sobreviven: ['clave acreditada sin tipo']
