@@ -276,6 +276,11 @@ class ReferenciaTemporalTests(unittest.TestCase):
         self.assertNotIn('temporal_reference', str(payload))
         self.assertNotIn('2026-11-08', str(payload))
 
+    def test_review_fact_states_the_fixed_session(self):
+        from backend.app.services.sql_operation_facts_service import operation_facts
+        executor = operation_facts('SELECT now() FROM support.cases c', self.SCHEMA)['temporal_context']['executor']
+        self.assertEqual((executor['session_time_zone_fixed_by_executor'], executor['session_time_zone']), (True, 'UTC'))
+
     def test_documented_zones_are_only_the_sla_columns(self):
         from backend.app.core.schema_registry import TEMPORAL_COLUMN_ZONES
         self.assertEqual(set(TEMPORAL_COLUMN_ZONES), {'support.cases.created_at', 'support.cases.closed_at'})
