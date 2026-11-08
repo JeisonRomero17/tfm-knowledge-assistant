@@ -32,3 +32,8 @@ DETECTADO | otra zona como día UTC | Ran 87 tests in 0.067s FAILED (failures=3)
 DETECTADO | aviso sin mecánica | Ran 87 tests in 0.058s FAILED (failures=1)
 DETECTADO | hecho del revisor sin actualizar | Ran 87 tests in 0.059s FAILED (failures=1)
 sobreviven: ['contradicción de etiqueta no bloquea']
+
+# Repetición del superviviente tras añadir su prueba directa
+BASE 0 Ran 88 tests in 0.081s OK
+DETECTADO | contradicción de etiqueta no bloquea | Ran 88 tests in 0.058s FAILED (failures=1)
+sobreviven: []
