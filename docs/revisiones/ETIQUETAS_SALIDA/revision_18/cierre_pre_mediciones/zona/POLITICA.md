@@ -31,6 +31,7 @@ Es la única mención de zona en la documentación indexada. **No se extiende a 
 5. **Columnas sin zona documentada.** No se les asigna ninguna zona. La respuesta las avisa en «Sin zona documentada» y explica la comparación ejecutada (tabla siguiente). Si el dato corresponde a otra
    zona, el resultado puede desplazarse tanto como la diferencia entre esa zona y UTC.
 6. **Sin instante actual.** Una consulta con fechas absolutas compara los valores tal como están almacenados y no recibe aviso.
+7. **Recuentos simples.** Usan la vía estructurada. El único límite relativo que representa es «antes de hoy» (`columna < CURRENT_DATE`); otras expresiones relativas no están soportadas en esta vía.
 
 ## Comparación que se ejecuta realmente
 

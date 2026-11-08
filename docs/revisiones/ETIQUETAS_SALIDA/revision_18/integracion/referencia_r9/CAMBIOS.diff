@@ -1,0 +1,192 @@
+diff --git a/backend/app/models/sql_models.py b/backend/app/models/sql_models.py
+index 1bfab62..657b48d 100644
+--- a/backend/app/models/sql_models.py
++++ b/backend/app/models/sql_models.py
+@@ -58,6 +58,23 @@ class SQLCriterionBinding(BaseModel):
+     conditions: list[SQLCondition]
+ 
+ 
++class SQLTemporalCondition(SQLCondition):
++    """Condición con un límite relativo al día actual. Solo se ofrece cuando el backend lo acredita en la solicitud."""
++
++    value_source: Literal['literal', 'derived', 'documentation', 'before_current_day'] | None = Field(
++        default=None,
++        description=(
++            "Procedencia de values, como en SQLCondition. before_current_day: solo para la clave de "
++            "accredited_temporal_bounds, con kind=column sobre una columna temporal autorizada, operator=lt, "
++            "values=[] y value_quote con el fragmento acreditado. El backend compila columna < CURRENT_DATE."
++        ),
++    )
++
++
++class SQLTemporalCriterionBinding(SQLCriterionBinding):
++    conditions: list[SQLTemporalCondition]
++
++
+ class SQLOrderItem(BaseModel):
+     column: str = Field(
+         description="Nombre físico de la columna; nunca SQL ni dirección."
+diff --git a/backend/app/services/sql_service.py b/backend/app/services/sql_service.py
+index 8d6acc2..a5b645c 100644
+--- a/backend/app/services/sql_service.py
++++ b/backend/app/services/sql_service.py
+@@ -96,7 +96,7 @@ class SQLService:
+             )
+             try:
+                 compiled = compile_structured_query(
+-                    structured, scope, schema, dependency_context,
++                    structured, scope, schema, dependency_context, question=payload["current_question"],
+                 )
+             except ValueError as exc:
+                 from backend.app.services.structured_sql_service import SQLCompilationError
+diff --git a/backend/app/services/structured_sql_service.py b/backend/app/services/structured_sql_service.py
+index 6d627e1..465ba50 100644
+--- a/backend/app/services/structured_sql_service.py
++++ b/backend/app/services/structured_sql_service.py
+@@ -39,6 +39,12 @@ SEMANTIC_CONSTANTS = (
+ )
+ # Una negación cercana no capturada arriba vuelve ambiguo un signo.
+ NEGATION_BEFORE = r'(?:\b(?:no|sin|ni|nunca|excepto|salvo|excluy\w*|distint\w*|not|without|except)\b\W+(?:\w+\W+){0,2})$'
++# Único límite relativo que la vía estructurada representa. Léxico cerrado: cualquier otra expresión temporal no se acredita.
++CURRENT_DAY_BOUND = re.compile(r'(?<!\w)antes\s+de\s+hoy(?!\w)', re.IGNORECASE)
++OTHER_TIME_EXPRESSION = re.compile(
++    r'(?<!\w)(?:ayer|ma[nñ]ana|semanas?|mes(?:es)?|a[nñ]os?|anterior(?:es)?|posterior(?:es)?|desde|hasta|horas?|d[ií]as?|\d+)(?!\w)',
++    re.IGNORECASE,
++)
+ NUMERIC_TYPE = r'\b(?:smallint|integer|bigint|int[248]?|numeric|decimal|real|double precision|float[48]?|money)\b'
+ 
+ 
+@@ -82,6 +88,55 @@ def accredited_derivation(statement):
+     }
+ 
+ 
++def _bound_text_is_clean(text):
++    matches = list(CURRENT_DAY_BOUND.finditer(text or ''))
++    return (len(matches) == 1 and not OTHER_TIME_EXPRESSION.search(text)
++            and not re.search(NEGATION_BEFORE, text[:matches[0].start()].casefold()))
++
++
++def accredited_temporal_bound(key, criterion, question):
++    """Límite «antes de hoy» acreditado por el backend, o None.
++
++    Solo desde texto del usuario: un criterio origin=user, distinto de population, cuya statement y cuya cita
++    literal de la pregunta contienen la expresión una vez, sin negación ni otra expresión temporal. Una declaración
++    del modelo no lo activa. question=None solo se admite al reutilizar un binding ya acreditado.
++    """
++    from backend.app.services.literal_quote_service import USER_TEXT, is_literal
++    if key == 'population' or not isinstance(criterion, dict) or criterion.get('origin') != 'user':
++        return None
++    statement, evidence = criterion.get('statement') or '', criterion.get('evidence_quote') or ''
++    if not _bound_text_is_clean(statement) or not _bound_text_is_clean(evidence):
++        return None
++    if question is not None and (not is_literal(evidence, question, USER_TEXT) or not _bound_text_is_clean(question)):
++        return None
++    return {
++        'value_source': 'before_current_day', 'operator': 'lt', 'values': [],
++        'value_quote': CURRENT_DAY_BOUND.search(statement).group(),
++        'instruction': ('Para esta clave usa una condición kind=column sobre la columna temporal autorizada que indica la '
++                        'solicitud, con estos value_source, operator, values y value_quote. El backend compila '
++                        'columna < CURRENT_DATE. No declares answerable=false por este límite.'),
++    }
++
++
++def validate_current_day_bound(key, condition, criterion, columns, question, reused):
++    """Un límite relativo solo se compila si el backend lo acredita y su forma es exactamente la acreditada."""
++    if not reused and question is None:
++        raise ValueError(f'{key}: before_current_day requiere la pregunta actual para acreditarse.')
++    accredited = accredited_temporal_bound(key, criterion, None if reused else question)
++    if accredited is None:
++        raise ValueError(
++            f'{key}: before_current_day no está acreditado por el texto del usuario. '
++            'Si el límite no puede representarse, declara answerable=false.'
++        )
++    if condition['kind'] != 'column' or condition['duration'] is not None:
++        raise ValueError(f'{key}: before_current_day requiere una condición de columna.')
++    if condition['operator'] != 'lt' or condition['values'] or not CURRENT_DAY_BOUND.fullmatch(_plain(condition.get('value_quote'))):
++        raise ValueError(f'{key}: before_current_day solo admite operator=lt, values=[] y value_quote con la expresión acreditada.')
++    kind = str(columns[condition['column']].get('type', '')).lower()
++    if 'timestamp' not in kind and kind != 'date':
++        raise ValueError(f'{key}: before_current_day solo se compara con columnas temporales.')
++
++
+ def validate_derived_constant(key, condition, criterion, columns):
+     """Una constante derivada debe estar citada, ser inequívoca y coincidir con su significado."""
+     derivation = condition.get('derivation')
+@@ -263,7 +318,7 @@ def assert_repair_preserves_conditions(failed_query, repaired_query):
+         return found
+     before, after = comparisons(failed_query), comparisons(repaired_query)
+     for key, conditions in before.items():
+-        kept = [c for c in after.get(key, []) if c.get('values')]
++        kept = [c for c in after.get(key, []) if c.get('values') or c.get('value_source') == 'before_current_day']
+         if len(kept) < len(conditions):
+             raise SQLCompilationError(
+                 f'{key}: la reparación eliminó una comparación o su operando. '
+@@ -301,7 +356,7 @@ def evidence_texts(scope, dependency_context):
+     return texts
+ 
+ @measure_stage("sql.compile")
+-def compile_structured_query(query, scope, schema, dependency_context=None):
++def compile_structured_query(query, scope, schema, dependency_context=None, question=None):
+     if scope:
+         assert_selection_criteria(scope.get('criteria', {}))
+     # Validar también si se recibe una instancia construida sin validación.
+@@ -391,8 +446,9 @@ def compile_structured_query(query, scope, schema, dependency_context=None):
+         if binding is None:
+             raise ValueError(f'Falta la representación estructurada de {key}.')
+         # Validar también lo recuperado del estado; nunca confiar en SQL almacenado.
+-        from backend.app.models.sql_models import SQLCriterionBinding
+-        binding = SQLCriterionBinding.model_validate(binding).model_dump()
++        from backend.app.models.sql_models import SQLTemporalCriterionBinding
++        # Admite before_current_day; solo se compila si validate_current_day_bound lo acredita.
++        binding = SQLTemporalCriterionBinding.model_validate(binding).model_dump()
+         if key == 'population' and criterion.get('origin') == 'user':
+             # population identifica la entidad: su statement puede incluir la
+             # descripción autorizada del catálogo, que no restringe. Una
+@@ -447,6 +503,11 @@ def compile_structured_query(query, scope, schema, dependency_context=None):
+                     f'{key}: los valores de un criterio documental proceden de la '
+                     'documentación (value_source=documentation).'
+                 )
++            if source == 'before_current_day':
++                expression = column(condition['column'] or '')
++                validate_current_day_bound(key, condition, criterion, columns, question, bool(reuse and key not in offered))
++                predicates.append(f'{expression} < CURRENT_DATE')
++                continue
+             if condition['kind'] == 'column':
+                 if condition['duration'] is not None:
+                     raise ValueError('Una condición de columna no admite duración.')
+diff --git a/backend/app/services/text_to_sql_service.py b/backend/app/services/text_to_sql_service.py
+index de176b0..2c4536a 100644
+--- a/backend/app/services/text_to_sql_service.py
++++ b/backend/app/services/text_to_sql_service.py
+@@ -390,6 +390,15 @@ def build_sql_request_payload(
+         }
+         if accredited:
+             payload["accredited_derivations"] = accredited
++        from backend.app.services.structured_sql_service import accredited_temporal_bound
++        bounds = {
++            key: bound
++            for key, criterion in scope["criteria"].items()
++            for bound in [accredited_temporal_bound(key, criterion, payload["current_question"])]
++            if bound
++        }
++        if bounds:
++            payload["accredited_temporal_bounds"] = bounds
+ 
+     return payload
+ 
+@@ -826,9 +835,15 @@ def initial_generation_format(payload, schema, output_plan=None):
+     # crear criterios corresponde a la preparación del estado.
+     from backend.app.models.sql_models import SQLCriterionBinding
+     contract_keys = tuple(key for key in (scope.get("criteria") or {}) if key != "output")
++    # El tipo con límite temporal solo se ofrece si el backend lo acreditó: el resto de solicitudes no cambia.
++    from backend.app.models.sql_models import SQLTemporalCondition
++    temporal_fields = (
++        {"conditions": (list[SQLTemporalCondition], Field(...))} if payload.get("accredited_temporal_bounds") else {}
++    )
+     binding_format = create_model(
+         "ContractBinding", __base__=SQLCriterionBinding,
+         key=(Literal[contract_keys], Field(..., description="Key del contrato vigente.")),
++        **temporal_fields,
+     ) if contract_keys else SQLCriterionBinding
+     simple_query = create_model(
+         "EntityStructuredQuery", __base__=SQLStructuredQuery,

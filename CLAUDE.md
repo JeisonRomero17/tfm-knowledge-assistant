@@ -38,7 +38,7 @@ At startup, `backend/main.py` loads BGE-M3, embeds a warm-up query and checks th
 There is no pytest configuration. Tests come in two kinds:
 
 - **`verificar_*.py` (repo root):** cumulative `unittest` regression suites.
-  - Each suite does `from verificar_<previous> import *`, which pulls the previous suite's `TestCase` classes into its own namespace. Running the newest leaf (the one no other file imports, currently `verificar_vinculo_valor_fila.py`, 1393 tests) runs the whole chain.
+  - Each suite does `from verificar_<previous> import *`, which pulls the previous suite's `TestCase` classes into its own namespace. Running the newest leaf (the one no other file imports, currently `verificar_limite_temporal_estructurado.py`, 1425 tests) runs the whole chain.
   - There is no `prototype/.venv`. The dependencies are installed in the parent directory's `llm_benchmark/.venv`, so run tests with `..\.venv\Scripts\python.exe`.
   - Importing the services runs `load_dotenv()`, which loads `.env`. The suites never use its credentials, because every external client is mocked.
   - `docs/revisiones/E5_R1/herramientas/run_offline.py` runs a suite without loading `.env` and blocks non-loopback network access. Usage: `..\.venv\Scripts\python.exe -I docs\revisiones\E5_R1\herramientas\run_offline.py . <script.py>`. `run_all_verificar.py` in the same folder runs every `TestCase` in the `verificar_*.py` files exactly once.
@@ -46,7 +46,7 @@ There is no pytest configuration. Tests come in two kinds:
   - `verificar_aclaraciones.load_code()` extracts functions, classes, assignments and `PROMPT += ...` blocks from `backend/app/services/*.py` **by name, using the AST**. Renaming or moving a module-level function, class or prompt constant can break these tests even when the imports still resolve.
   - When you add a suite, chain it to the current leaf, and give its `TestCase` classes names unused by earlier suites: `import *` lets a later class with the same name hide the earlier one, silently dropping its tests from the chain (compare the chain count with `run_all_verificar.py`).
   ```powershell
-  ..\.venv\Scripts\python.exe verificar_vinculo_valor_fila.py
+  ..\.venv\Scripts\python.exe verificar_limite_temporal_estructurado.py
   ..\.venv\Scripts\python.exe verificar_reparacion_explicita.py ExplicitRepairTests.test_compiled_repair_executes_on_edge_cases_with_correct_totals
   ```
 - **`scripts/test_*.py`:** manual scripts, run as modules, for example `python -m scripts.test_planner`. Many of them call real Postgres, OpenAI, Confluence or Monday. The `_mock` suffix suggests a mocked script but doesn't guarantee one, so read a script before you run it.
@@ -177,6 +177,7 @@ Values in a structured condition declare `value_source`:
   - Negated or ambiguous expressions are rejected.
 - **`documentation`:** values quoted literally from retrieved documents. Only for `origin=documentation` criteria.
 - **`null`:** the legacy default. It means `literal` for user criteria and `documentation` for documentary ones.
+- **`before_current_day`:** only «antes de hoy» (closed lexicon). `accredited_temporal_bound` accredits it from user text alone (`origin=user`, not `population`, once in statement, evidence quote and question, no negation or other time expression), and only then `accredited_temporal_bounds` and `SQLTemporalCondition` are offered, so other requests do not change. The compiler re-validates it (`column`, `lt`, `values=[]`, temporal column) and emits `column < CURRENT_DATE`. A model declaration cannot enable free SQL for a simple count.
 
 `build_sql_request_payload` adds `accredited_derivations`: for each `origin=user` criterion, the constant the backend accredits from the statement via `accredited_derivation` (closed lexicon). Generation and repair receive it. A numeric-mismatch compile error repeats it, and the compiler still validates whatever the model returns. `SQLService.ask` logs `[SQL REPAIR CANDIDATE]` before checking a repair.
 
@@ -186,7 +187,7 @@ Adding SQL tables to a project means editing `core/schema_registry.py` by hand. 
 
 ## Documentary rules (revision 18, implemented)
 
-Documentary SQL criteria are checked rule by rule against rules extracted automatically from Confluence, with no manual lists. Current code reference: `docs/revisiones/ETIQUETAS_SALIDA/revision_18/integracion/referencia_r8/indice.json` (r7 is the tagged, LLM-validated base). Status, limits and pending items: `revision_18/CIERRE.md` §0.
+Documentary SQL criteria are checked rule by rule against rules extracted automatically from Confluence, with no manual lists. Current code reference: `docs/revisiones/ETIQUETAS_SALIDA/revision_18/integracion/referencia_r9/indice.json` (r7 is the tagged, LLM-validated base). Status, limits and pending items: `revision_18/CIERRE.md` §0.
 
 - **Page structure:** `confluence_structure_service.structure_from_storage` builds blocks, context and numbered units from the page's storage HTML. It is stored in `assistant_config.confluence_page_structure`, in the same transaction as the page's chunks during sync. `scripts/create_documentary_rules_tables.py` creates the tables (idempotent; exit 2 if incompatible). `scripts/backfill_page_structure.py` fills pages that are already synced (dry run by default, `--aplicar` writes; it leaves chunks and embeddings alone and skips pages whose remote version differs).
 - **Extraction and cache:** `documentary_rule_service.rules_for_structure` returns cached rules or extracts them (one correction at most). The key of `assistant_config.documentary_rules` is page, version, `storage_sha256`, `CONTRACT_SHA256` and **model**: a different extraction model means different rows and a new paid extraction. A new page version removes the old structure and rules.
@@ -208,7 +209,7 @@ Documentary SQL criteria are checked rule by rule against rules extracted automa
 
 **Real validation on the integrated code:** E6 passed 3/3 over `POST /api/query` with r7 (82-90 s, no second attempt; only one run used the `CASE … > INTERVAL` form that evaluates M1). E3b (grouped SQL, no documentation) passed 7/7 over `POST /api/query` with r7 in one run (28.5 s, no repair). The Atlas listing with its follow-up passed with r6. Reviewer controls detected R24 and R22. Each case ran only a few times, so these are signals, not rates. `integracion/afectacion_casos/AFECTACION.md` records which earlier cases touch which changes.
 
-**Pre-measurement closure (branch `cierre/pre-mediciones`, not merged):** record in `revision_18/cierre_pre_mediciones/`. Done and tested offline only: Q4 prompt cleanup, startup configuration, UTC session with the current day checked against the transaction, and the value-row binding in synthesis. D14 (interface) is confirmed by `d14_interfaz/`. **`referencia_r8` has not been revalidated with the LLM**; the plan is `PLAN_REVALIDACION.md`.
+**Pre-measurement closure (branch `cierre/pre-mediciones`, not merged):** record in `revision_18/cierre_pre_mediciones/`. Done and tested offline only: Q4 prompt cleanup, startup configuration, UTC session with the current day checked against the transaction, and the value-row binding in synthesis. D14 (interface) is confirmed by `d14_interfaz/`. **`referencia_r9` has not been revalidated with the LLM.** The single r8 run stopped at T1 (`revalidacion_r8/RESULTADO.md`): E3b, C5a and C5b passed; T1, T2 and E6 are pending (`revalidacion_r9/PREPARACION.md`).
 
 **Next improvement, not implemented:** M2 (compact reviewer output), in a separate branch, evaluating variant B first (`integracion/latencia_e6/propuesta_m2/PROPUESTA.md`).
 

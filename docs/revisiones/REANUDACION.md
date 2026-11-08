@@ -744,7 +744,8 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    **Arnés `revalidacion_r8` preparado y congelado, sin ejecutar** (`.../cierre_pre_mediciones/revalidacion_r8/PREPARACION.md`): 4 fases, máx. 9 peticiones, 135 intentos y 5,00 USD globales, reintentos del SDK incluidos.
    **Ejecución única de r8 (2026-11-08): no pasa, detenida en T1** (`.../revalidacion_r8/RESULTADO.md`). E3b, C5a y C5b pasan; 4 peticiones, 30 intentos, 0,2586 USD; acumulado ≈ 14,36 USD. T1: fallo del prototipo, porque un recuento
    simple exige `structured_query`, que no admite un límite relativo a «hoy»; no inventó valores. **T2 y E6 sin ejecutar: r8 no está revalidada.** No repetir sin nueva autorización.
-   **Siguiente paso:** decisión del usuario sobre ese límite funcional.
+   **`referencia_r9` preparada (2026-11-08), sin ejecutar:** tipo estructurado `before_current_day`, solo para «antes de hoy». Revalidación `.../revalidacion_r9/PREPARACION.md`: T1, T2 y E6 × 3; máx. 5 peticiones, 90 intentos y 5,00 USD.
+   **Siguiente paso:** autorización expresa de esa ejecución. T1, T2 y E6 siguen pendientes; `prototipo-r18-r7` intacta.
 
 ## Reglas de trabajo vigentes
 
