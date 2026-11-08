@@ -70,7 +70,7 @@ class E3bR7Tests(unittest.TestCase):
         self.assertEqual(vh.TURNS, [{'id': 'E3b', 'kind': 'e3b', 'question': vh.e3.QUESTION_PLAIN}])
         self.assertEqual(vh.LIMITS, {'budget_usd': 2.00, 'max_attempts': 15})
         self.assertEqual(ve.FROZEN_REFERENCE, [['CLOSED', 2], ['IN_PROGRESS', 4], ['OPEN', 4]])
-        self.assertEqual(vh.codigo.REFERENCE.parent.name, 'referencia_r12')
+        self.assertEqual(vh.codigo.REFERENCE.parent.name, 'referencia_r13')
 
     def test_recorded_reply_passes_all_seven_criteria(self):
         checks = self.evaluate(RECORDED)

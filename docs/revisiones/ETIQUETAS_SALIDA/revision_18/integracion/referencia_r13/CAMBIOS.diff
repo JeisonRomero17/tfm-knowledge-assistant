@@ -1,0 +1,77 @@
+diff --git a/backend/app/services/analysis_state_service.py b/backend/app/services/analysis_state_service.py
+index 77f70cf..2b636b0 100644
+--- a/backend/app/services/analysis_state_service.py
++++ b/backend/app/services/analysis_state_service.py
+@@ -1866,6 +1866,24 @@ class AnalysisStateService:
+                         raise
+                     normalization_only = True
+ 
++                # Un hecho fechado sin key propia para su periodo usa aquí la corrección única.
++                # Una lectura ambigua no se corrige: la aclara la guarda final del orquestador.
++                from backend.app.services.structured_sql_service import (
++                    lost_period_message,
++                    temporal_period_lost,
++                    temporal_reading,
++                )
++
++                if temporal_reading(question) == "event":
++                    executed = set(candidate.get("execute_scope_ids", []))
++                    for item in candidate.get("scopes", []):
++                        lost_periods = (
++                            temporal_period_lost(question, item)
++                            if item.get("scope_id") in executed else []
++                        )
++                        if lost_periods:
++                            raise ValueError(lost_period_message(lost_periods))
++
+                 # La igualdad de criterios no acredita su composición histórica.
+                 # Solo reutilizar la auditoría si todos los ámbitos seleccionados
+                 # ya pasaron esta versión de revisión con esos mismos criterios.
+diff --git a/backend/app/services/orchestrator_service.py b/backend/app/services/orchestrator_service.py
+index bdaf845..4b7bf9b 100644
+--- a/backend/app/services/orchestrator_service.py
++++ b/backend/app/services/orchestrator_service.py
+@@ -767,7 +767,7 @@ class OrchestratorService:
+                     )
+ 
+                 # Un periodo pedido que no quedó en la selección nunca se publica como si se hubiera aplicado.
+-                from backend.app.services.structured_sql_service import temporal_period_lost, temporal_reading
++                from backend.app.services.structured_sql_service import lost_period_message, temporal_period_lost, temporal_reading
+                 selected_scope = next((item for item in candidate.get("scopes", []) if item.get("scope_id") == scope_id), {})
+                 lost_periods = temporal_period_lost(fragment, selected_scope)
+                 if lost_periods:
+@@ -776,10 +776,7 @@ class OrchestratorService:
+                         raise ScopeClarificationRequired(
+                             f"¿Quieres el estado actual o los registros creados {names}? Indícalo para continuar."
+                         )
+-                    raise ValueError(
+-                        f"La pregunta indica {names}, pero ese periodo no quedó en los criterios de la selección. "
+-                        "No se ejecuta la consulta para no publicar un resultado sin ese periodo."
+-                    )
++                    raise ValueError(lost_period_message(lost_periods))
+ 
+                 # Validar una copia antes de modificar el plan.
+                 local_step = step.model_copy(deep=True)
+diff --git a/backend/app/services/structured_sql_service.py b/backend/app/services/structured_sql_service.py
+index 1468efa..c486a9b 100644
+--- a/backend/app/services/structured_sql_service.py
++++ b/backend/app/services/structured_sql_service.py
+@@ -142,9 +142,16 @@ def temporal_period_lost(question, scope):
+             if not any(_plain(matched) in _plain(criterion.get('evidence_quote')) for criterion in criteria)]
+ 
+ 
++def lost_period_message(periods):
++    """Mensaje único del periodo perdido: lo comparten la corrección del estado y la guarda final."""
++    names = ', '.join(f'«{item}»' for item in periods)
++    return (f'La pregunta indica {names}, pero ese periodo no quedó en los criterios de la selección. '
++            'No se ejecuta la consulta para no publicar un resultado sin ese periodo.')
++
++
+ def temporal_period_hint(question):
+-    """Orientación para la corrección única del estado: no añade intentos."""
+-    if temporal_reading(question) in (None, 'state'):
++    """Orientación para la corrección única del estado: no añade intentos. Una lectura ambigua no se orienta: se aclara."""
++    if temporal_reading(question) != 'event':
+         return ''
+     names = ', '.join(f'«{matched}»' for _, matched in _period_mentions(question))
+     return (f'La pregunta indica el periodo {names}: consérvalo en una key propia, distinta de population, '

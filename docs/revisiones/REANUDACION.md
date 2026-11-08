@@ -751,7 +751,8 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    **Plan consolidado (2026-11-08)** (`.../cierre_pre_mediciones/PLAN_CIERRE_ALCANCE.md`): A periodos, B M2 con comparación contemporánea e intercalada, instalación aislada al final. **Cambio A implementado sin llamadas** en la rama `alcance/temporal` (`referencia_r11`); r10 queda como punto de control en `48f9ca6`.
    **Validación real de r11 (2026-11-08): no pasa, detenida en P2** (`.../validacion_periodos/RESULTADO.md`). P1 pasa; 2 peticiones, 16 intentos, 0,1698 USD; acumulado ≈ 15,35 USD. Dos defectos: el compilador acepta literales como `yesterday` en columnas temporales, y la corrección del estado perdió el criterio temporal.
    **`referencia_r12`: ejecución única autorizada, no pasa (2026-11-08):** P1 a P6 pasan; P7 falla de forma controlada, sin SQL ni datos publicados; P8 sin ejecutar. 10 peticiones, 58 intentos, 0,44 USD. Defecto D3: la falta de clave propia del periodo se detecta después de la fase que admite la corrección (`.../validacion_periodos_r12/RESULTADO.md`).
-   **Siguiente paso:** decisión del usuario sobre D3. No repetir sin nueva autorización. M2 sin implementar; sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
+   **`referencia_r13` preparada (2026-11-08), sin ejecutar:** D3 corregido sin llamadas; nueva congelación en `.../validacion_periodos_r13/`.
+   **Siguiente paso:** autorización de esa ejecución. M2 sin implementar; sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
 
 ## Reglas de trabajo vigentes
 
