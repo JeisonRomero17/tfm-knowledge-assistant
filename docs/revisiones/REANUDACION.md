@@ -741,7 +741,8 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    **Cierre previo a las mediciones (2026-11-08), rama `cierre/pre-mediciones`, sin push ni fusión; `prototipo-r18-r7` intacta:** hechos y probados sin llamadas Q4, arranque reproducible
    (`LLM_PROFILE`, `[LLM CONFIG]`), D14, sesión SQL en UTC con instante y día actual de la misma transacción, y bloqueo de síntesis solo para `contradiccion_valor` y `contradiccion_etiqueta`.
    `referencia_r8` preparada. **Sin revalidación con LLM.** M2 sigue fuera.
-   **Siguiente paso:** autorización del plan `.../cierre_pre_mediciones/PLAN_REVALIDACION.md` (E3b, C5a → C5b, T1/T2, E6; tope global 5,00 USD) y preparación de su arnés sin llamadas.
+   **Arnés `revalidacion_r8` preparado y congelado, sin ejecutar** (`.../cierre_pre_mediciones/revalidacion_r8/PREPARACION.md`): 4 fases, máx. 9 peticiones, 135 intentos y 5,00 USD globales, reintentos del SDK incluidos.
+   **Siguiente paso:** autorización expresa de esa ejecución única; el comando está en la preparación.
 
 ## Reglas de trabajo vigentes
 

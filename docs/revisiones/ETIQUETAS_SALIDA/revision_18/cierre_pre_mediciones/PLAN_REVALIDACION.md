@@ -1,5 +1,7 @@
 # Revalidación de `referencia_r8` con el LLM: plan (NO EJECUTADO, sin autorizar)
 
+> **Actualizado el 2026-11-08:** los límites finales, las dos rutas de C5b y el contraste de E6 bajo el contrato UTC están en `revalidacion_r8/PREPARACION.md`, que prevalece sobre este plan.
+
 Fecha: 2026-11-08. Rama `cierre/pre-mediciones`. Código: `integracion/referencia_r8/indice.json`. Sin llamadas de pago hasta su autorización expresa.
 
 **Por qué:** las validaciones de r7 no se trasladan a r8. Q4 cambia el prompt de toda revisión de operación SQL, la sesión en UTC cambia los hechos del revisor documental y el vínculo valor-fila

@@ -71,7 +71,7 @@ Registro: `cierre_pre_mediciones/`. Todo sin llamadas de pago. **Las validacione
 | D14 | Confirmado: se conserva | Prueba de la interfaz en jsdom (`d14_interfaz/`) | Navegador real |
 | Zona horaria | Implementado: sesión UTC, instante y día actual de la misma transacción; las columnas sin zona documentada conservan el aviso | Regresión, mutantes y comprobación real de solo lectura | Revalidación con LLM |
 | Atribución en síntesis | Implementado para las dos contradicciones (`sintesis/DISENO.md`); lo no interpretable queda como no comprobado | Regresión, mutantes y respuestas reales grabadas | Revalidación con LLM |
-| `referencia_r8` | Preparada; **sin revalidar** | `integracion/referencia_r8/` | Plan: `cierre_pre_mediciones/PLAN_REVALIDACION.md`, sin autorizar |
+| `referencia_r8` | Preparada; **sin revalidar** | `integracion/referencia_r8/` | Arnés y congelación listos: `cierre_pre_mediciones/revalidacion_r8/PREPARACION.md`; sin autorizar |
 
 ### Medición de E6 con r7: resultados y límites
 
