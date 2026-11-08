@@ -1,6 +1,6 @@
-# Vínculo entre valores declarados y filas de la evidencia: diseño definitivo (NO implementado en producción)
+# Vínculo entre valores declarados y filas de la evidencia
 
-Fecha: 2026-11-08. Prototipo y pruebas en esta carpeta, sin llamadas. Producción no cambia hasta su aprobación.
+Fecha: 2026-11-08. **Implementado** en `backend/app/services/value_binding_service.py` y aprobado por el usuario para las dos contradicciones. Pruebas en la cadena: `verificar_vinculo_valor_fila.py`. Sin validar con el LLM.
 
 ## Problema
 
@@ -19,7 +19,7 @@ Solo para evidencia SQL o Monday citada con 2 o más filas, y solo con declaraci
 1. **Unidad:** línea o fila de tabla, después frase. Solo se divide en cláusulas si nombra varias entidades **y** cada parte con valor nombra su entidad y viceversa.
 2. **Entidad:** celdas de texto o identificador de columnas que distinguen filas, el texto más largo primero («Ana María» no cuenta como «Ana») y con límite de palabra (`OPEN` no
    coincide en `REOPENED`). Sin normalizar ni traducir.
-3. **Comprobación:** para cada valor de la unidad, el **campo declarado** en su `value_claim`, leído en la fila que nombra la unidad. No vale cualquier número de la fila.
+3. **Comprobación:** para cada valor de la unidad, el **campo declarado** en su `value_claim`, leído en la fila que nombra la unidad. No vale cualquier número de la fila. Debe nombrar **una sola fila**: si no, no es inequívoca.
 4. El `row` declarado no decide: en la E3b real el modelo declaró un `4` con la fila 1 y lo usó también para otra fila con el mismo valor, y era correcto.
 
 ## Clasificación
@@ -31,19 +31,21 @@ Solo para evidencia SQL o Monday citada con 2 o más filas, y solo con declaraci
 | **`contradiccion_etiqueta`** | Una clave única y una etiqueta de otra fila en la misma unidad | **Defecto** |
 | `sin_entidad` | Ninguna entidad reconocible; incluye etiquetas traducidas | No bloquea, se registra |
 | `varias_entidades` | Varias entidades que no se pueden repartir | No bloquea, se registra |
+| `filas_no_unicas` | La entidad corresponde a varias filas | No bloquea, se registra |
+| `referencia_invalida` | La referencia ya no acredita el valor | La rechaza su comprobación propia |
 | `no_interpretable_comparacion` | Negación o comparación: la frase puede no asignar el valor a la entidad | No bloquea, se registra |
 | `derivado`, `parametro` | Se verifican por sus vías actuales | Sin cambio |
 | `otra_fuente` | Declarado sobre un documento o el tamaño del resultado | Sin cambio |
 
-**Por qué las tres clases intermedias no bloquean:** en ellas el analizador no ha probado ningún error; solo no sabe leer la frase. Bloquearlas fallaría respuestas correctas
-(«A y B tienen 1 y 2 respectivamente», etiquetas traducidas) a cambio de ninguna prueba. Se registran para poder medirlas.
+**Por qué las clases no comprobadas no bloquean:** en ellas el analizador no ha probado ningún error; solo no sabe leer la frase. Bloquearlas fallaría respuestas correctas
+(«A y B tienen 1 y 2 respectivamente», etiquetas traducidas) a cambio de ninguna prueba. Se cuentan como `no_comprobados`: no se presentan como validadas.
 
 **Una contradicción** usa la corrección única actual; si persiste, `SynthesisEvidenceError`, como cualquier otro defecto. Códigos: `value_row_contradiction`, `label_row_contradiction`. El log
 `[SYNTHESIS CORRECTION]` solo lleva posiciones y campos. Un contador `[SYNTHESIS VALUE BINDING]` por clase, sin valores.
 
-## Cambio previsto en producción
+## Cambio en producción
 
-- `synthesis_service.py`: una función `_row_binding_issues`, llamada desde `_claim_issues`. Reutiliza `_value_tokens`, `_same_token` y `_answer_values`.
+- `value_binding_service.py` (análisis) y `SynthesisService._binding_issues`, llamada desde `_claim_issues`. Reutiliza `_value_tokens`, `_same_token` y `_answer_values`. Si el análisis falla, se registra como no comprobado: ni valida ni bloquea.
 - **Sin cambios** en el prompt de generación ni en el contrato `ValueClaim`: la petición al modelo es la misma.
 
 ## Los ocho valores sin fila de la simulación anterior
@@ -60,7 +62,7 @@ Con el campo declarado, ahora se clasifican como `derivado` u `otra_fuente`, y n
 
 ## Resultado (sin llamadas)
 
-**Controles** (`prueba_vinculo_offline.py`, 27/27, con dominios inventados):
+**Controles** (`verificar_vinculo_valor_fila.py`, 52 pruebas, con dominios inventados y la E3b real grabada):
 
 | Control | Resultado |
 |---|---|
@@ -71,7 +73,10 @@ Con el campo declarado, ahora se clasifican como `derivado` u `otra_fuente`, y n
 | Nombres parecidos: `Ana` / `Ana María`, `OPEN` / `REOPENED`, `A-1` / `A-10` | Distinguidos |
 | Etiquetas traducidas | `sin_entidad`, no bloquea |
 | Varias métricas por fila; métrica de otra fila | Aceptadas; detectada |
-| Valores repetidos en dos filas, misma etiqueta en dos filas | Aceptados |
+| Valores repetidos en dos filas | Aceptados |
+| Misma etiqueta en dos filas | `filas_no_unicas`: no bloquea |
+| Referencia ya inválida | No añade una contradicción |
+| Corrección única; contradicción persistente | Corrige; no se publica |
 | Totales derivados | No bloquean |
 | Varias entidades en una cláusula, comparaciones | No bloquean |
 

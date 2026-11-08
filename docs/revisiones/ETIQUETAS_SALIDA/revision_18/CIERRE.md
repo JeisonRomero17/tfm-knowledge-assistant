@@ -69,8 +69,9 @@ Registro: `cierre_pre_mediciones/`. Todo sin llamadas de pago. **Las validacione
 | Q4 | Implementado: solo se quita la afirmación obsoleta | Regresión y mutantes | Revalidación con LLM |
 | Modelos | Implementado: `LLM_PROFILE` y `[LLM CONFIG]` | Regresión, mutantes y arranque real sin consultas | Validar con `.env` real |
 | D14 | Confirmado: se conserva | Prueba de la interfaz en jsdom (`d14_interfaz/`) | Navegador real |
-| Zona horaria | Implementado: sesión UTC e instante de la misma transacción | Regresión, mutantes y comprobación real de solo lectura | Revalidación con LLM; decidir las columnas sin zona documentada |
-| Atribución en síntesis | Diseñado y prototipado, **sin implementar** (`sintesis/DISENO.md`) | 27 controles y respuestas reales grabadas | Aprobación e implementación |
+| Zona horaria | Implementado: sesión UTC, instante y día actual de la misma transacción; las columnas sin zona documentada conservan el aviso | Regresión, mutantes y comprobación real de solo lectura | Revalidación con LLM |
+| Atribución en síntesis | Implementado para las dos contradicciones (`sintesis/DISENO.md`); lo no interpretable queda como no comprobado | Regresión, mutantes y respuestas reales grabadas | Revalidación con LLM |
+| `referencia_r8` | Preparada; **sin revalidar** | `integracion/referencia_r8/` | Plan: `cierre_pre_mediciones/PLAN_REVALIDACION.md`, sin autorizar |
 
 ### Medición de E6 con r7: resultados y límites
 

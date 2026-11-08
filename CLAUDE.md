@@ -38,7 +38,7 @@ At startup, `backend/main.py` loads BGE-M3, embeds a warm-up query and checks th
 There is no pytest configuration. Tests come in two kinds:
 
 - **`verificar_*.py` (repo root):** cumulative `unittest` regression suites.
-  - Each suite does `from verificar_<previous> import *`, which pulls the previous suite's `TestCase` classes into its own namespace. Running the newest leaf (the one no other file imports, currently `verificar_cierre_pre_mediciones.py`, 1341 tests) runs the whole chain.
+  - Each suite does `from verificar_<previous> import *`, which pulls the previous suite's `TestCase` classes into its own namespace. Running the newest leaf (the one no other file imports, currently `verificar_vinculo_valor_fila.py`, 1393 tests) runs the whole chain.
   - There is no `prototype/.venv`. The dependencies are installed in the parent directory's `llm_benchmark/.venv`, so run tests with `..\.venv\Scripts\python.exe`.
   - Importing the services runs `load_dotenv()`, which loads `.env`. The suites never use its credentials, because every external client is mocked.
   - `docs/revisiones/E5_R1/herramientas/run_offline.py` runs a suite without loading `.env` and blocks non-loopback network access. Usage: `..\.venv\Scripts\python.exe -I docs\revisiones\E5_R1\herramientas\run_offline.py . <script.py>`. `run_all_verificar.py` in the same folder runs every `TestCase` in the `verificar_*.py` files exactly once.
@@ -46,7 +46,7 @@ There is no pytest configuration. Tests come in two kinds:
   - `verificar_aclaraciones.load_code()` extracts functions, classes, assignments and `PROMPT += ...` blocks from `backend/app/services/*.py` **by name, using the AST**. Renaming or moving a module-level function, class or prompt constant can break these tests even when the imports still resolve.
   - When you add a suite, chain it to the current leaf, and give its `TestCase` classes names unused by earlier suites: `import *` lets a later class with the same name hide the earlier one, silently dropping its tests from the chain (compare the chain count with `run_all_verificar.py`).
   ```powershell
-  ..\.venv\Scripts\python.exe verificar_cierre_pre_mediciones.py
+  ..\.venv\Scripts\python.exe verificar_vinculo_valor_fila.py
   ..\.venv\Scripts\python.exe verificar_reparacion_explicita.py ExplicitRepairTests.test_compiled_repair_executes_on_edge_cases_with_correct_totals
   ```
 - **`scripts/test_*.py`:** manual scripts, run as modules, for example `python -m scripts.test_planner`. Many of them call real Postgres, OpenAI, Confluence or Monday. The `_mock` suffix suggests a mocked script but doesn't guarantee one, so read a script before you run it.
@@ -135,6 +135,7 @@ There is no pytest configuration. Tests come in two kinds:
    - A claim with no recognized value (a status, a name) never covers an answer value. It is accepted only as `evidence_value` whose cited field holds exactly that text (equal cell or Monday field; literal in a document fragment); any other word claim (other text, row or field, uncited evidence, `question_parameter`, `derivation`) is rejected as `claim_not_single_value`. The correction's `value_claim_granularity` lists only rejected claims. Record: `docs/revisiones/SINTESIS_IDENTIFICADORES/declaraciones_palabras/`.
    - It also checks `value_claims`: every number, date or identifier in the answer must declare its source, as `evidence_value` (a field of cited evidence: SQL column, Monday field, `result_summary.<campo>` or fragment `text`), `derivation` (`sum`/`difference`/`percentage`, recomputed by the backend) or `question_parameter`. Tokens are typed: dates, times, identifiers and signed numbers stay distinct.
    - This is a **limited** check. It verifies the declared field, calculation or parameter, but not that the sentence attributes the value to the right entity or metric.
+   - `value_binding_service` adds a narrower check for cited SQL/Monday evidence with 2 or more rows: when a text unit names one row unequivocally and the declared field of that row lacks the value (`value_row_contradiction`), or a unique key sits with a label of another row (`label_row_contradiction`), the usual single correction runs. Anything it cannot read (no entity, several entities, several rows, negation or comparison) is counted as `no_comprobados` in `[SYNTHESIS VALUE BINDING]`, neither validated nor blocked. It is not a general attribution guarantee. Record: `revision_18/cierre_pre_mediciones/sintesis/DISENO.md`.
    - Every synthesis correction logs `[SYNTHESIS CORRECTION]` with `attempt`, `outcome` (`retry`, `corrected`, `accepted_with_defects` or `rejected`) and `defects` as `{code, refs}`. Refs are positions, `evidence_id`, `step_id` and field names; they never include answer or row values.
    - Conversational continuity uses the internal `context_reliable` flag (success with no failed steps), which is stored in the turn payload. It does not use `evidence_sufficient`. Neither field is part of `QueryResponse`.
    - The change record is in `docs/revisiones/EVIDENCE_SUFFICIENT/`.
@@ -185,7 +186,7 @@ Adding SQL tables to a project means editing `core/schema_registry.py` by hand. 
 
 ## Documentary rules (revision 18, implemented)
 
-Documentary SQL criteria are checked rule by rule against rules extracted automatically from Confluence, with no manual lists. Current code reference: `docs/revisiones/ETIQUETAS_SALIDA/revision_18/integracion/referencia_r7/indice.json`. Status, limits and pending items: `revision_18/CIERRE.md` §0.
+Documentary SQL criteria are checked rule by rule against rules extracted automatically from Confluence, with no manual lists. Current code reference: `docs/revisiones/ETIQUETAS_SALIDA/revision_18/integracion/referencia_r8/indice.json` (r7 is the tagged, LLM-validated base). Status, limits and pending items: `revision_18/CIERRE.md` §0.
 
 - **Page structure:** `confluence_structure_service.structure_from_storage` builds blocks, context and numbered units from the page's storage HTML. It is stored in `assistant_config.confluence_page_structure`, in the same transaction as the page's chunks during sync. `scripts/create_documentary_rules_tables.py` creates the tables (idempotent; exit 2 if incompatible). `scripts/backfill_page_structure.py` fills pages that are already synced (dry run by default, `--aplicar` writes; it leaves chunks and embeddings alone and skips pages whose remote version differs).
 - **Extraction and cache:** `documentary_rule_service.rules_for_structure` returns cached rules or extracts them (one correction at most). The key of `assistant_config.documentary_rules` is page, version, `storage_sha256`, `CONTRACT_SHA256` and **model**: a different extraction model means different rows and a new paid extraction. A new page version removes the old structure and rules.
@@ -203,11 +204,11 @@ Documentary SQL criteria are checked rule by rule against rules extracted automa
 | Synthesis and its correction | `SYNTHESIS_MODEL` / `_EFFORT` | `gpt-6.1-sol` / `medium` |
 | Planner, state interpreter, predicate review, output plan, criteria and operation reviews | fixed | `gpt-5.4-mini` |
 
-`prueba_frontend/verificar_arranque.py` (under `revision_18/integracion/`) checks the code against the current reference and these variables **in the process environment** before starting a server; it only loads `.env` with `--cargar-env <file>`, without showing it. On branch `cierre/pre-mediciones` it reports NO ARRANCAR, because the code intentionally differs from `referencia_r7` until a new reference is created. Production does not set `max_output_tokens`.
+`prueba_frontend/verificar_arranque.py` (under `revision_18/integracion/`) checks the code against the current reference and these variables **in the process environment** before starting a server; it only loads `.env` with `--cargar-env <file>`, without showing it. Production does not set `max_output_tokens`.
 
 **Real validation on the integrated code:** E6 passed 3/3 over `POST /api/query` with r7 (82-90 s, no second attempt; only one run used the `CASE … > INTERVAL` form that evaluates M1). E3b (grouped SQL, no documentation) passed 7/7 over `POST /api/query` with r7 in one run (28.5 s, no repair). The Atlas listing with its follow-up passed with r6. Reviewer controls detected R24 and R22. Each case ran only a few times, so these are signals, not rates. `integracion/afectacion_casos/AFECTACION.md` records which earlier cases touch which changes.
 
-**Pre-measurement closure (branch `cierre/pre-mediciones`, not merged):** record in `revision_18/cierre_pre_mediciones/`. Done and tested offline only: Q4 prompt cleanup, startup configuration, UTC session. D14 (interface) is confirmed by `d14_interfaz/`. The value-row binding in synthesis is designed and prototyped (`sintesis/DISENO.md`), not implemented. None of these has been revalidated with the LLM.
+**Pre-measurement closure (branch `cierre/pre-mediciones`, not merged):** record in `revision_18/cierre_pre_mediciones/`. Done and tested offline only: Q4 prompt cleanup, startup configuration, UTC session with the current day checked against the transaction, and the value-row binding in synthesis. D14 (interface) is confirmed by `d14_interfaz/`. **`referencia_r8` has not been revalidated with the LLM**; the plan is `PLAN_REVALIDACION.md`.
 
 **Next improvement, not implemented:** M2 (compact reviewer output), in a separate branch, evaluating variant B first (`integracion/latencia_e6/propuesta_m2/PROPUESTA.md`).
 

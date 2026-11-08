@@ -226,6 +226,16 @@ class VinculoFlujoSintesisTests(unittest.TestCase):
         contradiction = [d for d in defects if d['code'] == 'value_row_contradiction']
         self.assertEqual(contradiction[0]['refs'], ['s_sql.pedidos'])
 
+    def test_label_contradiction_is_a_value_claim_issue_with_code(self):
+        steps = {'s': sql_step(VinculoEtiquetaIntercambiadaTests.ROWS)}
+        generation = make_gen('- FAC-1 — ANULADA', ['s_sql'], claims=[make_ev('FAC-1', 's_sql', 'codigo', 0)])
+        _, index = SynthesisService.__new__(SynthesisService)._build_evidence(steps)
+        defects = []
+        with contextlib.redirect_stdout(io.StringIO()):
+            found = SynthesisService._generation_issues('¿Qué facturas hay?', generation, index, steps, defects=defects)
+        self.assertTrue(any('filas distintas' in issue for issue in found['value_claim_issues']))
+        self.assertEqual([d['refs'] for d in defects if d['code'] == 'label_row_contradiction'], [['s']])
+
     def test_correct_answer_has_no_issue_and_logs_only_counts(self):
         found, log = self.issues('- Norte: 7\n- Sur: 3\n- Este: 12')
         self.assertEqual(found['value_claim_issues'], [])

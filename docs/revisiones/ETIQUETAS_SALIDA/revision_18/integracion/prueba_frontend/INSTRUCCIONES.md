@@ -1,4 +1,6 @@
-# Arranque para probar desde el frontend: versión vigente referencia_r7
+# Arranque para probar desde el frontend
+
+> **2026-11-08:** en la rama `cierre/pre-mediciones` la referencia vigente es `referencia_r8`, sin revalidar con el LLM. Lo que sigue describe el procedimiento con r7; los comandos son los mismos.
 
 > **2026-11-05:** el código es ahora `referencia_r7` = r6 + M1 (propagación de NULL de un CASE comparado con
 > `INTERVAL '<literal>'`; `../latencia_e6/`). r7 aún no está validado en real; la comparación del revisor y A1/A2

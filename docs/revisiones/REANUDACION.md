@@ -739,9 +739,9 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    - **Siguiente paso:** decidir la fusión y definir la batería de mediciones del TFM.
 
    **Cierre previo a las mediciones (2026-11-08), rama `cierre/pre-mediciones`, sin push ni fusión; `prototipo-r18-r7` intacta:** hechos y probados sin llamadas Q4, arranque reproducible
-   (`LLM_PROFILE`, `[LLM CONFIG]`), prueba de D14 y sesión SQL en UTC con el instante de la misma transacción. **Síntesis:** diseño definitivo y prototipo en
-   `.../cierre_pre_mediciones/sintesis/DISENO.md`, **sin implementar**. `verificar_arranque` dirá NO ARRANCAR hasta crear `referencia_r8`. Sin revalidación con LLM.
-   **Siguiente paso:** decisión del usuario sobre el diseño de síntesis y las columnas sin zona documentada; después, `referencia_r8` y presupuesto de revalidación.
+   (`LLM_PROFILE`, `[LLM CONFIG]`), D14, sesión SQL en UTC con instante y día actual de la misma transacción, y bloqueo de síntesis solo para `contradiccion_valor` y `contradiccion_etiqueta`.
+   `referencia_r8` preparada. **Sin revalidación con LLM.** M2 sigue fuera.
+   **Siguiente paso:** autorización del plan `.../cierre_pre_mediciones/PLAN_REVALIDACION.md` (E3b, C5a → C5b, T1/T2, E6; tope global 5,00 USD) y preparación de su arnés sin llamadas.
 
 ## Reglas de trabajo vigentes
 

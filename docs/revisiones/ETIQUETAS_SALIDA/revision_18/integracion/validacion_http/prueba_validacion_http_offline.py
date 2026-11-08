@@ -434,7 +434,7 @@ class SeguimientoR6Tests(unittest.TestCase):
     def test_turns_limits_and_reference(self):
         self.assertEqual([t['id'] for t in seg.vh.TURNS], ['H2_c5a', 'H3_c5b'])
         self.assertEqual(seg.vh.LIMITS, {'budget_usd': 3.00, 'max_attempts': 30})
-        self.assertEqual(seg.vh.codigo.REFERENCE.parent.name, 'referencia_r7')  # ajuste: M1 creó r7
+        self.assertEqual(seg.vh.codigo.REFERENCE.parent.name, 'referencia_r8')  # ajuste: M1 creó r7
         same = load('validar_http_r6', HERE / 'validar_http.py')
         self.assertEqual(seg.vh.TURNS, [t for t in same.TURNS if t['id'] in ('H2_c5a', 'H3_c5b')])
 
@@ -444,7 +444,8 @@ class SeguimientoR6Tests(unittest.TestCase):
         r6 = json.loads((seg.vh.codigo.REFERENCE.parents[1] / 'referencia_r6' / 'indice.json').read_text(encoding='utf-8'))
         self.assertEqual(r6['backend_changed_since_r5'], ['backend/app/services/orchestrator_service.py',
                                                           'backend/app/services/planner_service.py'])
-        r7 = json.loads(seg.vh.codigo.REFERENCE.read_text(encoding='utf-8'))
+        # Ajuste: la referencia vigente es r8; este hecho pertenece a r7.
+        r7 = json.loads((seg.vh.codigo.REFERENCE.parents[1] / 'referencia_r7' / 'indice.json').read_text(encoding='utf-8'))
         self.assertEqual(r7['backend_changed_since_r6'], ['backend/app/services/sql_operation_facts_service.py'])
 
     def test_refuses_without_authorization(self):
