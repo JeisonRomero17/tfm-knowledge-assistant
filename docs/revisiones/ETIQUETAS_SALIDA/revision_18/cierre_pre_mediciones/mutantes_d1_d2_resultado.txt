@@ -15,3 +15,8 @@ DETECTADO | ayer leído como estado | Ran 27 tests in 0.093s FAILED (failures=1)
 SOBREVIVE | clave acreditada sin tipo | Ran 27 tests in 0.102s OK
 DETECTADO | corrección sin nombrar el periodo | Ran 27 tests in 0.087s FAILED (failures=1)
 sobreviven: ['clave acreditada sin tipo']
+
+# Repetición del superviviente tras hacer discriminante su prueba
+BASE 0 Ran 27 tests in 0.124s OK
+DETECTADO | clave acreditada sin tipo | Ran 27 tests in 0.088s FAILED (failures=1)
+sobreviven: []
