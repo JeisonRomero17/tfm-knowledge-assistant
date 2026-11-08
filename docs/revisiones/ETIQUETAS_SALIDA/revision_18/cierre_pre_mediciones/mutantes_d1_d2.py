@@ -11,7 +11,7 @@ PY = REPO.parent / '.venv/Scripts/python.exe'
 S = 'backend/app/services/structured_sql_service.py'
 O = 'backend/app/services/orchestrator_service.py'
 A = 'backend/app/services/analysis_state_service.py'
-CLASSES = ['LiteralesTemporalesTests', 'SecuenciaPeriodoPerdidoTests', 'EstadoActualHoyTests', 'CorreccionPeriodoPropioTests', 'LecturaPeriodoCierreTests', 'PeriodoViaTipadaTests', 'RepeticionSecuenciasGrabadasTests']
+CLASSES = ['LiteralesTemporalesTests', 'SecuenciaPeriodoPerdidoTests', 'EstadoActualHoyTests', 'CorreccionPeriodoPropioTests', 'LecturaPeriodoCierreTests', 'PeriodoViaTipadaTests', 'RepeticionSecuenciasGrabadasTests', 'RecorridoDesdeEstadoTests', 'P8FrenteAmbiguoTests', 'P8EstadoCoherenteTests', 'SalidaAclaracionTests']
 MUTANTS = [
     ('literal sin validar', S, "                validate_temporal_literals(key, name, columns[name].get('type'), values)\n", ''),
     ('sin validar el calendario', S, "                datetime.fromisoformat(text.replace('Z', '+00:00'))\n", '                pass\n'),
@@ -33,7 +33,20 @@ MUTANTS = [
     ('cierre: ambiguo con clave no se aclara', O, '                if to_clarify:\n', '                if False:\n'),
     ('cierre: periodo guardado no evita aclarar', S, 'if source not in stored]', 'if True]'),
     ('cierre: retirada exige el periodo', S, "    return [item for item in _period_mentions(question) if not WITHDRAWN_PERIOD.search((question or '')[:item[2]])]\n", '    return _period_mentions(question)\n'),
-    ('cierre: participio de estado leído como hecho', S, '    if CURRENT_STATE_PHRASE.search(question):\n        return \'state\'\n', ''),
+    ('cierre: participio de estado leído como hecho', S, "    if phrase and not EVENT_WORDS.search(question[:phrase.start()] + ' ' + question[phrase.end():]):\n        return 'state'\n", ''),
+    ('D10: evento fuera de la frase ignorado', S, "    if phrase and not EVENT_WORDS.search(question[:phrase.start()] + ' ' + question[phrase.end():]):\n", '    if phrase:\n'),
+    ('D10: resolve no detecta', A, '                if temporal_reading(question) == "state":\n', '                if False:\n'),
+    ('D10: la statement no cuenta', S, '        if stated or _only_expresses_a_period(criterion.get(\'evidence_quote\') or \'\'):\n', "        if _only_expresses_a_period(criterion.get('evidence_quote') or ''):\n"),
+    ('D10: la cita sola no cuenta', S, '        if stated or _only_expresses_a_period(criterion.get(\'evidence_quote\') or \'\'):\n', '        if stated:\n'),
+    ('D10: criterio heredado revisado', S, "        if isinstance(inherited.get(key), dict) and inherited[key].get('statement') == criterion.get('statement'):\n            continue\n", ''),
+    ('D10: filtro legítimo rechazado', S, "    return not (set(re.findall(r'\\w+', remaining.casefold())) - PERIOD_CONNECTORS)\n", '    return True\n'),
+    ('D10: palabras vacías cuentan como contenido', S, "    return not (set(re.findall(r'\\w+', remaining.casefold())) - PERIOD_CONNECTORS)\n", "    return not set(re.findall(r'\\w+', remaining.casefold()))\n"),
+    ('D10: mensaje sin claves', S, "Las keys {listed} no pueden expresarlo", 'Las keys no pueden expresarlo'),
+    ('salida: pregunta publicada como éxito', O, '        if clarification_question:\n', '        if False:\n'),
+    ('salida: evidencia citada no impide', 'backend/app/services/synthesis_service.py', 'if not body or generation.used_evidence_ids or any(item.resolved for item in generation.operations):', 'if not body or any(item.resolved for item in generation.operations):'),
+    ('salida: operación resuelta no impide', 'backend/app/services/synthesis_service.py', 'if not body or generation.used_evidence_ids or any(item.resolved for item in generation.operations):', 'if not body or generation.used_evidence_ids:'),
+    ('salida: frase declarativa aclara', 'backend/app/services/synthesis_service.py', "return body if stops and body[min(stops)] == '?' else None", "return body if stops and '?' in body else None"),
+    ('salida: fallos también aclaran', O, '                if not partial_errors and not partial_synthesis else None\n', '                if True else None\n'),
     ('cierre: gerundio leído como estado', S, r"\s+(?!\w+ndo(?!\w))\w+\s+hoy", r"\s+\w+\s+hoy"),
     ('cierre: repite condiciones idénticas', S, 'for p in dict.fromkeys(all_predicates))', 'for p in all_predicates)'),
     ('cierre: SQL libre con periodo acreditado', 'backend/app/services/sql_service.py', '            if (structured is None and payload.get("accredited_temporal_bounds")\n', '            if (False and payload.get("accredited_temporal_bounds")\n'),

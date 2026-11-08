@@ -61,6 +61,7 @@ EVENT_WORDS = re.compile(
     r'(?<!\w)(?:cre[aáeó]\w*|registr\w*|emiti\w*|emit\w*|recib\w*|cerr\w*|abri\w*|actualiz\w*|modific\w*|gener\w*|solicit\w*|ingres\w*)(?!\w)',
     re.IGNORECASE,
 )
+PERIOD_CONNECTORS = {'a', 'al', 'de', 'del', 'el', 'en', 'la', 'las', 'lo', 'los', 'para', 'por', 'y'}
 STATE_WORDS = re.compile(r'(?<!\w)(?:est[aá]n?|hay|sigue|siguen)(?!\w)', re.IGNORECASE)
 # «están cerrados hoy» describe el estado aunque el participio sea de un evento; «se están creando hoy» no.
 CURRENT_STATE_PHRASE = re.compile(r'(?<!\w)(?:est[aá]n?|sigue|siguen)\s+(?!\w+ndo(?!\w))\w+\s+hoy(?!\w)', re.IGNORECASE)
@@ -142,7 +143,8 @@ def temporal_reading(question):
         return None
     if len(mentions) > 1 or mentions[0][0] != 'current_day':
         return 'event'
-    if CURRENT_STATE_PHRASE.search(question):
+    phrase = CURRENT_STATE_PHRASE.search(question)
+    if phrase and not EVENT_WORDS.search(question[:phrase.start()] + ' ' + question[phrase.end():]):
         return 'state'
     if EVENT_WORDS.search(question):
         return 'event'
@@ -169,6 +171,47 @@ def temporal_periods_to_clarify(question, scope):
     stored = {condition.get('value_source') for value in (contract.get('bindings') or {}).values()
               for condition in (value.get('binding') or {}).get('conditions', [])}
     return [matched for source, matched, _ in _requested_period_mentions(question) if source not in stored]
+
+
+def _only_expresses_a_period(text):
+    '''El texto cita un periodo y, sin él, solo quedan palabras vacías.'''
+    mentions = _period_mentions(text)
+    if not mentions:
+        return False
+    remaining = text
+    for _, matched, _ in mentions:
+        remaining = remaining.replace(matched, ' ', 1)
+    return not (set(re.findall(r'\w+', remaining.casefold())) - PERIOD_CONNECTORS)
+
+
+def temporal_state_conflicts(question, scope, previous_scope=None):
+    '''Claves nuevas o cambiadas que expresan como criterio el periodo de una pregunta sobre el estado actual.
+
+    Se juzga el significado, no el nombre: la statement expresa ese periodo o la cita no contiene otra cosa. Un filtro de
+    estado cuya cita incluye el periodo es legítimo si su statement no lo expresa, y un criterio heredado no se revisa.
+    '''
+    if temporal_reading(question) != 'state':
+        return []
+    periods = {item[0] for item in _requested_period_mentions(question)}
+    inherited = (previous_scope or {}).get('criteria') or {}
+    conflicts = []
+    for key, criterion in ((scope or {}).get('criteria') or {}).items():
+        if not isinstance(criterion, dict) or criterion.get('origin') != 'user':
+            continue
+        if isinstance(inherited.get(key), dict) and inherited[key].get('statement') == criterion.get('statement'):
+            continue
+        stated = {item[0] for item in _period_mentions(criterion.get('statement'))} & periods
+        if stated or _only_expresses_a_period(criterion.get('evidence_quote') or ''):
+            conflicts.append(key)
+    return conflicts
+
+
+def temporal_state_conflict_message(question, keys):
+    '''Motivo del rechazo: la corrección única lo recibe tal cual.'''
+    names = ', '.join(f'«{item[1]}»' for item in _requested_period_mentions(question))
+    listed = ', '.join(keys)
+    return (f'En esta pregunta {names} describe el estado actual, no un periodo. Las keys {listed} no pueden expresarlo: '
+            'quita ese periodo de su statement y elimina las keys cuyo único contenido sea ese periodo. Conserva los demás criterios.')
 
 
 def lost_period_message(periods):

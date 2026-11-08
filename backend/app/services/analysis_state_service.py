@@ -1872,6 +1872,8 @@ class AnalysisStateService:
                     lost_period_message,
                     temporal_period_lost,
                     temporal_reading,
+                    temporal_state_conflict_message,
+                    temporal_state_conflicts,
                 )
 
                 if temporal_reading(question) == "event":
@@ -1883,6 +1885,18 @@ class AnalysisStateService:
                         )
                         if lost_periods:
                             raise ValueError(lost_period_message(lost_periods))
+
+                # Con lectura de estado actual, un criterio nuevo no puede expresar el periodo: nada podría representarlo.
+                if temporal_reading(question) == "state":
+                    executed = set(candidate.get("execute_scope_ids", []))
+                    known = {item["scope_id"]: item for item in (previous or {}).get("scopes", [])}
+                    for item in candidate.get("scopes", []):
+                        conflicts = (
+                            temporal_state_conflicts(question, item, known.get(item.get("scope_id")))
+                            if item.get("scope_id") in executed else []
+                        )
+                        if conflicts:
+                            raise ValueError(temporal_state_conflict_message(question, conflicts))
 
                 # La igualdad de criterios no acredita su composición histórica.
                 # Solo reutilizar la auditoría si todos los ámbitos seleccionados

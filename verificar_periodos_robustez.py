@@ -12,11 +12,14 @@ from unittest.mock import Mock, patch
 from backend.app.models.planner_models import QueryPlan
 from backend.app.services import orchestrator_service as om
 from backend.app.services.analysis_state_service import AnalysisStateService
-from backend.app.services.conversation_clarification_service import ScopeClarificationRequired
+from backend.app.services.conversation_clarification_service import ScopeClarificationRequired, latest_pending, resolve_clarification_reply
 from backend.app.models.planner_models import PendingClarificationPlan
 from backend.app.services import sql_service as sql_service_module
 from backend.app.services.text_to_sql_service import build_sql_messages, build_sql_request_payload
-from backend.app.services.structured_sql_service import temporal_period_hint, temporal_period_lost, temporal_periods_to_clarify, temporal_reading
+from backend.app.models.synthesis_models import SynthesisGeneration
+from backend.app.services.synthesis_service import SynthesisService
+from backend.app.services.structured_sql_service import (temporal_period_hint, temporal_period_lost, temporal_periods_to_clarify, temporal_reading,
+                                                         temporal_state_conflict_message, temporal_state_conflicts)
 
 SCHEMA_L = {'domain': 'cobalto', 'tables': [{'qualified_name': 'support.cases', 'columns': [
     {'name': 'd', 'type': 'date'}, {'name': 't', 'type': 'timestamp without time zone'}, {'name': 'z', 'type': 'timestamp with time zone'}, {'name': 'texto', 'type': 'text'}],
@@ -463,7 +466,7 @@ class RepeticionSecuenciasGrabadasTests(unittest.TestCase):
                 self.assertEqual(r13_replay(name, attempt, previous)[2]['relative_bounds'], expected)
 
     def test_recorded_state_phase_makes_the_same_calls(self):
-        domains = {'P1': 'cobalto', 'P2': 'atlas', 'P3': 'cobalto', 'P4': 'atlas', 'P5': 'cobalto', 'P7': 'atlas', 'P8': 'cobalto'}
+        domains = {'P1': 'cobalto', 'P2': 'atlas', 'P3': 'cobalto', 'P4': 'atlas', 'P5': 'cobalto', 'P7': 'atlas'}  # P8: P8EstadoCoherenteTests (D10)
         for name, domain in domains.items():
             with self.subTest(name=name):
                 replies = r13_state_replies(name)
@@ -487,7 +490,7 @@ class RepeticionSecuenciasGrabadasTests(unittest.TestCase):
 class RecorridoDesdeEstadoTests(unittest.TestCase):
     '''Desde el estado de análisis hasta la compilación, con el código actual y las salidas reales de r13: reproducción offline, no ejecución real.'''
 
-    DOMAINS = {'P1': 'cobalto', 'P2': 'atlas', 'P3': 'cobalto', 'P3b_respuesta_fijada': 'cobalto', 'P4': 'atlas', 'P5': 'cobalto', 'P6_respuesta_fijada': 'cobalto', 'P7': 'atlas', 'P8': 'cobalto'}
+    DOMAINS = {'P1': 'cobalto', 'P2': 'atlas', 'P3': 'cobalto', 'P3b_respuesta_fijada': 'cobalto', 'P4': 'atlas', 'P5': 'cobalto', 'P6_respuesta_fijada': 'cobalto', 'P7': 'atlas'}  # P8: P8EstadoCoherenteTests (D10)
     CLARIFICATIONS = {'P3b_respuesta_fijada': 'P3b', 'P6_respuesta_fijada': 'P6'}
 
     def replay(self, name):
@@ -579,11 +582,6 @@ class P8FrenteAmbiguoTests(unittest.TestCase):
         self.assertIsNone(accredited_temporal_bound('date_scope', self.CRITERIA['date_scope'], self.P8))
         self.assertEqual(temporal_period_lost(self.P8, {'criteria': self.CRITERIA}), [])
 
-    def test_recorded_p8_is_answered_without_a_backend_clarification(self):
-        step, _, _ = RecorridoDesdeEstadoTests().replay('P8')
-        self.assertIsNone(step.preparation_error)
-        self.assertEqual(step.analysis_scope_id, r13_internal('P8')['analysis_state']['execute_scope_ids'][0])
-
     def test_recorded_interpreter_output_on_the_form_without_verb_asks(self):
         replies = r13_state_replies('P8')
         change = json.loads(replies['AnalysisChange'][0])
@@ -596,6 +594,209 @@ class P8FrenteAmbiguoTests(unittest.TestCase):
         replies['AnalysisChange'] = [json.dumps(change, ensure_ascii=False)]
         with self.assertRaises(ScopeClarificationRequired):
             prepare_replies(self.D5, replies, domain='cobalto')
+
+
+R14_RECORDED = Path('docs/revisiones/ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/validacion_periodos_r14/salida/F_p8')
+
+
+def r14_replies():
+    entries = [json.loads(line) for line in (R14_RECORDED / 'registro/entradas.jsonl').read_text(encoding='utf-8').splitlines()]
+    replies = [json.loads(line) for line in (R14_RECORDED / 'registro/respuestas.jsonl').read_text(encoding='utf-8').splitlines()]
+    found = {}
+    for entry, reply in zip(entries, replies):
+        text = next(c['text'] for o in reply['body']['output'] for c in o.get('content') or [] if c.get('text'))
+        found.setdefault(entry['body']['text']['format']['name'], []).append(text)
+    return found
+
+
+def without_period_key(reply):
+    '''Fixture: la salida real sin su clave de solo periodo; ninguna ejecución real ha llegado a esta corrección.'''
+    change = json.loads(reply)
+    change['scopes'][0]['changes'] = [item for item in change['scopes'][0]['changes'] if item['key'] != 'date_scope']
+    return json.dumps(change, ensure_ascii=False)
+
+
+P8_TEXT = '¿Cuántos casos de Cobalto están abiertos hoy?'
+
+
+def scope_with(**criteria):
+    return {'scope_id': 's', 'criteria': {'population': {'statement': 'Casos de Cobalto.', 'origin': 'user', 'evidence_quote': 'casos de Cobalto'},
+                                          **{key: {'statement': value[0], 'origin': 'user', 'evidence_quote': value[1]} for key, value in criteria.items()}}}
+
+
+class P8EstadoCoherenteTests(unittest.TestCase):
+    '''D10, con las dos salidas reales de P8: la que duplicó el estado (r13) y la que declaró answerable=false (r14).'''
+
+    SOURCES = (('r13_estado_duplicado', lambda: r13_state_replies('P8')), ('r14_answerable_false', r14_replies))
+
+    def run_case(self, replies, second):
+        replies['AnalysisChange'] = [replies['AnalysisChange'][0], second]
+        return prepare_replies(P8_TEXT, replies, domain='cobalto')
+
+    def test_both_real_outputs_use_the_existing_correction_and_continue(self):
+        for name, load in self.SOURCES:
+            with self.subTest(name=name):
+                replies = load()
+                _, plan, service = self.run_case(replies, without_period_key(replies['AnalysisChange'][0]))
+                self.assertEqual(formats(service), ['AnalysisChange', 'AnalysisChange', 'AnalysisStateReview'])
+                correction = service.client.calls[1]['input'][-1]['content']
+                self.assertIn('date_scope', correction)
+                self.assertIn('estado actual', correction)
+                step = plan.steps[0]
+                self.assertIsNone(step.preparation_error)
+                self.assertNotIn('date_scope', step.query)
+                self.assertIn('Casos abiertos', step.query)
+
+    def test_both_real_outputs_stop_without_sql_if_the_key_returns(self):
+        for name, load in self.SOURCES:
+            with self.subTest(name=name):
+                replies = load()
+                orchestrator, plan, service = self.run_case(replies, replies['AnalysisChange'][0])
+                self.assertEqual(formats(service), ['AnalysisChange', 'AnalysisChange'])
+                step = plan.steps[0]
+                self.assertIn('estado actual', step.preparation_error)
+                orchestrator.sql_service = Mock()
+                outcome = orchestrator._execute_step_safely(step, None)
+                self.assertEqual((outcome['status'], outcome['error']['type'], outcome['result']), ('failed', 'analysis_preparation_failed', None))
+                orchestrator.sql_service.ask.assert_not_called()
+
+    def test_corrected_state_generates_the_registered_filter(self):
+        replies = r14_replies()
+        _, plan, _ = self.run_case(replies, without_period_key(replies['AnalysisChange'][0]))
+        entry, reply = r13_log()[65]
+        schema_text = json.loads(entry['body']['input'][-1]['content'])['authorized_schema']
+        payload = build_sql_request_payload(plan.steps[0].query, 'cobalto', None, schema_context=schema_text)
+        self.assertNotIn('accredited_temporal_bounds', payload)
+        generated = json.loads(reply)['structured_query']
+        generated['criteria'] = [item for item in generated['criteria'] if item['key'] != 'date_scope']  # Fixture: el contrato corregido ya no pide esa clave.
+        compiled = compile_structured_query(TemporalQuery.model_validate(generated), payload['analysis_scope'], recorded_schema(schema_text, 'cobalto'), None, question=payload['current_question'])
+        self.assertEqual(compiled['sql'], "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"status\" IN ('OPEN', 'IN_PROGRESS'));")
+        self.assertEqual(compiled['relative_bounds'], [])
+
+    def test_meaning_decides_not_the_key_name_or_the_exact_quote(self):
+        for key, statement, quote in (('date_scope', 'Casos abiertos hoy.', 'hoy'), ('vigencia', 'Casos vigentes hoy.', 'hoy'), ('estado', 'Casos abiertos hoy.', 'están abiertos hoy'),
+                                      ('momento', 'Casos vigentes.', 'el día de hoy'), ('corte', 'Solo los de hoy.', 'de hoy')):
+            with self.subTest(key=key, quote=quote):
+                self.assertEqual(temporal_state_conflicts(P8_TEXT, scope_with(**{key: (statement, quote)})), [key])
+
+    def test_legitimate_state_filters_are_kept(self):
+        for statement, quote in (('Casos abiertos.', 'están abiertos'), ('Casos abiertos.', 'están abiertos hoy'), ('Casos abiertos.', P8_TEXT)):
+            with self.subTest(quote=quote):
+                self.assertEqual(temporal_state_conflicts(P8_TEXT, scope_with(status=(statement, quote))), [])
+
+    def test_population_cannot_carry_the_period_either(self):
+        scope_value = scope_with()
+        scope_value['criteria']['population'] = {'statement': 'Casos de Cobalto abiertos hoy.', 'origin': 'user', 'evidence_quote': P8_TEXT}
+        self.assertEqual(temporal_state_conflicts(P8_TEXT, scope_value), ['population'])
+
+    def test_inherited_creation_period_is_not_reviewed(self):
+        inherited = scope_with(creacion=('Casos creados hoy.', 'se crearon hoy'))
+        self.assertEqual(temporal_state_conflicts(P8_TEXT, scope_with(creacion=('Casos creados hoy.', 'se crearon hoy'), status=('Casos abiertos.', 'están abiertos')), inherited), [])
+
+    def test_a_changed_key_is_reviewed_even_if_it_existed(self):
+        inherited = scope_with(status=('Casos abiertos.', 'están abiertos'))
+        self.assertEqual(temporal_state_conflicts(P8_TEXT, scope_with(status=('Casos abiertos hoy.', 'están abiertos hoy')), inherited), ['status'])
+
+    def test_explicit_creation_periods_are_not_conflicts(self):
+        for question, quote in (('¿Cuántos casos se crearon hoy?', 'se crearon hoy'), ('¿Cuántos casos se crearon y están abiertos hoy?', 'se crearon y están abiertos hoy'), ('¿Cuántos casos creados ayer están abiertos?', 'creados ayer')):
+            with self.subTest(question=question):
+                self.assertEqual(temporal_reading(question), 'event')
+                self.assertEqual(temporal_state_conflicts(question, scope_with(creacion=('Casos creados hoy o ayer.', quote))), [])
+
+    def test_questions_without_a_period_are_not_reviewed(self):
+        self.assertEqual(temporal_state_conflicts('¿Cuántos casos hay?', scope_with(status=('Casos de hoy.', 'hoy'))), [])
+
+    def test_message_names_the_period_and_the_keys(self):
+        message = temporal_state_conflict_message(P8_TEXT, ['date_scope', 'vigencia'])
+        for text in ('«hoy»', 'date_scope, vigencia', 'estado actual', 'Conserva los demás criterios'):
+            self.assertIn(text, message)
+
+    def test_valid_state_adds_no_call(self):
+        replies = r14_replies()
+        replies['AnalysisChange'] = [without_period_key(replies['AnalysisChange'][0])]
+        _, plan, service = prepare_replies(P8_TEXT, replies, domain='cobalto')
+        self.assertEqual(formats(service), ['AnalysisChange', 'AnalysisStateReview'])
+        self.assertIsNone(plan.steps[0].preparation_error)
+
+
+def recorded_r14_generation():
+    return SynthesisGeneration.model_validate_json(r14_replies()['SynthesisGeneration'][0])
+
+
+def generation_with(answer, used=(), resolved=False):
+    return SimpleNamespace(answer=answer, used_evidence_ids=list(used), operations=[SimpleNamespace(resolved=resolved)])
+
+
+class SalidaAclaracionTests(unittest.TestCase):
+    '''Una pregunta que sustituye a la respuesta usa el contrato de aclaración; una imposibilidad se sigue explicando.'''
+
+    NOT_ANSWERABLE = {'step_1': {'step_id': 'step_1', 'tool': 'sql_query', 'domain': 'cobalto', 'status': 'success', 'depends_on': [],
+                                 'result': {'status': 'not_answerable', 'explanation': 'Falta precisar.', 'rows': [], 'row_count': 0, 'columns': [], 'truncated': False}}}
+
+    def test_recorded_r14_answer_is_detected_as_a_question(self):
+        generation = recorded_r14_generation()
+        self.assertEqual(SynthesisService.question_replacing_answer(generation), generation.answer.strip())
+
+    def test_recorded_r14_synthesis_returns_the_question_for_the_orchestrator(self):
+        service = SynthesisService.__new__(SynthesisService)
+        service.model = 'mock'
+        generation = recorded_r14_generation()
+        service.client = SimpleNamespace(responses=SimpleNamespace(parse=Mock(return_value=SimpleNamespace(output_parsed=generation))))
+        with contextlib.redirect_stdout(io.StringIO()):
+            result = service.synthesize(P8_TEXT, copy.deepcopy(self.NOT_ANSWERABLE))
+        self.assertEqual(result.clarification_question, generation.answer.strip())
+        self.assertFalse(result.evidence_sufficient)
+
+    def test_real_answers_are_never_turned_into_questions(self):
+        for name in ('P1', 'P2', 'P3', 'P4', 'P5', 'P7', 'P8', 'P3b_respuesta_fijada', 'P6_respuesta_fijada'):
+            with self.subTest(name=name):
+                text = next(r13_log()[attempt][1] for attempt in reversed(attempts_of(name)) if r13_log()[attempt][0]['body']['text']['format']['name'] == 'SynthesisGeneration')
+                self.assertIsNone(SynthesisService.question_replacing_answer(SynthesisGeneration.model_validate_json(text)))
+
+    def test_impossibility_stays_an_explanation(self):
+        for answer in ('Las fuentes autorizadas no contienen esa información.', 'No dispongo de ese dato. ¿Quieres consultar otro proyecto?'):
+            with self.subTest(answer=answer):
+                self.assertIsNone(SynthesisService.question_replacing_answer(generation_with(answer)))
+
+    def test_questions_are_detected_with_or_without_a_following_sentence(self):
+        for answer in ('¿Te refieres a A o a B?', '¿A o B? Necesito esa precisión.', 'Para continuar, ¿te refieres a A o a B?', '  ¿A o B?  '):
+            with self.subTest(answer=answer):
+                self.assertTrue(SynthesisService.question_replacing_answer(generation_with(answer)))
+
+    def test_an_answer_with_evidence_or_a_resolved_operation_is_kept(self):
+        self.assertIsNone(SynthesisService.question_replacing_answer(generation_with('¿A o B?', used=['e1'])))
+        self.assertIsNone(SynthesisService.question_replacing_answer(generation_with('¿A o B?', resolved=True)))
+
+    def ask(self, question_text):
+        ready = plan(steps=[{'step_id': 's1', 'tool': 'sql_query', 'domain': 'cobalto', 'user_fragment': P8_TEXT}])
+        service = orch({'turns': []}, ready)
+        service._execute_validated_plan = Mock(return_value={'status': 'success', 'answer': 'cuerpo', 'steps': {'s1': {'status': 'success'}}, 'sources': [], 'evidence_sufficient': False, 'error': None,
+                                                             'plan': {}, 'question': P8_TEXT, 'clarification_question': question_text})
+        service._prepare_sql_steps = Mock(return_value={'execute_scope_ids': []})
+        service.plan_validator = SimpleNamespace(validate=Mock(return_value={'valid': True, 'issues': [], 'blocked': []}))
+        return service, service.ask(P8_TEXT, 'conversation-A')
+
+    def test_question_is_published_with_the_clarification_contract(self):
+        service, result = self.ask('¿Te refieres a A o a B?')
+        self.assertEqual(result['status'], 'clarification_required')
+        self.assertEqual(result['answer'], '¿Te refieres a A o a B?')
+        self.assertTrue(result['clarification']['id'])
+        self.assertTrue(result['clarification']['accepts_free_text'])
+        self.assertEqual(result['pending_clarification']['id'], result['clarification']['id'])
+        self.assertNotIn('clarification_question', result)
+        self.assertIsNone(result['evidence_sufficient'])
+
+    def test_the_clarification_can_be_answered(self):
+        _, result = self.ask('¿Te refieres a A o a B?')
+        context = {'turns': [result]}
+        reply, immediate = resolve_clarification_reply('Los abiertos actualmente', context, result['clarification']['id'])
+        self.assertEqual((reply, immediate), ('Los abiertos actualmente', None))
+        self.assertEqual(latest_pending(context)['id'], result['clarification']['id'])
+
+    def test_ordinary_answers_keep_their_status(self):
+        _, result = self.ask(None)
+        self.assertEqual(result['status'], 'success')
+        self.assertNotIn('clarification_question', result)
 
 
 class LecturaPeriodoCierreTests(unittest.TestCase):

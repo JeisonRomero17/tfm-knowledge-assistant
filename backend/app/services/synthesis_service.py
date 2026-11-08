@@ -626,7 +626,17 @@ class SynthesisService:
             sources=sources,
             evidence_sufficient=evidence_sufficient,
             insufficiency_causes=causes,
+            clarification_question=self.question_replacing_answer(generation),
         )
+
+    @staticmethod
+    def question_replacing_answer(generation):
+        '''El cuerpo si pregunta al usuario en lugar de responder: sin evidencia citada, nada resuelto y primera frase interrogativa.'''
+        body = (generation.answer or '').strip()
+        if not body or generation.used_evidence_ids or any(item.resolved for item in generation.operations):
+            return None
+        stops = [body.find(mark) for mark in '.!?' if mark in body]
+        return body if stops and body[min(stops)] == '?' else None
 
     # ========================================================
     # Hechos de recuperación (opción A)

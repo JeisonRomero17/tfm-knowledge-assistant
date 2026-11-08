@@ -180,6 +180,14 @@ class SynthesisResult(BaseModel):
     Resultado final del proceso de síntesis.
     """
 
+    clarification_question: str | None = Field(
+        default=None,
+        description=(
+            "Uso interno: pregunta al usuario que sustituye a la respuesta. "
+            "El orquestador la publica con el contrato de aclaración."
+        ),
+    )
+
     answer: str = Field(
         description=(
             "Respuesta final construida exclusivamente "

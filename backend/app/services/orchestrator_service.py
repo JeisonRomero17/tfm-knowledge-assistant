@@ -562,6 +562,21 @@ class OrchestratorService:
             blocked_steps=blocked_steps,
         )
 
+        # Una pregunta que sustituye a la respuesta se publica con el contrato de aclaración, para poder responderla.
+        clarification_question = result.pop("clarification_question", None)
+        if clarification_question:
+            clarification_plan = plan.model_copy(update={
+                "status": "clarification_required", "steps": [],
+                "message": clarification_question, "clarification_options": [],
+                "resolved_question": question,
+            })
+            result = clarification_result(
+                original_question, clarification_plan, conversation_context,
+                prepare_planner_context(conversation_context),
+            )
+            self._remember_turn(conversation_id, result)
+            return result
+
         result["analysis_state"] = analysis_state
         result["resolved_question"] = question
         result["question"] = original_question
@@ -1407,6 +1422,11 @@ class OrchestratorService:
             # antecedente aunque su listado esté truncado.
             "insufficiency_causes": insufficiency_causes,
             "context_reliable": context_reliable,
+            # Uso interno: con fallos, preguntar al usuario no resolvería lo pendiente.
+            "clarification_question": (
+                getattr(synthesis, "clarification_question", None)
+                if not partial_errors and not partial_synthesis else None
+            ),
         }
 
     @schema_snapshot_scope
