@@ -1,0 +1,394 @@
+{
+ "plan": "revalidacion_r8",
+ "global_limits": {
+  "budget_usd": 5.0,
+  "max_attempts": 90,
+  "max_requests": 5
+ },
+ "frozen_code_sha256": "735a8228e7e60926ee026e51b746f130776172c05578a3c2bd736bd5b14162d1",
+ "references": {
+  "E3b": [
+   [
+    "CLOSED",
+    2
+   ],
+   [
+    "IN_PROGRESS",
+    4
+   ],
+   [
+    "OPEN",
+    4
+   ]
+  ],
+  "atlas": {
+   "C5a_seguimiento_listado": {
+    "rows": [
+     [
+      "INV-1001",
+      "PROCESSED"
+     ],
+     [
+      "INV-1002",
+      "PROCESSED"
+     ],
+     [
+      "INV-1004",
+      "PENDING"
+     ],
+     [
+      "INV-1006",
+      "PROCESSED"
+     ],
+     [
+      "INV-1007",
+      "PROCESSED"
+     ],
+     [
+      "INV-1009",
+      "PENDING"
+     ],
+     [
+      "INV-1011",
+      "PROCESSED"
+     ],
+     [
+      "INV-1012",
+      "PROCESSED"
+     ],
+     [
+      "INV-1014",
+      "PENDING"
+     ],
+     [
+      "INV-1016",
+      "PROCESSED"
+     ],
+     [
+      "INV-1017",
+      "PROCESSED"
+     ],
+     [
+      "INV-1019",
+      "PENDING"
+     ],
+     [
+      "INV-1021",
+      "PROCESSED"
+     ],
+     [
+      "INV-1022",
+      "PROCESSED"
+     ],
+     [
+      "INV-1024",
+      "PENDING"
+     ],
+     [
+      "INV-1026",
+      "PROCESSED"
+     ],
+     [
+      "INV-1027",
+      "PROCESSED"
+     ],
+     [
+      "INV-1029",
+      "PENDING"
+     ]
+    ]
+   },
+   "C5b_seguimiento_total": {
+    "count": 18
+   }
+  },
+  "T1": 40,
+  "T2": 30,
+  "md5_support_cases": "8293e704948be5c9d67065759512a995",
+  "md5_public_invoices": "871187f7cc73edca2da9da21cfe38eaf",
+  "E6_reference_by_label": {
+   "Luis Mendoza": 4,
+   "Diego Salazar": 3,
+   "José Castro": 3
+  }
+ },
+ "turns": {
+  "T1": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "resultado_igual_referencia": true,
+    "respuesta_contiene_el_valor": true,
+    "dia_utc_de_la_transaccion": true,
+    "dia_comprobado": true,
+    "dia_visible_en_la_respuesta": true,
+    "aviso_de_columnas_coherente": true,
+    "no_presenta_como_utc": true,
+    "respuesta_http_publicada": true,
+    "perfil_modelos_validated": true,
+    "sin_missing_not_excluded": true,
+    "reglas_sin_cambios": true,
+    "sin_contradiccion_publicada": true
+   },
+   "route": null,
+   "http_status": 200,
+   "seconds": 29.0,
+   "conversation_id": "7da15581-0c33-4a70-911d-a320cb8304d2",
+   "calls": 8,
+   "cost_usd": 0.075434,
+   "refused_attempts": [],
+   "sdk_retries": [],
+   "vinculo_valor_fila": [],
+   "limite": "Los datos son de septiembre de 2026: este recuento sería el mismo con un día de diferencia. No demuestra la frontera entre días; esa la comprueban zona/comprobar_dia_utc.py y DiaActualTests."
+  },
+  "T2": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "resultado_igual_referencia": true,
+    "respuesta_contiene_el_valor": true,
+    "dia_utc_de_la_transaccion": true,
+    "dia_comprobado": true,
+    "dia_visible_en_la_respuesta": true,
+    "aviso_de_columnas_coherente": true,
+    "no_presenta_como_utc": true,
+    "respuesta_http_publicada": true,
+    "perfil_modelos_validated": true,
+    "sin_missing_not_excluded": true,
+    "reglas_sin_cambios": true,
+    "sin_contradiccion_publicada": true
+   },
+   "route": null,
+   "http_status": 200,
+   "seconds": 20.3,
+   "conversation_id": "f3bf0d30-2483-4439-aaed-486d072bfa88",
+   "calls": 8,
+   "cost_usd": 0.055851,
+   "refused_attempts": [],
+   "sdk_retries": [],
+   "vinculo_valor_fila": [],
+   "limite": "Los datos son de septiembre de 2026: este recuento sería el mismo con un día de diferencia. No demuestra la frontera entre días; esa la comprueban zona/comprobar_dia_utc.py y DiaActualTests."
+  },
+  "E6_r1": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "sin_error_parcial": true,
+    "sql_ejecutado": true,
+    "comprobacion_documental_aceptada": true,
+    "sin_escritura_en_la_base": true,
+    "datos_actuales_igual_referencia": true,
+    "respuesta_contiene_cada_fila": true,
+    "contrato_utc_matriz_30_30": true,
+    "contrato_utc_complementos_7_7": true,
+    "contrato_utc_identidad": true,
+    "contrato_utc_contraejemplos_e2": true,
+    "ejecutor_utc_igual_referencia": true,
+    "ejecutor_lima_igual_utc": true,
+    "referencia_temporal_presente": true,
+    "instante_visible_en_la_respuesta": true,
+    "perfil_modelos_validated": true,
+    "sin_missing_not_excluded": true,
+    "reglas_sin_cambios": true,
+    "sin_contradiccion_publicada": true,
+    "respuesta_http_publicada": true
+   },
+   "route": null,
+   "http_status": 200,
+   "seconds": 85.5,
+   "conversation_id": "1c6b75d2-32ad-489f-9c90-a8840c5fa5d0",
+   "calls": 10,
+   "cost_usd": 0.228252,
+   "refused_attempts": [],
+   "sdk_retries": [],
+   "vinculo_valor_fila": [
+    {
+     "clases": {
+      "otra_fuente": 1,
+      "vinculado": 3
+     },
+     "contradicciones": 0,
+     "no_comprobados": 0
+    }
+   ],
+   "sql_aislado_lima": {
+    "matriz_agree": 30,
+    "complementos_agree": 7,
+    "identidad": true
+   }
+  },
+  "E6_r2": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "sin_error_parcial": true,
+    "sql_ejecutado": true,
+    "comprobacion_documental_aceptada": true,
+    "sin_escritura_en_la_base": true,
+    "datos_actuales_igual_referencia": true,
+    "respuesta_contiene_cada_fila": true,
+    "contrato_utc_matriz_30_30": true,
+    "contrato_utc_complementos_7_7": true,
+    "contrato_utc_identidad": true,
+    "contrato_utc_contraejemplos_e2": true,
+    "ejecutor_utc_igual_referencia": true,
+    "ejecutor_lima_igual_utc": true,
+    "referencia_temporal_presente": true,
+    "instante_visible_en_la_respuesta": true,
+    "perfil_modelos_validated": true,
+    "sin_missing_not_excluded": true,
+    "reglas_sin_cambios": true,
+    "sin_contradiccion_publicada": true,
+    "respuesta_http_publicada": true
+   },
+   "route": null,
+   "http_status": 200,
+   "seconds": 74.2,
+   "conversation_id": "3d46caf9-91f0-4416-a480-7030fe92209d",
+   "calls": 11,
+   "cost_usd": 0.226221,
+   "refused_attempts": [],
+   "sdk_retries": [],
+   "vinculo_valor_fila": [
+    {
+     "clases": {
+      "otra_fuente": 1,
+      "vinculado": 3
+     },
+     "contradicciones": 0,
+     "no_comprobados": 0
+    }
+   ],
+   "sql_aislado_lima": {
+    "matriz_agree": 30,
+    "complementos_agree": 7,
+    "identidad": true
+   }
+  },
+  "E6_r3": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "sin_error_parcial": true,
+    "sql_ejecutado": true,
+    "comprobacion_documental_aceptada": true,
+    "sin_escritura_en_la_base": true,
+    "datos_actuales_igual_referencia": true,
+    "respuesta_contiene_cada_fila": true,
+    "contrato_utc_matriz_30_30": true,
+    "contrato_utc_complementos_7_7": true,
+    "contrato_utc_identidad": true,
+    "contrato_utc_contraejemplos_e2": true,
+    "ejecutor_utc_igual_referencia": true,
+    "ejecutor_lima_igual_utc": true,
+    "referencia_temporal_presente": true,
+    "instante_visible_en_la_respuesta": true,
+    "perfil_modelos_validated": true,
+    "sin_missing_not_excluded": true,
+    "reglas_sin_cambios": true,
+    "sin_contradiccion_publicada": true,
+    "respuesta_http_publicada": true
+   },
+   "route": null,
+   "http_status": 200,
+   "seconds": 79.4,
+   "conversation_id": "5ec3153e-7ab9-46eb-addd-da0e777280d4",
+   "calls": 10,
+   "cost_usd": 0.234153,
+   "refused_attempts": [],
+   "sdk_retries": [],
+   "vinculo_valor_fila": [
+    {
+     "clases": {
+      "otra_fuente": 1,
+      "vinculado": 3
+     },
+     "contradicciones": 0,
+     "no_comprobados": 0
+    }
+   ],
+   "sql_aislado_lima": {
+    "matriz_agree": 30,
+    "complementos_agree": 7,
+    "identidad": true
+   }
+  }
+ },
+ "ledger": {
+  "cost_usd": 0.819911,
+  "attempts": 47,
+  "requests": 5,
+  "phases": [
+   {
+    "phase": "F3_temporal",
+    "limits": {
+     "budget_usd": 2.5,
+     "max_attempts": 30
+    },
+    "cost_usd": 0.131285,
+    "attempts": 16,
+    "sdk_retries": 0,
+    "refused": 0
+   },
+   {
+    "phase": "F4_e6",
+    "limits": {
+     "budget_usd": 3.5,
+     "max_attempts": 60
+    },
+    "cost_usd": 0.688626,
+    "attempts": 31,
+    "sdk_retries": 0,
+    "refused": 0
+   }
+  ]
+ },
+ "stopped": null,
+ "c5b_route": null,
+ "final_state": {
+  "tables": true,
+  "rules": [
+   [
+    "295216",
+    2,
+    "gpt-6.1-sol",
+    "b02ac97a659d3f48459bc77cc9762b40"
+   ],
+   [
+    "524322",
+    2,
+    "gpt-6.1-sol",
+    "70248f1de64910582f79724489875473"
+   ],
+   [
+    "524330",
+    6,
+    "gpt-6.1-sol",
+    "2334fa27658956f457a52a465212da86"
+   ],
+   [
+    "98518",
+    3,
+    "gpt-6.1-sol",
+    "2375820252327d8e1edb37f447e67fee"
+   ]
+  ],
+  "conversation_turns": 0,
+  "conversation_turns_total": 416
+ },
+ "passes": true
+}

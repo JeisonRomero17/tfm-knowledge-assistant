@@ -1,0 +1,58 @@
+{
+ "question": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+ "status": "success",
+ "answer": "Casos de prioridad HIGH con SLA incumplido por agente:\n\n- Luis Mendoza: **4** casos.\n- Diego Salazar: **3** casos.\n- José Castro: **3** casos.\n- Sin asignar: ningún caso con SLA incumplido.\n\nSe consideran incumplidos los casos que superan estrictamente las **8 horas corridas**: desde la creación hasta el momento de la consulta para los abiertos, o hasta el cierre para los cerrados. Se excluyen los casos con fechas ausentes o inconsistentes y los estados sin una regla de cálculo documentada.\n\n**Criterios aplicados**\n\n- **Referencia temporal:** 2026-11-08 19:49:06 UTC, instante de esta consulta. Las funciones de fecha y hora actuales se evaluaron con la sesión en UTC.",
+ "sources": [
+  {
+   "source": "confluence",
+   "title": "Cobalto - Gestión de SLA",
+   "reference": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA",
+   "metadata": {
+    "chunk_id": "confluence_524330_0000",
+    "section": null,
+    "content_type": "page_text",
+    "retrieval_method": "semantic"
+   }
+  },
+  {
+   "source": "confluence",
+   "title": "Cobalto - Gestión de SLA",
+   "reference": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA",
+   "metadata": {
+    "chunk_id": "confluence_524330_0001",
+    "section": "Cálculo del cumplimiento del SLA",
+    "content_type": "page_text",
+    "retrieval_method": "semantic"
+   }
+  },
+  {
+   "source": "confluence",
+   "title": "Cobalto - Gestión de SLA",
+   "reference": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA",
+   "metadata": {
+    "chunk_id": "confluence_524330_0002",
+    "section": "Cálculo del cumplimiento del SLA",
+    "content_type": "page_text",
+    "retrieval_method": "semantic"
+   }
+  },
+  {
+   "source": "postgresql",
+   "title": "support.agents",
+   "reference": "support.agents",
+   "metadata": {}
+  },
+  {
+   "source": "postgresql",
+   "title": "support.cases",
+   "reference": "support.cases",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "error": null,
+ "conversation_id": "5ec3153e-7ab9-46eb-addd-da0e777280d4",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

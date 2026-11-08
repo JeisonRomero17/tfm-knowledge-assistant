@@ -57,7 +57,7 @@ huella `43fbdd40…`.
   ejecuciones posteriores;
 - historial de conversación y aclaraciones persistidas.
 
-**Gasto real acumulado:** ≈ **14,36 USD** (con las tarifas de cota de los arneses), más las pruebas manuales del frontend, que se
+**Gasto real acumulado:** ≈ **15,18 USD** (con las tarifas de cota de los arneses), más las pruebas manuales del frontend, que se
 hicieron sin registro.
 
 ### Cierre previo a las mediciones (rama `cierre/pre-mediciones`, sin fusionar)
@@ -71,7 +71,7 @@ Registro: `cierre_pre_mediciones/`. Todo sin llamadas de pago. **Las validacione
 | D14 | Confirmado: se conserva | Prueba de la interfaz en jsdom (`d14_interfaz/`) | Navegador real |
 | Zona horaria | Implementado: sesión UTC, instante y día actual de la misma transacción; las columnas sin zona documentada conservan el aviso | Regresión, mutantes y comprobación real de solo lectura | Revalidación con LLM |
 | Atribución en síntesis | Implementado para las dos contradicciones (`sintesis/DISENO.md`); lo no interpretable queda como no comprobado | Regresión, mutantes y respuestas reales grabadas | Revalidación con LLM |
-| `referencia_r9` | Preparada, **sin revalidar**: añade el límite estructurado «antes de hoy» | `integracion/referencia_r9/`, `cierre_pre_mediciones/revalidacion_r9/PREPARACION.md` | T1, T2 y E6 × 3, sin autorizar. E3b y C5 no se repiten: sus solicitudes no cambian |
+| `referencia_r9` | **Revalidada:** T1, T2 y E6 × 3 pasan en una ejecución única; añade el límite estructurado «antes de hoy» | `cierre_pre_mediciones/revalidacion_r9/RESULTADO.md` | E3b y C5 aprobados con r8; sus solicitudes no cambian. Defecto de presentación: `created_at: menor que` sin operando, sin corregir |
 | `referencia_r8` | **No revalidada:** la ejecución única se detuvo en T1 | `cierre_pre_mediciones/revalidacion_r8/RESULTADO.md` | E3b, C5a y C5b pasan; T1 no se puede responder porque un recuento simple exige la vía estructurada, sin límites relativos a «hoy»; T2 y E6 sin ejecutar |
 
 ### Medición de E6 con r7: resultados y límites

@@ -1,0 +1,22 @@
+[PERF] {"trace": "f1066e5f739f", "stage": "sql.schema_total", "ms": 1894.15, "outcome": "returned"}
+[PERF] {"trace": "c807edc022fd", "stage": "sql.compile", "ms": 2.01, "outcome": "returned"}
+[PERF] {"trace": "8d1f542362b1", "stage": "sql.schema_total", "ms": 1887.09, "outcome": "returned"}
+[PERF] {"trace": "6833303c1c99", "stage": "sql.compile", "ms": 0.79, "outcome": "returned"}
+[PERF] {"trace": "d6ac36619352", "stage": "sql.schema_total", "ms": 2309.52, "outcome": "returned"}
+[PERF] {"trace": "78d43f8a83b8", "stage": "sql.compile", "ms": 0.53, "outcome": "returned"}
+conexion UTC
+   OK T1 40 independiente 40 dia 2026-11-08
+   OK T2 30 independiente 30 dia 2026-11-08
+   OK con_filtro 10 independiente 10 dia 2026-11-08
+   OK frontera {'medianoche': False, 'microsegundo_anterior': True, 'microsegundo_posterior': False, 'zona': 'UTC'}
+conexion America/Lima
+   OK T1 40 independiente 40 dia 2026-11-08
+   OK T2 30 independiente 30 dia 2026-11-08
+   OK con_filtro 10 independiente 10 dia 2026-11-08
+   OK frontera {'medianoche': False, 'microsegundo_anterior': True, 'microsegundo_posterior': False, 'zona': 'UTC'}
+conexion Pacific/Kiritimati
+   OK T1 40 independiente 40 dia 2026-11-08
+   OK T2 30 independiente 30 dia 2026-11-08
+   OK con_filtro 10 independiente 10 dia 2026-11-08
+   OK frontera {'medianoche': False, 'microsegundo_anterior': True, 'microsegundo_posterior': False, 'zona': 'UTC'}
+RESULTADO: CUMPLE

@@ -1,0 +1,97 @@
+{
+ "t_ref": "2026-10-29 12:00:00+00",
+ "UTC": {
+  "complements": {
+   "agree": 7,
+   "cases": 7,
+   "disagreements": []
+  },
+  "identity": {
+   "expected": [
+    [
+     "Ana Pérez",
+     1
+    ],
+    [
+     "Ana Pérez",
+     1
+    ],
+    [
+     "Sin asignar",
+     1
+    ],
+    [
+     "Sin asignar",
+     1
+    ]
+   ],
+   "got": [
+    [
+     "Ana Pérez",
+     1
+    ],
+    [
+     "Ana Pérez",
+     1
+    ],
+    [
+     "Sin asignar",
+     1
+    ],
+    [
+     "Sin asignar",
+     1
+    ]
+   ],
+   "preserved": true,
+   "error": null
+  }
+ },
+ "America/Lima": {
+  "complements": {
+   "agree": 7,
+   "cases": 7,
+   "disagreements": []
+  },
+  "identity": {
+   "expected": [
+    [
+     "Ana Pérez",
+     1
+    ],
+    [
+     "Ana Pérez",
+     1
+    ],
+    [
+     "Sin asignar",
+     1
+    ],
+    [
+     "Sin asignar",
+     1
+    ]
+   ],
+   "got": [
+    [
+     "Ana Pérez",
+     1
+    ],
+    [
+     "Ana Pérez",
+     1
+    ],
+    [
+     "Sin asignar",
+     1
+    ],
+    [
+     "Sin asignar",
+     1
+    ]
+   ],
+   "preserved": true,
+   "error": null
+  }
+ }
+}
