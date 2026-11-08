@@ -1,0 +1,64 @@
+conexion Pacific/Kiritimati: sin ejecutor CURRENT_DATE=2026-11-09, dia UTC=2026-11-08, distintos=True
+[PERF] {"trace": "bb073084e7ec", "stage": "sql.database_total", "ms": 61.07, "outcome": "returned"}
+   OK CURRENT_DATE 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "43af46e4b204", "stage": "sql.database_total", "ms": 45.32, "outcome": "returned"}
+   OK CURRENT_TIMESTAMP::date 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "7ed9cc95ba91", "stage": "sql.database_total", "ms": 45.92, "outcome": "returned"}
+   OK now()::date 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "bde340575d08", "stage": "sql.database_total", "ms": 43.59, "outcome": "returned"}
+   OK CAST(CURRENT_TIMESTAMP AS date) 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "35a8adbf1510", "stage": "sql.database_total", "ms": 65.41, "outcome": "returned"}
+   OK date(now()) 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "d3d076cd59c2", "stage": "sql.database_total", "ms": 66.12, "outcome": "returned"}
+   OK date_trunc('day', CURRENT_TIMESTAMP) 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "f3f2aa30d5a6", "stage": "sql.database_total", "ms": 52.52, "outcome": "returned"}
+   OK LOCALTIMESTAMP::date 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "ec53d4d39e9b", "stage": "sql.database_total", "ms": 69.3, "outcome": "returned"}
+   OK (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "db74c63fd777", "stage": "sql.database_total", "ms": 95.41, "outcome": "returned"}
+   OK control otra zona 2026-11-09 other_zone False
+conexion Etc/GMT+12: sin ejecutor CURRENT_DATE=2026-11-08, dia UTC=2026-11-08, distintos=False
+[PERF] {"trace": "e6c6e0dcfbbb", "stage": "sql.database_total", "ms": 59.02, "outcome": "returned"}
+   OK CURRENT_DATE 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "27ae7073e7fa", "stage": "sql.database_total", "ms": 46.58, "outcome": "returned"}
+   OK CURRENT_TIMESTAMP::date 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "d216fb3a2993", "stage": "sql.database_total", "ms": 78.31, "outcome": "returned"}
+   OK now()::date 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "b7a32658d9e3", "stage": "sql.database_total", "ms": 130.77, "outcome": "returned"}
+   OK CAST(CURRENT_TIMESTAMP AS date) 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "185fb959e3ee", "stage": "sql.database_total", "ms": 56.77, "outcome": "returned"}
+   OK date(now()) 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "ed10b3219c9f", "stage": "sql.database_total", "ms": 50.98, "outcome": "returned"}
+   OK date_trunc('day', CURRENT_TIMESTAMP) 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "991fa8aecf08", "stage": "sql.database_total", "ms": 52.45, "outcome": "returned"}
+   OK LOCALTIMESTAMP::date 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "41e3fc8d6030", "stage": "sql.database_total", "ms": 41.81, "outcome": "returned"}
+   OK (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "e42f8cb4b6ab", "stage": "sql.database_total", "ms": 52.74, "outcome": "returned"}
+   OK control otra zona 2026-11-09 other_zone False
+conexion America/Lima: sin ejecutor CURRENT_DATE=2026-11-08, dia UTC=2026-11-08, distintos=False
+[PERF] {"trace": "23c5b7efb755", "stage": "sql.database_total", "ms": 41.96, "outcome": "returned"}
+   OK CURRENT_DATE 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "c0189fa9781c", "stage": "sql.database_total", "ms": 48.02, "outcome": "returned"}
+   OK CURRENT_TIMESTAMP::date 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "13cac2c1f5ef", "stage": "sql.database_total", "ms": 49.85, "outcome": "returned"}
+   OK now()::date 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "18b558746e95", "stage": "sql.database_total", "ms": 54.67, "outcome": "returned"}
+   OK CAST(CURRENT_TIMESTAMP AS date) 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "e6424a6e1ed5", "stage": "sql.database_total", "ms": 45.52, "outcome": "returned"}
+   OK date(now()) 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "77cdfd900c50", "stage": "sql.database_total", "ms": 49.39, "outcome": "returned"}
+   OK date_trunc('day', CURRENT_TIMESTAMP) 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "301fd280e9de", "stage": "sql.database_total", "ms": 49.29, "outcome": "returned"}
+   OK LOCALTIMESTAMP::date 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "4fc61abbdf3f", "stage": "sql.database_total", "ms": 65.28, "outcome": "returned"}
+   OK (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date 2026-11-08 utc_transaction_day True
+[PERF] {"trace": "c301e0611210", "stage": "sql.database_total", "ms": 47.72, "outcome": "returned"}
+   OK control otra zona 2026-11-09 other_zone False
+[PERF] {"trace": "99fd5ee7fa6f", "stage": "sql.database_total", "ms": 38.45, "outcome": "returned"}
+comparacion timestamp < timestamptz True
+[PERF] {"trace": "2556b0081a93", "stage": "sql.database_total", "ms": 44.62, "outcome": "returned"}
+comparacion timestamp = timestamptz True
+[PERF] {"trace": "bf2053b3834e", "stage": "sql.database_total", "ms": 37.97, "outcome": "returned"}
+comparacion timestamp::date = date True
+RESULTADO: CUMPLE

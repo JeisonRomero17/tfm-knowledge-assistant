@@ -1,0 +1,18 @@
+[API] Solicitud recibida: ¿Y de prioridad HIGH?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.77s, Status=200
+[CATALOG] Monday: 1.77s, proyectos=5
+[CATALOG] Confluence: 3.49s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 3.49s, dominios=5
+[ORCH] Catálogo obtenido en 3.49s. Proyectos=5
+[PERF] {"trace": "ed054dcb4ee5", "stage": "conversation.load", "ms": 42.88, "outcome": "returned"}
+[SCOPE REVIEW] {"seconds": 1.975, "intent": "change_selection", "basis": "implicit", "evidence_quote": "¿Y de prioridad HIGH?", "entity_quote": "", "project_quote": "", "source_quote": "", "filter_instruction": "set", "filter_target_status": "ambiguous", "filter_target_scope_id": null, "filter_target_keys": [], "filter_absence_confirmed": false, "message": "¿Quieres añadir PRIORITY HIGH a la selección actual de casos de Cobalto creados esta semana, o contar solo los casos de Cobalto con PRIORITY HIGH?", "options": ["Añadir PRIORITY HIGH a los casos de Cobalto creados esta semana", "Contar solo los casos de Cobalto con PRIORITY HIGH"]}
+[ORCH] Planner terminó en 2.02s. Status=clarification_required
+[ORCH] Plan generado: {"reasoning":"El alcance requiere una elección del usuario antes de ejecutar.","status":"clarification_required","message":"¿Quieres añadir PRIORITY HIGH a la selección actual de casos de Cobalto creados esta semana, o contar solo los casos de Cobalto con PRIORITY HIGH?","resolved_question":null,"clarification_options":["Añadir PRIORITY HIGH a los casos de Cobalto creados esta semana","Contar solo los casos de Cobalto con PRIORITY HIGH"],"steps":[]}
+[PERF] {"trace": "ed054dcb4ee5", "stage": "conversation.save_total", "ms": 54.24, "outcome": "returned"}
+[PERF] {"trace": "ed054dcb4ee5", "stage": "request.total", "ms": 5564.59, "outcome": "returned"}
+[API] Orchestrator terminó. Status=clarification_required, tiempo=5.57s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:63252 - "POST /api/query HTTP/1.1" 200 OK

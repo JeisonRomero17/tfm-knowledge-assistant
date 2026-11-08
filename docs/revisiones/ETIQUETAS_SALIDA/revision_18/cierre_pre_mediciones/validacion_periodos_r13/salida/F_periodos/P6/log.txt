@@ -1,0 +1,18 @@
+[API] Solicitud recibida: ¿Y de prioridad HIGH?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.42s, Status=200
+[CATALOG] Monday: 1.42s, proyectos=5
+[CATALOG] Confluence: 2.44s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.45s, dominios=5
+[ORCH] Catálogo obtenido en 2.45s. Proyectos=5
+[PERF] {"trace": "d7a924e17d3c", "stage": "conversation.load", "ms": 55.94, "outcome": "returned"}
+[SCOPE REVIEW] {"seconds": 1.758, "intent": "change_selection", "basis": "implicit", "evidence_quote": "¿Y de prioridad HIGH?", "entity_quote": "", "project_quote": "", "source_quote": "", "filter_instruction": "set", "filter_target_status": "ambiguous", "filter_target_scope_id": null, "filter_target_keys": [], "filter_absence_confirmed": false, "message": "¿Quieres aplicar prioridad HIGH a la misma selección anterior o cambiar el alcance?", "options": ["Mantener casos de Cobalto creados antes de hoy y añadir prioridad HIGH", "Cambiar a todos los casos de Cobalto con prioridad HIGH", "Cambiar de entidad/proyecto antes de aplicar prioridad HIGH"]}
+[ORCH] Planner terminó en 1.82s. Status=clarification_required
+[ORCH] Plan generado: {"reasoning":"El alcance requiere una elección del usuario antes de ejecutar.","status":"clarification_required","message":"¿Quieres aplicar prioridad HIGH a la misma selección anterior o cambiar el alcance?","resolved_question":null,"clarification_options":["Mantener casos de Cobalto creados antes de hoy y añadir prioridad HIGH","Cambiar a todos los casos de Cobalto con prioridad HIGH","Cambiar de entidad/proyecto antes de aplicar prioridad HIGH"],"steps":[]}
+[PERF] {"trace": "d7a924e17d3c", "stage": "conversation.save_total", "ms": 69.32, "outcome": "returned"}
+[PERF] {"trace": "d7a924e17d3c", "stage": "request.total", "ms": 4333.56, "outcome": "returned"}
+[API] Orchestrator terminó. Status=clarification_required, tiempo=4.34s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:63433 - "POST /api/query HTTP/1.1" 200 OK

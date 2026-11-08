@@ -1,0 +1,31 @@
+{
+ "question": "¿Y de prioridad HIGH?",
+ "status": "clarification_required",
+ "answer": "¿Quieres aplicar prioridad HIGH a la misma selección anterior o cambiar el alcance?\n\n1. Mantener casos de Cobalto creados antes de hoy y añadir prioridad HIGH\n2. Cambiar a todos los casos de Cobalto con prioridad HIGH\n3. Cambiar de entidad/proyecto antes de aplicar prioridad HIGH",
+ "sources": [],
+ "evidence_sufficient": null,
+ "error": null,
+ "conversation_id": "e05069f1-a99b-4795-b726-359dc28acf3b",
+ "clarification": {
+  "id": "843d39b7ffc4423ca0229627a2e67532",
+  "message": "¿Quieres aplicar prioridad HIGH a la misma selección anterior o cambiar el alcance?",
+  "stage": "choose",
+  "options": [
+   {
+    "id": "1",
+    "label": "Mantener casos de Cobalto creados antes de hoy y añadir prioridad HIGH"
+   },
+   {
+    "id": "2",
+    "label": "Cambiar a todos los casos de Cobalto con prioridad HIGH"
+   },
+   {
+    "id": "3",
+    "label": "Cambiar de entidad/proyecto antes de aplicar prioridad HIGH"
+   }
+  ],
+  "accepts_free_text": true
+ },
+ "request_id": null,
+ "project": null
+}

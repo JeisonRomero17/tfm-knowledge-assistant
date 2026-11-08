@@ -1,0 +1,19 @@
+{
+ "question": "¿Cuántos casos de Cobalto están abiertos hoy?",
+ "status": "success",
+ "answer": "Hay **32** casos de Cobalto abiertos hoy.\n\n**Criterios aplicados**\n\n- **Registros de Cobalto:**\n  - Estado: uno de OPEN, IN_PROGRESS",
+ "sources": [
+  {
+   "source": "postgresql",
+   "title": "support.cases",
+   "reference": "support.cases",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "error": null,
+ "conversation_id": "4d3616d1-1300-43b9-8f6f-8068b1caef61",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}
