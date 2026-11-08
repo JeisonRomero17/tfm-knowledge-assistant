@@ -11,7 +11,7 @@ PY = REPO.parent / '.venv/Scripts/python.exe'
 S = 'backend/app/services/structured_sql_service.py'
 O = 'backend/app/services/orchestrator_service.py'
 A = 'backend/app/services/analysis_state_service.py'
-CLASSES = ['LiteralesTemporalesTests', 'SecuenciaPeriodoPerdidoTests', 'EstadoActualHoyTests', 'CorreccionPeriodoPropioTests']
+CLASSES = ['LiteralesTemporalesTests', 'SecuenciaPeriodoPerdidoTests', 'EstadoActualHoyTests', 'CorreccionPeriodoPropioTests', 'LecturaPeriodoCierreTests', 'PeriodoViaTipadaTests', 'RepeticionSecuenciasGrabadasTests']
 MUTANTS = [
     ('literal sin validar', S, "                validate_temporal_literals(key, name, columns[name].get('type'), values)\n", ''),
     ('sin validar el calendario', S, "                datetime.fromisoformat(text.replace('Z', '+00:00'))\n", '                pass\n'),
@@ -24,10 +24,19 @@ MUTANTS = [
     ('criterio documental cuenta', S, "if key != 'population' and isinstance(criterion, dict) and criterion.get('origin') == 'user']", "if key != 'population' and isinstance(criterion, dict)]"),
     ('estado exige periodo', S, "    if temporal_reading(question) in (None, 'state'):\n        return []\n", "    if temporal_reading(question) is None:\n        return []\n"),
     ('estado ofrece el tipo', S, "    if question is not None and temporal_reading(question) == 'state':\n        return None\n", ''),
-    ('hecho leído como estado', S, "    if EVENT_WORDS.search(question) or len(mentions) > 1 or mentions[0][0] != 'current_day':\n", "    if len(mentions) > 1 or mentions[0][0] != 'current_day':\n"),
-    ('ayer leído como estado', S, "    if EVENT_WORDS.search(question) or len(mentions) > 1 or mentions[0][0] != 'current_day':\n", "    if EVENT_WORDS.search(question) or len(mentions) > 1:\n"),
+    ('hecho leído como estado', S, "    if EVENT_WORDS.search(question):\n        return 'event'\n", ''),
+    ('ayer leído como estado', S, "    if len(mentions) > 1 or mentions[0][0] != 'current_day':\n", "    if len(mentions) > 1:\n"),
     ('clave acreditada sin tipo', S, "            if required and not any(c.get('value_source') == required['value_source'] for c in binding['conditions']):\n", '            if False:\n'),
     ('corrección sin nombrar el periodo', A, '                            + temporal_period_hint(question)\n', ''),
+    ('cierre: la cita basta sin statement', S, "            held |= cited & {item[0] for item in _period_mentions(criterion.get('statement'))}\n", '            held |= cited\n'),
+    ('cierre: ambiguo con clave no se aclara', O, '                if to_clarify:\n', '                if False:\n'),
+    ('cierre: periodo guardado no evita aclarar', S, 'if source not in stored]', 'if True]'),
+    ('cierre: retirada exige el periodo', S, "    return [item for item in _period_mentions(question) if not WITHDRAWN_PERIOD.search((question or '')[:item[2]])]\n", '    return _period_mentions(question)\n'),
+    ('cierre: participio de estado leído como hecho', S, '    if CURRENT_STATE_PHRASE.search(question):\n        return \'state\'\n', ''),
+    ('cierre: gerundio leído como estado', S, r"\s+(?!\w+ndo(?!\w))\w+\s+hoy", r"\s+\w+\s+hoy"),
+    ('cierre: repite condiciones idénticas', S, 'for p in dict.fromkeys(all_predicates))', 'for p in all_predicates)'),
+    ('cierre: SQL libre con periodo acreditado', 'backend/app/services/sql_service.py', '            if (structured is None and payload.get("accredited_temporal_bounds")\n', '            if (False and payload.get("accredited_temporal_bounds")\n'),
+    ('cierre: SQL completo exigido también se bloquea', 'backend/app/services/sql_service.py', '                    and getattr(generation, "_generation_mode", None) != "sql"):\n', '                    ):\n'),
     ('D3: resolve no detecta', A, '                if temporal_reading(question) == "event":\n', '                if False:\n'),
     ('D3: resolve corrige lo ambiguo', A, '                if temporal_reading(question) == "event":\n', '                if temporal_reading(question) in ("event", "ambiguous"):\n'),
     ('D3: pista en lectura ambigua', S, "    if temporal_reading(question) != 'event':\n        return ''\n", "    if temporal_reading(question) in (None, 'state'):\n        return ''\n"),

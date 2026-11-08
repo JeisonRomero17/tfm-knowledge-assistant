@@ -767,15 +767,16 @@ class OrchestratorService:
                     )
 
                 # Un periodo pedido que no quedó en la selección nunca se publica como si se hubiera aplicado.
-                from backend.app.services.structured_sql_service import lost_period_message, temporal_period_lost, temporal_reading
+                from backend.app.services.structured_sql_service import lost_period_message, temporal_period_lost, temporal_periods_to_clarify
                 selected_scope = next((item for item in candidate.get("scopes", []) if item.get("scope_id") == scope_id), {})
+                to_clarify = temporal_periods_to_clarify(fragment, selected_scope)
+                if to_clarify:
+                    names = ", ".join(f"«{item}»" for item in to_clarify)
+                    raise ScopeClarificationRequired(
+                        f"¿Quieres el estado actual o los registros creados {names}? Indícalo para continuar."
+                    )
                 lost_periods = temporal_period_lost(fragment, selected_scope)
                 if lost_periods:
-                    names = ", ".join(f"«{item}»" for item in lost_periods)
-                    if temporal_reading(fragment) == "ambiguous":
-                        raise ScopeClarificationRequired(
-                            f"¿Quieres el estado actual o los registros creados {names}? Indícalo para continuar."
-                        )
                     raise ValueError(lost_period_message(lost_periods))
 
                 # Validar una copia antes de modificar el plan.

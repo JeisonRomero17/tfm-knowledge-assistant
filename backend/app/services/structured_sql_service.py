@@ -62,6 +62,14 @@ EVENT_WORDS = re.compile(
     re.IGNORECASE,
 )
 STATE_WORDS = re.compile(r'(?<!\w)(?:est[aá]n?|hay|sigue|siguen)(?!\w)', re.IGNORECASE)
+# «están cerrados hoy» describe el estado aunque el participio sea de un evento; «se están creando hoy» no.
+CURRENT_STATE_PHRASE = re.compile(r'(?<!\w)(?:est[aá]n?|sigue|siguen)\s+(?!\w+ndo(?!\w))\w+\s+hoy(?!\w)', re.IGNORECASE)
+# Un seguimiento que retira el periodo lo nombra sin pedirlo.
+WITHDRAWN_PERIOD = re.compile(
+    r'(?<!\w)(?:quita|quitar|elimina|eliminar|retira|retirar|borra|borrar|ignora|ignorar|olvida|olvidar|descarta|descartar|'
+    r'sin\s+(?:contar|(?:(?:el|la|ese|esa)\s+)?(?:filtro|criterio|periodo|fecha|condici[oó]n|restricci[oó]n)))(?!\w)\W+(?:\w+\W+){0,4}$',
+    re.IGNORECASE,
+)
 _DATE = r'\d{4}-\d{2}-\d{2}'
 _TIME = r'[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?'
 TEMPORAL_LITERALS = {
@@ -113,33 +121,54 @@ def accredited_derivation(statement):
 
 
 def _period_mentions(text):
-    """Todas las expresiones del léxico presentes en el texto, sin juzgar si son admisibles."""
+    """(periodo, texto, posición) de las expresiones del léxico presentes en el texto, sin juzgar si son admisibles."""
     remaining, found = text or '', []
     for source, pattern, *_ in RELATIVE_PERIODS:
         expression = re.compile(r'(?<!\w)' + pattern + r'(?!\w)', re.IGNORECASE)
-        found.extend((source, match.group()) for match in expression.finditer(remaining))
+        found.extend((source, match.group(), match.start()) for match in expression.finditer(remaining))
         remaining = expression.sub(lambda match: ' ' * len(match.group()), remaining)
     return found
 
 
+def _requested_period_mentions(question):
+    """Periodos que la pregunta pide: excluye los que un seguimiento retira."""
+    return [item for item in _period_mentions(question) if not WITHDRAWN_PERIOD.search((question or '')[:item[2]])]
+
+
 def temporal_reading(question):
     """Cómo se lee el periodo de la pregunta: None sin periodo, state, event o ambiguous."""
-    mentions = _period_mentions(question)
+    mentions = _requested_period_mentions(question)
     if not mentions:
         return None
-    if EVENT_WORDS.search(question) or len(mentions) > 1 or mentions[0][0] != 'current_day':
+    if len(mentions) > 1 or mentions[0][0] != 'current_day':
+        return 'event'
+    if CURRENT_STATE_PHRASE.search(question):
+        return 'state'
+    if EVENT_WORDS.search(question):
         return 'event'
     return 'state' if STATE_WORDS.search(question) else 'ambiguous'
 
 
 def temporal_period_lost(question, scope):
-    """Expresiones de periodo de la pregunta sin un criterio propio del usuario que las cite. Vacío si es estado actual."""
+    """Expresiones de periodo sin un criterio propio del usuario que las exprese en su statement y las cite. Vacío si es estado actual."""
     if temporal_reading(question) in (None, 'state'):
         return []
-    criteria = [criterion for key, criterion in ((scope or {}).get('criteria') or {}).items()
-                if key != 'population' and isinstance(criterion, dict) and criterion.get('origin') == 'user']
-    return [matched for _, matched in _period_mentions(question)
-            if not any(_plain(matched) in _plain(criterion.get('evidence_quote')) for criterion in criteria)]
+    held = set()
+    for key, criterion in ((scope or {}).get('criteria') or {}).items():
+        if key != 'population' and isinstance(criterion, dict) and criterion.get('origin') == 'user':
+            cited = {item[0] for item in _period_mentions(criterion.get('evidence_quote'))}
+            held |= cited & {item[0] for item in _period_mentions(criterion.get('statement'))}
+    return [matched for source, matched, _ in _requested_period_mentions(question) if source not in held]
+
+
+def temporal_periods_to_clarify(question, scope):
+    """Expresiones de una lectura ambigua: no se decide por el usuario, salvo que la selección ya tenga ese periodo acreditado."""
+    if temporal_reading(question) != 'ambiguous':
+        return []
+    contract = (scope or {}).get('selection_contract') or {}
+    stored = {condition.get('value_source') for value in (contract.get('bindings') or {}).values()
+              for condition in (value.get('binding') or {}).get('conditions', [])}
+    return [matched for source, matched, _ in _requested_period_mentions(question) if source not in stored]
 
 
 def lost_period_message(periods):
@@ -153,7 +182,7 @@ def temporal_period_hint(question):
     """Orientación para la corrección única del estado: no añade intentos. Una lectura ambigua no se orienta: se aclara."""
     if temporal_reading(question) != 'event':
         return ''
-    names = ', '.join(f'«{matched}»' for _, matched in _period_mentions(question))
+    names = ', '.join(f'«{item[1]}»' for item in _requested_period_mentions(question))
     return (f'La pregunta indica el periodo {names}: consérvalo en una key propia, distinta de population, '
             'con un evidence_quote literal que lo contenga. No lo elimines. ')
 
@@ -203,7 +232,7 @@ def accredited_temporal_bound(key, criterion, question):
     from backend.app.services.literal_quote_service import USER_TEXT, is_literal
     if key == 'population' or not isinstance(criterion, dict) or criterion.get('origin') != 'user':
         return None
-    if question is not None and temporal_reading(question) == 'state':
+    if question is not None and temporal_reading(question) in (None, 'state'):
         return None
     statement, evidence = criterion.get('statement') or '', criterion.get('evidence_quote') or ''
     in_statement, in_evidence = _relative_period(statement), _relative_period(evidence)
@@ -792,7 +821,8 @@ def compile_structured_query(query, scope, schema, dependency_context=None, ques
         projection = ', '.join(column(name) for name in query.columns)
     sql = f'SELECT {projection}\nFROM {table_sql}'
     if all_predicates:
-        sql += '\nWHERE ' + '\n  AND '.join(f'({p})' for p in all_predicates)
+        # Dos claves pueden compartir la misma condición: repetirla no selecciona nada distinto.
+        sql += '\nWHERE ' + '\n  AND '.join(f'({p})' for p in dict.fromkeys(all_predicates))
     if query.operation == 'list' and query.order_by:
         # La dirección es un campo explícito; el nombre se autoriza tal cual,
         # sin interpretar fragmentos SQL dentro de él.

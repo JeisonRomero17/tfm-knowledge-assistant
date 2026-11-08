@@ -70,6 +70,14 @@ class SQLService:
                     "No basta con modificar failed_sql."
                 )
 
+            # Un periodo acreditado solo se garantiza por la vía tipada, salvo que el backend exija SQL completo.
+            if (structured is None and payload.get("accredited_temporal_bounds")
+                    and getattr(generation, "_generation_mode", None) != "sql"):
+                raise StructuredCountRequired(
+                    "Esta solicitud tiene un periodo acreditado en accredited_temporal_bounds y requiere structured_query "
+                    "con ese periodo tipado. No basta con modificar failed_sql."
+                )
+
             if structured is not None:
                 generation.structured_query = structured
                 print(

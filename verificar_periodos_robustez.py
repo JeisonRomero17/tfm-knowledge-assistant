@@ -1,7 +1,9 @@
 """D1 y D2 de la validación de periodos: literales temporales explícitos y periodo perdido en el estado (sin red ni LLM)."""
 from verificar_periodos_relativos import *
 
+import copy
 import json
+import re
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -11,7 +13,8 @@ from backend.app.models.planner_models import QueryPlan
 from backend.app.services import orchestrator_service as om
 from backend.app.services.analysis_state_service import AnalysisStateService
 from backend.app.services.conversation_clarification_service import ScopeClarificationRequired
-from backend.app.services.structured_sql_service import temporal_period_hint, temporal_period_lost, temporal_reading
+from backend.app.services import sql_service as sql_service_module
+from backend.app.services.structured_sql_service import temporal_period_hint, temporal_period_lost, temporal_periods_to_clarify, temporal_reading
 
 SCHEMA_L = {'domain': 'cobalto', 'tables': [{'qualified_name': 'support.cases', 'columns': [
     {'name': 'd', 'type': 'date'}, {'name': 't', 'type': 'timestamp without time zone'}, {'name': 'z', 'type': 'timestamp with time zone'}, {'name': 'texto', 'type': 'text'}],
@@ -364,6 +367,241 @@ class CorreccionPeriodoPropioTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             orchestrator._prepare_sql_steps(QUESTION_P7, plan, {'status': 'available', 'turns': []}, {'atlas': {'sql': {'configured': True}, 'monday': {'detected': False}, 'confluence': {'detected': False}}})
         self.assertIn('no quedó en los criterios', plan.steps[0].preparation_error)
+
+
+R13_RECORDED = Path('docs/revisiones/ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/validacion_periodos_r13/salida/F_periodos')
+# Orden de ejecución real: cada generación SQL grabada y el turno que la produjo.
+R13_GENERATIONS = (('P1', 6, None), ('P2', 14, None), ('P3', 21, None), ('P3b_respuesta_fijada', 29, 'P3'), ('P4', 36, None), ('P5', 43, None),
+                   ('P6_respuesta_fijada', 51, 'P5'), ('P7', 58, None), ('P8', 65, None))
+_R13_CACHE = {}
+
+
+def r13_log():
+    if not _R13_CACHE:
+        entries = [json.loads(line) for line in (R13_RECORDED / 'registro/entradas.jsonl').read_text(encoding='utf-8').splitlines()]
+        replies = [json.loads(line) for line in (R13_RECORDED / 'registro/respuestas.jsonl').read_text(encoding='utf-8').splitlines()]
+        for entry, reply in zip(entries, replies):
+            _R13_CACHE[entry['attempt']] = (entry, next(c['text'] for o in reply['body']['output'] for c in o.get('content') or [] if c.get('text')))
+    return _R13_CACHE
+
+
+def r13_internal(name):
+    return json.loads((R13_RECORDED / name / 'resultado_interno.json').read_text(encoding='utf-8'))
+
+
+def recorded_schema(text, domain):
+    """El esquema autorizado que recibió el generador, reconstruido desde su propia solicitud grabada."""
+    tables = []
+    for line in text.splitlines():
+        table = re.fullmatch(r'TABLE (\S+)', line)
+        field = re.fullmatch(r'  - (\w+): ([^,]+), (?:NOT )?NULL(?: — (.*))?', line)
+        if table:
+            tables.append({'qualified_name': table[1], 'columns': [], 'categorical_values': {}})
+        elif field and tables:
+            tables[-1]['columns'].append({'name': field[1], 'type': field[2]})
+            allowed = re.search(r'\[Valores permitidos: ([^\]]+)\]', field[3] or '')
+            if allowed:
+                tables[-1]['categorical_values'][field[1]] = [item.strip() for item in allowed[1].split(',')]
+    return {'domain': domain, 'tables': tables}
+
+
+def r13_replay(name, attempt, previous):
+    """Compila la salida real del generador sobre el ámbito real de ese turno."""
+    entry, reply = r13_log()[attempt]
+    request = json.loads(entry['body']['input'][-1]['content'])
+    scope_value = copy.deepcopy(r13_internal(name)['analysis_state']['scopes'][0])
+    scope_value.pop('selection_contract', None)
+    if previous:
+        scope_value['selection_contract'] = copy.deepcopy(r13_internal(previous)['analysis_state']['scopes'][0]['selection_contract'])
+    query_value = TemporalQuery.model_validate(json.loads(reply)['structured_query'])
+    return request['current_question'], scope_value, compile_structured_query(query_value, scope_value, recorded_schema(request['authorized_schema'], scope_value['domain']), None, question=request['current_question'])
+
+
+def recorded_sql(name):
+    return r13_internal(name)['steps']['step_1']['result']['generated_sql']
+
+
+def attempts_of(name):
+    return [json.loads(line)['attempt'] for line in (R13_RECORDED / name / 'llamadas.jsonl').read_text(encoding='utf-8').splitlines()]
+
+
+def r13_state_replies(name):
+    found = {}
+    for attempt in attempts_of(name):
+        entry, text = r13_log()[attempt]
+        found.setdefault(entry['body']['text']['format']['name'], []).append(text)
+    return found
+
+
+class RepeticionSecuenciasGrabadasTests(unittest.TestCase):
+    """Las salidas reales de r13 sobre el código actual: lo que no cambia conserva su evidencia."""
+
+    def test_recorded_generations_compile_to_the_same_sql_except_the_repeated_condition(self):
+        for name, attempt, previous in R13_GENERATIONS[:-1]:
+            with self.subTest(name=name):
+                self.assertEqual(r13_replay(name, attempt, previous)[2]['sql'], recorded_sql(name))
+
+    def test_recorded_p8_no_longer_repeats_the_status_condition(self):
+        sql = r13_replay(*R13_GENERATIONS[-1])[2]['sql']
+        self.assertEqual(sql.count('"status" IN'), 1)
+        self.assertEqual(sql, recorded_sql('P8').replace("\n  AND (\"status\" IN ('OPEN', 'IN_PROGRESS'))", ''))
+
+    def test_recorded_scopes_keep_their_periods(self):
+        for name, attempt, previous in R13_GENERATIONS:
+            with self.subTest(name=name):
+                question, scope_value, _ = r13_replay(name, attempt, previous)
+                self.assertEqual(temporal_period_lost(question, scope_value), [])
+                self.assertEqual(temporal_periods_to_clarify(question, scope_value), [])
+
+    def test_recorded_bounds_are_unchanged(self):
+        for name, attempt, previous in R13_GENERATIONS:
+            with self.subTest(name=name):
+                recorded = r13_internal(name)['steps']['step_1']['result'].get('temporal_reference') or {}
+                expected = [{field: item[field] for field in ('key', 'column', 'period', 'lower', 'upper')} for item in recorded.get('relative_bounds') or []]
+                self.assertEqual(r13_replay(name, attempt, previous)[2]['relative_bounds'], expected)
+
+    def test_recorded_state_phase_makes_the_same_calls(self):
+        domains = {'P1': 'cobalto', 'P2': 'atlas', 'P3': 'cobalto', 'P4': 'atlas', 'P5': 'cobalto', 'P7': 'atlas', 'P8': 'cobalto'}
+        for name, domain in domains.items():
+            with self.subTest(name=name):
+                replies = r13_state_replies(name)
+                question = r13_internal(name)['question']
+                expected = [item for item in (r13_log()[attempt][0]['body']['text']['format']['name'] for attempt in attempts_of(name)) if item in ('AnalysisChange', 'AnalysisStateReview')]
+                _, plan, service = prepare_replies(question, replies, domain=domain)
+                self.assertEqual(formats(service), expected)
+                self.assertIsNone(plan.steps[0].preparation_error)
+
+    def test_recorded_corrections_are_requested_with_the_same_text(self):
+        for name, domain in (('P1', 'cobalto'), ('P2', 'atlas')):
+            with self.subTest(name=name):
+                _, _, service = prepare_replies(r13_internal(name)['question'], r13_state_replies(name), domain=domain)
+                recorded = [r13_log()[attempt][0] for attempt in attempts_of(name) if r13_log()[attempt][0]['body']['text']['format']['name'] == 'AnalysisChange']
+                self.assertEqual(service.client.calls[1]['input'][-1]['content'], recorded[1]['body']['input'][-1]['content'])
+
+    def test_recorded_state_question_was_not_offered_a_period(self):
+        self.assertNotIn('accredited_temporal_bounds', r13_log()[65][0]['body']['input'][-1]['content'])
+
+
+class LecturaPeriodoCierreTests(unittest.TestCase):
+    def test_creation_period_and_current_state_are_told_apart(self):
+        for question, expected in (('¿Cuántos casos están cerrados hoy?', 'state'), ('¿Cuántos casos siguen cerrados hoy?', 'state'), ('¿Cuántas facturas están registradas hoy?', 'state'),
+                                   ('¿Cuántos casos se están creando hoy?', 'event'), ('¿Cuántos casos se cerraron hoy?', 'event'), ('¿Cuántos casos cerrados hoy?', 'event'),
+                                   ('¿Cuántos casos están cerrados ayer?', 'event'), ('¿Cuántos casos abiertos hoy?', 'ambiguous')):
+            with self.subTest(question=question):
+                self.assertEqual(temporal_reading(question), expected)
+
+    def test_withdrawn_period_is_not_requested(self):
+        for question in ('Quita el filtro de ayer', 'Elimina el periodo de esta semana', 'Ignora lo de hoy', '¿Y sin el filtro de ayer?', 'Sin contar los de ayer, ¿cuántos casos hay?'):
+            with self.subTest(question=question):
+                self.assertIsNone(temporal_reading(question))
+                self.assertEqual(temporal_period_lost(question, {'criteria': {}}), [])
+                self.assertEqual(temporal_period_hint(question), '')
+
+    def test_words_that_only_look_like_a_withdrawal_keep_the_period(self):
+        for question in ('¿Cuántos casos sin asignar se crearon ayer?', '¿Cuántas facturas retiradas se crearon ayer?', '¿No se crearon casos ayer?'):
+            with self.subTest(question=question):
+                self.assertEqual(temporal_period_lost(question, {'criteria': {}}), ['ayer'])
+
+    def test_withdrawal_is_never_accredited_as_a_period(self):
+        criterion_value = {'statement': 'Filtro de ayer.', 'origin': 'user', 'evidence_quote': 'filtro de ayer'}
+        self.assertIsNone(accredited_temporal_bound('k', criterion_value, 'Quita el filtro de ayer'))
+
+    def test_a_quote_without_the_period_in_its_statement_does_not_keep_it(self):
+        question = '¿Cuántos casos de prioridad HIGH se crearon ayer?'
+        criteria = {'priority': {'statement': 'Casos de prioridad HIGH.', 'origin': 'user', 'evidence_quote': question}}
+        self.assertEqual(temporal_period_lost(question, {'criteria': criteria}), ['ayer'])
+        criteria['ayer'] = {'statement': 'Creados ayer.', 'origin': 'user', 'evidence_quote': 'se crearon ayer'}
+        self.assertEqual(temporal_period_lost(question, {'criteria': criteria}), [])
+
+    def test_period_named_differently_still_counts_when_it_is_the_same_period(self):
+        question = '¿Cuántas facturas se crearon en los últimos siete días?'
+        criteria = {'periodo': {'statement': 'Creadas en los últimos 7 días.', 'origin': 'user', 'evidence_quote': 'los últimos siete días'}}
+        self.assertEqual(temporal_period_lost(question, {'criteria': criteria}), [])
+
+    def prepare(self, question, scope_value):
+        candidate = {'scopes': [scope_value], 'execute_scope_ids': [scope_value['scope_id']]}
+        plan = QueryPlan.model_validate_json(r12_attempts(56, 56)['QueryPlan'][0])
+        plan.steps[0].user_fragment = question
+        orchestrator = om.OrchestratorService.__new__(om.OrchestratorService)
+        orchestrator.analysis_state_service = SimpleNamespace(resolve=Mock(return_value=candidate))
+        with contextlib.redirect_stdout(io.StringIO()), patch.object(om, 'bind_analysis_criteria', side_effect=lambda *a, **k: None):
+            orchestrator._prepare_sql_steps(question, plan, {'status': 'available', 'turns': []}, {'atlas': {'sql': {'configured': True}, 'monday': {'detected': False}, 'confluence': {'detected': False}}})
+        return plan
+
+    AMBIGUOUS = '¿Cuántos casos abiertos hoy?'
+
+    def scope_value(self, **extra):
+        return {'scope_id': 's', 'domain': 'atlas', 'entity': 'public.invoices', 'criteria': {
+            'population': {'statement': 'Casos.', 'origin': 'user', 'evidence_quote': 'casos'},
+            'hoy': {'statement': 'Casos abiertos hoy.', 'origin': 'user', 'evidence_quote': 'abiertos hoy'}}, **extra}
+
+    def test_ambiguous_reading_asks_even_if_the_interpreter_chose_a_key(self):
+        with self.assertRaises(ScopeClarificationRequired) as raised:
+            self.prepare(self.AMBIGUOUS, self.scope_value())
+        self.assertIn('«hoy»', str(raised.exception))
+
+    def test_ambiguous_reading_of_a_period_already_held_does_not_ask(self):
+        binding = {'criterion': {}, 'binding': {'conditions': [{'value_source': 'current_day'}]}}
+        plan = self.prepare(self.AMBIGUOUS, self.scope_value(selection_contract={'version': 1, 'bindings': {'hoy': binding}}))
+        self.assertIsNone(plan.steps[0].preparation_error)
+
+    def test_ambiguous_reading_of_another_stored_period_asks(self):
+        binding = {'criterion': {}, 'binding': {'conditions': [{'value_source': 'previous_day'}]}}
+        with self.assertRaises(ScopeClarificationRequired):
+            self.prepare(self.AMBIGUOUS, self.scope_value(selection_contract={'version': 1, 'bindings': {'hoy': binding}}))
+
+    def test_withdrawal_passes_preparation_without_a_period(self):
+        scope_value = {'scope_id': 's', 'domain': 'atlas', 'entity': 'public.invoices', 'criteria': {'population': {'statement': 'Facturas.', 'origin': 'user', 'evidence_quote': 'facturas'}}}
+        self.assertIsNone(self.prepare('Quita el filtro de ayer', scope_value).steps[0].preparation_error)
+
+    def test_repeated_identical_conditions_are_emitted_once_and_others_are_kept(self):
+        status = {'kind': 'column', 'column': 'priority', 'duration': None, 'operator': 'eq', 'values': ['HIGH'], 'value_quote': 'HIGH', 'value_source': None, 'derivation': None}
+        scope_value = {'domain': 'cobalto', 'entity': 'support.cases', 'scope_id': 's', 'criteria': {
+            'population': {'statement': 'Casos.', 'origin': 'user', 'evidence_quote': 'casos'}, 'a': {'statement': 'Prioridad HIGH.', 'origin': 'user', 'evidence_quote': 'HIGH'},
+            'b': {'statement': 'Vigentes HIGH.', 'origin': 'user', 'evidence_quote': 'HIGH'}, 'c': {'statement': 'Otra LOW.', 'origin': 'user', 'evidence_quote': 'LOW'}}}
+        other = {**status, 'values': ['LOW'], 'value_quote': 'LOW'}
+        query_value = SQLStructuredQuery(operation='count', columns=[], order_by=[], limit=None, criteria=[{'key': 'population', 'conditions': []}, {'key': 'a', 'conditions': [status]}, {'key': 'b', 'conditions': [status]}, {'key': 'c', 'conditions': [other]}])
+        compiled = compile_structured_query(query_value, scope_value, SCHEMA_T, None, question='casos HIGH LOW')
+        self.assertEqual(compiled['sql'].count("'HIGH'"), 1)
+        self.assertEqual(compiled['sql'].count("'LOW'"), 1)
+        self.assertEqual({check['key'] for check in compiled['checks']}, {'population', 'a', 'b', 'c'})
+        self.assertEqual(set(compiled['selection_contract']['bindings']), {'population', 'a', 'b', 'c'})
+
+
+class PeriodoViaTipadaTests(unittest.TestCase):
+    def payload(self, bounds):
+        return {'analysis_scope': {'criteria': {}, 'domain': 'atlas', 'entity': 'public.invoices'}, 'current_question': 'q', **({'accredited_temporal_bounds': bounds} if bounds else {})}
+
+    def run_check(self, bounds, mode):
+        generation = SimpleNamespace(answerable=True, structured_query=None, sql='SELECT invoice_number FROM public.invoices', tables_used=[], _requires_full_sql=False, _generation_mode=mode)
+        service = sql_service_module.SQLService.__new__(sql_service_module.SQLService)
+        with patch.object(sql_service_module, 'build_sql_request_payload', return_value=self.payload(bounds)), \
+                patch.object(sql_service_module, 'cached_count_query', return_value=None), patch.object(sql_service_module, 'is_simple_count_query', return_value=False), \
+                patch.object(sql_service_module, 'execute_read_only_sql', side_effect=AssertionError('no debe ejecutarse')) as execute, \
+                contextlib.redirect_stdout(io.StringIO()):
+            try:
+                service._execute_checked(generation=generation, question='q', domain='atlas', dependency_context=None)
+            except sql_service_module.StructuredCountRequired as exc:
+                return 'exigido', execute, str(exc)
+            except Exception as exc:
+                return type(exc).__name__, execute, str(exc)
+        return 'sin bloqueo', execute, ''
+
+    def test_free_listing_with_an_accredited_period_is_not_executed(self):
+        outcome, execute, message = self.run_check({'p': {'value_source': 'previous_day'}}, 'structured')
+        self.assertEqual(outcome, 'exigido')
+        self.assertIn('accredited_temporal_bounds', message)
+        execute.assert_not_called()
+
+    def test_backend_required_full_sql_is_not_blocked_by_this_rule(self):
+        outcome, _, message = self.run_check({'p': {'value_source': 'previous_day'}}, 'sql')
+        self.assertNotIn('accredited_temporal_bounds', message)
+        self.assertNotEqual(outcome, 'exigido')
+
+    def test_requests_without_a_period_are_not_blocked_by_this_rule(self):
+        outcome, _, message = self.run_check({}, 'structured')
+        self.assertNotIn('accredited_temporal_bounds', message)
+        self.assertNotEqual(outcome, 'exigido')
 
 
 if __name__ == '__main__':
