@@ -61,12 +61,14 @@ class SQLCriterionBinding(BaseModel):
 class SQLTemporalCondition(SQLCondition):
     """Condición con un límite relativo al día actual. Solo se ofrece cuando el backend lo acredita en la solicitud."""
 
-    value_source: Literal['literal', 'derived', 'documentation', 'before_current_day'] | None = Field(
+    value_source: Literal['literal', 'derived', 'documentation', 'before_current_day', 'current_day', 'previous_day',
+                          'current_week', 'last_seven_days'] | None = Field(
         default=None,
         description=(
-            "Procedencia de values, como en SQLCondition. before_current_day: solo para la clave de "
-            "accredited_temporal_bounds, con kind=column sobre una columna temporal autorizada, operator=lt, "
-            "values=[] y value_quote con el fragmento acreditado. El backend compila columna < CURRENT_DATE."
+            "Procedencia de values, como en SQLCondition. Los periodos relativos (before_current_day, current_day, "
+            "previous_day, current_week, last_seven_days) solo para la clave de accredited_temporal_bounds, con "
+            "kind=column sobre una columna temporal autorizada y los operator, values y value_quote acreditados. "
+            "El backend compila el intervalo en UTC."
         ),
     )
 

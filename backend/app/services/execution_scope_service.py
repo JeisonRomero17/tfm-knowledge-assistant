@@ -112,6 +112,24 @@ def result_limit_notes(step_results):
     return notes
 
 
+RELATIVE_PERIOD_LABELS = {"before_current_day": "antes de hoy", "current_day": "hoy", "previous_day": "ayer",
+                          "current_week": "esta semana", "last_seven_days": "últimos siete días"}
+
+
+def _relative_bound_text(label, condition, reference):
+    """Intervalo realmente aplicado, leído en la transacción de la consulta; nunca un límite sin comprobar."""
+    reference = reference or {}
+    name = RELATIVE_PERIOD_LABELS[condition["value_source"]]
+    bound = next((item for item in reference.get("relative_bounds") or []
+                  if item.get("column") == condition.get("column") and item.get("period") == condition["value_source"]), None)
+    if bound is None or not reference.get("day_verified"):
+        return f"{label}, {name} (límites no comprobados)"
+    end = f"{bound['to']} 00:00 UTC (excluido)"
+    if bound.get("from") is None:
+        return f"{label}, {name}: anterior a {end}"
+    return f"{label}, {name}: desde {bound['from']} 00:00 UTC (incluido) hasta {end}"
+
+
 def scope_descriptions(step_results):
     descriptions = []
     for step in step_results.values():
@@ -160,13 +178,8 @@ def scope_descriptions(step_results):
                 if kind == "column":
                     column = _text(condition.get("column", "Campo"))
                     label = labels.get(column, column)
-                    if condition.get("value_source") == "before_current_day":
-                        reference = data.get("temporal_reference") or {}
-                        parts.append(
-                            f"{label}: antes de {reference['transaction_day_utc']} (día actual UTC de esta consulta)"
-                            if reference.get("day_verified")
-                            else f"{label}: antes del día actual de esta consulta (día no comprobado)"
-                        )
+                    if condition.get("value_source") in RELATIVE_PERIOD_LABELS:
+                        parts.append(_relative_bound_text(label, condition, data.get("temporal_reference")))
                     elif operator == "eq":
                         parts.append(f"{label}: {values}")
                     else:

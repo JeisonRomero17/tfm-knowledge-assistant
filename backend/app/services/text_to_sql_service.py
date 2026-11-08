@@ -390,11 +390,11 @@ def build_sql_request_payload(
         }
         if accredited:
             payload["accredited_derivations"] = accredited
-        from backend.app.services.structured_sql_service import accredited_temporal_bound
+        from backend.app.services.structured_sql_service import accredited_bound_for_request
         bounds = {
             key: bound
             for key, criterion in scope["criteria"].items()
-            for bound in [accredited_temporal_bound(key, criterion, payload["current_question"])]
+            for bound in [accredited_bound_for_request(key, criterion, scope, payload["current_question"])]
             if bound
         }
         if bounds:
@@ -824,6 +824,8 @@ def initial_generation_format(payload, schema, output_plan=None):
         or any(column.rsplit(".", 1)[0] != scope["entity"]
                for field in output_plan.fields for column in field.columns)
     ):
+        # SQL completo no ofrece el tipo: la acreditación no debe llegar a una solicitud que no puede usarla.
+        payload.pop("accredited_temporal_bounds", None)
         return full_sql_generation_format()
     column_type = Literal[tuple(sorted({column["name"] for column in table["columns"]}))]
     from backend.app.models.sql_models import SQLOrderItem

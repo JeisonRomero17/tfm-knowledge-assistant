@@ -1,0 +1,19 @@
+conexion UTC
+   OK before_current_day None 2026-11-08 filas_generadas True recuento 40
+   OK current_day 2026-11-08 2026-11-09 filas_generadas True recuento 0
+   OK previous_day 2026-11-07 2026-11-08 filas_generadas True recuento 0
+   OK current_week 2026-11-02 2026-11-09 filas_generadas True recuento 0
+   OK last_seven_days 2026-11-02 2026-11-09 filas_generadas True recuento 0
+conexion America/Lima
+   OK before_current_day None 2026-11-08 filas_generadas True recuento 40
+   OK current_day 2026-11-08 2026-11-09 filas_generadas True recuento 0
+   OK previous_day 2026-11-07 2026-11-08 filas_generadas True recuento 0
+   OK current_week 2026-11-02 2026-11-09 filas_generadas True recuento 0
+   OK last_seven_days 2026-11-02 2026-11-09 filas_generadas True recuento 0
+conexion Pacific/Kiritimati
+   OK before_current_day None 2026-11-08 filas_generadas True recuento 40
+   OK current_day 2026-11-08 2026-11-09 filas_generadas True recuento 0
+   OK previous_day 2026-11-07 2026-11-08 filas_generadas True recuento 0
+   OK current_week 2026-11-02 2026-11-09 filas_generadas True recuento 0
+   OK last_seven_days 2026-11-02 2026-11-09 filas_generadas True recuento 0
+RESULTADO: CUMPLE

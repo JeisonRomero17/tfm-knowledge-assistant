@@ -23,6 +23,7 @@ def execute_read_only_sql(
     sql: str,
     domain: str,
     max_rows: int = DEFAULT_MAX_ROWS,
+    relative_bounds: tuple | list = (),
 ) -> dict:
 
     # Un límite no positivo devolvería un resultado vacío o parcial
@@ -66,9 +67,20 @@ def execute_read_only_sql(
 
             # Solo si la consulta usa el instante actual, y en su misma transacción.
             transaction_instant = transaction_current_date = None
+            evaluated_bounds = []
             if uses_current_time(sql):
                 cursor.execute(TRANSACTION_INSTANT_SQL)
                 transaction_instant, transaction_current_date = cursor.fetchone()
+
+            # Límites de los periodos, con las mismas expresiones que usa la consulta y en su transacción.
+            if relative_bounds:
+                expressions = [item for bound in relative_bounds for item in (bound["lower"], bound["upper"]) if item]
+                cursor.execute("SELECT " + ", ".join(f"({item})::date::text" for item in expressions) + ";")
+                values = iter(cursor.fetchone())
+                evaluated_bounds = [
+                    {**bound, "from": next(values) if bound["lower"] else None, "to": next(values)}
+                    for bound in relative_bounds
+                ]
 
             cursor.execute(sql)
 
@@ -134,7 +146,8 @@ def execute_read_only_sql(
                 ),
                 "truncated": truncated,
                 **(
-                    {"transaction_instant": transaction_instant, "transaction_current_date": transaction_current_date}
+                    {"transaction_instant": transaction_instant, "transaction_current_date": transaction_current_date,
+                     "transaction_relative_bounds": evaluated_bounds}
                     if transaction_instant
                     else {}
                 ),

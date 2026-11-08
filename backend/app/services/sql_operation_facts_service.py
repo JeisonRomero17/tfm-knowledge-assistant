@@ -1184,7 +1184,7 @@ def uses_current_time(sql):
         return False
 
 
-def temporal_reference(sql, instant, schema, current_date=None):
+def temporal_reference(sql, instant, schema, current_date=None, relative_bounds=None):
     """Referencia temporal de una consulta que usa el instante actual, o None.
 
     Solo describe: el instante de la transacción, las zonas que el SQL aplica, las columnas sin zona que usa cuya
@@ -1209,7 +1209,7 @@ def temporal_reference(sql, instant, schema, current_date=None):
     day_zones = {(item['zone'] or 'UTC').strip("'").upper() for item in days}
     day_basis = None if not days else ('utc_transaction_day' if day_zones == {'UTC'} else 'other_zone')
     return {'instant_utc': instant, 'session_time_zone': 'UTC', 'zones_applied_by_sql': applied,
-            'day_basis': day_basis, 'transaction_day_utc': instant[:10],
+            'day_basis': day_basis, 'transaction_day_utc': instant[:10], 'relative_bounds': relative_bounds or [],
             'day_verified': day_basis == 'utc_transaction_day' and current_date == instant[:10],
             'columns_without_documented_zone': sorted(undocumented), 'schema_available': schema is not None}
 

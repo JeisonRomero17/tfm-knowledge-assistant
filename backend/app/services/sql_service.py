@@ -156,14 +156,16 @@ class SQLService:
             if validation_errors:
                 raise ValueError("\n".join(validation_errors))
 
-        execution = execute_read_only_sql(sql=generation.sql, domain=domain)
+        bounds = (compiled or {}).get("relative_bounds") or []
+        execution = execute_read_only_sql(sql=generation.sql, domain=domain, **({"relative_bounds": bounds} if bounds else {}))
         if execution.get("transaction_instant"):
             try:
                 schema = get_domain_schema(domain)
             except Exception:  # el aviso sigue siendo cierto sin el detalle de las columnas
                 schema = None
             execution["temporal_reference"] = temporal_reference(
-                generation.sql, execution["transaction_instant"], schema, execution.get("transaction_current_date")
+                generation.sql, execution["transaction_instant"], schema, execution.get("transaction_current_date"),
+                execution.get("transaction_relative_bounds"),
             )
         if compiled is not None:
             execution["selection_contract"] = compiled["selection_contract"]

@@ -130,7 +130,8 @@ class AntesDeHoyActivacionIndebidaTests(unittest.TestCase):
                 self.assertIsNone(accredited_temporal_bound('antes', criterion(statement=f'Casos {text}.'), QUESTION))
 
     def test_other_expressions_alone_are_not_accredited(self):
-        for text in ('antes de ayer', 'después de hoy', 'hoy', 'antes de hoyos'):
+        # Ajuste: «hoy» es ahora un periodo admitido; la prueba de sus variantes está en verificar_periodos_relativos.
+        for text in ('antes de ayer', 'después de hoy', 'antes de hoyos'):
             with self.subTest(text=text):
                 self.assertIsNone(accredited_temporal_bound('antes', criterion(statement=f'Casos {text}.', evidence=text), f'¿Cuántos casos {text}?'))
 
@@ -258,7 +259,8 @@ class PresentacionAntesDeHoyTests(unittest.TestCase):
 
     def reference(self, **changes):
         return {'instant_utc': '2026-11-08T19:43:28.8Z', 'session_time_zone': 'UTC', 'zones_applied_by_sql': [], 'day_basis': 'utc_transaction_day',
-                'transaction_day_utc': '2026-11-08', 'day_verified': True, 'columns_without_documented_zone': [], 'schema_available': True, **changes}
+                'transaction_day_utc': '2026-11-08', 'day_verified': True, 'columns_without_documented_zone': [], 'schema_available': True,
+                'relative_bounds': [{'key': 'antes', 'column': 'created_at', 'period': 'before_current_day', 'lower': None, 'upper': 'CURRENT_DATE', 'from': None, 'to': '2026-11-08'}], **changes}
 
     def text(self, reference):
         from backend.app.services.execution_scope_service import scope_descriptions
@@ -266,20 +268,20 @@ class PresentacionAntesDeHoyTests(unittest.TestCase):
 
     def test_shows_the_complete_bound_with_the_verified_day(self):
         text = self.text(self.reference())
-        self.assertIn('created_at: antes de 2026-11-08 (día actual UTC de esta consulta)', text)
+        self.assertIn('created_at, antes de hoy: anterior a 2026-11-08 00:00 UTC (excluido)', text)
         self.assertNotIn('menor que', text)
 
     def test_is_coherent_with_the_temporal_note(self):
         from backend.app.services.execution_scope_service import append_scope
         answer = append_scope('Hay 40.', self.step(self.reference()))
-        self.assertIn('antes de 2026-11-08', answer)
+        self.assertIn('anterior a 2026-11-08 00:00 UTC', answer)
         self.assertIn('**Criterios aplicados**', answer)
 
     def test_never_states_a_day_that_was_not_verified(self):
         for reference in (self.reference(day_verified=False), None):
             with self.subTest(reference=reference):
                 text = self.text(reference)
-                self.assertIn('antes del día actual de esta consulta (día no comprobado)', text)
+                self.assertIn('created_at, antes de hoy (límites no comprobados)', text)
                 self.assertNotIn('2026-11-08', text)
 
     def test_does_not_state_a_zone_for_the_column(self):
@@ -297,8 +299,9 @@ class PresentacionAntesDeHoyTests(unittest.TestCase):
 
     def test_recorded_answers_change_only_in_the_bound_line(self):
         from backend.app.services.execution_scope_service import append_scope
-        for turn, before, after in (('F3_temporal/T1', 'created_at: menor que', 'created_at: antes de 2026-11-08 (día actual UTC de esta consulta)'),
-                                    ('F3_temporal/T2', 'created_at: menor que', 'created_at: antes de 2026-11-08 (día actual UTC de esta consulta)')):
+        # Las respuestas grabadas con r9 no traen límites evaluados: el texto debe declararlos no comprobados.
+        for turn, before, after in (('F3_temporal/T1', 'created_at: menor que', 'created_at, antes de hoy (límites no comprobados)'),
+                                    ('F3_temporal/T2', 'created_at: menor que', 'created_at, antes de hoy (límites no comprobados)')):
             with self.subTest(turn=turn):
                 result = self.recorded(turn)
                 body = result['answer'].split('\n\n**Criterios aplicados**')[0]
@@ -320,7 +323,7 @@ class PresentacionAntesDeHoyTests(unittest.TestCase):
         entries = [json.loads(line)['body'] for line in registry.read_text(encoding='utf-8').splitlines()]
         generation = next(e for e in entries if e.get('text', {}).get('format', {}).get('name') == 'EntitySQLGenerationResult')
         self.assertEqual(generation['input'][0]['content'], tts.SYSTEM_PROMPT)
-        self.assertNotIn('día actual UTC de esta consulta', json.dumps(entries, ensure_ascii=False))
+        self.assertNotIn('límites no comprobados', json.dumps(entries, ensure_ascii=False))
 
     def test_evidence_for_the_model_is_independent_of_the_text(self):
         steps = self.step(self.reference())
@@ -328,7 +331,7 @@ class PresentacionAntesDeHoyTests(unittest.TestCase):
         steps['s']['result'].update({'columns': ['count'], 'tables': [], 'row_count': 1, 'returned_row_count': 1, 'total_row_count': 1, 'truncated': False})
         with contextlib.redirect_stdout(io.StringIO()):
             payload, _ = SynthesisService.__new__(SynthesisService)._build_evidence(steps)
-        self.assertNotIn('día actual UTC', str(payload))
+        self.assertNotIn('00:00 UTC', str(payload))
 
     def test_only_the_composition_functions_use_the_text(self):
         services = Path('backend/app/services')
