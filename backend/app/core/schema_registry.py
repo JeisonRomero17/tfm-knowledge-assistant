@@ -1,3 +1,10 @@
+# Zona de las columnas sin zona horaria cuando la documentación la declara. Solo estas: que una columna no
+# figure aquí significa que su zona no está documentada, no que sea UTC.
+TEMPORAL_COLUMN_ZONES = {
+    "support.cases.created_at": {"time_zone": "UTC", "source": "Cobalto - Gestión de SLA (v6)"},
+    "support.cases.closed_at": {"time_zone": "UTC", "source": "Cobalto - Gestión de SLA (v6)"},
+}
+
 SCHEMA_REGISTRY = {
     "atlas": {
         "name": "Proyecto Atlas",

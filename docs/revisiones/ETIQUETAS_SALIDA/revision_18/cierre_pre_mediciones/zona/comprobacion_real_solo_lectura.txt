@@ -1,0 +1,7 @@
+sesion sin ejecutor America/Lima
+frontera en sesion Lima, sin ejecutor False
+frontera con ejecutor [{'iguales': True}] sin instante
+zona UTC hoy 2026-11-08 sin_zona 2026-11-08 17:38:20.816711
+instante capturado 2026-11-08T17:38:20.816711Z
+instante en la consulta 2026-11-08T17:38:20.816711Z
+misma transaccion True

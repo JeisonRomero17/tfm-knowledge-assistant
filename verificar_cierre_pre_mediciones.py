@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+import unittest.mock
 
 from dotenv.main import DotEnv
 
@@ -145,6 +146,139 @@ class ConfiguracionModelosTests(unittest.TestCase):
         for line in text.splitlines():
             if line.startswith(('OPENAI_API_KEY=', 'CONFLUENCE_API_TOKEN=', 'MONDAY_API_TOKEN=', 'POSTGRES_PASSWORD=')):
                 self.assertNotRegex(line.split('=', 1)[1], r'^(sk-|ATATT|eyJ)')
+
+
+class SesionUTCTests(unittest.TestCase):
+    class Cursor:
+        description = [type('C', (), {'name': 'n'})]
+
+        def __init__(self):
+            self.statements, self.rows = [], [(1,)]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def execute(self, sql):
+            self.statements.append(sql)
+
+        def fetchone(self):
+            return ('2026-11-08T01:00:12.123456Z',)
+
+        def fetchmany(self, size):
+            return self.rows[:size]
+
+    def run_sql(self, sql):
+        from backend.app.services import sql_executor as module
+        cursor = self.Cursor()
+        connection = unittest.mock.Mock()
+        connection.cursor.return_value = cursor
+        with patch.object(module, 'get_connection', return_value=connection), \
+                patch.object(module, 'validate_sql', return_value={'tables_used': []}):
+            result = module.execute_read_only_sql(sql=sql, domain='cobalto')
+        connection.rollback.assert_called_once()
+        return cursor, result
+
+    def test_session_is_fixed_inside_the_transaction_before_the_query(self):
+        sql = 'SELECT 1 FROM support.cases'
+        cursor, result = self.run_sql(sql)
+        self.assertEqual(cursor.statements, ['SET TRANSACTION READ ONLY;', 'SET LOCAL statement_timeout = 5000;',
+                                             "SET LOCAL TIME ZONE 'UTC';", sql])
+        self.assertNotIn('transaction_instant', result)
+
+    def test_instant_comes_from_same_transaction_only_when_used(self):
+        sql = 'SELECT CURRENT_TIMESTAMP FROM support.cases'
+        cursor, result = self.run_sql(sql)
+        self.assertEqual(len(cursor.statements), 5)
+        self.assertIn('CURRENT_TIMESTAMP AT TIME ZONE', cursor.statements[3])
+        self.assertEqual(cursor.statements[4], sql)
+        self.assertEqual(result['transaction_instant'], '2026-11-08T01:00:12.123456Z')
+
+    def test_current_time_inside_literal_or_column_is_not_temporal(self):
+        from backend.app.services.sql_operation_facts_service import uses_current_time
+        self.assertFalse(uses_current_time("SELECT 'CURRENT_TIMESTAMP' FROM support.cases"))
+        self.assertFalse(uses_current_time('SELECT c.now FROM support.cases c'))
+        for sql in ('SELECT now() FROM t', 'SELECT CURRENT_DATE FROM t', 'SELECT LOCALTIMESTAMP FROM t'):
+            self.assertTrue(uses_current_time(sql), sql)
+
+
+class ReferenciaTemporalTests(unittest.TestCase):
+    SCHEMA = {'tables': [
+        {'qualified_name': 'support.cases', 'columns': [
+            {'name': 'created_at', 'type': 'timestamp without time zone'},
+            {'name': 'closed_at', 'type': 'timestamp without time zone'},
+            {'name': 'updated_at', 'type': 'timestamp without time zone'}]},
+        {'qualified_name': 'public.movements', 'columns': [{'name': 'attempted_at', 'type': 'timestamp without time zone'}]}]}
+    INSTANT = '2026-11-08T01:00:12.123456Z'
+
+    def reference(self, sql, schema=SCHEMA):
+        from backend.app.services.sql_operation_facts_service import temporal_reference
+        return temporal_reference(sql, self.INSTANT, schema)
+
+    def test_no_instant_no_reference(self):
+        from backend.app.services.sql_operation_facts_service import temporal_reference
+        self.assertIsNone(temporal_reference('SELECT now() FROM t', None, self.SCHEMA))
+
+    def test_documented_columns_are_not_flagged(self):
+        result = self.reference('SELECT CURRENT_TIMESTAMP - c.created_at, c.closed_at FROM support.cases c')
+        self.assertEqual(result['columns_without_documented_zone'], [])
+
+    def test_undocumented_column_is_never_presented_as_utc(self):
+        result = self.reference('SELECT CURRENT_DATE - m.attempted_at FROM public.movements m')
+        self.assertEqual(result['columns_without_documented_zone'], ['public.movements.attempted_at'])
+
+    def test_other_cobalto_column_is_not_extended_from_the_sla_page(self):
+        result = self.reference('SELECT now() - c.updated_at FROM support.cases c')
+        self.assertEqual(result['columns_without_documented_zone'], ['support.cases.updated_at'])
+
+    def test_explicit_zone_in_sql_is_reported(self):
+        result = self.reference("SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'America/Lima')::date FROM support.cases c")
+        self.assertEqual(result['zones_applied_by_sql'], ['America/Lima'])
+
+    def test_utc_conversion_is_not_listed_as_other_zone(self):
+        result = self.reference("SELECT CURRENT_TIMESTAMP AT TIME ZONE 'UTC' FROM support.cases c")
+        self.assertEqual(result['zones_applied_by_sql'], [])
+
+    def notes(self, reference):
+        from backend.app.services.execution_scope_service import temporal_notes
+        return temporal_notes({'s': {'status': 'success', 'result': {'temporal_reference': reference}}})
+
+    def test_note_shows_transaction_instant_in_utc(self):
+        lines = self.notes(self.reference('SELECT now() - c.created_at FROM support.cases c'))
+        self.assertEqual(len(lines), 1)
+        self.assertIn('2026-11-08 01:00:12 UTC', lines[0])
+        self.assertIn('«Hoy»', lines[0])
+
+    def test_note_flags_undocumented_and_zone(self):
+        text = ' '.join(self.notes(self.reference(
+            "SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'America/Lima')::date, m.attempted_at FROM public.movements m")))
+        self.assertIn('America/Lima', text)
+        self.assertIn('public.movements.attempted_at', text)
+        self.assertNotIn('están en UTC', text)
+
+    def test_failed_step_and_non_temporal_have_no_note(self):
+        from backend.app.services.execution_scope_service import temporal_notes
+        self.assertEqual(temporal_notes({'s': {'status': 'failed', 'result': {'temporal_reference': {'instant_utc': 'x'}}}}), [])
+        self.assertEqual(temporal_notes({'s': {'status': 'success', 'result': {'rows': []}}}), [])
+
+    def test_note_goes_to_criteria_after_the_body_and_not_to_the_model(self):
+        from backend.app.services.execution_scope_service import append_scope
+        from backend.app.services.synthesis_service import SynthesisService
+        reference = self.reference('SELECT now() - c.created_at FROM support.cases c')
+        step = {'step_id': 's', 'tool': 'sql_query', 'domain': 'cobalto', 'query': None, 'depends_on': [], 'status': 'success', 'error': None,
+                'result': {'rows': [{'n': 1}], 'columns': ['n'], 'generated_sql': 'SELECT 1', 'tables': [], 'row_count': 1,
+                           'returned_row_count': 1, 'total_row_count': 1, 'truncated': False, 'temporal_reference': reference}}
+        answer = append_scope('Cuerpo.', {'s': step})
+        self.assertLess(answer.index('Cuerpo.'), answer.index('Referencia temporal'))
+        payload, _ = SynthesisService.__new__(SynthesisService)._build_evidence({'s': step})
+        self.assertNotIn('temporal_reference', str(payload))
+        self.assertNotIn('2026-11-08', str(payload))
+
+    def test_documented_zones_are_only_the_sla_columns(self):
+        from backend.app.core.schema_registry import TEMPORAL_COLUMN_ZONES
+        self.assertEqual(set(TEMPORAL_COLUMN_ZONES), {'support.cases.created_at', 'support.cases.closed_at'})
 
 
 if __name__ == '__main__':

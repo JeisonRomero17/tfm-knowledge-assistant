@@ -20,6 +20,7 @@ from backend.app.services.sql_semantic_validator_service import (
     validate_sql_operation,
 )
 from backend.app.services.performance_service import measure_stage
+from backend.app.services.sql_operation_facts_service import temporal_reference
 import json
 
 class StructuredCountRequired(ValueError):
@@ -156,6 +157,14 @@ class SQLService:
                 raise ValueError("\n".join(validation_errors))
 
         execution = execute_read_only_sql(sql=generation.sql, domain=domain)
+        if execution.get("transaction_instant"):
+            try:
+                schema = get_domain_schema(domain)
+            except Exception:  # el aviso sigue siendo cierto sin el detalle de las columnas
+                schema = None
+            execution["temporal_reference"] = temporal_reference(
+                generation.sql, execution["transaction_instant"], schema
+            )
         if compiled is not None:
             execution["selection_contract"] = compiled["selection_contract"]
         return execution
@@ -437,5 +446,10 @@ class SQLService:
 
             "truncated": (
                 execution["truncated"]
+            ),
+            **(
+                {"temporal_reference": execution["temporal_reference"]}
+                if execution.get("temporal_reference")
+                else {}
             ),
         }

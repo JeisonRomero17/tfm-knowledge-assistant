@@ -6,9 +6,17 @@ from backend.app.services.sql_validator import (
     validate_sql,
 )
 from backend.app.services.performance_service import measure_stage
+from backend.app.services.sql_operation_facts_service import uses_current_time
 
 DEFAULT_MAX_ROWS = 100
 STATEMENT_TIMEOUT_MS = 5000
+# El instante actual de una consulta se expresa siempre en esta zona, con cualquier configuración del servidor.
+SESSION_TIME_ZONE = "UTC"
+# Inicio de la transacción: el mismo valor que devuelven CURRENT_TIMESTAMP y now() en la consulta.
+TRANSACTION_INSTANT_SQL = (
+    "SELECT to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC', "
+    "'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"');"
+)
 
 @measure_stage("sql.database_total")
 def execute_read_only_sql(
@@ -51,6 +59,16 @@ def execute_read_only_sql(
                 f"SET LOCAL statement_timeout = "
                 f"{STATEMENT_TIMEOUT_MS};"
             )
+
+            cursor.execute(
+                f"SET LOCAL TIME ZONE '{SESSION_TIME_ZONE}';"
+            )
+
+            # Solo si la consulta usa el instante actual, y en su misma transacción.
+            transaction_instant = None
+            if uses_current_time(sql):
+                cursor.execute(TRANSACTION_INSTANT_SQL)
+                transaction_instant = cursor.fetchone()[0]
 
             cursor.execute(sql)
 
@@ -115,6 +133,11 @@ def execute_read_only_sql(
                     else len(serialized_rows)
                 ),
                 "truncated": truncated,
+                **(
+                    {"transaction_instant": transaction_instant}
+                    if transaction_instant
+                    else {}
+                ),
             }
 
     finally:

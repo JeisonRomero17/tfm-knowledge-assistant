@@ -796,7 +796,8 @@ def _temporal_context(tokens, schema):
             'transaction_start': ('CURRENT_TIMESTAMP, now() y transaction_timestamp() devuelven el inicio de '
                                   'esa transacción: un único valor, igual para todas las filas y constante '
                                   'durante la ejecución'),
-            'session_time_zone_fixed_by_executor': False,
+            'session_time_zone_fixed_by_executor': True,
+            'session_time_zone': 'UTC',
         },
         'naive_timestamp_references': list(references.values()),
         'postgresql_rule': ('Comparar o restar un valor timestamp without time zone con uno timestamp with time '
@@ -1135,6 +1136,36 @@ def _row_filters(sql):
                        'consumed': level['consumed'], 'filters': level['filters']})
     return {'status': 'verified', 'guarantee': _FILTER_GUARANTEE, 'not_included': _FILTER_NOT_INCLUDED,
             'scopes': scopes}
+
+
+def uses_current_time(sql):
+    """True si el SQL llama a una función de instante actual. Un SQL no analizable no se considera temporal."""
+    try:
+        return bool(_temporal_context(_tokens(sql), None)['current_time_functions'])
+    except Exception:
+        return False
+
+
+def temporal_reference(sql, instant, schema):
+    """Referencia temporal de una consulta que usa el instante actual, o None.
+
+    Solo describe: el instante de la transacción, las zonas que el SQL aplica y las columnas sin zona que usa cuya
+    zona no está documentada. No afirma que esas columnas estén en UTC ni que la conversión sea la pedida.
+    """
+    if not instant:
+        return None
+    from backend.app.core.schema_registry import TEMPORAL_COLUMN_ZONES
+    context = _temporal_context(_tokens(sql), schema)
+    zones, undocumented = set(), set()
+    for function in context['current_time_functions']:
+        zones.update(item['zone'] for item in function['conversions'] if item['zone'])
+    for reference in context['naive_timestamp_references']:
+        if reference['zone']:
+            zones.add(reference['zone'])
+        undocumented.update(name for name in reference['columns_with_this_name'] if name not in TEMPORAL_COLUMN_ZONES)
+    applied = sorted({zone.strip("'") for zone in zones} - {'UTC'})
+    return {'instant_utc': instant, 'session_time_zone': 'UTC', 'zones_applied_by_sql': applied,
+            'columns_without_documented_zone': sorted(undocumented), 'schema_available': schema is not None}
 
 
 def operation_facts(sql, schema):

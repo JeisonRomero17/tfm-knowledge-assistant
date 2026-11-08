@@ -226,6 +226,26 @@ def sufficiency_notes(causes):
     return [VERIFIED_CAUSE_NOTES[cause] for cause in causes if cause in VERIFIED_CAUSE_NOTES]
 
 
+def temporal_notes(step_results):
+    """Referencia temporal de las consultas que usaron el instante actual, redactada solo por el backend."""
+    notes = []
+    for step in step_results.values():
+        data = step.get("result") if step.get("status") == "success" else None
+        reference = data.get("temporal_reference") if isinstance(data, dict) else None
+        if not reference:
+            continue
+        instant = reference["instant_utc"][:19].replace("T", " ")
+        notes.append(f"**Referencia temporal:** {instant} UTC, instante de esta consulta. «Hoy» y las fechas relativas se calculan en UTC, salvo la zona indicada abajo.")
+        if reference["zones_applied_by_sql"]:
+            notes.append("**Zona aplicada en la consulta:** " + ", ".join(reference["zones_applied_by_sql"]) + ".")
+        if reference["columns_without_documented_zone"]:
+            notes.append("**Sin zona documentada:** " + ", ".join(reference["columns_without_documented_zone"])
+                         + ". Se usaron tal como están almacenadas; el resultado depende de esa suposición.")
+        if not reference["schema_available"]:
+            notes.append("**Zona de las columnas no comprobada** en esta consulta.")
+    return list(dict.fromkeys(notes))
+
+
 def _backend_blocks(step_results, sufficiency):
     """Bloques del backend: hechos de recuperación, suficiencia y criterios."""
     def block(title, lines):
@@ -235,7 +255,7 @@ def _backend_blocks(step_results, sufficiency):
         # no confirmado nunca se presenta como completo.
         block("Resultados limitados o no confirmados", result_limit_notes(step_results)),
         block("Respuesta incompleta", list(sufficiency)),
-        block("Criterios aplicados", scope_descriptions(step_results)),
+        block("Criterios aplicados", scope_descriptions(step_results) + temporal_notes(step_results)),
     )
 
 

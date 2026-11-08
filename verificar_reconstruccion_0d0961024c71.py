@@ -299,7 +299,8 @@ class R15FactsTests(unittest.TestCase):
             'occurrences': 4}])
         self.assertEqual(temporal['current_time_functions'][0]['conversions'], [
             {'form': None, 'zone': None, 'result_type': 'timestamp with time zone', 'occurrences': 4}])
-        self.assertFalse(temporal['executor']['session_time_zone_fixed_by_executor'])
+        # Cierre previo a mediciones: el ejecutor fija la sesión en UTC; el hecho debe decirlo.
+        self.assertTrue(temporal['executor']['session_time_zone_fixed_by_executor'])
         cases = {
             "SELECT now() FROM support.cases c": ('now()', 'transaction_start'),
             "SELECT clock_timestamp() FROM support.cases c": ('clock_timestamp()', 'wall_clock_changes_during_execution'),
