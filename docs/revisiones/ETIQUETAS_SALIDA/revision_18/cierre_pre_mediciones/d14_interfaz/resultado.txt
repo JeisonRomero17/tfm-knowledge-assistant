@@ -1,0 +1,4 @@
+parcial_real CUMPLE {"llamo_a_api_simulada":true,"apertura_visible":true,"aviso_visible":true,"estado_visible":false,"fuentes_visibles":true,"tipo_error_visible":false}
+parcial_sin_marca CUMPLE {"llamo_a_api_simulada":true,"apertura_visible":true,"aviso_visible":false,"estado_visible":false,"fuentes_visibles":true,"tipo_error_visible":false}
+completa_E3b CUMPLE {"llamo_a_api_simulada":true,"apertura_visible":false,"aviso_visible":false,"estado_visible":false,"fuentes_visibles":true,"tipo_error_visible":false}
+RESULTADO: CUMPLE
