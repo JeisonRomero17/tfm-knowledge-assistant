@@ -6,7 +6,7 @@ Fecha: 2026-11-08. Punto de control: `referencia_r10`, commit `48f9ca6`, sin fus
 
 1. **Cambio A:** periodos temporales. Rama `alcance/temporal`, desde `48f9ca6`; `referencia_r11`.
 2. **Validación real de A** (de pago, requiere autorización).
-3. **Cambio B:** M2 variante B. Rama `mejora/m2-b`, desde el resultado de A; `referencia_r14` (r12 corrigió D1 y D2 del cambio A; r13, D3).
+3. **Cambio B:** M2 variante B. Rama `mejora/m2-b`, desde el resultado de A; `referencia_r15` (r12 corrigió D1 y D2 del cambio A; r13, D3; r14 cerró el flujo temporal).
 4. **Comparación de B** (de pago, requiere autorización).
 5. **Instalación aislada:** último paso del cierre.
 6. Estado final del alcance, fusión y etiqueta de la versión medida, por decisión del usuario.

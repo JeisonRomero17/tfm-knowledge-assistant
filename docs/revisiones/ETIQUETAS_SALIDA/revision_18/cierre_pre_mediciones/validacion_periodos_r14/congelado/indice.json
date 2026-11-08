@@ -1,0 +1,292 @@
+{
+ "code_sha256": "659ee6b4d55a98ca8f629a158525f0dd8b94ebf83a80356d0b74e843b2efb777",
+ "harness_sha256": {
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_14/herramientas/comparar_sql_ejecutado.py": "01566acb268c47b315af6909fb7ac063bebdec4c5e2accd080b13b8e4add16fc",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_15/herramientas/complementos_identidad.py": "640726763eb1165a5716647493e1317ea1cb039c90b2910b837f5510037201f4",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/revalidacion_r8/revalidacion_r8.py": "db173c7ac009b05b5b85c671bca76aa52ef9b5e10dfd9ee0890623712fea73d0",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/validacion_periodos/validacion_periodos.py": "c516dae63e8e5f2abb1230ef4a81c644edb343e48ae359172ce5577bbb2180fa",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/validacion_periodos_r14/comprobar_referencia_p8.py": "910ccc90bae8940437bdf3774c2fca6fa7c65f96d462b856d63523d7741dcf1e",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/validacion_periodos_r14/validacion_periodos_r14.py": "d3091094a2dfc8e2d7ca0bcdd0f75143387db25c63bdfbd54a6dacd441d21545",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/zona/comprobar_antes_de_hoy.py": "10212b98167dcc736195bd24a5b3269119f71a38c60a652530464da23d49b655",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/zona/comprobar_dia_utc.py": "1a0af1f96b01b8f11b8b754141c5a01b2812e5dbcd2e2b982bde7bd7f3784a4e",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/zona/comprobar_periodos.py": "cde87f80de16c39cae2dcfb4f9367d6e56522f4aeedb3ac880a9dd3895c11ef1",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e3/comprobar_e3.py": "eef76237594ed51d94de160a39937d0bfc9bb78459c548dd8f7db9d5b1a1fe82",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/e4/comprobar_e4.py": "d1713413109eadb945d234b119459e1e99ebec54c1992f3251c610a8e9f1dead",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/integracion/validacion_e3b/validar_e3b_r7.py": "db540a26acee911f45cfa513a8d80e921f40fbc9b7a0675b892f9be9231b9ce2",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/integracion/validacion_http/codigo.py": "0e72574f58aa13f40f84dde21c4b7f39ad8a583f6bc6e199015eae628128abda",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/integracion/validacion_http/registrador.py": "0b45ee4b413211e3617a563c634389dc7c2375824e83d078484ecd74ed34fe94",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/integracion/validacion_http/servidor_registrado.py": "6a4f54987dccd54e081c3ccb547942b1e73e8a7c926bc634bb11da6edbf08339",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/integracion/validacion_http/validar_http.py": "577fe8cfdeb6b1facf859f9406733b29cb79b71680a1f14e75c8f2cd229e347f"
+ },
+ "plan": {
+  "criteria": {
+   "comunes": [
+    "perfil_modelos_validated",
+    "sin_missing_not_excluded",
+    "reglas_sin_cambios",
+    "sin_contradiccion_publicada"
+   ],
+   "control": [
+    "sin_error",
+    "estado_success",
+    "sin_paso_fallido",
+    "herramienta_y_dominio_esperados",
+    "sin_llamadas_documentales",
+    "resultado_igual_referencia",
+    "respuesta_contiene_el_valor",
+    "sql_forma_exacta",
+    "filtros_conservados",
+    "sin_filtro_temporal",
+    "respuesta_http_publicada"
+   ],
+   "periodo": [
+    "sin_error",
+    "estado_success",
+    "sin_paso_fallido",
+    "herramienta_y_dominio_esperados",
+    "sin_llamadas_documentales",
+    "resultado_igual_referencia",
+    "respuesta_contiene_el_valor",
+    "sql_forma_exacta",
+    "filtros_conservados",
+    "periodo_tipado_en_la_seleccion",
+    "limites_aplicados_correctos",
+    "dia_utc_comprobado",
+    "limites_visibles_en_la_respuesta",
+    "aviso_de_columna_coherente",
+    "no_presenta_como_utc",
+    "respuesta_http_publicada"
+   ],
+   "seguimiento": [
+    "sin_error",
+    "estado_success",
+    "sin_paso_fallido",
+    "herramienta_y_dominio_esperados",
+    "sin_llamadas_documentales",
+    "resultado_igual_referencia",
+    "respuesta_contiene_el_valor",
+    "sql_forma_exacta",
+    "filtros_conservados",
+    "periodo_tipado_en_la_seleccion",
+    "limites_aplicados_correctos",
+    "dia_utc_comprobado",
+    "limites_visibles_en_la_respuesta",
+    "aviso_de_columna_coherente",
+    "no_presenta_como_utc",
+    "respuesta_http_publicada",
+    "historial_persistido",
+    "limites_de_una_nueva_transaccion"
+   ]
+  },
+  "expected_rules": [
+   [
+    "295216",
+    2,
+    "gpt-6.1-sol",
+    "b02ac97a659d3f48459bc77cc9762b40"
+   ],
+   [
+    "524322",
+    2,
+    "gpt-6.1-sol",
+    "70248f1de64910582f79724489875473"
+   ],
+   [
+    "524330",
+    6,
+    "gpt-6.1-sol",
+    "2334fa27658956f457a52a465212da86"
+   ],
+   [
+    "98518",
+    3,
+    "gpt-6.1-sol",
+    "2375820252327d8e1edb37f447e67fee"
+   ]
+  ],
+  "fixed_clarification_reply": "Contar solo las facturas de Atlas que no estén rechazadas",
+  "global": {
+   "budget_usd": 2.0,
+   "max_attempts": 20,
+   "max_requests": 1
+  },
+  "min_phase_budget": 1.6,
+  "phases": [
+   {
+    "budget_usd": 2.0,
+    "id": "F_p8",
+    "max_attempts": 20,
+    "turns": [
+     {
+      "after": null,
+      "column": null,
+      "columns": [],
+      "domain": "cobalto",
+      "entity": "support.cases",
+      "expected": "count",
+      "filters": [
+       [
+        "\"status\" IN ('OPEN', 'IN_PROGRESS')",
+        "\"status\" IN ('IN_PROGRESS', 'OPEN')"
+       ]
+      ],
+      "fixed_reply": null,
+      "id": "P8",
+      "kind": "periodo",
+      "limit": null,
+      "notice": false,
+      "operation": "count",
+      "period": null,
+      "question": "¿Cuántos casos de Cobalto están abiertos hoy?",
+      "reference_sql": "SELECT count(*) FROM support.cases c WHERE c.status IN ('OPEN', 'IN_PROGRESS')"
+     }
+    ]
+   }
+  ],
+  "reference_sql": {
+   "P1": "SELECT count(*) FROM support.cases c WHERE c.created_at >= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date AND c.created_at < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date + 1",
+   "P2": "SELECT count(*) FROM public.invoices i WHERE i.created_at >= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date - 1 AND i.created_at < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date",
+   "P3": "SELECT count(*) FROM support.cases c WHERE c.created_at >= date_trunc('week', ((CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date)::timestamp)::date AND c.created_at < date_trunc('week', ((CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date)::timestamp)::date + 7",
+   "P3b": "SELECT count(*) FROM support.cases c WHERE c.priority = 'HIGH' AND c.created_at >= date_trunc('week', ((CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date)::timestamp)::date AND c.created_at < date_trunc('week', ((CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date)::timestamp)::date + 7",
+   "P4": "SELECT count(*) FROM public.invoices i WHERE i.created_at >= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date - 6 AND i.created_at < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date + 1",
+   "P5": "SELECT count(*) FROM support.cases c WHERE c.created_at < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date",
+   "P6": "SELECT count(*) FROM support.cases c WHERE c.priority = 'HIGH' AND c.created_at < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date",
+   "P7": "SELECT invoice_number, status FROM public.invoices i WHERE i.created_at < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date",
+   "P8": "SELECT count(*) FROM support.cases c WHERE c.status IN ('OPEN', 'IN_PROGRESS')"
+  }
+ },
+ "references": {
+  "P1": 0,
+  "P2": 0,
+  "P3": 0,
+  "P3b": 0,
+  "P4": 0,
+  "P5": 40,
+  "P6": 10,
+  "P7": [
+   [
+    "INV-1001",
+    "PROCESSED"
+   ],
+   [
+    "INV-1002",
+    "PROCESSED"
+   ],
+   [
+    "INV-1003",
+    "REJECTED"
+   ],
+   [
+    "INV-1004",
+    "PENDING"
+   ],
+   [
+    "INV-1005",
+    "REJECTED"
+   ],
+   [
+    "INV-1006",
+    "PROCESSED"
+   ],
+   [
+    "INV-1007",
+    "PROCESSED"
+   ],
+   [
+    "INV-1008",
+    "REJECTED"
+   ],
+   [
+    "INV-1009",
+    "PENDING"
+   ],
+   [
+    "INV-1010",
+    "REJECTED"
+   ],
+   [
+    "INV-1011",
+    "PROCESSED"
+   ],
+   [
+    "INV-1012",
+    "PROCESSED"
+   ],
+   [
+    "INV-1013",
+    "REJECTED"
+   ],
+   [
+    "INV-1014",
+    "PENDING"
+   ],
+   [
+    "INV-1015",
+    "REJECTED"
+   ],
+   [
+    "INV-1016",
+    "PROCESSED"
+   ],
+   [
+    "INV-1017",
+    "PROCESSED"
+   ],
+   [
+    "INV-1018",
+    "REJECTED"
+   ],
+   [
+    "INV-1019",
+    "PENDING"
+   ],
+   [
+    "INV-1020",
+    "REJECTED"
+   ],
+   [
+    "INV-1021",
+    "PROCESSED"
+   ],
+   [
+    "INV-1022",
+    "PROCESSED"
+   ],
+   [
+    "INV-1023",
+    "REJECTED"
+   ],
+   [
+    "INV-1024",
+    "PENDING"
+   ],
+   [
+    "INV-1025",
+    "REJECTED"
+   ],
+   [
+    "INV-1026",
+    "PROCESSED"
+   ],
+   [
+    "INV-1027",
+    "PROCESSED"
+   ],
+   [
+    "INV-1028",
+    "REJECTED"
+   ],
+   [
+    "INV-1029",
+    "PENDING"
+   ],
+   [
+    "INV-1030",
+    "REJECTED"
+   ]
+  ],
+  "P8": 32,
+  "md5_public_invoices": "871187f7cc73edca2da9da21cfe38eaf",
+  "md5_support_cases": "8293e704948be5c9d67065759512a995"
+ }
+}

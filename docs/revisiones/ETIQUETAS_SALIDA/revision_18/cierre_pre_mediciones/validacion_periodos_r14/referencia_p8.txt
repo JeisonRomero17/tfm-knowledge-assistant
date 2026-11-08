@@ -1,0 +1,7 @@
+definicion_registrada: ['IN_PROGRESS', 'OPEN']
+catalogo_de_estados: ['CLOSED', 'IN_PROGRESS', 'OPEN']
+recuento_por_estado: {'CLOSED': 8, 'IN_PROGRESS': 16, 'OPEN': 16}
+suma_segun_definicion: 32
+referencia_congelable: 32
+comprobaciones: {'la_definicion_coincide_con_el_arnes': True, 'los_estados_son_del_catalogo': True, 'no_hay_estados_fuera_del_catalogo': True, 'la_suma_coincide_con_la_referencia': True}
+RESULTADO: CUMPLE
