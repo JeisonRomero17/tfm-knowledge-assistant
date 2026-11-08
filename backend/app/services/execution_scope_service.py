@@ -235,12 +235,18 @@ def temporal_notes(step_results):
         if not reference:
             continue
         instant = reference["instant_utc"][:19].replace("T", " ")
-        notes.append(f"**Referencia temporal:** {instant} UTC, instante de esta consulta. «Hoy» y las fechas relativas se calculan en UTC, salvo la zona indicada abajo.")
+        notes.append(f"**Referencia temporal:** {instant} UTC, instante de esta consulta. Las funciones de fecha y hora actuales se evaluaron con la sesión en UTC.")
+        if reference.get("day_basis") == "utc_transaction_day":
+            notes.append(f"**Día actual usado en la consulta:** {reference['transaction_day_utc']} (día UTC de esta transacción)."
+                         if reference.get("day_verified") else
+                         "**Día actual no comprobado:** no coincide con el día UTC de la transacción.")
+        elif reference.get("day_basis") == "other_zone":
+            notes.append("**Día actual:** calculado en la zona indicada abajo, no en UTC.")
         if reference["zones_applied_by_sql"]:
             notes.append("**Zona aplicada en la consulta:** " + ", ".join(reference["zones_applied_by_sql"]) + ".")
         if reference["columns_without_documented_zone"]:
             notes.append("**Sin zona documentada:** " + ", ".join(reference["columns_without_documented_zone"])
-                         + ". Se usaron tal como están almacenadas; el resultado depende de esa suposición.")
+                         + ". PostgreSQL las compara con el instante actual convirtiendo el valor almacenado con la zona de la sesión (UTC). Si el dato corresponde a otra zona, el resultado puede desplazarse.")
         if not reference["schema_available"]:
             notes.append("**Zona de las columnas no comprobada** en esta consulta.")
     return list(dict.fromkeys(notes))

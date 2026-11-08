@@ -1138,6 +1138,44 @@ def _row_filters(sql):
             'scopes': scopes}
 
 
+_DAY_SOURCES = {'current_timestamp', 'now', 'transaction_timestamp', 'localtimestamp'}
+
+
+def _day_expressions(tokens):
+    """Formas soportadas de «día actual»: CURRENT_DATE y el instante de la transacción reducido a fecha con ::date,
+    CAST(... AS date), date(...) o date_trunc('day', ...), con o sin AT TIME ZONE. Otras formas no se reconocen."""
+    words = _words(tokens)
+    found = []
+    for index, word in enumerate(words):
+        if index > 0 and tokens[index - 1] == '.':
+            continue
+        if word == 'current_date':
+            found.append({'expression': 'CURRENT_DATE', 'zone': None})
+            continue
+        if word not in _DAY_SOURCES:
+            continue
+        called = index + 1 < len(tokens) and tokens[index + 1] == '('
+        if word in _CALLED_ONLY and not called:
+            continue
+        end = _call_end(tokens, index) if called else index
+        if end is None:
+            continue
+        start, zone = index, None
+        if words[end + 1:end + 4] == ['at', 'time', 'zone'] and end + 4 < len(tokens):
+            zone, end = tokens[end + 4], end + 4
+        if start > 0 and tokens[start - 1] == '(' and end + 1 < len(tokens) and tokens[end + 1] == ')' and (
+                start < 2 or words[start - 2] not in ('cast', 'date')):
+            start, end = start - 1, end + 1
+        before = words[max(0, start - 4):start]
+        after = words[end + 1:end + 4]
+        is_day = (after[:2] == ['::', 'date'] or (before[-2:] == ['cast', '('] and after[:3] == ['as', 'date', ')'])
+                  or (before[-2:] == ['date', '('] and after[:1] == [')'])
+                  or (before[-4:] == ['date_trunc', '(', "'day'", ','] and after[:1] == [')']))
+        if is_day:
+            found.append({'expression': ' '.join(tokens[index:index + 1]), 'zone': zone})
+    return found
+
+
 def uses_current_time(sql):
     """True si el SQL llama a una función de instante actual. Un SQL no analizable no se considera temporal."""
     try:
@@ -1146,16 +1184,20 @@ def uses_current_time(sql):
         return False
 
 
-def temporal_reference(sql, instant, schema):
+def temporal_reference(sql, instant, schema, current_date=None):
     """Referencia temporal de una consulta que usa el instante actual, o None.
 
-    Solo describe: el instante de la transacción, las zonas que el SQL aplica y las columnas sin zona que usa cuya
-    zona no está documentada. No afirma que esas columnas estén en UTC ni que la conversión sea la pedida.
+    Solo describe: el instante de la transacción, las zonas que el SQL aplica, las columnas sin zona que usa cuya
+    zona no está documentada y, en las formas soportadas, si el día actual del SQL es el día UTC de la transacción
+    (comprobado con el CURRENT_DATE leído en ella). No afirma que esas columnas estén en UTC, que la conversión sea
+    la pedida ni que la pregunta quisiera ese día.
     """
     if not instant:
         return None
     from backend.app.core.schema_registry import TEMPORAL_COLUMN_ZONES
-    context = _temporal_context(_tokens(sql), schema)
+    tokens = _tokens(sql)
+    context = _temporal_context(tokens, schema)
+    days = _day_expressions(tokens)
     zones, undocumented = set(), set()
     for function in context['current_time_functions']:
         zones.update(item['zone'] for item in function['conversions'] if item['zone'])
@@ -1164,7 +1206,11 @@ def temporal_reference(sql, instant, schema):
             zones.add(reference['zone'])
         undocumented.update(name for name in reference['columns_with_this_name'] if name not in TEMPORAL_COLUMN_ZONES)
     applied = sorted({zone.strip("'") for zone in zones} - {'UTC'})
+    day_zones = {(item['zone'] or 'UTC').strip("'").upper() for item in days}
+    day_basis = None if not days else ('utc_transaction_day' if day_zones == {'UTC'} else 'other_zone')
     return {'instant_utc': instant, 'session_time_zone': 'UTC', 'zones_applied_by_sql': applied,
+            'day_basis': day_basis, 'transaction_day_utc': instant[:10],
+            'day_verified': day_basis == 'utc_transaction_day' and current_date == instant[:10],
             'columns_without_documented_zone': sorted(undocumented), 'schema_available': schema is not None}
 
 

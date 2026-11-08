@@ -19,49 +19,56 @@
    "clase": "otra_fuente",
    "unidad": "Aquí tienes 5 facturas de Atlas que no están rechazadas:",
    "valor": "5",
-   "evidencia": "step_1",
+   "step_id": "step_1",
+   "evidence_id": null,
    "campo": null
   },
   {
    "clase": "otra_fuente",
    "unidad": "El SLA documentado para HIGH se incumple al superar estrictamente las 8 horas corridas desde la creación: hasta el momento de la consulta para casos abiertos y hasta el cierre para casos cerrados.",
    "valor": "8",
-   "evidencia": "step_2",
+   "step_id": "step_2",
+   "evidence_id": null,
    "campo": null
   },
   {
    "clase": "otra_fuente",
    "unidad": "El SLA documentado se incumple al superar estrictamente 8 horas corridas desde la creación: hasta el momento de la consulta para casos abiertos y hasta el cierre para casos cerrados.",
    "valor": "8",
-   "evidencia": "step_2",
+   "step_id": "step_2",
+   "evidence_id": null,
    "campo": null
   },
   {
    "clase": "otra_fuente",
    "unidad": "El SLA documentado para HIGH es de 8 horas corridas.",
    "valor": "8",
-   "evidencia": "step_2",
+   "step_id": "step_2",
+   "evidence_id": null,
    "campo": null
   },
   {
    "clase": "otra_fuente",
    "unidad": "El recuento aplica el SLA documentado de 8 horas: solo hay incumplimiento cuando el tiempo transcurrido supera estrictamente ese plazo.",
    "valor": "8",
-   "evidencia": "step_2",
+   "step_id": "step_2",
+   "evidence_id": null,
    "campo": null
   },
   {
    "clase": "otra_fuente",
    "unidad": "Se aplicó el SLA documentado de 8 horas: hay incumplimiento cuando el tiempo transcurrido supera estrictamente ese plazo, desde la creación hasta el cierre o, para casos abiertos, hasta el momento de la consulta.",
    "valor": "8",
-   "evidencia": "step_2",
+   "step_id": "step_2",
+   "evidence_id": null,
    "campo": null
   },
   {
    "clase": "otra_fuente",
    "unidad": "Se considera incumplimiento cuando transcurren estrictamente más de 8 horas corridas desde la creación hasta el cierre o, para casos abiertos, hasta el instante de la consulta.",
    "valor": "8",
-   "evidencia": "step_2",
+   "step_id": "step_2",
+   "evidence_id": null,
    "campo": null
   }
  ]

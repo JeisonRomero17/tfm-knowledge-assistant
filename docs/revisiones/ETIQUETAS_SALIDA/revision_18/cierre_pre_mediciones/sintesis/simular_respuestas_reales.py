@@ -1,4 +1,4 @@
-"""Aplica el prototipo a las generaciones reales grabadas, con sus value_claims y su evidencia. Sin red ni LLM.
+"""Aplica value_binding_service a las generaciones reales grabadas, con sus value_claims y su evidencia. Sin red ni LLM.
 
 Busca cada SynthesisGeneration grabada y la empareja con los pasos de la ejecución cuya respuesta final contiene su cuerpo.
 Escribe simulacion.json con los recuentos y cada valor no vinculado. Controles: permuta dos valores vinculados distintos.
@@ -19,9 +19,7 @@ from backend.app.models.synthesis_models import SynthesisGeneration
 from backend.app.services.synthesis_service import SynthesisService as S
 
 HERE = Path(__file__).parent
-_spec = importlib.util.spec_from_file_location('prototipo_vinculo', HERE / 'prototipo_vinculo.py')
-pv = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(pv)
+from backend.app.services import value_binding_service as pv
 ROOT = 'docs/revisiones/ETIQUETAS_SALIDA/revision_18'
 
 
@@ -89,6 +87,7 @@ for (body, _), item in generations.items():
     seen.add(key)
     total += 1
     generation = SynthesisGeneration.model_validate({**item, 'operations': item.get('operations') or []})
+    generation = generation.model_copy(update={'answer': body})
     with contextlib.redirect_stdout(io.StringIO()):
         _, index = S.__new__(S)._build_evidence(match['steps'])
     for claim in generation.value_claims:
@@ -96,15 +95,15 @@ for (body, _), item in generations.items():
             claims_total += 1
             claims_with_row += claim.reference.row is not None
     cited = set(generation.used_evidence_ids)
-    if not pv.tables(index, cited):
+    if not pv._tables(index, cited):
         continue
     multi += 1
-    for step_id in pv.tables(index, cited):
+    for step_id in pv._tables(index, cited):
         stats['tabla_' + str(match['steps'][step_id].get('tool'))] += 1
-    findings = pv.analyze(body, generation, index)
+    findings = pv.analyze(generation, index)
     for finding in findings:
         stats[finding['clase']] += 1
-        if finding['clase'] in ('otra_fuente', 'sin_entidad', 'varias_entidades', 'no_interpretable_comparacion'):
+        if finding['clase'] == 'otra_fuente' or finding['clase'] in pv.NOT_CHECKED:
             unbound.append(finding)
         if finding['clase'] in pv.BLOCKING:
             flagged.append(finding)
@@ -117,7 +116,8 @@ for (body, _), item in generations.items():
         plain = body.replace('**', '')
         mutated = plain.replace(a['unidad'], swap(a['unidad'], a['valor'], b['valor']), 1).replace(b['unidad'], swap(b['unidad'], b['valor'], a['valor']), 1)
         controls += 1
-        detected += bool(pv.blocking(pv.analyze(mutated, generation, index)))
+        probe = generation.model_copy(update={'answer': mutated})
+        detected += any(f['clase'] in pv.BLOCKING for f in pv.analyze(probe, index))
 
 result = {'generaciones_reales_distintas': total, 'con_2_o_mas_filas': multi, 'clases': dict(stats),
           'declaraciones_evidence_value': claims_total, 'con_fila_declarada': claims_with_row,

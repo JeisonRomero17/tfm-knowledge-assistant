@@ -165,7 +165,7 @@ class SesionUTCTests(unittest.TestCase):
             self.statements.append(sql)
 
         def fetchone(self):
-            return ('2026-11-08T01:00:12.123456Z',)
+            return ('2026-11-08T01:00:12.123456Z', '2026-11-08')
 
         def fetchmany(self, size):
             return self.rows[:size]
@@ -249,7 +249,7 @@ class ReferenciaTemporalTests(unittest.TestCase):
         lines = self.notes(self.reference('SELECT now() - c.created_at FROM support.cases c'))
         self.assertEqual(len(lines), 1)
         self.assertIn('2026-11-08 01:00:12 UTC', lines[0])
-        self.assertIn('«Hoy»', lines[0])
+        self.assertNotIn('«Hoy»', ' '.join(lines))  # sin expresión de día soportada no se afirma ningún día
 
     def test_note_flags_undocumented_and_zone(self):
         text = ' '.join(self.notes(self.reference(

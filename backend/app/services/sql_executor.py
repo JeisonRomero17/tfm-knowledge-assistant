@@ -15,7 +15,7 @@ SESSION_TIME_ZONE = "UTC"
 # Inicio de la transacción: el mismo valor que devuelven CURRENT_TIMESTAMP y now() en la consulta.
 TRANSACTION_INSTANT_SQL = (
     "SELECT to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC', "
-    "'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"');"
+    "'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"'), CURRENT_DATE::text;"
 )
 
 @measure_stage("sql.database_total")
@@ -65,10 +65,10 @@ def execute_read_only_sql(
             )
 
             # Solo si la consulta usa el instante actual, y en su misma transacción.
-            transaction_instant = None
+            transaction_instant = transaction_current_date = None
             if uses_current_time(sql):
                 cursor.execute(TRANSACTION_INSTANT_SQL)
-                transaction_instant = cursor.fetchone()[0]
+                transaction_instant, transaction_current_date = cursor.fetchone()
 
             cursor.execute(sql)
 
@@ -134,7 +134,7 @@ def execute_read_only_sql(
                 ),
                 "truncated": truncated,
                 **(
-                    {"transaction_instant": transaction_instant}
+                    {"transaction_instant": transaction_instant, "transaction_current_date": transaction_current_date}
                     if transaction_instant
                     else {}
                 ),

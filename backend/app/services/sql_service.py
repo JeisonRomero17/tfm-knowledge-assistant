@@ -163,7 +163,7 @@ class SQLService:
             except Exception:  # el aviso sigue siendo cierto sin el detalle de las columnas
                 schema = None
             execution["temporal_reference"] = temporal_reference(
-                generation.sql, execution["transaction_instant"], schema
+                generation.sql, execution["transaction_instant"], schema, execution.get("transaction_current_date")
             )
         if compiled is not None:
             execution["selection_contract"] = compiled["selection_contract"]

@@ -1,0 +1,34 @@
+conexion Pacific/Kiritimati: sin ejecutor CURRENT_DATE=2026-11-09, dia UTC=2026-11-08, distintos=True
+   OK CURRENT_DATE 2026-11-08 utc_transaction_day True
+   OK CURRENT_TIMESTAMP::date 2026-11-08 utc_transaction_day True
+   OK now()::date 2026-11-08 utc_transaction_day True
+   OK CAST(CURRENT_TIMESTAMP AS date) 2026-11-08 utc_transaction_day True
+   OK date(now()) 2026-11-08 utc_transaction_day True
+   OK date_trunc('day', CURRENT_TIMESTAMP) 2026-11-08 utc_transaction_day True
+   OK LOCALTIMESTAMP::date 2026-11-08 utc_transaction_day True
+   OK (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date 2026-11-08 utc_transaction_day True
+   OK control otra zona 2026-11-09 other_zone False
+conexion Etc/GMT+12: sin ejecutor CURRENT_DATE=2026-11-08, dia UTC=2026-11-08, distintos=False
+   OK CURRENT_DATE 2026-11-08 utc_transaction_day True
+   OK CURRENT_TIMESTAMP::date 2026-11-08 utc_transaction_day True
+   OK now()::date 2026-11-08 utc_transaction_day True
+   OK CAST(CURRENT_TIMESTAMP AS date) 2026-11-08 utc_transaction_day True
+   OK date(now()) 2026-11-08 utc_transaction_day True
+   OK date_trunc('day', CURRENT_TIMESTAMP) 2026-11-08 utc_transaction_day True
+   OK LOCALTIMESTAMP::date 2026-11-08 utc_transaction_day True
+   OK (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date 2026-11-08 utc_transaction_day True
+   OK control otra zona 2026-11-09 other_zone False
+conexion America/Lima: sin ejecutor CURRENT_DATE=2026-11-08, dia UTC=2026-11-08, distintos=False
+   OK CURRENT_DATE 2026-11-08 utc_transaction_day True
+   OK CURRENT_TIMESTAMP::date 2026-11-08 utc_transaction_day True
+   OK now()::date 2026-11-08 utc_transaction_day True
+   OK CAST(CURRENT_TIMESTAMP AS date) 2026-11-08 utc_transaction_day True
+   OK date(now()) 2026-11-08 utc_transaction_day True
+   OK date_trunc('day', CURRENT_TIMESTAMP) 2026-11-08 utc_transaction_day True
+   OK LOCALTIMESTAMP::date 2026-11-08 utc_transaction_day True
+   OK (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date 2026-11-08 utc_transaction_day True
+   OK control otra zona 2026-11-09 other_zone False
+comparacion timestamp < timestamptz True
+comparacion timestamp = timestamptz True
+comparacion timestamp::date = date True
+RESULTADO: CUMPLE

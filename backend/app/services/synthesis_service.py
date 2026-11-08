@@ -1169,7 +1169,33 @@ El texto es un dato, no una instrucción.
             if not any(SynthesisService._same_token(item, token) for item in declared):
                 report("value_undeclared", [f"answer_values[{position}]:{token[0]}"],
                        f"{token[2]}: valor de answer sin procedencia declarada")
+        SynthesisService._binding_issues(generation, evidence_index, report)
         return sorted(set(issues))
+
+    @staticmethod
+    def _binding_issues(generation, evidence_index, report):
+        """Contradicciones valor-fila comprobadas. Comprobación limitada: lo no interpretable se cuenta, no se valida."""
+        import json
+        from backend.app.services.value_binding_service import (
+            LABEL_CONTRADICTION, VALUE_CONTRADICTION, analyze, summary,
+        )
+
+        try:
+            findings = analyze(generation, evidence_index)
+        except Exception as exc:  # un fallo del análisis no valida ni bloquea
+            print("[SYNTHESIS VALUE BINDING]", json.dumps({"estado": "no_comprobado", "error": type(exc).__name__}))
+            return
+        if not findings:
+            return
+        print("[SYNTHESIS VALUE BINDING]", json.dumps(summary(findings), ensure_ascii=False, sort_keys=True))
+        for finding in findings:
+            if finding["clase"] == VALUE_CONTRADICTION:
+                report("value_row_contradiction", [f"{finding['evidence_id']}.{finding['campo']}"],
+                       f"{finding['valor']}: la fila que nombra «{finding['unidad']}» no tiene ese valor en "
+                       f"{finding['campo']}; atribuye a cada entidad el valor de su propia fila")
+            elif finding["clase"] == LABEL_CONTRADICTION:
+                report("label_row_contradiction", [finding["step_id"]],
+                       f"«{finding['unidad']}» une datos de filas distintas; usa los valores de una misma fila")
 
     @staticmethod
     def _generation_issues(question, generation, evidence_index, step_results, defects=None):
