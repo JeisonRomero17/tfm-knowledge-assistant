@@ -1,0 +1,17 @@
+{
+ "pid": 24484,
+ "port": 8001,
+ "budget_usd": 2.5,
+ "max_attempts": 110,
+ "models_env": {
+  "DOCUMENTARY_EXTRACTION_MODEL": "gpt-6.1-sol",
+  "DOCUMENTARY_EXTRACTION_EFFORT": "medium",
+  "DOCUMENTARY_CHECK_MODEL": "gpt-6.1-sol",
+  "DOCUMENTARY_CHECK_EFFORT": "medium",
+  "SQL_GENERATION_MODEL": "gpt-6.1-sol",
+  "SQL_GENERATION_EFFORT": "medium",
+  "SYNTHESIS_MODEL": "gpt-6.1-sol",
+  "SYNTHESIS_EFFORT": "medium"
+ },
+ "backend_code_sha256": "0ccb364cdbdc6552ebf2b75e416e5a2be5c5b49cfed19a8ef9696224cb7a40d8"
+}

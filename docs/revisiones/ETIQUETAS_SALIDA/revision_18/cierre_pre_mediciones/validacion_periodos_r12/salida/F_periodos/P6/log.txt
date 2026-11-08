@@ -1,0 +1,18 @@
+[API] Solicitud recibida: ¿Y de prioridad HIGH?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.62s, Status=200
+[CATALOG] Monday: 1.62s, proyectos=5
+[CATALOG] Confluence: 3.45s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 3.45s, dominios=5
+[ORCH] Catálogo obtenido en 3.45s. Proyectos=5
+[PERF] {"trace": "0c94b3581f0d", "stage": "conversation.load", "ms": 54.78, "outcome": "returned"}
+[SCOPE REVIEW] {"seconds": 1.685, "intent": "change_selection", "basis": "implicit", "evidence_quote": "¿Y de prioridad HIGH?", "entity_quote": "", "project_quote": "", "source_quote": "", "filter_instruction": "set", "filter_target_status": "ambiguous", "filter_target_scope_id": null, "filter_target_keys": [], "filter_absence_confirmed": false, "message": "¿Quieres aplicar HIGH a la misma selección de casos de soporte de Cobalto creados antes de hoy, o cambiar la selección a todos los casos de Cobalto?", "options": ["Casos de soporte de Cobalto creados antes de hoy y con prioridad HIGH", "Todos los casos de Cobalto con prioridad HIGH"]}
+[ORCH] Planner terminó en 1.74s. Status=clarification_required
+[ORCH] Plan generado: {"reasoning":"El alcance requiere una elección del usuario antes de ejecutar.","status":"clarification_required","message":"¿Quieres aplicar HIGH a la misma selección de casos de soporte de Cobalto creados antes de hoy, o cambiar la selección a todos los casos de Cobalto?","resolved_question":null,"clarification_options":["Casos de soporte de Cobalto creados antes de hoy y con prioridad HIGH","Todos los casos de Cobalto con prioridad HIGH"],"steps":[]}
+[PERF] {"trace": "0c94b3581f0d", "stage": "conversation.save_total", "ms": 37.45, "outcome": "returned"}
+[PERF] {"trace": "0c94b3581f0d", "stage": "request.total", "ms": 5228.28, "outcome": "returned"}
+[API] Orchestrator terminó. Status=clarification_required, tiempo=5.23s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:58603 - "POST /api/query HTTP/1.1" 200 OK

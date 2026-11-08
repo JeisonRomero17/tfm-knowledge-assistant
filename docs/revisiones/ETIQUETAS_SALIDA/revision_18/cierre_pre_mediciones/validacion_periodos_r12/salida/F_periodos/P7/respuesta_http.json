@@ -1,0 +1,22 @@
+{
+ "question": "Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.",
+ "status": "failed",
+ "answer": null,
+ "sources": [],
+ "evidence_sufficient": null,
+ "error": {
+  "type": "tool_execution_error",
+  "message": "No fue posible completar la consulta porque las consultas requeridas fallaron o no pudieron ejecutarse por sus dependencias.",
+  "details": [
+   {
+    "type": "analysis_preparation_failed",
+    "message": "La pregunta indica «antes de hoy», pero ese periodo no quedó en los criterios de la selección. No se ejecuta la consulta para no publicar un resultado sin ese periodo.",
+    "retryable": false
+   }
+  ]
+ },
+ "conversation_id": "9354b167-1134-4dec-a2c4-67ff733f9205",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

@@ -1,0 +1,31 @@
+[API] Solicitud recibida: Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.46s, Status=200
+[CATALOG] Monday: 1.46s, proyectos=5
+[CATALOG] Confluence: 2.40s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.40s, dominios=5
+[ORCH] Catálogo obtenido en 2.40s. Proyectos=5
+[PERF] {"trace": "4b8de439eb7b", "stage": "conversation.load", "ms": 39.36, "outcome": "returned"}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 2.00s
+[ORCH] Planner terminó en 2.04s. Status=ready
+[ORCH] Plan generado: {"reasoning":"La solicitud es sobre registros operacionales de facturas del proyecto Atlas, y pide un listado de 3 facturas creadas antes de hoy con número y estado. Corresponde a PostgreSQL en Atlas. No requiere documentación ni Monday.","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":"Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.","preparation_error":null,"tool":"sql_query","domain":"atlas","query":"Listar 3 facturas de Atlas creadas antes de hoy, incluyendo su número y su estado.","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]}]}
+[CONTEXT] Fragmento SQL validado: step=step_1 source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"atlas.invoices","domain":"atlas","entity":"public.invoices","changes":[{"action":"set","key":"population","statement":"Facturas de Atlas creadas antes de hoy.","origin":"user","evidence_quote":"facturas de Atlas creadas antes de hoy","kind":"membership"},{"action":"set","key":"output_columns","statement":"Número y estado de la factura.","origin":"user","evidence_quote":"con su número y su estado","kind":"output"},{"action":"set","key":"result_limit","statement":"Mostrar 3 facturas.","origin":"user","evidence_quote":"Muéstrame 3 facturas","kind":"output"}]}],"execute_scope_ids":["atlas.invoices"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "4b8de439eb7b", "stage": "state.review", "ms": 1024.4, "outcome": "returned"}
+[PERF] {"trace": "4b8de439eb7b", "stage": "state.resolve_total", "ms": 2895.31, "outcome": "returned"}
+[ANALYSIS STATE] Step=step_1 no preparado: La pregunta indica «antes de hoy», pero ese periodo no quedó en los criterios de la selección. No se ejecuta la consulta para no publicar un resultado sin ese periodo.
+[PERF] {"trace": "4b8de439eb7b", "stage": "state.prepare_total", "ms": 2896.07, "outcome": "returned"}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator terminó en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=sql_query, domain=atlas
+[ORCH] Step=step_1, tool=sql_query terminó en 0.00s. Status=failed
+[PERF] {"trace": "4b8de439eb7b", "stage": "conversation.save_total", "ms": 40.91, "outcome": "returned"}
+[PERF] {"trace": "4b8de439eb7b", "stage": "request.total", "ms": 7379.43, "outcome": "returned"}
+[API] Orchestrator terminó. Status=failed, tiempo=7.38s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:58657 - "POST /api/query HTTP/1.1" 200 OK

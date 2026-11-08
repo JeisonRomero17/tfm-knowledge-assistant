@@ -1,0 +1,67 @@
+{
+ "question": "Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.",
+ "plan": {
+  "reasoning": "La solicitud es sobre registros operacionales de facturas del proyecto Atlas, y pide un listado de 3 facturas creadas antes de hoy con número y estado. Corresponde a PostgreSQL en Atlas. No requiere documentación ni Monday.",
+  "status": "ready",
+  "message": null,
+  "resolved_question": null,
+  "clarification_options": [],
+  "steps": [
+   {
+    "step_id": "step_1",
+    "analysis_scope_id": null,
+    "user_fragment": "Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.",
+    "preparation_error": "La pregunta indica «antes de hoy», pero ese periodo no quedó en los criterios de la selección. No se ejecuta la consulta para no publicar un resultado sin ese periodo.",
+    "tool": "sql_query",
+    "domain": "atlas",
+    "query": "Listar 3 facturas de Atlas creadas antes de hoy, incluyendo su número y su estado.",
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [],
+    "depends_on": []
+   }
+  ]
+ },
+ "validation": {
+  "valid": true,
+  "issues": [],
+  "blocked": []
+ },
+ "steps": {
+  "step_1": {
+   "step_id": "step_1",
+   "tool": "sql_query",
+   "domain": "atlas",
+   "query": "Listar 3 facturas de Atlas creadas antes de hoy, incluyendo su número y su estado.",
+   "depends_on": [],
+   "status": "failed",
+   "result": null,
+   "error": {
+    "type": "analysis_preparation_failed",
+    "message": "La pregunta indica «antes de hoy», pero ese periodo no quedó en los criterios de la selección. No se ejecuta la consulta para no publicar un resultado sin ese periodo.",
+    "retryable": false
+   }
+  }
+ },
+ "answer": null,
+ "sources": [],
+ "evidence_sufficient": null,
+ "status": "failed",
+ "error": {
+  "type": "tool_execution_error",
+  "message": "No fue posible completar la consulta porque las consultas requeridas fallaron o no pudieron ejecutarse por sus dependencias.",
+  "details": [
+   {
+    "type": "analysis_preparation_failed",
+    "message": "La pregunta indica «antes de hoy», pero ese periodo no quedó en los criterios de la selección. No se ejecuta la consulta para no publicar un resultado sin ese periodo.",
+    "retryable": false
+   }
+  ]
+ },
+ "analysis_state": {
+  "execute_scope_ids": []
+ },
+ "resolved_question": "Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.",
+ "pending_clarification": null
+}

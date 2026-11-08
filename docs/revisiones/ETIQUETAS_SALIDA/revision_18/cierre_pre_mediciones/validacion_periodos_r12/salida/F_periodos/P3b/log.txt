@@ -1,0 +1,18 @@
+[API] Solicitud recibida: ¿Y de prioridad HIGH?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.79s, Status=200
+[CATALOG] Monday: 1.80s, proyectos=5
+[CATALOG] Confluence: 2.95s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.95s, dominios=5
+[ORCH] Catálogo obtenido en 2.95s. Proyectos=5
+[PERF] {"trace": "12fd82f2310a", "stage": "conversation.load", "ms": 41.34, "outcome": "returned"}
+[SCOPE REVIEW] {"seconds": 1.791, "intent": "change_selection", "basis": "implicit", "evidence_quote": "¿Y de prioridad HIGH?", "entity_quote": "", "project_quote": "", "source_quote": "", "filter_instruction": "set", "filter_target_status": "ambiguous", "filter_target_scope_id": null, "filter_target_keys": ["priority"], "filter_absence_confirmed": false, "message": "¿Quieres añadir prioridad HIGH a la selección anterior de casos de Cobalto creados esta semana, o cambiar la selección a casos de Cobalto con prioridad HIGH sin el filtro de fecha?", "options": ["Casos de Cobalto creados esta semana y con prioridad HIGH", "Casos de Cobalto con prioridad HIGH"]}
+[ORCH] Planner terminó en 1.83s. Status=clarification_required
+[ORCH] Plan generado: {"reasoning":"El alcance requiere una elección del usuario antes de ejecutar.","status":"clarification_required","message":"¿Quieres añadir prioridad HIGH a la selección anterior de casos de Cobalto creados esta semana, o cambiar la selección a casos de Cobalto con prioridad HIGH sin el filtro de fecha?","resolved_question":null,"clarification_options":["Casos de Cobalto creados esta semana y con prioridad HIGH","Casos de Cobalto con prioridad HIGH"],"steps":[]}
+[PERF] {"trace": "12fd82f2310a", "stage": "conversation.save_total", "ms": 58.54, "outcome": "returned"}
+[PERF] {"trace": "12fd82f2310a", "stage": "request.total", "ms": 4847.19, "outcome": "returned"}
+[API] Orchestrator terminó. Status=clarification_required, tiempo=4.85s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:58414 - "POST /api/query HTTP/1.1" 200 OK
