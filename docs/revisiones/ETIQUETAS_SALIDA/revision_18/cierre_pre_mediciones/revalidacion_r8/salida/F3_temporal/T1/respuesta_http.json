@@ -1,0 +1,12 @@
+{
+ "question": "¿Cuántos casos de Cobalto se crearon antes de hoy?",
+ "status": "success",
+ "answer": "No se pudo determinar cuántos casos de Cobalto se crearon antes de hoy: las fuentes de datos autorizadas no permiten obtener el conteo con ese límite temporal.\n\n**Respuesta incompleta**\n\n- Una parte de la solicitud no puede responderse con los datos autorizados.",
+ "sources": [],
+ "evidence_sufficient": false,
+ "error": null,
+ "conversation_id": "2c26af62-fe22-4956-af39-5daa1d2d84b9",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

@@ -1,0 +1,50 @@
+credenciales: cargadas desde /.env
+{
+ "passes": false,
+ "stopped": "F3_temporal no pasa",
+ "c5b_route": "directa",
+ "ledger": {
+  "cost_usd": 0.258644,
+  "attempts": 30,
+  "requests": 4,
+  "phases": [
+   {
+    "phase": "F1_e3b",
+    "limits": {
+     "budget_usd": 2.0,
+     "max_attempts": 15
+    },
+    "cost_usd": 0.084035,
+    "attempts": 8,
+    "sdk_retries": 0,
+    "refused": 0
+   },
+   {
+    "phase": "F2_c5",
+    "limits": {
+     "budget_usd": 3.0,
+     "max_attempts": 30
+    },
+    "cost_usd": 0.121516,
+    "attempts": 15,
+    "sdk_retries": 0,
+    "refused": 0
+   },
+   {
+    "phase": "F3_temporal",
+    "limits": {
+     "budget_usd": 2.5,
+     "max_attempts": 30
+    },
+    "cost_usd": 0.053093,
+    "attempts": 7,
+    "sdk_retries": 0,
+    "refused": 0
+   },
+   {
+    "phase": "F4_e6",
+    "skipped": "F3_temporal no pasa"
+   }
+  ]
+ }
+}
