@@ -60,6 +60,18 @@ huella `43fbdd40…`.
 **Gasto real acumulado:** ≈ **14,10 USD** (con las tarifas de cota de los arneses), más las pruebas manuales del frontend, que se
 hicieron sin registro.
 
+### Cierre previo a las mediciones (rama `cierre/pre-mediciones`, sin fusionar)
+
+Registro: `cierre_pre_mediciones/`. Todo sin llamadas de pago. **Las validaciones de r7 no se trasladan a esta rama hasta revalidar con el LLM.**
+
+| Punto | Estado | Verificado | Pendiente |
+|---|---|---|---|
+| Q4 | Implementado: solo se quita la afirmación obsoleta | Regresión y mutantes | Revalidación con LLM |
+| Modelos | Implementado: `LLM_PROFILE` y `[LLM CONFIG]` | Regresión, mutantes y arranque real sin consultas | Validar con `.env` real |
+| D14 | Confirmado: se conserva | Prueba de la interfaz en jsdom (`d14_interfaz/`) | Navegador real |
+| Zona horaria | Implementado: sesión UTC e instante de la misma transacción | Regresión, mutantes y comprobación real de solo lectura | Revalidación con LLM; decidir las columnas sin zona documentada |
+| Atribución en síntesis | Diseñado y prototipado, **sin implementar** (`sintesis/DISENO.md`) | 27 controles y respuestas reales grabadas | Aprobación e implementación |
+
 ### Medición de E6 con r7: resultados y límites
 
 | | E6_r1 | E6_r2 | E6_r3 |

@@ -1,0 +1,18 @@
+BASE 0 Ran 36 tests in 0.032s OK
+DETECTADO | Q4 restaurada | Ran 36 tests in 0.037s FAILED (failures=2)
+DETECTADO | arranque sin comprobar | Ran 36 tests in 0.044s FAILED (failures=1)
+DETECTADO | parcial sin perfil aceptada | Ran 36 tests in 0.029s FAILED (failures=3)
+DETECTADO | default con variables aceptada | Ran 36 tests in 0.026s FAILED (failures=1)
+DETECTADO | validated sin comparar valores | Ran 36 tests in 0.029s FAILED (failures=1)
+DETECTADO | esfuerzo sin modelo aceptado | Ran 36 tests in 0.027s FAILED (failures=1)
+DETECTADO | esfuerzo inválido aceptado | Ran 36 tests in 0.027s FAILED (failures=1)
+DETECTADO | el log no se publica | Ran 36 tests in 0.027s FAILED (failures=1)
+DETECTADO | sin fijar la zona | Ran 36 tests in 0.029s FAILED (failures=1)
+DETECTADO | instante siempre | Ran 36 tests in 0.031s FAILED (failures=1)
+DETECTADO | instante después de la consulta | Ran 36 tests in 0.035s FAILED (failures=2)
+DETECTADO | extiende UTC a updated_at | Ran 36 tests in 0.042s FAILED (failures=2)
+DETECTADO | referencia enviada al modelo | Ran 36 tests in 0.029s FAILED (failures=1)
+DETECTADO | sin aviso en criterios | Ran 36 tests in 0.033s FAILED (errors=1)
+DETECTADO | zona UTC listada como otra | Ran 36 tests in 0.033s FAILED (failures=1)
+DETECTADO | hecho del revisor sin actualizar | Ran 36 tests in 0.029s FAILED (failures=1)
+sobreviven: []

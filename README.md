@@ -109,7 +109,9 @@ SYNTHESIS_EFFORT=medium
 | Planificador, intérprete del estado, revisión de predicados, plan de salida, revisiones de criterios y de operación | `gpt-5.4-mini` (fijo) |
 
 - **Sin estas variables** todas las etapas usan `gpt-5.4-mini`. Esa configuración **no** es la validada, y la extracción guardaría reglas aparte, porque la caché de reglas incluye el modelo.
-- **Dónde definirlas:** en `.env` o en la consola del backend; la variable de la consola tiene prioridad. Las validaciones se hicieron con las variables en la consola. `verificar_arranque.py` solo mira las de la consola.
+- **Dónde definirlas:** en `.env` o en la consola del backend; la variable de la consola tiene prioridad. `.env.example` las documenta. Las validaciones se hicieron con las variables en la consola. `verificar_arranque.py` solo mira las de la consola, salvo con `--cargar-env .env`.
+- **Perfil:** `LLM_PROFILE` declara la intención: `default` (sin variables), `validated` (las 8 validadas) o `custom` (cada etapa definida o predeterminada a propósito). Sin perfil, ninguna variable equivale a `default` y las 8 validadas a `validated`.
+- **Arranque:** antes de cargar BGE-M3, el log publica `[LLM CONFIG]` con la configuración efectiva. Una combinación parcial, contradictoria o con un esfuerzo no válido detiene el arranque.
 - **Producción no fija `max_output_tokens`** y usa los reintentos por defecto del SDK.
 
 ## 6. Instalación del backend
@@ -310,6 +312,7 @@ Estas pruebas utilizan simulaciones para ciertos componentes y **no sustituyen**
 - **Sincronización:** las eliminaciones automáticas permanecen deshabilitadas; falta verificación segura de páginas ausentes.
 - **Seguridad:** el endpoint de sincronización no debe exponerse públicamente sin autenticación, autorización y control de concurrencia.
 - **Reproducibilidad:** la secuencia completa en una base y equipo limpios aún no ha sido validada de extremo a extremo.
+- **Consultas temporales:** la sesión SQL se fija en UTC y «hoy» es el día UTC del instante de la consulta, que la respuesta muestra en «Criterios aplicados». Solo `created_at` y `closed_at` de los casos de Cobalto tienen zona documentada (UTC); en las demás columnas sin zona, la respuesta avisa de que el resultado depende de esa suposición. Si el usuario pide otra zona, la consulta puede aplicarla y la respuesta la muestra, sin que el backend verifique que sea la pedida.
 - **Latencia:** una pregunta con regla documental tarda ≈ 80-90 s en lo medido y puede llegar a ≈ 180 s si necesita una reparación. Casi la mitad es la comprobación por regla.
 - **Variabilidad:** los casos se validaron pocas veces. El modelo puede pedir una aclaración en un seguimiento, o rechazar un SQL correcto de una forma no acreditada, en cuyo caso el paso falla de forma controlada.
 - **Sincronización de una página modificada:** probada con reglas en una base aislada, no con un cambio real en Confluence.

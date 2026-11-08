@@ -38,7 +38,7 @@ At startup, `backend/main.py` loads BGE-M3, embeds a warm-up query and checks th
 There is no pytest configuration. Tests come in two kinds:
 
 - **`verificar_*.py` (repo root):** cumulative `unittest` regression suites.
-  - Each suite does `from verificar_<previous> import *`, which pulls the previous suite's `TestCase` classes into its own namespace. Running the newest leaf (the one no other file imports, currently `verificar_propagacion_null_intervalo.py`, 1305 tests) runs the whole chain.
+  - Each suite does `from verificar_<previous> import *`, which pulls the previous suite's `TestCase` classes into its own namespace. Running the newest leaf (the one no other file imports, currently `verificar_cierre_pre_mediciones.py`, 1341 tests) runs the whole chain.
   - There is no `prototype/.venv`. The dependencies are installed in the parent directory's `llm_benchmark/.venv`, so run tests with `..\.venv\Scripts\python.exe`.
   - Importing the services runs `load_dotenv()`, which loads `.env`. The suites never use its credentials, because every external client is mocked.
   - `docs/revisiones/E5_R1/herramientas/run_offline.py` runs a suite without loading `.env` and blocks non-loopback network access. Usage: `..\.venv\Scripts\python.exe -I docs\revisiones\E5_R1\herramientas\run_offline.py . <script.py>`. `run_all_verificar.py` in the same folder runs every `TestCase` in the `verificar_*.py` files exactly once.
@@ -46,7 +46,7 @@ There is no pytest configuration. Tests come in two kinds:
   - `verificar_aclaraciones.load_code()` extracts functions, classes, assignments and `PROMPT += ...` blocks from `backend/app/services/*.py` **by name, using the AST**. Renaming or moving a module-level function, class or prompt constant can break these tests even when the imports still resolve.
   - When you add a suite, chain it to the current leaf, and give its `TestCase` classes names unused by earlier suites: `import *` lets a later class with the same name hide the earlier one, silently dropping its tests from the chain (compare the chain count with `run_all_verificar.py`).
   ```powershell
-  ..\.venv\Scripts\python.exe verificar_propagacion_null_intervalo.py
+  ..\.venv\Scripts\python.exe verificar_cierre_pre_mediciones.py
   ..\.venv\Scripts\python.exe verificar_reparacion_explicita.py ExplicitRepairTests.test_compiled_repair_executes_on_edge_cases_with_correct_totals
   ```
 - **`scripts/test_*.py`:** manual scripts, run as modules, for example `python -m scripts.test_planner`. Many of them call real Postgres, OpenAI, Confluence or Monday. The `_mock` suffix suggests a mocked script but doesn't guarantee one, so read a script before you run it.
@@ -164,7 +164,7 @@ Then `_execute_checked` validates:
 
 On failure there is exactly **one** `TextToSQLService.repair` attempt. When a predicate depends on row values (`row_dependent`), the repair returns a template with `__formula_N__` placeholders plus explicit branches, and `explicit_case_repair_service.compile_explicit_case_repair` compiles them into `CASE … ELSE NULL END`. Free-form `CASE`/`COALESCE` is rejected.
 
-`sql_executor.execute_read_only_sql` runs `SET TRANSACTION READ ONLY`, sets `statement_timeout` to 5 s, returns at most 100 rows (with a `truncated` flag), and always rolls back. `get_domain_schema` (introspection plus registry) is cached for each request through `schema_snapshot_scope`.
+`sql_executor.execute_read_only_sql` runs `SET TRANSACTION READ ONLY`, sets `statement_timeout` to 5 s and `SET LOCAL TIME ZONE 'UTC'`, returns at most 100 rows (with a `truncated` flag), and always rolls back. If the SQL calls a current-time function it reads `CURRENT_TIMESTAMP` in the same transaction; `SQLService` turns it into `temporal_reference`, and `execution_scope_service.temporal_notes` shows it in "Criterios aplicados" with any zone the SQL applied and the columns with no documented zone. It is never sent to the synthesis model. Only `TEMPORAL_COLUMN_ZONES` (`support.cases.created_at`, `closed_at`, from the SLA page) are documented as UTC: do not extend it to other columns without documentation. Policy: `ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/zona/POLITICA.md`. `get_domain_schema` (introspection plus registry) is cached for each request through `schema_snapshot_scope`.
 
 `SQLStructuredQuery.order_by` holds `SQLOrderItem`s with an explicit `column` and a `direction` (`asc`/`desc`). A legacy plain name means `asc` and is never parsed, so a SQL fragment inside a name fails authorization. The repair uses the same restricted format as generation, so it can either fix the structured query or switch to full SQL (`structured_query=null`). `assert_repair_preserves_output` keeps fields, order columns and limit on a structured-to-structured repair. On a switch to full SQL it is only a presence check: fields, ORDER BY, LIMIT, and filter columns after WHERE. The change record is in `docs/revisiones/ORDEN_REPRESENTACION/`.
 
@@ -193,7 +193,7 @@ Documentary SQL criteria are checked rule by rule against rules extracted automa
 - **Unavailable documentation:** with no structure for that version, mixed versions, unverifiable rules or an ambiguity that matters, `DocumentaryUnavailable` makes the step fail in a controlled way, with no SQL repair. It never accepts.
 - **`verified_facts.filter_contexts.null_propagation`:** `verified` needs a NULL residual, NULL-strict branches and each use being `value <op> constant` in a positive WHERE conjunct. The constant is a number or `INTERVAL '<plain literal>'` (operators `= <> != < > <= >=`, `STRICT` in PostgreSQL). It only proves that unmatched rows are excluded, never that the WHEN guards implement the rules, and no deterministic code uses it to accept. Other forms stay `unknown`. Record: `integracion/latencia_e6/M1_CAMBIOS.md`.
 
-**Model configuration** (`core/llm_config.py`; read from the process environment at call time, and `load_dotenv()` never overrides process variables). Without these variables every stage uses `gpt-5.4-mini` and sends no `reasoning`, which is **not** the validated configuration, and extraction would write separate rule rows.
+**Model configuration** (`core/llm_config.py`; read from the process environment at call time, and `load_dotenv()` never overrides process variables). Without these variables every stage uses `gpt-5.4-mini` and sends no `reasoning`, which is **not** the validated configuration, and extraction would write separate rule rows. At startup, before BGE-M3 loads, `announce_configuration` prints `[LLM CONFIG]` (profile, model and effort per stage, origin, fixed stages; never credentials). `LLM_PROFILE` declares intent: `default` (no variables), `validated` (the 8 validated values) or `custom` (each stage defined or intentionally default). No profile plus no variables means default; no profile plus the 8 validated values means validated; any other combination, an invalid effort or an unknown profile stops startup with `LLMConfigurationError`.
 
 | Stage | Variables | Validated value |
 |---|---|---|
@@ -203,9 +203,11 @@ Documentary SQL criteria are checked rule by rule against rules extracted automa
 | Synthesis and its correction | `SYNTHESIS_MODEL` / `_EFFORT` | `gpt-6.1-sol` / `medium` |
 | Planner, state interpreter, predicate review, output plan, criteria and operation reviews | fixed | `gpt-5.4-mini` |
 
-`prueba_frontend/verificar_arranque.py` (under `revision_18/integracion/`) checks the code against the current reference and these variables **in the process environment** before starting a server; it does not load `.env`. Production does not set `max_output_tokens`.
+`prueba_frontend/verificar_arranque.py` (under `revision_18/integracion/`) checks the code against the current reference and these variables **in the process environment** before starting a server; it only loads `.env` with `--cargar-env <file>`, without showing it. On branch `cierre/pre-mediciones` it reports NO ARRANCAR, because the code intentionally differs from `referencia_r7` until a new reference is created. Production does not set `max_output_tokens`.
 
 **Real validation on the integrated code:** E6 passed 3/3 over `POST /api/query` with r7 (82-90 s, no second attempt; only one run used the `CASE … > INTERVAL` form that evaluates M1). E3b (grouped SQL, no documentation) passed 7/7 over `POST /api/query` with r7 in one run (28.5 s, no repair). The Atlas listing with its follow-up passed with r6. Reviewer controls detected R24 and R22. Each case ran only a few times, so these are signals, not rates. `integracion/afectacion_casos/AFECTACION.md` records which earlier cases touch which changes.
+
+**Pre-measurement closure (branch `cierre/pre-mediciones`, not merged):** record in `revision_18/cierre_pre_mediciones/`. Done and tested offline only: Q4 prompt cleanup, startup configuration, UTC session. D14 (interface) is confirmed by `d14_interfaz/`. The value-row binding in synthesis is designed and prototyped (`sintesis/DISENO.md`), not implemented. None of these has been revalidated with the LLM.
 
 **Next improvement, not implemented:** M2 (compact reviewer output), in a separate branch, evaluating variant B first (`integracion/latencia_e6/propuesta_m2/PROPUESTA.md`).
 

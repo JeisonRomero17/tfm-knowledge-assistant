@@ -738,6 +738,11 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    - **M2 NO se ha implementado** y **no hay fusión con main**: la decide el usuario. Estado: `.../revision_18/CIERRE.md` §0.
    - **Siguiente paso:** decidir la fusión y definir la batería de mediciones del TFM.
 
+   **Cierre previo a las mediciones (2026-11-08), rama `cierre/pre-mediciones`, sin push ni fusión; `prototipo-r18-r7` intacta:** hechos y probados sin llamadas Q4, arranque reproducible
+   (`LLM_PROFILE`, `[LLM CONFIG]`), prueba de D14 y sesión SQL en UTC con el instante de la misma transacción. **Síntesis:** diseño definitivo y prototipo en
+   `.../cierre_pre_mediciones/sintesis/DISENO.md`, **sin implementar**. `verificar_arranque` dirá NO ARRANCAR hasta crear `referencia_r8`. Sin revalidación con LLM.
+   **Siguiente paso:** decisión del usuario sobre el diseño de síntesis y las columnas sin zona documentada; después, `referencia_r8` y presupuesto de revalidación.
+
 ## Reglas de trabajo vigentes
 
 - **Secretos:** no leer, inspeccionar ni modificar `.env`, ni mostrar
