@@ -749,7 +749,8 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    Sin push ni fusión; `prototipo-r18-r7` intacta.
    **`referencia_r10` preparada (2026-11-08):** solo corrige el texto de «antes de hoy» en «Criterios aplicados»; la evidencia aplicable y las limitaciones están en `.../revision_18/CIERRE.md`.
    **Plan consolidado (2026-11-08)** (`.../cierre_pre_mediciones/PLAN_CIERRE_ALCANCE.md`): A periodos, B M2 con comparación contemporánea e intercalada, instalación aislada al final. **Cambio A implementado sin llamadas** en la rama `alcance/temporal` (`referencia_r11`); r10 queda como punto de control en `48f9ca6`.
-   **Siguiente paso:** autorización de la validación real (`.../validacion_periodos/PREPARACION.md`). M2 sin implementar; sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
+   **Validación real de r11 (2026-11-08): no pasa, detenida en P2** (`.../validacion_periodos/RESULTADO.md`). P1 pasa; 2 peticiones, 16 intentos, 0,1698 USD; acumulado ≈ 15,35 USD. Dos defectos: el compilador acepta literales como `yesterday` en columnas temporales, y la corrección del estado perdió el criterio temporal.
+   **Siguiente paso:** decisión del usuario sobre esos defectos. M2 sin implementar; sin fusión ni etiqueta; `prototipo-r18-r7` intacta. No repetir sin nueva autorización.
 
 ## Reglas de trabajo vigentes
 

@@ -1,0 +1,24 @@
+credenciales: cargadas desde /.env
+{
+ "passes": false,
+ "stopped": "F_periodos no pasa",
+ "c5b_route": null,
+ "ledger": {
+  "cost_usd": 0.169836,
+  "attempts": 16,
+  "requests": 2,
+  "phases": [
+   {
+    "phase": "F_periodos",
+    "limits": {
+     "budget_usd": 2.5,
+     "max_attempts": 110
+    },
+    "cost_usd": 0.169836,
+    "attempts": 16,
+    "sdk_retries": 0,
+    "refused": 0
+   }
+  ]
+ }
+}

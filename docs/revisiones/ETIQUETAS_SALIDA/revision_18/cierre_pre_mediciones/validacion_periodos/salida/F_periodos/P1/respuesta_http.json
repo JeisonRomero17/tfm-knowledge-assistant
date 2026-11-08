@@ -1,0 +1,19 @@
+{
+ "question": "¿Cuántos casos de Cobalto se crearon hoy?",
+ "status": "success",
+ "answer": "Hoy se crearon **0** casos de Cobalto.\n\n**Criterios aplicados**\n\n- **Registros de Cobalto:**\n  - created_at, hoy: desde 2026-11-08 00:00 UTC (incluido) hasta 2026-11-09 00:00 UTC (excluido)\n- **Referencia temporal:** 2026-11-08 21:14:36 UTC, instante de esta consulta. Las funciones de fecha y hora actuales se evaluaron con la sesión en UTC.\n- **Día actual usado en la consulta:** 2026-11-08 (día UTC de esta transacción).",
+ "sources": [
+  {
+   "source": "postgresql",
+   "title": "support.cases",
+   "reference": "support.cases",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "error": null,
+ "conversation_id": "e5161433-9ddf-4672-9536-dc0c1aae2084",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

@@ -1,0 +1,185 @@
+{
+ "question": "¿Cuántas facturas de Atlas se crearon ayer?",
+ "plan": {
+  "reasoning": "La pregunta solicita un conteo de registros operacionales sobre facturas del proyecto Atlas, por lo que corresponde una consulta SQL sobre la entidad public.invoices en PostgreSQL. No requiere documentación ni Monday.",
+  "status": "ready",
+  "message": null,
+  "resolved_question": null,
+  "clarification_options": [],
+  "steps": [
+   {
+    "step_id": "step_1",
+    "analysis_scope_id": "atlas.invoices",
+    "user_fragment": "¿Cuántas facturas de Atlas se crearon ayer?",
+    "preparation_error": null,
+    "tool": "sql_query",
+    "domain": "atlas",
+    "query": "¿Cuántas facturas de Atlas se crearon ayer?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"atlas.invoices\", \"domain\": \"atlas\", \"entity\": \"public.invoices\", \"criteria\": {\"population\": {\"statement\": \"Facturas de Atlas.\", \"origin\": \"user\", \"evidence_quote\": \"¿Cuántas facturas de Atlas se crearon ayer?\"}}}",
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [],
+    "depends_on": []
+   }
+  ]
+ },
+ "steps": {
+  "step_1": {
+   "step_id": "step_1",
+   "tool": "sql_query",
+   "domain": "atlas",
+   "query": "¿Cuántas facturas de Atlas se crearon ayer?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"atlas.invoices\", \"domain\": \"atlas\", \"entity\": \"public.invoices\", \"criteria\": {\"population\": {\"statement\": \"Facturas de Atlas.\", \"origin\": \"user\", \"evidence_quote\": \"¿Cuántas facturas de Atlas se crearon ayer?\"}}}",
+   "depends_on": [],
+   "status": "success",
+   "result": {
+    "source": "postgresql",
+    "domain": "atlas",
+    "question": "¿Cuántas facturas de Atlas se crearon ayer?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"atlas.invoices\", \"domain\": \"atlas\", \"entity\": \"public.invoices\", \"criteria\": {\"population\": {\"statement\": \"Facturas de Atlas.\", \"origin\": \"user\", \"evidence_quote\": \"¿Cuántas facturas de Atlas se crearon ayer?\"}}}",
+    "generated_sql": "SELECT COUNT(*) AS count\nFROM public.invoices\nWHERE (\"created_at\" >= 'yesterday')\n  AND (\"created_at\" < 'today');",
+    "selection_contract": {
+     "version": 1,
+     "domain": "atlas",
+     "entity": "public.invoices",
+     "bindings": {
+      "population": {
+       "criterion": {
+        "statement": "Facturas de Atlas.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "population",
+        "conditions": [
+         {
+          "kind": "column",
+          "column": "created_at",
+          "duration": null,
+          "operator": "ge",
+          "values": [
+           "yesterday"
+          ],
+          "value_quote": "ayer",
+          "value_source": "literal",
+          "derivation": null
+         },
+         {
+          "kind": "column",
+          "column": "created_at",
+          "duration": null,
+          "operator": "lt",
+          "values": [
+           "today"
+          ],
+          "value_quote": "ayer",
+          "value_source": "literal",
+          "derivation": null
+         }
+        ]
+       }
+      }
+     }
+    },
+    "original_sql": "",
+    "sql_repaired": false,
+    "repair_error": null,
+    "declared_tables": [
+     "public.invoices"
+    ],
+    "validated_tables": [
+     "public.invoices"
+    ],
+    "explanation": "Operación count sobre public.invoices (Facturas de Atlas.). Criterios aplicados: Facturas de Atlas.",
+    "columns": [
+     "count"
+    ],
+    "rows": [
+     {
+      "count": 0
+     }
+    ],
+    "row_count": 1,
+    "returned_row_count": 1,
+    "total_row_count": 1,
+    "truncated": false
+   },
+   "error": null
+  }
+ },
+ "answer": "Ayer se crearon **0 facturas** de Atlas.\n\n**Criterios aplicados**\n\n- **Registros de Atlas:**\n  - created_at: mayor o igual que yesterday\n  - created_at: menor que today",
+ "sources": [
+  {
+   "source": "postgresql",
+   "title": "public.invoices",
+   "reference": "public.invoices",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "status": "success",
+ "error": null,
+ "insufficiency_causes": [],
+ "context_reliable": true,
+ "analysis_state": {
+  "request_mode": "new",
+  "scopes": [
+   {
+    "scope_id": "atlas.invoices",
+    "domain": "atlas",
+    "entity": "public.invoices",
+    "criteria": {
+     "population": {
+      "statement": "Facturas de Atlas.",
+      "origin": "user",
+      "evidence_quote": "¿Cuántas facturas de Atlas se crearon ayer?"
+     }
+    },
+    "selection_contract": {
+     "version": 1,
+     "domain": "atlas",
+     "entity": "public.invoices",
+     "bindings": {
+      "population": {
+       "criterion": {
+        "statement": "Facturas de Atlas.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "population",
+        "conditions": [
+         {
+          "kind": "column",
+          "column": "created_at",
+          "duration": null,
+          "operator": "ge",
+          "values": [
+           "yesterday"
+          ],
+          "value_quote": "ayer",
+          "value_source": "literal",
+          "derivation": null
+         },
+         {
+          "kind": "column",
+          "column": "created_at",
+          "duration": null,
+          "operator": "lt",
+          "values": [
+           "today"
+          ],
+          "value_quote": "ayer",
+          "value_source": "literal",
+          "derivation": null
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  ],
+  "execute_scope_ids": [
+   "atlas.invoices"
+  ]
+ },
+ "resolved_question": "¿Cuántas facturas de Atlas se crearon ayer?",
+ "pending_clarification": null
+}
