@@ -71,8 +71,31 @@ Registro: `cierre_pre_mediciones/`. Todo sin llamadas de pago. **Las validacione
 | D14 | Confirmado: se conserva | Prueba de la interfaz en jsdom (`d14_interfaz/`) | Navegador real |
 | Zona horaria | Implementado: sesión UTC, instante y día actual de la misma transacción; las columnas sin zona documentada conservan el aviso | Regresión, mutantes y comprobación real de solo lectura | Revalidación con LLM |
 | Atribución en síntesis | Implementado para las dos contradicciones (`sintesis/DISENO.md`); lo no interpretable queda como no comprobado | Regresión, mutantes y respuestas reales grabadas | Revalidación con LLM |
-| `referencia_r9` | **Revalidada:** T1, T2 y E6 × 3 pasan en una ejecución única; añade el límite estructurado «antes de hoy» | `cierre_pre_mediciones/revalidacion_r9/RESULTADO.md` | E3b y C5 aprobados con r8; sus solicitudes no cambian. Defecto de presentación: `created_at: menor que` sin operando, sin corregir |
+| `referencia_r10` | **Vigente.** r9 con el texto completo de «antes de hoy» en «Criterios aplicados» | `integracion/referencia_r10/` | Solo cambia `execution_scope_service.py`; sin revalidación propia con el LLM, por la evidencia de abajo |
+| `referencia_r9` | **Revalidada:** T1, T2 y E6 × 3 pasan en una ejecución única; añade el límite estructurado «antes de hoy» | `cierre_pre_mediciones/revalidacion_r9/RESULTADO.md` | E3b y C5 aprobados con r8; sus solicitudes no cambian |
 | `referencia_r8` | **No revalidada:** la ejecución única se detuvo en T1 | `cierre_pre_mediciones/revalidacion_r8/RESULTADO.md` | E3b, C5a y C5b pasan; T1 no se puede responder porque un recuento simple exige la vía estructurada, sin límites relativos a «hoy»; T2 y E6 sin ejecutar |
+
+#### Evidencia aplicable a `referencia_r10`
+
+| Evidencia | Código | ¿Aplica a r10? | Por qué |
+|---|---|---|---|
+| T1, T2 | r9 | Sí | Solicitudes al modelo, SQL, resultados y decisiones iguales. Solo cambia en la respuesta publicada la línea `created_at: menor que`, que ahora es el límite completo |
+| E6 × 3 | r9 | Sí | Respuesta reconstruida idéntica byte a byte: E6 no usa `before_current_day` |
+| E3b, C5a, C5b | r8 | Sí | Pasaron con r8; ni r9 ni r10 cambian sus solicitudes, según la prueba con el esquema grabado |
+| T1 fallido | r8 | Solo como registro | Es la causa de r9 |
+| E6 × 3, comparación M1, controles R24 y R22 | r7 | Histórica | Código anterior; la revalidación vigente es la de r9, salvo los controles R24 y R22, que no se repitieron |
+
+**El texto es solo presentación:** `scope_descriptions` únicamente lo usan la composición de la respuesta y `published_fact_step_ids`, que solo mira si hay texto. No llega a las evidencias de síntesis; la respuesta guardada no llega al planificador (pruebas `PresentacionAntesDeHoyTests`).
+
+#### Limitaciones restantes
+
+- Cada caso se ejecutó pocas veces: señales, no tasas. La variabilidad se medirá con la batería.
+- El bloqueo del vínculo valor-fila solo está probado sin llamadas; métricas intercambiadas en una misma fila, etiquetas traducidas y frases no interpretables no se detectan.
+- La ruta de aclaración de C5b no se ejercitó con el LLM.
+- «Antes de hoy» es el único límite relativo de la vía estructurada; la frontera entre días la acreditan comprobaciones sin LLM.
+- Las columnas sin zona documentada conservan un aviso, sin zona asignada.
+- Los controles de defectos del revisor (R24 y R22) proceden de r7.
+- Las demás limitaciones de la sección B siguen vigentes.
 
 ### Medición de E6 con r7: resultados y límites
 

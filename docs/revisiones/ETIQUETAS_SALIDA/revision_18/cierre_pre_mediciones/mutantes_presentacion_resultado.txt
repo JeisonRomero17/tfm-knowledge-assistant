@@ -1,0 +1,5 @@
+BASE 0 Ran 11 tests in 0.187s OK
+DETECTADO | vuelve el texto incompleto | Ran 11 tests in 0.038s FAILED (failures=6)
+DETECTADO | afirma un día sin comprobar | Ran 11 tests in 0.035s FAILED (failures=1, errors=1)
+DETECTADO | cambia otros menor que | Ran 11 tests in 0.035s FAILED (failures=1)
+sobreviven: []

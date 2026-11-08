@@ -746,8 +746,9 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    simple exige `structured_query`, que no admite un límite relativo a «hoy»; no inventó valores. **T2 y E6 sin ejecutar: r8 no está revalidada.** No repetir sin nueva autorización.
    **`referencia_r9` preparada (2026-11-08), sin ejecutar:** tipo estructurado `before_current_day`, solo para «antes de hoy». Revalidación `.../revalidacion_r9/PREPARACION.md`: T1, T2 y E6 × 3; máx. 5 peticiones, 90 intentos y 5,00 USD.
    **Ejecución única de r9 (2026-11-08): pasa** (`.../revalidacion_r9/RESULTADO.md`). T1 y T2 con el tipo estructurado y E6 × 3 (74-86 s, sin reparación, forma `CASE … > INTERVAL`). 5 peticiones, 47 intentos, 0,8199 USD, sin reserva; acumulado ≈ 15,18 USD.
-   Sin push ni fusión; `prototipo-r18-r7` intacta. Defecto de presentación pendiente: `created_at: menor que` sin operando en «Criterios aplicados».
-   **Siguiente paso:** decisión del usuario sobre ese defecto, la fusión de la rama y la batería de mediciones. M2 sigue fuera.
+   Sin push ni fusión; `prototipo-r18-r7` intacta.
+   **`referencia_r10` preparada (2026-11-08):** solo corrige el texto de «antes de hoy» en «Criterios aplicados»; la evidencia aplicable y las limitaciones están en `.../revision_18/CIERRE.md`.
+   **Siguiente paso:** decisión del usuario sobre la fusión y la etiqueta de la versión medida, y la batería de mediciones. M2 sigue fuera.
 
 ## Reglas de trabajo vigentes
 

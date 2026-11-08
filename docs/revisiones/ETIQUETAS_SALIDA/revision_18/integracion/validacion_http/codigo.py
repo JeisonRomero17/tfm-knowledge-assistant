@@ -1,6 +1,6 @@
 """Código y modelos de la validación por HTTP: backend idéntico a la referencia vigente y variables de modelo validadas.
 
-Referencia vigente: referencia_r9 (r8 + límite estructurado «antes de hoy»). referencia_r8 = r7 + cierre previo a las mediciones. referencia_r7 = r6 + M1: propagación de NULL con INTERVAL literal. Las ejecuciones de salida/ y
+Referencia vigente: referencia_r10 (r9 + texto completo de «antes de hoy» en «Criterios aplicados»). referencia_r9 = r8 + límite estructurado «antes de hoy». referencia_r8 = r7 + cierre previo a las mediciones. referencia_r7 = r6 + M1: propagación de NULL con INTERVAL literal. Las ejecuciones de salida/ y
 salida_h2h3/ se hicieron con referencia_r5 (commit ef3c529); salida_seguimiento_r6/, con referencia_r6 (commit c86ead4).
 
 Mismo criterio de huella que comprobar_e3.code_version: backend/app/**/*.py (sin copias « OLD») con los finales de
@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 
 INTEGRACION = Path(__file__).resolve().parents[1]
-REFERENCE = INTEGRACION / 'referencia_r9' / 'indice.json'
+REFERENCE = INTEGRACION / 'referencia_r10' / 'indice.json'
 CRLF, LF = chr(13) + chr(10), chr(10)
 
 
