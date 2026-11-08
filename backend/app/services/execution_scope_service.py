@@ -160,7 +160,14 @@ def scope_descriptions(step_results):
                 if kind == "column":
                     column = _text(condition.get("column", "Campo"))
                     label = labels.get(column, column)
-                    if operator == "eq":
+                    if condition.get("value_source") == "before_current_day":
+                        reference = data.get("temporal_reference") or {}
+                        parts.append(
+                            f"{label}: antes de {reference['transaction_day_utc']} (día actual UTC de esta consulta)"
+                            if reference.get("day_verified")
+                            else f"{label}: antes del día actual de esta consulta (día no comprobado)"
+                        )
+                    elif operator == "eq":
                         parts.append(f"{label}: {values}")
                     else:
                         parts.append(f"{label}: {operators.get(operator, operator)} {values}".rstrip())

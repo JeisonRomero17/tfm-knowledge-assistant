@@ -246,5 +246,100 @@ class FormatoSolicitudesTests(unittest.TestCase):
         self.assertEqual(self.recorded()['input'][0]['content'], tts.SYSTEM_PROMPT)
 
 
+class PresentacionAntesDeHoyTests(unittest.TestCase):
+    ROOT = Path('docs/revisiones/ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/revalidacion_r9/salida')
+
+    def step(self, reference):
+        compiled = compile_()
+        result = {'selection_contract': compiled['selection_contract'], 'generated_sql': compiled['sql'], 'rows': [{'count': 40}]}
+        if reference:
+            result['temporal_reference'] = reference
+        return {'s': {'status': 'success', 'tool': 'sql_query', 'domain': 'cobalto', 'result': result}}
+
+    def reference(self, **changes):
+        return {'instant_utc': '2026-11-08T19:43:28.8Z', 'session_time_zone': 'UTC', 'zones_applied_by_sql': [], 'day_basis': 'utc_transaction_day',
+                'transaction_day_utc': '2026-11-08', 'day_verified': True, 'columns_without_documented_zone': [], 'schema_available': True, **changes}
+
+    def text(self, reference):
+        from backend.app.services.execution_scope_service import scope_descriptions
+        return ' '.join(scope_descriptions(self.step(reference)))
+
+    def test_shows_the_complete_bound_with_the_verified_day(self):
+        text = self.text(self.reference())
+        self.assertIn('created_at: antes de 2026-11-08 (día actual UTC de esta consulta)', text)
+        self.assertNotIn('menor que', text)
+
+    def test_is_coherent_with_the_temporal_note(self):
+        from backend.app.services.execution_scope_service import append_scope
+        answer = append_scope('Hay 40.', self.step(self.reference()))
+        self.assertIn('antes de 2026-11-08', answer)
+        self.assertIn('**Criterios aplicados**', answer)
+
+    def test_never_states_a_day_that_was_not_verified(self):
+        for reference in (self.reference(day_verified=False), None):
+            with self.subTest(reference=reference):
+                text = self.text(reference)
+                self.assertIn('antes del día actual de esta consulta (día no comprobado)', text)
+                self.assertNotIn('2026-11-08', text)
+
+    def test_does_not_state_a_zone_for_the_column(self):
+        self.assertNotIn('created_at está', self.text(self.reference()))
+
+    def test_ordinary_less_than_is_unchanged(self):
+        from backend.app.services.execution_scope_service import scope_descriptions
+        contract = {'bindings': {'k': {'criterion': {}, 'binding': {'conditions': [
+            {'kind': 'column', 'column': 'attempts', 'operator': 'lt', 'values': ['3'], 'value_source': None}]}}}}
+        steps = {'s': {'status': 'success', 'tool': 'sql_query', 'domain': 'cobalto', 'result': {'selection_contract': contract}}}
+        self.assertIn('attempts: menor que 3', ' '.join(scope_descriptions(steps)))
+
+    def recorded(self, turn):
+        return json.loads((self.ROOT / turn / 'resultado_interno.json').read_text(encoding='utf-8'))
+
+    def test_recorded_answers_change_only_in_the_bound_line(self):
+        from backend.app.services.execution_scope_service import append_scope
+        for turn, before, after in (('F3_temporal/T1', 'created_at: menor que', 'created_at: antes de 2026-11-08 (día actual UTC de esta consulta)'),
+                                    ('F3_temporal/T2', 'created_at: menor que', 'created_at: antes de 2026-11-08 (día actual UTC de esta consulta)')):
+            with self.subTest(turn=turn):
+                result = self.recorded(turn)
+                body = result['answer'].split('\n\n**Criterios aplicados**')[0]
+                rebuilt = append_scope(body, result['steps'])
+                self.assertEqual(rebuilt, result['answer'].replace(before, after))
+
+    def test_recorded_e6_answer_is_unchanged(self):
+        from backend.app.services.execution_scope_service import append_scope
+        result = self.recorded('F4_e6/E6_r1')
+        body = result['answer'].split('\n\n**Criterios aplicados**')[0]
+        self.assertEqual(append_scope(body, result['steps']), result['answer'])
+
+    def test_recorded_compilation_and_requests_do_not_depend_on_the_text(self):
+        result = self.recorded('F3_temporal/T1')
+        step = result['steps']['step_1']
+        self.assertEqual(compile_structured_query(
+            query(condition()), {**step['result'].get('analysis_scope', {}), **scope()}, SCHEMA_T, None, question=QUESTION)['sql'], step['result']['generated_sql'])
+        registry = self.ROOT / 'F3_temporal/registro/entradas.jsonl'
+        entries = [json.loads(line)['body'] for line in registry.read_text(encoding='utf-8').splitlines()]
+        generation = next(e for e in entries if e.get('text', {}).get('format', {}).get('name') == 'EntitySQLGenerationResult')
+        self.assertEqual(generation['input'][0]['content'], tts.SYSTEM_PROMPT)
+        self.assertNotIn('día actual UTC de esta consulta', json.dumps(entries, ensure_ascii=False))
+
+    def test_evidence_for_the_model_is_independent_of_the_text(self):
+        steps = self.step(self.reference())
+        steps['s'].update({'step_id': 's', 'query': None, 'depends_on': [], 'error': None})
+        steps['s']['result'].update({'columns': ['count'], 'tables': [], 'row_count': 1, 'returned_row_count': 1, 'total_row_count': 1, 'truncated': False})
+        with contextlib.redirect_stdout(io.StringIO()):
+            payload, _ = SynthesisService.__new__(SynthesisService)._build_evidence(steps)
+        self.assertNotIn('día actual UTC', str(payload))
+
+    def test_only_the_composition_functions_use_the_text(self):
+        services = Path('backend/app/services')
+        users = sorted(p.name for p in services.glob('*.py') if ' OLD' not in p.name and 'backup' not in p.name and 'scope_descriptions' in p.read_text(encoding='utf-8'))
+        self.assertEqual(users, ['execution_scope_service.py'])
+
+    def test_stored_answer_never_reaches_the_planner(self):
+        from backend.app.services.planner_service import prepare_planner_context
+        context = {'status': 'available', 'turns': [{'status': 'success', 'answer': 'created_at: antes de 2026-11-08', 'analysis_state': None, 'executions': []}]}
+        self.assertNotIn('antes de 2026-11-08', json.dumps(prepare_planner_context(context), ensure_ascii=False, default=str))
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=1)
