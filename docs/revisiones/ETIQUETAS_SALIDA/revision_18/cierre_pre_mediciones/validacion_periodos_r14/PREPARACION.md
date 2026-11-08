@@ -50,23 +50,51 @@ Sin llamadas de pago. Los resultados finales están en `RESULTADO_OFFLINE.md`.
 
 **También cubiertos:** seguimientos, listados, creación frente a estado actual, aclaración, retirada del periodo, vía tipada, plan válido sin llamadas nuevas y guarda final.
 
-## Evidencia que se reutiliza
+## Naturaleza de la evidencia
 
-| Evidencia | Por qué sigue siendo válida |
-|---|---|
-| **P1 a P7 (r13)** | Mismas solicitudes al LLM. Las salidas grabadas producen el mismo SQL y los mismos límites. No cambian `sql_executor`, síntesis ni prompts |
-| **E3b, C5 y E6** | Sus preguntas no contienen periodos: las rutas nuevas no actúan. Tampoco tienen condiciones repetidas conocidas |
+**P1 a P7 no se han ejecutado sobre r14.** Su evidencia es la **ejecución real de r13 más la reproducción offline en r14**, y no se presenta como ejecución real de r14.
+
+| Evidencia | Qué es | Qué cubre |
+|---|---|---|
+| **P1 a P7** | Ejecución real de r13 (`../validacion_periodos_r13/`) | Llamadas reales a OpenAI, SQL ejecutado, síntesis y respuesta publicada, con el código de r13 |
+| **P1 a P7 y P8** | Reproducción offline en r14, sin red ni LLM (`RecorridoDesdeEstadoTests`) | Desde el plan grabado: estado de análisis, guardas, vínculo de criterios, solicitud SQL y compilación con el código de r14 |
+| **E3b, C5 y E6** | Ejecuciones reales anteriores | Sus preguntas no contienen periodos: las rutas nuevas no actúan. Tampoco tienen condiciones repetidas conocidas |
+
+**Lo que comprueba la reproducción desde el estado:**
+1. Las fases de estado hacen las mismas llamadas que la ejecución real, incluidas las correcciones de P1 y P2 con el mismo texto.
+2. Los seguimientos P3b y P6 parten del estado y de la aclaración pendiente reales.
+3. La solicitud SQL reconstruida es idéntica a la grabada en los mensajes `system` y `developer`, y ofrece el mismo periodo acreditado.
+4. La salida real del generador, compilada sobre ese ámbito reconstruido, da el mismo SQL y los mismos límites. Solo P8 pierde su condición repetida.
+
+**Lo que no comprueba:** las salidas del LLM con el código de r14, que son las grabadas, ni la ejecución en PostgreSQL ni la síntesis de r14. Esas fases no cambian entre r13 y r14: los ficheros modificados son `structured_sql_service.py`, `orchestrator_service.py` y `sql_service.py`, y este último solo añade un rechazo que las generaciones grabadas no activan.
+
+## P8 frente a D5
+
+Las dos preguntas se distinguen por una regla determinista del backend (`temporal_reading`):
+
+| Forma | Ejemplo | Lectura | Comportamiento del backend |
+|---|---|---|---|
+| Con verbo de estado | `¿Cuántos casos de Cobalto están abiertos hoy?` | Estado actual | No aclara ni exige periodo. Espera 32 |
+| Sin verbo | `¿Cuántos casos de Cobalto abiertos hoy?` | Ambigua | Pide aclaración, aunque el intérprete haya creado una clave |
+
+**Motivo:** el verbo fija que se pregunta por el estado presente. Sin él, «abiertos hoy» puede ser «creados hoy» o «abiertos ahora», y el backend no decide por el usuario.
+
+**Aun así, P8 puede recibir una aclaración:** la regla solo gobierna al backend, y el planificador o el intérprete, que son LLM, pueden preguntar antes. **Una aclaración pertinente no es un fallo.** Se responde con la respuesta fijada de antemano y se evalúa el turno resultante con los mismos criterios:
+
+> Contar los casos de Cobalto que están abiertos actualmente
+
+La aclaración es pertinente si tiene identificador y menciona el estado, «abiertos», «hoy», la creación o lo actual. Si no lo es, el caso se detiene y no se envía la segunda petición.
 
 ## Validación de pago mínima (solo tras autorización expresa)
 
-**Solo P8**, con su criterio fijado antes de ejecutar.
+**Solo P8**, con su criterio y su respuesta a una posible aclaración fijados antes de ejecutar.
 
 | | |
 |---|---|
-| Peticiones | **1** |
-| Intentos a OpenAI | **Máximo 20**, contando los reintentos del SDK |
+| Peticiones HTTP | **Máximo 2**: la pregunta y, si hay aclaración pertinente, su respuesta |
+| Intentos a OpenAI | **Máximo 25**, contando los reintentos del SDK |
 | Tope | **2,00 USD**: el registrador reserva hasta unos 1,54 USD por intento de Sol antes de enviarlo, y un tope menor impediría empezar |
-| Esperado | **Unos 0,06 USD** |
+| Esperado | **Unos 0,06-0,07 USD** |
 
 Desde `prototype/`, con PostgreSQL activo y el puerto 8001 libre:
 

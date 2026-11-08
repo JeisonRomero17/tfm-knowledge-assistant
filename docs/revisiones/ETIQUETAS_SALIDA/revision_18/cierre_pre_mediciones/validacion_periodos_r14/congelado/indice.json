@@ -6,7 +6,7 @@
   "docs/revisiones/ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/revalidacion_r8/revalidacion_r8.py": "db173c7ac009b05b5b85c671bca76aa52ef9b5e10dfd9ee0890623712fea73d0",
   "docs/revisiones/ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/validacion_periodos/validacion_periodos.py": "c516dae63e8e5f2abb1230ef4a81c644edb343e48ae359172ce5577bbb2180fa",
   "docs/revisiones/ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/validacion_periodos_r14/comprobar_referencia_p8.py": "910ccc90bae8940437bdf3774c2fca6fa7c65f96d462b856d63523d7741dcf1e",
-  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/validacion_periodos_r14/validacion_periodos_r14.py": "d3091094a2dfc8e2d7ca0bcdd0f75143387db25c63bdfbd54a6dacd441d21545",
+  "docs/revisiones/ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/validacion_periodos_r14/validacion_periodos_r14.py": "d4fad2b2c5a45b6624410156680ebc912b22916b67badb7ad8667964d359f6f7",
   "docs/revisiones/ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/zona/comprobar_antes_de_hoy.py": "10212b98167dcc736195bd24a5b3269119f71a38c60a652530464da23d49b655",
   "docs/revisiones/ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/zona/comprobar_dia_utc.py": "1a0af1f96b01b8f11b8b754141c5a01b2812e5dbcd2e2b982bde7bd7f3784a4e",
   "docs/revisiones/ETIQUETAS_SALIDA/revision_18/cierre_pre_mediciones/zona/comprobar_periodos.py": "cde87f80de16c39cae2dcfb4f9367d6e56522f4aeedb3ac880a9dd3895c11ef1",
@@ -107,15 +107,15 @@
   "fixed_clarification_reply": "Contar solo las facturas de Atlas que no estén rechazadas",
   "global": {
    "budget_usd": 2.0,
-   "max_attempts": 20,
-   "max_requests": 1
+   "max_attempts": 25,
+   "max_requests": 2
   },
   "min_phase_budget": 1.6,
   "phases": [
    {
     "budget_usd": 2.0,
     "id": "F_p8",
-    "max_attempts": 20,
+    "max_attempts": 25,
     "turns": [
      {
       "after": null,
@@ -130,7 +130,7 @@
         "\"status\" IN ('IN_PROGRESS', 'OPEN')"
        ]
       ],
-      "fixed_reply": null,
+      "fixed_reply": "Contar los casos de Cobalto que están abiertos actualmente",
       "id": "P8",
       "kind": "periodo",
       "limit": null,

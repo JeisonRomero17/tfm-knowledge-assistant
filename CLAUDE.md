@@ -38,7 +38,7 @@ At startup, `backend/main.py` loads BGE-M3, embeds a warm-up query and checks th
 There is no pytest configuration. Tests come in two kinds:
 
 - **`verificar_*.py` (repo root):** cumulative `unittest` regression suites.
-  - Each suite does `from verificar_<previous> import *`, which pulls the previous suite's `TestCase` classes into its own namespace. Running the newest leaf (the one no other file imports, currently `verificar_periodos_robustez.py`, 1527 tests) runs the whole chain.
+  - Each suite does `from verificar_<previous> import *`, which pulls the previous suite's `TestCase` classes into its own namespace. Running the newest leaf (the one no other file imports, currently `verificar_periodos_robustez.py`, 1536 tests) runs the whole chain.
   - There is no `prototype/.venv`. The dependencies are installed in the parent directory's `llm_benchmark/.venv`, so run tests with `..\.venv\Scripts\python.exe`.
   - Importing the services runs `load_dotenv()`, which loads `.env`. The suites never use its credentials, because every external client is mocked.
   - `docs/revisiones/E5_R1/herramientas/run_offline.py` runs a suite without loading `.env` and blocks non-loopback network access. Usage: `..\.venv\Scripts\python.exe -I docs\revisiones\E5_R1\herramientas\run_offline.py . <script.py>`. `run_all_verificar.py` in the same folder runs every `TestCase` in the `verificar_*.py` files exactly once.

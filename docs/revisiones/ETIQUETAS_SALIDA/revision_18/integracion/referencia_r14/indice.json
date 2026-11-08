@@ -99,6 +99,6 @@
   "SYNTHESIS_MODEL": "gpt-6.1-sol"
  },
  "registro": "cierre_pre_mediciones/validacion_periodos_r14/PREPARACION.md",
- "regresion": "1527 / 1490 / 37 / 0 (verificar_periodos_robustez.py)",
+ "regresion": "1536 / 1499 / 37 / 0 (verificar_periodos_robustez.py)",
  "validacion_real": "pendiente: validacion_periodos_r14/PREPARACION.md, sin autorizar"
 }

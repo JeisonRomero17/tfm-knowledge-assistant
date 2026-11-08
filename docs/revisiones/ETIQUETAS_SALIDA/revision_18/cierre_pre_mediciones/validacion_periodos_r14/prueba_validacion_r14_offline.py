@@ -6,6 +6,8 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, '.')
 HERE = Path(__file__).resolve().parent
@@ -24,7 +26,7 @@ def matches(where):
 class PlanR14Tests(unittest.TestCase):
     def test_only_p8_runs_with_a_minimal_budget(self):
         self.assertEqual([turn['id'] for phase in r14.rv.PHASES for turn in phase['turns']], ['P8'])
-        self.assertEqual(r14.rv.GLOBAL_LIMITS, {'budget_usd': 2.00, 'max_attempts': 20, 'max_requests': 1})
+        self.assertEqual(r14.rv.GLOBAL_LIMITS, {'budget_usd': 2.00, 'max_attempts': 25, 'max_requests': 2})
         self.assertNotIn('requires_passed', r14.P8)
 
     def test_budget_covers_the_reservation_of_one_attempt(self):
@@ -64,6 +66,66 @@ class ReferenciaP8Tests(unittest.TestCase):
                       '"status" IN (\'OPEN\', \'IN_PROGRESS\'))\n  AND ("created_at" >= CURRENT_DATE AND "created_at" < CURRENT_DATE + 1'):
             with self.subTest(where=where):
                 self.assertFalse(matches(where))
+
+
+class Phase:
+    def __init__(self, bodies):
+        self.bodies, self.sent, self.server = list(bodies), [], SimpleNamespace(log_text=lambda: '')
+
+    def exchange(self, payload, out):
+        self.sent.append((payload, out.name))
+        return {'body': self.bodies.pop(0), 'conversation': 'c1', 'internal': {}}
+
+
+class RutaAclaracionP8Tests(unittest.TestCase):
+    CLARIFICATION = {'status': 'clarification_required', 'clarification': {'id': 'x1', 'message': '¿Quieres el estado actual o los creados hoy?', 'options': []}}
+    FINAL = {'status': 'success'}
+
+    def run_flow(self, bodies):
+        phase, turns = Phase(bodies), {}
+        with patch.object(r14.rv, 'common_checks', return_value={'comun': True}), patch.object(r14.vp, 'evaluate_case', return_value={'evaluado': True}) as evaluate, \
+                patch.object(r14.vp.e3, 'sql_result', return_value=({}, {})), patch.object(r14.rv, 'summarize', side_effect=lambda exchange, checks, route=None, **extra: {'passes': all(checks.values()), 'route': route, 'checks': checks}):
+            r14.run_turn(phase, r14.P8, {}, {'P8': 32}, turns, Path('salida'), None)
+        return phase, turns, evaluate
+
+    def test_direct_answer_uses_one_request(self):
+        phase, turns, evaluate = self.run_flow([self.FINAL])
+        self.assertEqual(len(phase.sent), 1)
+        self.assertEqual(turns['P8']['route'], 'directa')
+        self.assertEqual(evaluate.call_count, 1)
+
+    def test_pertinent_clarification_is_answered_and_is_not_a_failure(self):
+        phase, turns, evaluate = self.run_flow([self.CLARIFICATION, self.FINAL])
+        self.assertEqual(len(phase.sent), 2)
+        self.assertEqual(phase.sent[1][0], {'question': r14.FIXED_REPLY, 'conversation_id': 'c1', 'clarification_id': 'x1'})
+        self.assertEqual(phase.sent[1][1], 'P8_respuesta_fijada')
+        self.assertTrue(turns['P8_aclaracion']['passes'])
+        self.assertEqual(turns['P8']['route'], 'aclaracion')
+        self.assertTrue(turns['P8']['passes'])
+        self.assertEqual(evaluate.call_count, 1)
+
+    def test_impertinent_clarification_stops_without_a_second_request(self):
+        body = {'status': 'clarification_required', 'clarification': {'id': 'x1', 'message': '¿De qué proyecto?', 'options': [{'id': '1', 'label': 'Atlas'}]}}
+        phase, turns, evaluate = self.run_flow([body])
+        self.assertEqual(len(phase.sent), 1)
+        self.assertFalse(turns['P8_aclaracion']['passes'])
+        evaluate.assert_not_called()
+
+    def test_a_second_clarification_is_evaluated_and_there_is_no_third_request(self):
+        phase, turns, evaluate = self.run_flow([self.CLARIFICATION, self.CLARIFICATION])
+        self.assertEqual(len(phase.sent), 2)
+        self.assertEqual(evaluate.call_count, 1)
+
+    def test_clarification_without_identifier_is_not_answered(self):
+        body = {'status': 'clarification_required', 'clarification': {'message': '¿El estado actual?', 'options': []}}
+        phase, turns, _ = self.run_flow([body])
+        self.assertEqual(len(phase.sent), 1)
+        self.assertFalse(turns['P8_aclaracion']['passes'])
+
+    def test_fixed_reply_reads_as_the_registered_state_and_asks_for_no_period(self):
+        from backend.app.services.structured_sql_service import temporal_reading
+        self.assertIsNone(temporal_reading(r14.FIXED_REPLY))
+        self.assertIn('abiertos', r14.FIXED_REPLY)
 
 
 class EvidenciaConservadaTests(unittest.TestCase):

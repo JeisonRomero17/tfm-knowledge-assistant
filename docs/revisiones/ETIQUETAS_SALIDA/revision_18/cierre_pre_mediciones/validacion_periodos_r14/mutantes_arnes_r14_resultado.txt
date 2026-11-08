@@ -1,0 +1,11 @@
+BASE 0 Ran 15 tests in 5.040s OK
+DETECTADO | sin ruta de aclaración | Ran 15 tests in 2.902s FAILED (failures=2, errors=2)
+DETECTADO | cualquier aclaración es pertinente | Ran 15 tests in 1.793s FAILED (errors=1)
+DETECTADO | aclaración sin identificador aceptada | Ran 15 tests in 1.613s FAILED (errors=1)
+DETECTADO | respuesta sin identificador de aclaración | Ran 15 tests in 1.873s FAILED (failures=1)
+DETECTADO | respuesta fuera de la conversación | Ran 15 tests in 2.237s FAILED (failures=1)
+DETECTADO | impertinente continúa | Ran 15 tests in 1.754s FAILED (errors=2)
+DETECTADO | una sola petición | Ran 15 tests in 1.646s FAILED (failures=1)
+DETECTADO | referencia solo OPEN | Ran 15 tests in 1.800s FAILED (failures=1)
+DETECTADO | respuesta fijada con otro sentido | Ran 15 tests in 1.490s FAILED (failures=1)
+sobreviven: []
