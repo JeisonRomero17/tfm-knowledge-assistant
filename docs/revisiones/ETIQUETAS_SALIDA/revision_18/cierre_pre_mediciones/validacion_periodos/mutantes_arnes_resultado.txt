@@ -15,3 +15,8 @@ DETECTADO | responde a cualquier aclaración | Ran 31 tests in 1.630s FAILED (fa
 DETECTADO | la respuesta no lleva el identificador | Ran 31 tests in 1.627s FAILED (errors=1)
 DETECTADO | sin comprobación de fronteras | Ran 31 tests in 1.610s FAILED (failures=1)
 sobreviven: ['admite conjuntos extra']
+
+# Repetición del superviviente tras añadir su prueba directa
+BASE 0 Ran 32 tests in 1.749s OK
+DETECTADO | admite conjuntos extra | Ran 32 tests in 1.824s FAILED (failures=1)
+sobreviven: []
