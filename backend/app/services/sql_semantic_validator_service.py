@@ -1094,8 +1094,7 @@ errors debe quedar vacío.
 issues, como errors contiene exclusivamente incumplimientos: no incluyas comprobaciones
 correctas, observaciones informativas ni frases como 'esto es correcto'.
 El backend refuta con pruebas deterministas algunas afirmaciones (identity_merge
-de una clave verificada, missing_not_excluded con null_propagation verificada) y
-registra cada contradicción; las demás bloquean.
+de una clave verificada) y registra cada contradicción; las demás bloquean.
 En PostgreSQL ORDER BY columna equivale a ORDER BY columna ASC. Si se pide
 ascendente, no rechaces la ausencia de la palabra ASC. No cambies DESC por ASC.
 ORDENACIÓN Y EMPATES:
