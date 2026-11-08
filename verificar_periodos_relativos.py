@@ -263,6 +263,22 @@ class PeriodosEjecutorTests(unittest.TestCase):
         _, result = self.run_bounds(sql, bounds, [('2026-11-08T01:00:00.0Z', '2026-11-08'), ('2026-11-08',)])
         self.assertEqual((result['transaction_relative_bounds'][0]['from'], result['transaction_relative_bounds'][0]['to']), (None, '2026-11-08'))
 
+    def test_service_passes_the_compiled_bounds_to_the_executor_and_the_reference(self):
+        question, statement, evidence, quote, operator, _ = CASES['previous_day']
+        scope_value = period_scope(statement, evidence, question)
+        generation = SQLGenerationResult(answerable=True, structured_query=period_query(period_condition('previous_day', quote, operator)), sql='', tables_used=[], explanation='')
+        evaluated = [{'key': 'periodo', 'column': 'created_at', 'period': 'previous_day', 'lower': 'CURRENT_DATE - 1', 'upper': 'CURRENT_DATE', 'from': '2026-11-07', 'to': '2026-11-08'}]
+        execution = {'rows': [{'count': 0}], 'columns': ['count'], 'row_count': 1, 'returned_row_count': 1, 'total_row_count': 1, 'truncated': False,
+                     'transaction_instant': '2026-11-08T01:00:00.0Z', 'transaction_current_date': '2026-11-08', 'transaction_relative_bounds': evaluated}
+        with patch.object(sm, 'get_domain_schema', return_value=SCHEMA_T), patch.object(sm, 'validate_sql'), patch.object(sm, 'validate_sql_operation'), \
+                patch.object(sm, 'execute_read_only_sql', return_value=execution) as run:
+            service = sm.SQLService.__new__(sm.SQLService)
+            service.text_to_sql = None
+            with contextlib.redirect_stdout(io.StringIO()):
+                result = service._execute_checked(generation, t_scope_text(question, scope_value), 'cobalto', None)
+        self.assertEqual(run.call_args.kwargs['relative_bounds'][0]['period'], 'previous_day')
+        self.assertEqual(result['temporal_reference']['relative_bounds'], evaluated)
+
     def test_ordinary_query_runs_no_extra_statement(self):
         cursor, result = self.run_bounds('SELECT 1 FROM support.cases', (), [])
         self.assertEqual(len(cursor.statements), 4)

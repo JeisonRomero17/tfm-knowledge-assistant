@@ -1,0 +1,22 @@
+BASE 0 Ran 32 tests in 0.050s OK
+DETECTADO | hoy incluye mañana | Ran 32 tests in 0.034s FAILED (failures=1)
+DETECTADO | ayer incluye hoy | Ran 32 tests in 0.036s FAILED (failures=1)
+DETECTADO | siete días son ocho | Ran 32 tests in 0.035s FAILED (failures=2)
+DETECTADO | semana de seis días | Ran 32 tests in 0.036s FAILED (failures=2)
+DETECTADO | frontera inferior excluida | Ran 32 tests in 0.037s FAILED (failures=8)
+DETECTADO | sin acreditación | Ran 32 tests in 0.037s FAILED (failures=1, errors=1)
+DETECTADO | admite otro periodo | Ran 32 tests in 0.034s FAILED (failures=1)
+DETECTADO | cualquier operador | Ran 32 tests in 0.038s FAILED (failures=5)
+DETECTADO | admite valores | Ran 32 tests in 0.034s FAILED (failures=1)
+DETECTADO | ignora otra expresión temporal | Ran 32 tests in 0.033s FAILED (failures=4)
+DETECTADO | admite dos periodos | Ran 32 tests in 0.033s FAILED (failures=2)
+DETECTADO | ignora la negación | Ran 32 tests in 0.034s FAILED (failures=1)
+DETECTADO | la cifra del periodo exige valor | Ran 32 tests in 0.036s FAILED (errors=1)
+DETECTADO | seguimiento sin acreditar | Ran 32 tests in 0.037s FAILED (errors=1)
+DETECTADO | tipo en SQL completo | Ran 32 tests in 0.033s FAILED (failures=1)
+DETECTADO | no lee los límites | Ran 32 tests in 0.035s FAILED (failures=1, errors=1)
+SOBREVIVE | no pasa los límites | Ran 32 tests in 0.034s OK
+DETECTADO | muestra límites sin comprobar | Ran 32 tests in 0.034s FAILED (failures=1)
+DETECTADO | inventa un límite ausente | Ran 32 tests in 0.034s FAILED (errors=1)
+DETECTADO | sin la zona | Ran 32 tests in 0.036s FAILED (failures=5)
+sobreviven: ['no pasa los límites']

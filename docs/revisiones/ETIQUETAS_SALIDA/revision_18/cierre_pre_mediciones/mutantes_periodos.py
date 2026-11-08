@@ -51,7 +51,8 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
     print('BASE', code, text, flush=True)
     assert code == 0
     survived = []
-    for name, path, old, new in MUTANTS:
+    import sys
+    for name, path, old, new in [m for m in MUTANTS if not sys.argv[1:] or m[0] in sys.argv[1:]]:
         target = folder / path
         raw = target.read_bytes().decode('utf-8')
         crlf = '\r\n' in raw
