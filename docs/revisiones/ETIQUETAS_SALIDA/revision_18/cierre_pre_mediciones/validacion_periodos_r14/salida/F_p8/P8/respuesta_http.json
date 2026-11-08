@@ -1,0 +1,12 @@
+{
+ "question": "¿Cuántos casos de Cobalto están abiertos hoy?",
+ "status": "success",
+ "answer": "¿Te refieres a todos los casos de Cobalto que están abiertos actualmente, o solo a los creados hoy que siguen abiertos? Necesito esa precisión para determinar el conteo.\n\n**Respuesta incompleta**\n\n- Una parte de la solicitud no puede responderse con los datos autorizados.",
+ "sources": [],
+ "evidence_sufficient": false,
+ "error": null,
+ "conversation_id": "5e77b0a8-5434-48c6-a5eb-282129272f21",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}
