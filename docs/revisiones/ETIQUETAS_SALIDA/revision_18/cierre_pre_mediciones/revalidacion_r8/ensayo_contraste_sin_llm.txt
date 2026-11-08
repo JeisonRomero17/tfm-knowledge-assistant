@@ -1,0 +1,5 @@
+E6_r1 CUMPLE ejecutor_utc_igual_referencia True ejecutor_lima_igual_utc True contraejemplos_utc 15 / 15
+E6_r2 CUMPLE ejecutor_utc_igual_referencia True ejecutor_lima_igual_utc True contraejemplos_utc 15 / 15
+E6_r3 CUMPLE ejecutor_utc_igual_referencia True ejecutor_lima_igual_utc True contraejemplos_utc 15 / 15
+referencia {"Luis Mendoza": 4, "Diego Salazar": 3, "José Castro": 3}
+RESULTADO: CUMPLE
