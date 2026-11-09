@@ -755,7 +755,8 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    **`referencia_r14` preparada (2026-11-08), sin ejecutar:** revisión conjunta del flujo temporal, defectos D4 a D9 corregidos y referencia de P8 corregida conforme al registro (32); regresión 1536/1499/37/0 y mutantes 29/29. P1 a P7: ejecución real de r13 más reproducción offline en r14, no ejecución real de r14. Preparación única: `.../validacion_periodos_r14/PREPARACION.md`.
    **P8 sobre `referencia_r14`: ejecución única autorizada, no pasa (2026-11-08):** sin SQL ni recuento; 1 petición, 6 intentos, 0,08 USD. Defecto D10: con lectura de estado, una clave de solo periodo queda como criterio obligatorio sin representación (`.../validacion_periodos_r14/RESULTADO.md`).
    **`referencia_r15` preparada (2026-11-08), sin ejecutar:** D10 corregido en `resolve` con la corrección única y salida de aclaración; regresión 1559/1522/37/0 y mutantes 42/42. P1 a P7: ejecución real de r13 más reproducción offline en r15. Preparación: `.../validacion_periodos_r15/PREPARACION.md`.
-   **Siguiente paso:** autorización de la validación mínima (solo P8). M2 sin implementar; sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
+   **P8 sobre `referencia_r15`: ejecución única autorizada, pasa (2026-11-08):** D10 se activó y la corrección única quitó la clave; sin aclaración; 32 casos, sin filtro de fecha; 1 petición, 8 intentos, 0,09 USD (`.../validacion_periodos_r15/RESULTADO.md`). P1 a P7 no son ejecución real de r15.
+   **Siguiente paso:** decisión del usuario para continuar con M2 (rama `mejora/m2-b`, `referencia_r16`). M2 sin implementar; sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
 
 ## Reglas de trabajo vigentes
 

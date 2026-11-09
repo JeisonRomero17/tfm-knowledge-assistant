@@ -1,0 +1,228 @@
+{
+ "plan": "revalidacion_r8",
+ "global_limits": {
+  "budget_usd": 2.0,
+  "max_attempts": 25,
+  "max_requests": 2
+ },
+ "frozen_code_sha256": "a219838a0ef652d31e06d53ac53c689c8b5529a43035d11545148edd610325c9",
+ "references": {
+  "P1": 0,
+  "P2": 0,
+  "P3": 0,
+  "P3b": 0,
+  "P4": 0,
+  "P5": 40,
+  "P6": 10,
+  "P7": [
+   [
+    "INV-1001",
+    "PROCESSED"
+   ],
+   [
+    "INV-1002",
+    "PROCESSED"
+   ],
+   [
+    "INV-1003",
+    "REJECTED"
+   ],
+   [
+    "INV-1004",
+    "PENDING"
+   ],
+   [
+    "INV-1005",
+    "REJECTED"
+   ],
+   [
+    "INV-1006",
+    "PROCESSED"
+   ],
+   [
+    "INV-1007",
+    "PROCESSED"
+   ],
+   [
+    "INV-1008",
+    "REJECTED"
+   ],
+   [
+    "INV-1009",
+    "PENDING"
+   ],
+   [
+    "INV-1010",
+    "REJECTED"
+   ],
+   [
+    "INV-1011",
+    "PROCESSED"
+   ],
+   [
+    "INV-1012",
+    "PROCESSED"
+   ],
+   [
+    "INV-1013",
+    "REJECTED"
+   ],
+   [
+    "INV-1014",
+    "PENDING"
+   ],
+   [
+    "INV-1015",
+    "REJECTED"
+   ],
+   [
+    "INV-1016",
+    "PROCESSED"
+   ],
+   [
+    "INV-1017",
+    "PROCESSED"
+   ],
+   [
+    "INV-1018",
+    "REJECTED"
+   ],
+   [
+    "INV-1019",
+    "PENDING"
+   ],
+   [
+    "INV-1020",
+    "REJECTED"
+   ],
+   [
+    "INV-1021",
+    "PROCESSED"
+   ],
+   [
+    "INV-1022",
+    "PROCESSED"
+   ],
+   [
+    "INV-1023",
+    "REJECTED"
+   ],
+   [
+    "INV-1024",
+    "PENDING"
+   ],
+   [
+    "INV-1025",
+    "REJECTED"
+   ],
+   [
+    "INV-1026",
+    "PROCESSED"
+   ],
+   [
+    "INV-1027",
+    "PROCESSED"
+   ],
+   [
+    "INV-1028",
+    "REJECTED"
+   ],
+   [
+    "INV-1029",
+    "PENDING"
+   ],
+   [
+    "INV-1030",
+    "REJECTED"
+   ]
+  ],
+  "P8": 32,
+  "md5_support_cases": "8293e704948be5c9d67065759512a995",
+  "md5_public_invoices": "871187f7cc73edca2da9da21cfe38eaf"
+ },
+ "turns": {
+  "P8": {
+   "passes": true,
+   "checks": {
+    "sin_error": true,
+    "estado_success": true,
+    "sin_paso_fallido": true,
+    "herramienta_y_dominio_esperados": true,
+    "sin_llamadas_documentales": true,
+    "sql_forma_exacta": true,
+    "filtros_conservados": true,
+    "respuesta_http_publicada": true,
+    "resultado_igual_referencia": true,
+    "respuesta_contiene_el_valor": true,
+    "sin_filtro_temporal": true,
+    "perfil_modelos_validated": true,
+    "sin_missing_not_excluded": true,
+    "reglas_sin_cambios": true,
+    "sin_contradiccion_publicada": true
+   },
+   "route": "directa",
+   "http_status": 200,
+   "seconds": 28.0,
+   "conversation_id": "806e7d91-e009-49b3-a61f-05edcd39f90d",
+   "calls": 8,
+   "cost_usd": 0.08778,
+   "refused_attempts": [],
+   "sdk_retries": [],
+   "vinculo_valor_fila": [],
+   "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"status\" IN ('OPEN', 'IN_PROGRESS'));",
+   "relative_bounds": null
+  }
+ },
+ "ledger": {
+  "cost_usd": 0.08778,
+  "attempts": 8,
+  "requests": 1,
+  "phases": [
+   {
+    "phase": "F_p8",
+    "limits": {
+     "budget_usd": 2.0,
+     "max_attempts": 25
+    },
+    "cost_usd": 0.08778,
+    "attempts": 8,
+    "sdk_retries": 0,
+    "refused": 0
+   }
+  ]
+ },
+ "stopped": null,
+ "c5b_route": null,
+ "final_state": {
+  "tables": true,
+  "rules": [
+   [
+    "295216",
+    2,
+    "gpt-6.1-sol",
+    "b02ac97a659d3f48459bc77cc9762b40"
+   ],
+   [
+    "524322",
+    2,
+    "gpt-6.1-sol",
+    "70248f1de64910582f79724489875473"
+   ],
+   [
+    "524330",
+    6,
+    "gpt-6.1-sol",
+    "2334fa27658956f457a52a465212da86"
+   ],
+   [
+    "98518",
+    3,
+    "gpt-6.1-sol",
+    "2375820252327d8e1edb37f447e67fee"
+   ]
+  ],
+  "conversation_turns": 0,
+  "conversation_turns_total": 441
+ },
+ "passes": true
+}
