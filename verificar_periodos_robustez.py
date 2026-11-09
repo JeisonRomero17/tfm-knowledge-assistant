@@ -4,6 +4,7 @@ from verificar_periodos_relativos import *
 import copy
 import json
 import re
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -16,7 +17,7 @@ from backend.app.services.conversation_clarification_service import ScopeClarifi
 from backend.app.models.planner_models import PendingClarificationPlan
 from backend.app.services import sql_service as sql_service_module
 from backend.app.services.text_to_sql_service import build_sql_messages, build_sql_request_payload
-from backend.app.models.synthesis_models import SynthesisGeneration
+from backend.app.models.synthesis_models import SynthesisGeneration, SynthesisResult
 from backend.app.services.synthesis_service import SynthesisService
 from backend.app.services.structured_sql_service import (temporal_period_hint, temporal_period_lost, temporal_periods_to_clarify, temporal_reading,
                                                          temporal_state_conflict_message, temporal_state_conflicts)
@@ -675,7 +676,7 @@ class P8EstadoCoherenteTests(unittest.TestCase):
 
     def test_meaning_decides_not_the_key_name_or_the_exact_quote(self):
         for key, statement, quote in (('date_scope', 'Casos abiertos hoy.', 'hoy'), ('vigencia', 'Casos vigentes hoy.', 'hoy'), ('estado', 'Casos abiertos hoy.', 'están abiertos hoy'),
-                                      ('momento', 'Casos vigentes.', 'el día de hoy'), ('corte', 'Solo los de hoy.', 'de hoy')):
+                                      ('momento', 'Casos vigentes.', 'el día de hoy'), ('corte', 'Solo los de hoy.', 'de hoy'), ('vigente', 'Casos vigentes.', 'de hoy'), ('tramo', 'Casos vigentes.', 'en el hoy')):
             with self.subTest(key=key, quote=quote):
                 self.assertEqual(temporal_state_conflicts(P8_TEXT, scope_with(**{key: (statement, quote)})), [key])
 
@@ -792,6 +793,29 @@ class SalidaAclaracionTests(unittest.TestCase):
         reply, immediate = resolve_clarification_reply('Los abiertos actualmente', context, result['clarification']['id'])
         self.assertEqual((reply, immediate), ('Los abiertos actualmente', None))
         self.assertEqual(latest_pending(context)['id'], result['clarification']['id'])
+
+    def execute(self, outcomes, **synthesis):
+        question = P8_TEXT
+        steps = [{'step_id': f's{index}', 'tool': 'sql_query', 'domain': 'cobalto', 'query': question, 'user_fragment': question, 'depends_on': []} for index in range(len(outcomes))]
+        service = O['OrchestratorService'].__new__(O['OrchestratorService'])
+        service._build_dependency_context = Mock(return_value=None)
+        service._execute_step_safely = Mock(side_effect=outcomes)
+        service.synthesis_service = SimpleNamespace(synthesize=Mock(return_value=SynthesisResult(answer='¿A o B?', sources=[], evidence_sufficient=False, clarification_question='¿A o B?', **synthesis)))
+        helper = load_code('orchestrator_service.py', {'public_failed_query'})['public_failed_query']
+        with patch.dict(O, {'re': re, 'public_failed_query': helper}), contextlib.redirect_stdout(io.StringIO()):
+            return service._execute_validated_plan(question, plan(steps=steps), {}, {'valid': True}, {}, time.perf_counter())
+
+    SUCCESS = {'status': 'success', 'result': {'status': 'not_answerable'}, 'error': None}
+    FAILED = {'status': 'failed', 'result': None, 'error': {'type': 'tool_execution_error', 'message': 'Error', 'retryable': False}}
+
+    def test_a_question_without_failures_reaches_the_orchestrator(self):
+        self.assertEqual(self.execute([dict(self.SUCCESS)])['clarification_question'], '¿A o B?')
+
+    def test_a_failed_step_is_never_turned_into_a_clarification(self):
+        self.assertIsNone(self.execute([dict(self.SUCCESS), dict(self.FAILED)])['clarification_question'])
+
+    def test_a_partial_synthesis_is_never_turned_into_a_clarification(self):
+        self.assertIsNone(self.execute([dict(self.SUCCESS)], partial_synthesis=True)['clarification_question'])
 
     def test_ordinary_answers_keep_their_status(self):
         _, result = self.ask(None)
