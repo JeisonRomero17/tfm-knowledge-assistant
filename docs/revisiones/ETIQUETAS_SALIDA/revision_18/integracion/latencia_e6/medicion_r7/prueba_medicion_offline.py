@@ -111,7 +111,7 @@ class MedicionE6R7Tests(unittest.TestCase):
         self.assertEqual([t['id'] for t in vh.TURNS], ['E6_r1', 'E6_r2', 'E6_r3'])
         self.assertTrue(all(t['kind'] == 'e6' and t['question'] == vh.e3.QUESTION_E6 for t in vh.TURNS))
         self.assertEqual(vh.LIMITS, {'budget_usd': 3.50, 'max_attempts': 60})
-        self.assertEqual(vh.codigo.REFERENCE.parent.name, 'referencia_r14')
+        self.assertEqual(vh.codigo.REFERENCE.parent.name, 'referencia_r15')
         with patch.dict(os.environ, vh.servidor.MODELS):
             self.assertEqual(vh.codigo.problems(vh.servidor.MODELS), [])
 

@@ -754,7 +754,8 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    **`referencia_r13`: ejecución única autorizada (2026-11-08):** P1 a P7 pasan, incluido el listado P7. P8 no pasa porque el criterio del arnés (`status = OPEN`, 16) contradice el registro ('Casos abiertos' incluye OPEN e IN_PROGRESS, 32); «hoy» se trató como estado actual. 11 peticiones, 67 intentos, 0,53 USD. La corrección de D3 no se activó en real (`.../validacion_periodos_r13/RESULTADO.md`).
    **`referencia_r14` preparada (2026-11-08), sin ejecutar:** revisión conjunta del flujo temporal, defectos D4 a D9 corregidos y referencia de P8 corregida conforme al registro (32); regresión 1536/1499/37/0 y mutantes 29/29. P1 a P7: ejecución real de r13 más reproducción offline en r14, no ejecución real de r14. Preparación única: `.../validacion_periodos_r14/PREPARACION.md`.
    **P8 sobre `referencia_r14`: ejecución única autorizada, no pasa (2026-11-08):** sin SQL ni recuento; 1 petición, 6 intentos, 0,08 USD. Defecto D10: con lectura de estado, una clave de solo periodo queda como criterio obligatorio sin representación (`.../validacion_periodos_r14/RESULTADO.md`).
-   **Siguiente paso:** decisión del usuario sobre D10. No repetir sin nueva autorización. M2 sin implementar; sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
+   **`referencia_r15` preparada (2026-11-08), sin ejecutar:** D10 corregido en `resolve` con la corrección única y salida de aclaración; regresión 1559/1522/37/0 y mutantes 42/42. P1 a P7: ejecución real de r13 más reproducción offline en r15. Preparación: `.../validacion_periodos_r15/PREPARACION.md`.
+   **Siguiente paso:** autorización de la validación mínima (solo P8). M2 sin implementar; sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
 
 ## Reglas de trabajo vigentes
 
