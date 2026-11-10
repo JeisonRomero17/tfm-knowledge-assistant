@@ -758,7 +758,9 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    **P8 sobre `referencia_r15`: ejecución única autorizada, pasa (2026-11-08):** D10 se activó y la corrección única quitó la clave; sin aclaración; 32 casos, sin filtro de fecha; 1 petición, 8 intentos, 0,09 USD (`.../validacion_periodos_r15/RESULTADO.md`). P1 a P7 no son ejecución real de r15.
    **M2 cerrado sin integrar (2026-11-09)** en la rama `mejora/m2-b` (`.../latencia_e6/CIERRE_M2.md`, commit `a7bcabc`). Esta base (`9f92a69`, `referencia_r15`) conserva el revisor original.
    **Instalación aislada desde cero (2026-11-09), sin llamadas de pago:** dependencias, esquema, datos, regresión 1559/0, arranque del backend y build del frontend reproducidos; datos idénticos a los validados. Sin Confluence, reglas documentales ni Monday, así que E6 no se puede ejecutar ahí (`.../cierre_pre_mediciones/instalacion_aislada/RESULTADO.md`).
-   **Siguiente paso:** decidir los pendientes antes de congelar la versión de las mediciones del TFM. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
+   **Evaluador de E6 por nombre de columna portado a la base (2026-11-09):** commit `f48a8fb`, backend idéntico a `9f92a69`; regresión 1559/0, mutantes 18/18 y contraste de los SQL guardados de ambos brazos en la base aislada (`.../integracion/evaluador_e6/RESULTADO.md`).
+   **Commit candidato para las mediciones: `f48a8fb`.** Batería preparada, no ejecutada (`.../cierre_pre_mediciones/bateria_mediciones/BATERIA.md` y `bateria.json`).
+   **Siguiente paso:** decisiones del usuario (bloque B, repeticiones, lecturas posicionales de E3b y E6), ejecutor de la batería, congelación y autorización. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
 
 ## Reglas de trabajo vigentes
 
