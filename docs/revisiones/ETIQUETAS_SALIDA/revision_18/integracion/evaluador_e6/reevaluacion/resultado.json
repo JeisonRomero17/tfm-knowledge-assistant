@@ -1,0 +1,79 @@
+{
+ "base": {
+  "puerto": "5434",
+  "nombre": "tfm_aislada"
+ },
+ "referencia_independiente": {
+  "Luis Mendoza": 4,
+  "Diego Salazar": 3,
+  "José Castro": 3
+ },
+ "referencia_igual_a_la_registrada": true,
+ "brazos": {
+  "control": {
+   "columnas": [
+    "nombre_agente",
+    "casos_sla_incumplido"
+   ],
+   "columna_etiqueta": "nombre_agente",
+   "columna_recuento": "casos_sla_incumplido",
+   "criterios_por_nombre": {
+    "datos_actuales_igual_referencia": true,
+    "contrato_utc_matriz_30_30": true,
+    "contrato_utc_complementos_7_7": true,
+    "contrato_utc_identidad": true,
+    "contrato_utc_contraejemplos_e2": true,
+    "ejecutor_utc_igual_referencia": true,
+    "ejecutor_lima_igual_utc": true
+   },
+   "todos_por_nombre": true,
+   "matriz_utc": 30,
+   "complementos_utc": 7,
+   "contraejemplos_e2": "15/15",
+   "lectura_por_nombre": {
+    "Luis Mendoza": 4,
+    "Diego Salazar": 3,
+    "José Castro": 3
+   },
+   "lectura_posicional_de_la_base_sql_original": {
+    "Luis Mendoza": 4,
+    "Diego Salazar": 3,
+    "José Castro": 3
+   },
+   "posicional_igual_referencia": true
+  },
+  "m2": {
+   "columnas": [
+    "assigned_agent_id",
+    "agente_asignado",
+    "casos_sla_incumplido"
+   ],
+   "columna_etiqueta": "agente_asignado",
+   "columna_recuento": "casos_sla_incumplido",
+   "criterios_por_nombre": {
+    "datos_actuales_igual_referencia": true,
+    "contrato_utc_matriz_30_30": true,
+    "contrato_utc_complementos_7_7": true,
+    "contrato_utc_identidad": true,
+    "contrato_utc_contraejemplos_e2": true,
+    "ejecutor_utc_igual_referencia": true,
+    "ejecutor_lima_igual_utc": true
+   },
+   "todos_por_nombre": true,
+   "matriz_utc": 30,
+   "complementos_utc": 7,
+   "contraejemplos_e2": "15/15",
+   "lectura_por_nombre": {
+    "Luis Mendoza": 4,
+    "Diego Salazar": 3,
+    "José Castro": 3
+   },
+   "lectura_posicional_de_la_base_sql_original": {
+    "Luis Mendoza": 2,
+    "Diego Salazar": 4,
+    "José Castro": 6
+   },
+   "posicional_igual_referencia": false
+  }
+ }
+}

@@ -1,0 +1,109 @@
+{
+ "descripcion": "SQL publicados por los dos brazos del par 1 de la fase 2 de M2 (ejecución real ya registrada). Solo se conserva el resultado del paso SQL: SQL generado, columnas y filas. El brazo m2 incluye assigned_agent_id, que el evaluador posicional tomaba como recuento. Se usan como datos de prueba; el revisor M2 no forma parte de esta base.",
+ "origen_rama": "mejora/m2-b",
+ "referencia_e6": {
+  "Luis Mendoza": 4,
+  "Diego Salazar": 3,
+  "José Castro": 3
+ },
+ "brazos": {
+  "control": {
+   "origen": {
+    "ruta": "docs/revisiones/ETIQUETAS_SALIDA/revision_18/integracion/latencia_e6/comparacion_m2/salida_e6/E6_p1_control/E6_p1_control/resultado_interno.json",
+    "blob_git": "04ef08528dd3b9ca55b492954f21c8fe85452d89",
+    "sha256": "053115a04821fd30f2b9c2144fed29a9c01a6a5fcf7a7c2306784bbed2a31282"
+   },
+   "question": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+   "step_id": "step_2",
+   "tool": "sql_query",
+   "domain": "cobalto",
+   "result": {
+    "generated_sql": "SELECT\n    CASE WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n         ELSE a.agent_name\n    END AS nombre_agente,\n    COUNT(*) AS casos_sla_incumplido\nFROM support.cases AS c\nLEFT JOIN support.agents AS a\n    ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND CASE\n        WHEN c.status IN ('OPEN', 'IN_PROGRESS')\n             AND c.created_at IS NOT NULL\n             AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n        THEN (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - c.created_at\n        WHEN c.status = 'CLOSED'\n             AND c.created_at IS NOT NULL\n             AND c.closed_at IS NOT NULL\n             AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n             AND c.closed_at >= c.created_at\n             AND c.closed_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n        THEN c.closed_at - c.created_at\n        ELSE NULL\n      END > INTERVAL '8 hours'\nGROUP BY c.assigned_agent_id, a.agent_name;",
+    "columns": [
+     "nombre_agente",
+     "casos_sla_incumplido"
+    ],
+    "rows": [
+     {
+      "nombre_agente": "Luis Mendoza",
+      "casos_sla_incumplido": 4
+     },
+     {
+      "nombre_agente": "Diego Salazar",
+      "casos_sla_incumplido": 3
+     },
+     {
+      "nombre_agente": "José Castro",
+      "casos_sla_incumplido": 3
+     }
+    ],
+    "row_count": 3,
+    "returned_row_count": 3,
+    "total_row_count": 3,
+    "truncated": false,
+    "temporal_reference": {
+     "instant_utc": "2026-11-09T23:20:58.756231Z",
+     "session_time_zone": "UTC",
+     "zones_applied_by_sql": [],
+     "day_basis": null,
+     "transaction_day_utc": "2026-11-09",
+     "relative_bounds": [],
+     "day_verified": false,
+     "columns_without_documented_zone": [],
+     "schema_available": true
+    }
+   }
+  },
+  "m2": {
+   "origen": {
+    "ruta": "docs/revisiones/ETIQUETAS_SALIDA/revision_18/integracion/latencia_e6/comparacion_m2/salida_e6/E6_p1_m2/E6_p1_m2/resultado_interno.json",
+    "blob_git": "da0027cbaa6a36bd5479599668a8051ad80c1515",
+    "sha256": "6775c0b1b6ddd9f0a06717b66af81fa33283eb5b73fd9c59e38533fbbb136979"
+   },
+   "question": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+   "step_id": "step_2",
+   "tool": "sql_query",
+   "domain": "cobalto",
+   "result": {
+    "generated_sql": "SELECT\n    c.assigned_agent_id,\n    CASE WHEN c.assigned_agent_id IS NULL THEN 'Sin asignar'\n         ELSE a.agent_name\n    END AS agente_asignado,\n    COUNT(*) AS casos_sla_incumplido\nFROM support.cases AS c\nLEFT JOIN support.agents AS a ON a.agent_id = c.assigned_agent_id\nWHERE c.priority = 'HIGH'\n  AND CASE\n        WHEN c.status IN ('OPEN', 'IN_PROGRESS')\n             AND c.created_at IS NOT NULL\n             AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          THEN (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - c.created_at\n        WHEN c.status = 'CLOSED'\n             AND c.created_at IS NOT NULL\n             AND c.closed_at IS NOT NULL\n             AND c.closed_at >= c.created_at\n             AND c.created_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n             AND c.closed_at <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')\n          THEN c.closed_at - c.created_at\n        ELSE NULL\n      END > INTERVAL '8 hours'\nGROUP BY c.assigned_agent_id, a.agent_name;",
+    "columns": [
+     "assigned_agent_id",
+     "agente_asignado",
+     "casos_sla_incumplido"
+    ],
+    "rows": [
+     {
+      "assigned_agent_id": 2,
+      "agente_asignado": "Luis Mendoza",
+      "casos_sla_incumplido": 4
+     },
+     {
+      "assigned_agent_id": 4,
+      "agente_asignado": "Diego Salazar",
+      "casos_sla_incumplido": 3
+     },
+     {
+      "assigned_agent_id": 6,
+      "agente_asignado": "José Castro",
+      "casos_sla_incumplido": 3
+     }
+    ],
+    "row_count": 3,
+    "returned_row_count": 3,
+    "total_row_count": 3,
+    "truncated": false,
+    "temporal_reference": {
+     "instant_utc": "2026-11-09T23:23:39.251024Z",
+     "session_time_zone": "UTC",
+     "zones_applied_by_sql": [],
+     "day_basis": null,
+     "transaction_day_utc": "2026-11-09",
+     "relative_bounds": [],
+     "day_verified": false,
+     "columns_without_documented_zone": [],
+     "schema_available": true
+    }
+   }
+  }
+ }
+}
