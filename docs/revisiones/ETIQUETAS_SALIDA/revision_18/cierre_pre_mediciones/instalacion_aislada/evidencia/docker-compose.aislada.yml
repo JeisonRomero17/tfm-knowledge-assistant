@@ -1,0 +1,4 @@
+# Override del entorno aislado: el docker-compose.yml de la base fija container_name, que impediría una segunda instancia.
+services:
+  postgres:
+    container_name: tfm_aislada_postgres

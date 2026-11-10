@@ -1,0 +1,88 @@
+### init_vector_schema
+INFO:__main__:Esquema vectorial inicializado correctamente.
+exit=0
+### init_operational_schema
+Esquema operacional creado correctamente.
+exit=0
+### init_sync_schema
+
+================================================================================
+SYNC SCHEMA INICIALIZADO
+================================================================================
+
+Tabla creada/verificada:
+confluence_sync_pages
+
+Columnas de control verificadas:
+- remote_version
+- remote_updated_at
+- last_attempt_at
+exit=0
+### create_conversation_turns_table
+assistant_config.conversation_turns: created
+- Esquema assistant_config verificado.
+- Tabla assistant_config.conversation_turns creada.
+- Índice idx_conversation_turns_conversation_id creado.
+exit=0
+### create_monday_semantics_table
+Esquema assistant_config verificado.
+Tabla monday_board_semantics verificada.
+exit=0
+### create_monday_pending_queries_table
+Tabla de consultas pendientes verificada.
+Indice de conversacion verificado.
+exit=0
+### create_documentary_rules_tables
+Tablas de la revisión 18 listas: assistant_config.confluence_page_structure, assistant_config.documentary_rules
+exit=0
+### seed_operational_data
+Dataset operacional cargado correctamente.
+exit=0
+### test_operational_data
+
+======================================================================
+VALIDACIÓN DE TABLAS
+======================================================================
+[OK] public.customers: 12 (esperado: 12)
+[OK] public.invoices: 30 (esperado: 30)
+[OK] public.invoice_items: 90 (esperado: 90)
+[OK] public.manual_reviews: 10 (esperado: 10)
+[OK] public.warehouses: 5 (esperado: 5)
+[OK] public.products: 20 (esperado: 20)
+[OK] public.inventory: 60 (esperado: 60)
+[OK] public.movements: 50 (esperado: 50)
+[OK] support.customers: 15 (esperado: 15)
+[OK] support.agents: 6 (esperado: 6)
+[OK] support.cases: 40 (esperado: 40)
+[OK] support.case_events: 88 (esperado: 88)
+[OK] support.case_reopenings: 10 (esperado: 10)
+
+======================================================================
+VALIDACIÓN ATLAS
+======================================================================
+Facturas rechazadas: 12
+Facturas con más de 3 intentos funcionales: 7
+Revisiones manuales pendientes: 3
+
+======================================================================
+VALIDACIÓN BOREAL
+======================================================================
+Movimientos con error: 20
+Registros de inventario con stock < 20: 6
+
+======================================================================
+VALIDACIÓN COBALTO
+======================================================================
+Casos críticos no cerrados: 8
+Casos reabiertos: 10
+
+======================================================================
+VALIDACIÓN DE RELACIONES
+======================================================================
+[OK] Facturas sin cliente: 0 (esperado: 0)
+[OK] Items sin factura: 0 (esperado: 0)
+[OK] Movimientos sin almacén: 0 (esperado: 0)
+[OK] Movimientos sin producto: 0 (esperado: 0)
+[OK] Casos sin cliente: 0 (esperado: 0)
+[OK] Casos con agente inexistente: 0 (esperado: 0)
+exit=0

@@ -1,0 +1,13 @@
+
+> frontend@0.0.0 lint
+> eslint .
+
+
+C:\Users\User\tfm_aislada\prototype\frontend\src\App OLD.tsx
+  113:24  warning  The ref value 'questionInputRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'questionInputRef.current' to a variable inside the effect, and use that variable in the cleanup function  react-hooks/exhaustive-deps
+
+C:\Users\User\tfm_aislada\prototype\frontend\src\App.tsx
+  118:24  warning  The ref value 'questionInputRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'questionInputRef.current' to a variable inside the effect, and use that variable in the cleanup function  react-hooks/exhaustive-deps
+
+✖ 2 problems (0 errors, 2 warnings)
+
