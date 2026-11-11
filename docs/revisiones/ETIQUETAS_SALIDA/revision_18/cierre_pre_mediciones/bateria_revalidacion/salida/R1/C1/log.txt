@@ -1,0 +1,15 @@
+[API] Solicitud recibida: ¿Cuántas facturas de Atlas están en estado rechazado?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.43s, Status=200
+[CATALOG] Monday: 1.43s, proyectos=5
+[CATALOG] Confluence: 3.55s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 3.55s, dominios=5
+[ORCH] Catálogo obtenido en 3.55s. Proyectos=5
+[PERF] {"trace": "319d969cc3a0", "stage": "conversation.load", "ms": 62.58, "outcome": "returned"}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PERF] {"trace": "319d969cc3a0", "stage": "request.total", "ms": 7874.91, "outcome": "raised"}
+[API] Fallo OpenAI: code=insufficient_quota status=429
+INFO:     127.0.0.1:52539 - "POST /api/query HTTP/1.1" 200 OK

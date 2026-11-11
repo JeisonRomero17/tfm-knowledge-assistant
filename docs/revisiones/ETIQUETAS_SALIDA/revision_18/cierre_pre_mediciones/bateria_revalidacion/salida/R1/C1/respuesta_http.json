@@ -1,0 +1,19 @@
+{
+ "question": "¿Cuántas facturas de Atlas están en estado rechazado?",
+ "status": "failed",
+ "answer": null,
+ "sources": [],
+ "evidence_sufficient": null,
+ "error": {
+  "type": "external_service_error",
+  "message": "OpenAI no tiene créditos o cuota disponibles. Revisa la facturación antes de repetir la consulta.",
+  "retryable": false,
+  "service": "openai",
+  "status_code": 429,
+  "code": "insufficient_quota"
+ },
+ "conversation_id": "6919bd1c-dbf6-49eb-9ee0-8314f2a43806",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

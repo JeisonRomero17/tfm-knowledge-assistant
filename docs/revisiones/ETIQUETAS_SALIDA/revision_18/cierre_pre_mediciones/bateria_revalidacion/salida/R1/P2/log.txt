@@ -1,0 +1,69 @@
+[API] Solicitud recibida: ¿Cuántas facturas de Atlas se crearon ayer?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.39s, Status=200
+[CATALOG] Monday: 1.39s, proyectos=5
+[CATALOG] Confluence: 2.84s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.84s, dominios=5
+[ORCH] Catálogo obtenido en 2.84s. Proyectos=5
+[PERF] {"trace": "7a29b7c188e7", "stage": "conversation.load", "ms": 47.65, "outcome": "returned"}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 2.10s
+[ORCH] Planner terminó en 2.15s. Status=ready
+[ORCH] Plan generado: {"reasoning":"La pregunta solicita un conteo de registros operacionales de Atlas sobre facturas creadas ayer, por lo que corresponde consultar PostgreSQL en la entidad public.invoices del proyecto atlas. No requiere aclaración ni documentación adicional.","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":"¿Cuántas facturas de Atlas se crearon ayer?","preparation_error":null,"tool":"sql_query","domain":"atlas","query":"Contar las facturas de Atlas creadas ayer.","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]}]}
+[CONTEXT] Fragmento SQL validado: step=step_1 source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"atlas.invoices.created_yesterday","domain":"atlas","entity":"public.invoices","changes":[{"action":"set","key":"population","statement":"Facturas de Atlas creadas ayer.","origin":"user","evidence_quote":"¿Cuántas facturas de Atlas se crearon ayer?","kind":"membership"}]}],"execute_scope_ids":["atlas.invoices.created_yesterday"]}
+[ANALYSIS STATE] Cambio rechazado; un intento de corrección: population solo puede usar palabras de la solicitud del usuario o de la identificación autorizada de la entidad (registro y contexto vigente). Palabras no acreditadas: creadas. No añadas condiciones a population: las que el usuario pide van en keys propias con su cita.
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"atlas.invoices.created_yesterday","domain":"atlas","entity":"public.invoices","changes":[{"action":"set","key":"population","statement":"Facturas de Atlas.","origin":"user","evidence_quote":"¿Cuántas facturas de Atlas se crearon ayer?","kind":"membership"},{"action":"set","key":"created_date","statement":"Creadas ayer.","origin":"user","evidence_quote":"se crearon ayer","kind":"membership"}]}],"execute_scope_ids":["atlas.invoices.created_yesterday"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "7a29b7c188e7", "stage": "state.review", "ms": 1186.24, "outcome": "returned"}
+[PERF] {"trace": "7a29b7c188e7", "stage": "state.resolve_total", "ms": 4527.16, "outcome": "returned"}
+[PERF] {"trace": "7a29b7c188e7", "stage": "state.prepare_total", "ms": 4527.8, "outcome": "returned"}
+[ANALYSIS STATE] {"request_mode": "new", "scopes": [{"scope_id": "atlas.invoices.created_yesterday", "domain": "atlas", "entity": "public.invoices", "criteria": {"population": {"statement": "Facturas de Atlas.", "origin": "user", "evidence_quote": "¿Cuántas facturas de Atlas se crearon ayer?"}, "created_date": {"statement": "Creadas ayer.", "origin": "user", "evidence_quote": "se crearon ayer"}}}], "execute_scope_ids": ["atlas.invoices.created_yesterday"]}
+[ORCH] Validator terminó en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=sql_query, domain=atlas
+[SQL ENTRADA] step=step_1 domain=atlas question=¿Cuántas facturas de Atlas se crearon ayer?
+
+CRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:
+Aplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.
+{"scope_id": "atlas.invoices.created_yesterday", "domain": "atlas", "entity": "public.invoices", "criteria": {"population": {"statement": "Facturas de Atlas.", "origin": "user", "evidence_quote": "¿Cuántas facturas de Atlas se crearon ayer?"}, "created_date": {"statement": "Creadas ayer.", "origin": "user", "evidence_quote": "se crearon ayer"}}}
+[SQL SCHEMA CACHE] miss domain=atlas
+[PERF] {"trace": "7a29b7c188e7", "stage": "sql.schema_total", "ms": 1658.41, "outcome": "returned"}
+[SQL CONTEXTO DEPENDENCIAS] None
+[SQL SCHEMA CACHE] hit domain=atlas
+[PERF] {"trace": "7a29b7c188e7", "stage": "sql.schema_total", "ms": 0.4, "outcome": "returned"}
+[PERF] {"trace": "7a29b7c188e7", "stage": "sql.predicate_review", "ms": 0.01, "outcome": "returned"}
+[SQL OUTPUT PLAN] {"count_target":"rows","operation":"count","fields":[],"unsupported_features":[],"explanation":"La pregunta solicita cuántas facturas se crearon ayer; es un conteo de registros de public.invoices filtrados por fecha de creación.","ordering":{"kind":"none_by_interpretation","evidence":[],"rationale":"No se pide un orden de presentación ni uno implícito para seleccionar registros."}}
+[PERF] {"trace": "7a29b7c188e7", "stage": "sql.output_plan", "ms": 2580.73, "outcome": "returned"}
+[SQL ORDERING DECISION] {"declared": "none_by_interpretation", "effective": "none_by_interpretation", "basis": "llm_interpretation", "evidence": [], "consistency_checks": {"ordering_terms_in_question": [], "ordering_terms_in_current_output": [], "previous_request_output": false, "context_available": true}, "demoted_reason": null}
+[SQL GENERATION MODE] structured
+[PERF] {"trace": "7a29b7c188e7", "stage": "sql.generate", "ms": 7019.61, "outcome": "returned"}
+[SQL SCHEMA CACHE] hit domain=atlas
+[PERF] {"trace": "7a29b7c188e7", "stage": "sql.schema_total", "ms": 0.42, "outcome": "returned"}
+[SQL STRUCTURED INPUT] {"domain": "atlas", "query": {"operation": "count", "columns": [], "order_by": [], "criteria": [{"key": "population", "conditions": []}, {"key": "created_date", "conditions": [{"kind": "column", "column": "created_at", "duration": null, "operator": "eq", "values": [], "value_quote": "ayer", "value_source": "previous_day", "derivation": null}]}], "limit": null}}
+[PERF] {"trace": "7a29b7c188e7", "stage": "sql.compile", "ms": 0.66, "outcome": "returned"}
+[SQL STRUCTURED] SELECT COUNT(*) AS count
+FROM public.invoices
+WHERE ("created_at" >= CURRENT_DATE - 1 AND "created_at" < CURRENT_DATE);
+[SQL OPERATION REVIEW] {"valid":true,"errors":[],"aspect_checks":[{"aspect":"identity_merge","status":"not_applicable","reason":"No hay GROUP BY ni partición de identidad en esta operación de conteo."},{"aspect":"requested_entity","status":"not_applicable","reason":"No se solicita agrupación por otra entidad ni por una categoría."},{"aspect":"output_fields","status":"satisfied","reason":"La salida pedida es un conteo único; SELECT COUNT(*) AS count cubre el campo solicitado."},{"aspect":"cardinality","status":"satisfied","reason":"No hay JOINs ni construcciones que multipliquen o filtren filas más allá del WHERE autorizado."},{"aspect":"selection","status":"satisfied","reason":"FROM public.invoices y el filtro temporal de created_at coinciden con la población y el criterio autorizados."},{"aspect":"ordering","status":"not_applicable","reason":"No se solicita ordenación y no hay ORDER BY."},{"aspect":"presentation","status":"satisfied","reason":"El alias count es una etiqueta válida para el conteo y no introduce restricción adicional."},{"aspect":"operation","status":"satisfied","reason":"COUNT(*) sobre la población filtrada por created_at implementa correctamente la pregunta de cuántas facturas se crearon ayer."},{"aspect":"schema","status":"satisfied","reason":"public.invoices y la columna created_at existen en el esquema autorizado."},{"aspect":"other","status":"not_applicable","reason":"No se observa ningún otro defecto concreto."}],"issues":[],"grouping_kind":"none","entity_grouping_checks":[]}
+[PERF] {"trace": "7a29b7c188e7", "stage": "sql.operation_review", "ms": 2167.18, "outcome": "returned"}
+[PERF] {"trace": "7a29b7c188e7", "stage": "sql.database_total", "ms": 79.85, "outcome": "returned"}
+[SQL SCHEMA CACHE] hit domain=atlas
+[PERF] {"trace": "7a29b7c188e7", "stage": "sql.schema_total", "ms": 0.48, "outcome": "returned"}
+[PERF] {"trace": "7a29b7c188e7", "stage": "sql.checked_attempt", "ms": 2250.72, "outcome": "returned"}
+[SQL DIAGNOSTICO] {"step_id": "step_1", "domain": "atlas", "generated_sql": "SELECT COUNT(*) AS count\nFROM public.invoices\nWHERE (\"created_at\" >= CURRENT_DATE - 1 AND \"created_at\" < CURRENT_DATE);", "sql_repaired": false, "explanation": "Operación count sobre public.invoices (Facturas de Atlas.). Criterios aplicados: Creadas ayer.", "columns": ["count"], "rows": [{"count": 0}]}
+[ORCH] Step=step_1, tool=sql_query terminó en 9.27s. Status=success
+[ORCH] Iniciando Synthesis...
+[RESULT SIZE] {"step_id": "step_1", "tool": "sql_query", "domain": "atlas", "result_summary": {"measures": "result_rows", "unit": "filas del resultado", "returned_count": 1, "total_count": 1, "total_known": true, "truncated": false, "metadata_consistent": true}}
+[SYNTHESIS DIAG] {"evidence": [{"evidence_id": "step_1_sql", "tool": "sql_query", "empty_result": false, "chunk_id": null}]}
+[SYNTHESIS DIAG] {"evidence_sufficient": true, "used_evidence_ids": ["step_1_sql"]}
+[SYNTHESIS SUFFICIENCY] {"model": true, "final": true, "causes": [], "operations": [{"request_quote": "¿Cuántas facturas de Atlas se crearon ayer?", "evidence_ids": ["step_1_sql"], "requires_full_tool_result": false, "resolved": true}]}
+[ORCH] Synthesis terminó en 3.63s
+[ORCH] Consulta completa en 22.43s
+[PERF] {"trace": "7a29b7c188e7", "stage": "conversation.save_total", "ms": 55.53, "outcome": "returned"}
+[PERF] {"trace": "7a29b7c188e7", "stage": "request.total", "ms": 22485.85, "outcome": "returned"}
+[API] Orchestrator terminó. Status=success, tiempo=22.49s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:52048 - "POST /api/query HTTP/1.1" 200 OK

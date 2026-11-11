@@ -1,0 +1,67 @@
+{
+ "question": "¿Cuántos casos de Cobalto se crearon hoy?",
+ "plan": {
+  "reasoning": "La pregunta solicita un conteo de registros operacionales sobre la entidad 'casos' del proyecto Cobalto, por lo que corresponde a PostgreSQL. No requiere aclaración ni herramienta documental o Monday.",
+  "status": "ready",
+  "message": null,
+  "resolved_question": null,
+  "clarification_options": [],
+  "steps": [
+   {
+    "step_id": "step_1",
+    "analysis_scope_id": null,
+    "user_fragment": "¿Cuántos casos de Cobalto se crearon hoy?",
+    "preparation_error": "Revisión del alcance SQL: scope_id=cobalto.support.cases; key=created_date; criterio=origin=user, statement='Creados hoy.'; incompatibilidad: la solicitud actual '¿Cuántos casos de Cobalto se crearon hoy?' pide contar los casos creados hoy, por lo que este criterio restringe correctamente la selección, pero no debe evaluarse como filtro independiente incorrecto; no hay error de selección en este criterio.",
+    "tool": "sql_query",
+    "domain": "cobalto",
+    "query": "Contar los casos creados hoy en support.cases para el proyecto Cobalto.",
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [],
+    "depends_on": []
+   }
+  ]
+ },
+ "validation": {
+  "valid": true,
+  "issues": [],
+  "blocked": []
+ },
+ "steps": {
+  "step_1": {
+   "step_id": "step_1",
+   "tool": "sql_query",
+   "domain": "cobalto",
+   "query": "Contar los casos creados hoy en support.cases para el proyecto Cobalto.",
+   "depends_on": [],
+   "status": "failed",
+   "result": null,
+   "error": {
+    "type": "analysis_preparation_failed",
+    "message": "Revisión del alcance SQL: scope_id=cobalto.support.cases; key=created_date; criterio=origin=user, statement='Creados hoy.'; incompatibilidad: la solicitud actual '¿Cuántos casos de Cobalto se crearon hoy?' pide contar los casos creados hoy, por lo que este criterio restringe correctamente la selección, pero no debe evaluarse como filtro independiente incorrecto; no hay error de selección en este criterio.",
+    "retryable": false
+   }
+  }
+ },
+ "answer": null,
+ "sources": [],
+ "evidence_sufficient": null,
+ "status": "failed",
+ "error": {
+  "type": "tool_execution_error",
+  "message": "No fue posible completar la consulta porque las consultas requeridas fallaron o no pudieron ejecutarse por sus dependencias.",
+  "details": [
+   {
+    "type": "analysis_preparation_failed",
+    "message": "Revisión del alcance SQL: scope_id=cobalto.support.cases; key=created_date; criterio=origin=user, statement='Creados hoy.'; incompatibilidad: la solicitud actual '¿Cuántos casos de Cobalto se crearon hoy?' pide contar los casos creados hoy, por lo que este criterio restringe correctamente la selección, pero no debe evaluarse como filtro independiente incorrecto; no hay error de selección en este criterio.",
+    "retryable": false
+   }
+  ]
+ },
+ "analysis_state": {
+  "execute_scope_ids": []
+ },
+ "resolved_question": "¿Cuántos casos de Cobalto se crearon hoy?",
+ "pending_clarification": null
+}

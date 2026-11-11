@@ -1,0 +1,151 @@
+{
+ "question": "¿Y de prioridad HIGH?",
+ "status": "clarification_required",
+ "answer": "¿Quieres aplicar prioridad HIGH a la selección anterior de casos de Cobalto, o contar todos los casos de Cobalto con prioridad HIGH?\n\n1. Casos de Cobalto con prioridad HIGH y creados antes de hoy\n2. Todos los casos de Cobalto con prioridad HIGH",
+ "sources": [],
+ "evidence_sufficient": null,
+ "error": null,
+ "plan": {
+  "reasoning": "El alcance requiere una elección del usuario antes de ejecutar.",
+  "status": "clarification_required",
+  "message": "¿Quieres aplicar prioridad HIGH a la selección anterior de casos de Cobalto, o contar todos los casos de Cobalto con prioridad HIGH?",
+  "resolved_question": null,
+  "clarification_options": [
+   "Casos de Cobalto con prioridad HIGH y creados antes de hoy",
+   "Todos los casos de Cobalto con prioridad HIGH"
+  ],
+  "steps": []
+ },
+ "steps": {},
+ "analysis_state": {
+  "scopes": [
+   {
+    "domain": "cobalto",
+    "entity": "support.cases",
+    "criteria": {
+     "population": {
+      "origin": "user",
+      "statement": "Casos de Cobalto",
+      "evidence_quote": "¿Cuántos casos de Cobalto se crearon antes de hoy?"
+     },
+     "created_date": {
+      "origin": "user",
+      "statement": "Creado antes de hoy",
+      "evidence_quote": "se crearon antes de hoy"
+     }
+    },
+    "scope_id": "cobalto_cases_created_before_today",
+    "selection_contract": {
+     "domain": "cobalto",
+     "entity": "support.cases",
+     "version": 1,
+     "bindings": {
+      "population": {
+       "binding": {
+        "key": "population",
+        "conditions": []
+       },
+       "criterion": {
+        "origin": "user",
+        "statement": "Casos de Cobalto"
+       }
+      },
+      "created_date": {
+       "binding": {
+        "key": "created_date",
+        "conditions": [
+         {
+          "kind": "column",
+          "column": "created_at",
+          "values": [],
+          "duration": null,
+          "operator": "lt",
+          "derivation": null,
+          "value_quote": "antes de hoy",
+          "value_source": "before_current_day"
+         }
+        ]
+       },
+       "criterion": {
+        "origin": "user",
+        "statement": "Creado antes de hoy"
+       }
+      }
+     }
+    }
+   }
+  ],
+  "request_mode": "new",
+  "execute_scope_ids": [
+   "cobalto_cases_created_before_today"
+  ]
+ },
+ "pending_clarification": {
+  "id": "a580d248a7964ede829189ae2a367689",
+  "stage": "choose",
+  "original_question": "¿Y de prioridad HIGH?",
+  "message": "¿Quieres aplicar prioridad HIGH a la selección anterior de casos de Cobalto, o contar todos los casos de Cobalto con prioridad HIGH?",
+  "options": [
+   "Casos de Cobalto con prioridad HIGH y creados antes de hoy",
+   "Todos los casos de Cobalto con prioridad HIGH"
+  ],
+  "reference_focus": {
+   "question": "¿Cuántos casos de Cobalto se crearon antes de hoy?",
+   "executions": [
+    {
+     "tool": "sql_query",
+     "domain": "cobalto",
+     "source": "postgresql",
+     "entity_kind": "sql_records",
+     "filters": null,
+     "documentary_query": null,
+     "applied_criteria": null,
+     "requested_selection": {
+      "filters": [],
+      "status": null,
+      "priority": null,
+      "group": null
+     }
+    }
+   ],
+   "result_populations": [
+    {
+     "tool": "sql_query",
+     "domain": "cobalto",
+     "entity": "support.cases",
+     "scope_id": "cobalto_cases_created_before_today",
+     "criteria": {
+      "population": {
+       "origin": "user",
+       "statement": "Casos de Cobalto"
+      },
+      "created_date": {
+       "origin": "user",
+       "statement": "Creado antes de hoy"
+      }
+     },
+     "applied_criteria": null,
+     "criteria_combination": "all_of",
+     "retrieved_rows_complete": true,
+     "previous_turn_step": "step_1"
+    }
+   ]
+  }
+ },
+ "clarification": {
+  "id": "a580d248a7964ede829189ae2a367689",
+  "message": "¿Quieres aplicar prioridad HIGH a la selección anterior de casos de Cobalto, o contar todos los casos de Cobalto con prioridad HIGH?",
+  "stage": "choose",
+  "options": [
+   {
+    "id": "1",
+    "label": "Casos de Cobalto con prioridad HIGH y creados antes de hoy"
+   },
+   {
+    "id": "2",
+    "label": "Todos los casos de Cobalto con prioridad HIGH"
+   }
+  ],
+  "accepts_free_text": true
+ }
+}

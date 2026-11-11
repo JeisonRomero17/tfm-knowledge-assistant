@@ -1,0 +1,64 @@
+[API] Solicitud recibida: ¿Cuántos intentos de movimiento hay en Boreal?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.30s, Status=200
+[CATALOG] Monday: 1.30s, proyectos=5
+[CATALOG] Confluence: 2.41s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.41s, dominios=5
+[ORCH] Catálogo obtenido en 2.41s. Proyectos=5
+[PERF] {"trace": "8c203e1725db", "stage": "conversation.load", "ms": 60.39, "outcome": "returned"}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[REGISTRADOR LIMITE] presupuesto: 2.6774 + 0.6049 > 3.0
+[PERF] {"trace": "8c203e1725db", "stage": "request.total", "ms": 2483.85, "outcome": "raised"}
+[API] Error procesando consulta.
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\api\query.py", line 46, in query
+    result = orchestrator.ask(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\docs\revisiones\ETIQUETAS_SALIDA\revision_18\integracion\validacion_http\registrador.py", line 180, in ask_recorded
+    return recorder.ask(ask, orchestrator, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\docs\revisiones\ETIQUETAS_SALIDA\revision_18\integracion\validacion_http\registrador.py", line 155, in ask
+    result = original(orchestrator, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\performance_service.py", line 24, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\schema_registry_service.py", line 28, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\ordering_request_service.py", line 44, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\orchestrator_service.py", line 201, in ask
+    plan, monday_metadata = self.planner.plan_with_metadata(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\backend\app\services\planner_service.py", line 1638, in plan_with_metadata
+    response = self.client.responses.parse(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\openai\resources\responses\responses.py", line 1376, in parse
+    return self._post(
+           ^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\openai\_base_client.py", line 1378, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\openai\_base_client.py", line 1107, in request
+    raise err
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\openai\_base_client.py", line 1086, in request
+    response = self._send_request(
+               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\openai\_client.py", line 599, in _send_request
+    response = self._send_with_auth_retry(request, stream=stream, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\.venv\Lib\site-packages\openai\_client.py", line 578, in _send_with_auth_retry
+    response = super()._send_request(request, stream=stream, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\docs\revisiones\ETIQUETAS_SALIDA\revision_18\integracion\validacion_http\registrador.py", line 177, in _send_request
+    return recorder.send(send, client_self, request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\UNIR\2DO CICLO\Trabajo de fin de master\Benchmark LLM Models\llm_benchmark\prototype\docs\revisiones\ETIQUETAS_SALIDA\revision_18\integracion\validacion_http\registrador.py", line 113, in send
+    raise LimiteRegistrador(f'Límite del registrador: {refusal}')
+registrador._limit_error.<locals>.LimiteRegistrador: Límite del registrador: presupuesto: 2.6774 + 0.6049 > 3.0
+INFO:     127.0.0.1:52547 - "POST /api/query HTTP/1.1" 500 Internal Server Error

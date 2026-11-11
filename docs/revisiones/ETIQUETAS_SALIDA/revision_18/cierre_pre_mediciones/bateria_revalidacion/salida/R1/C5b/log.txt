@@ -1,0 +1,22 @@
+[API] Solicitud recibida: ¿Y cuántas son en total?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.41s, Status=200
+[CATALOG] Monday: 1.41s, proyectos=5
+[CATALOG] Confluence: 2.92s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.92s, dominios=5
+[ORCH] Catálogo obtenido en 2.92s. Proyectos=5
+[PERF] {"trace": "f61602500cc6", "stage": "conversation.load", "ms": 51.63, "outcome": "returned"}
+[SCOPE REVIEW] {"seconds": 1.853, "intent": "same_selection", "basis": "implicit", "evidence_quote": "¿Y cuántas son en total?", "entity_quote": "", "project_quote": "", "source_quote": "", "filter_instruction": "other", "filter_target_status": "not_applicable", "filter_target_scope_id": null, "filter_target_keys": [], "filter_absence_confirmed": false, "message": "¿Te refieres a las facturas de Atlas que no estén rechazadas, o a todas las facturas de Atlas?", "options": ["Las facturas de Atlas que no estén rechazadas", "Todas las facturas de Atlas"]}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 1.87s
+[PLANNER] Revisión de metadata diferida: 1.36s
+[ORCH] Planner terminó en 5.13s. Status=clarification_required
+[ORCH] Plan generado: {"reasoning":"La pregunta es un seguimiento del último foco exitoso sobre facturas de Atlas. Hay dos interpretaciones plausibles: contar la misma selección de facturas no rechazadas o contar todas las facturas de Atlas. Debe aclararse el alcance antes de planificar una consulta SQL.","status":"clarification_required","message":"¿Te refieres a las facturas de Atlas que no estén rechazadas, o a todas las facturas de Atlas?","resolved_question":null,"clarification_options":["Las facturas de Atlas que no estén rechazadas","Todas las facturas de Atlas"],"steps":[]}
+[PERF] {"trace": "f61602500cc6", "stage": "conversation.save_total", "ms": 62.75, "outcome": "returned"}
+[PERF] {"trace": "f61602500cc6", "stage": "request.total", "ms": 8117.94, "outcome": "returned"}
+[API] Orchestrator terminó. Status=clarification_required, tiempo=8.12s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:51982 - "POST /api/query HTTP/1.1" 200 OK

@@ -1,0 +1,22 @@
+{
+ "question": "¿Cuántos casos de Cobalto se crearon hoy?",
+ "status": "failed",
+ "answer": null,
+ "sources": [],
+ "evidence_sufficient": null,
+ "error": {
+  "type": "tool_execution_error",
+  "message": "No fue posible completar la consulta porque las consultas requeridas fallaron o no pudieron ejecutarse por sus dependencias.",
+  "details": [
+   {
+    "type": "analysis_preparation_failed",
+    "message": "Revisión del alcance SQL: scope_id=cobalto.support.cases; key=created_date; criterio=origin=user, statement='Creados hoy.'; incompatibilidad: la solicitud actual '¿Cuántos casos de Cobalto se crearon hoy?' pide contar los casos creados hoy, por lo que este criterio restringe correctamente la selección, pero no debe evaluarse como filtro independiente incorrecto; no hay error de selección en este criterio.",
+    "retryable": false
+   }
+  ]
+ },
+ "conversation_id": "c07d09ae-30cb-461f-ac88-5d1365f9339f",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}
