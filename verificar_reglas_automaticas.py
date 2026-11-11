@@ -1109,6 +1109,10 @@ class ReglasCapacidadEstructuradaTests(unittest.TestCase):
                  'Solo es campo lo que la\npregunta pide mostrar o desglosar.\n')
         self.assertEqual(expected[0]['content'].count(anchor), 1)
         expected[0]['content'] = expected[0]['content'].replace(anchor, added)
+        # Revalidación r18: el plan recibe además las palabras numeradas de la pregunta (citas por tramo).
+        user = json.loads(expected[-1]['content'])
+        user['question_words'] = self.tsm.question_words(user['current_question'])
+        expected[-1]['content'] = json.dumps(user, ensure_ascii=False, default=str)
         self.assertEqual(sent[0][1]['input'], expected)
         generation = json.loads(sent[1][1]['input'][-1]['content'])
         self.assertEqual(generation['generation_mode'], 'sql')

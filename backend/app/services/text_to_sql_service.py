@@ -16,7 +16,7 @@ from backend.app.services.selection_criteria_service import assert_selection_cri
 import re
 from decimal import Decimal
 from typing import Literal, Union
-from pydantic import create_model, Field, BaseModel, ValidationError
+from pydantic import create_model, ConfigDict, Field, BaseModel, ValidationError
 from backend.app.models.sql_models import SQLStructuredQuery
 from backend.app.services.schema_registry_service import get_domain_schema
 
@@ -475,8 +475,40 @@ def build_sql_messages(payload):
     return messages
 
 
+def question_words(question):
+    """Palabras numeradas de la pregunta (tramos separados por espacios, con su puntuación), en el orden del texto."""
+    return [{"i": index, "w": match.group()} for index, match in enumerate(re.finditer(r"\S+", question or ""))]
+
+
+def question_span_text(question, span):
+    """Texto EXACTO de la pregunta entre la palabra from_word y la palabra to_word (incluidas), o None si el tramo no
+    es válido. La cita se reconstruye del texto del usuario: no puede ser una paráfrasis."""
+    positions = [(match.start(), match.end()) for match in re.finditer(r"\S+", question or "")]
+    start, end = getattr(span, "from_word", None), getattr(span, "to_word", None)
+    if type(start) is not int or type(end) is not int or not 0 <= start <= end < len(positions):
+        return None
+    return question[positions[start][0]:positions[end][1]]
+
+
+class QuestionSpan(BaseModel):
+    from_word: int = Field(description="Índice i de question_words de la primera palabra del tramo.")
+    to_word: int = Field(description="Índice i de question_words de la última palabra del tramo (incluida).")
+
+
+def _output_field_schema(value):
+    # El modelo señala el tramo (request_span); request_quote lo reconstruye el backend con el texto exacto.
+    value.get("properties", {}).pop("request_quote", None)
+    if "request_quote" in value.get("required", []):
+        value["required"].remove("request_quote")
+
+
 class RequestedOutputField(BaseModel):
-    request_quote: str
+    model_config = ConfigDict(json_schema_extra=_output_field_schema)
+    request_span: QuestionSpan | None = Field(default=None, description=(
+        "Tramo continuo de question_words que pide este campo: índices de su primera y su última palabra. "
+        "El backend copia ese texto exacto como cita."
+    ))
+    request_quote: str = Field(default="", description="Cita literal reconstruida por el backend a partir de request_span.")
     columns: list[str]
     resolved: bool = Field(description=(
         "true si el dato existe o es derivable con SQL autorizado. Necesitar JOIN, "
@@ -665,13 +697,14 @@ def plan_requested_output(client, model, payload, schema):
         "AuthorizedOutputPlan", __base__=RequestedOutputPlan,
         fields=(list[field_format], ...),
     )
+    request = {**payload, "question_words": question_words(payload["current_question"])}
     messages = [{"role": "system", "content": OUTPUT_PLAN_PROMPT},
-                {"role": "user", "content": json.dumps(payload, ensure_ascii=False, default=str)}]
+                {"role": "user", "content": json.dumps(request, ensure_ascii=False, default=str)}]
     for attempt in range(2):
         response = client.responses.parse(model=model, text_format=plan_format, input=messages)
         if response.output_parsed is None:
             raise ValueError("No se pudo identificar la salida solicitada.")
-        plan = plan_format.model_validate(response.output_parsed.model_dump())
+        plan = with_span_quotes(plan_format.model_validate(response.output_parsed.model_dump()), payload["current_question"])
         from backend.app.services.literal_quote_service import USER_TEXT, is_literal
         if plan.operation == "list" and not plan.fields:
             raise ValueError("El listado no identifica los campos de salida solicitados.")
@@ -705,8 +738,21 @@ def plan_requested_output(client, model, payload, schema):
 
 
 def requested_output_payload(plan):
-    """Plan de salida que reciben la generación y la reparación: request_kind solo lo usa el backend al filtrar campos."""
-    return plan.model_dump(mode="json", exclude={"fields": {"__all__": {"request_kind"}}})
+    """Plan de salida que reciben la generación y la reparación: request_kind y request_span solo los usa el backend
+    (al filtrar campos y al reconstruir la cita); la generación recibe la cita exacta."""
+    return plan.model_dump(mode="json", exclude={"fields": {"__all__": {"request_kind", "request_span"}}})
+
+
+def with_span_quotes(plan, question):
+    """Cada campo con request_span recibe como request_quote el texto exacto de ese tramo de la pregunta. Un tramo no
+    válido deja la cita vacía, y la validación literal de plan_requested_output la rechaza como antes. Los campos sin
+    tramo (salidas anteriores al contrato) conservan su cita y se validan igual."""
+    fields = []
+    for field in plan.fields:
+        if field.request_span is not None:
+            field = field.model_copy(update={"request_quote": question_span_text(question, field.request_span) or ""})
+        fields.append(field)
+    return plan.model_copy(update={"fields": fields})
 
 
 def without_selection_only_fields(plan, scope, question):

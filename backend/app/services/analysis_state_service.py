@@ -4,7 +4,7 @@ from backend.app.services.conversation_clarification_service import ScopeClarifi
 import json
 from typing import Literal
 from backend.app.core.schema_registry import SCHEMA_REGISTRY
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 import re
 from decimal import Decimal
 from backend.app.services.performance_service import measure_stage
@@ -102,9 +102,63 @@ class AnalysisChange(BaseModel):
     scopes: list[ScopeChange]
     execute_scope_ids: list[str]
 
+def _review_schema(order, hidden):
+    """Orden de propiedades del esquema que recibe el modelo (comprobaciones antes del veredicto) y campos que el
+    modelo no rellena: siguen en la clase para el backend, pero no en el esquema."""
+    def schema(value):
+        properties = value.get("properties", {})
+        for name in hidden:
+            properties.pop(name, None)
+            if name in value.get("required", []):
+                value["required"].remove(name)
+        ordered = {key: properties[key] for key in order if key in properties}
+        ordered.update({key: item for key, item in properties.items() if key not in ordered})
+        value["properties"] = ordered
+        if "required" in value:
+            value["required"] = [key for key in ordered if key in value["required"]]
+    return schema
+
+
+class StateCriterionCheck(BaseModel):
+    scope_id: str
+    key: str
+    status: Literal["satisfied", "defect"] = Field(description=(
+        "satisfied: el criterio restringe correctamente la selección pedida. defect: es incorrecto, sobra o "
+        "contradice la pregunta; se describe además en defects."
+    ))
+    reason: str
+
+
+class StateDefect(BaseModel):
+    scope_id: str
+    key: str | None = Field(description=(
+        "Key del criterio defectuoso; null si falta una restricción que ninguna key expresa."
+    ))
+    fragment: str | None = Field(description=(
+        "Fragmento literal de current_question que exige el cambio; null si el defecto no depende de uno."
+    ))
+    reason: str
+
+
 class AnalysisStateReview(BaseModel):
+    # Comprobaciones por criterio primero; los defectos y el veredicto, al final. errors no lo rellena el modelo:
+    # el backend lo construye a partir de defects (batería r18: un campo de texto libre recogía comprobaciones
+    # superadas, «no hay error de selección», que luego bloqueaban).
+    model_config = ConfigDict(json_schema_extra=_review_schema(
+        ["criterion_checks", "defects", "population_composition", "normalization_preserves_selection",
+         "population_issues", "valid"], ["errors"]))
     valid: bool
-    errors: list[str]
+    errors: list[str] = Field(default_factory=list, description=(
+        "Lo rellena el backend a partir de defects; el modelo no lo devuelve."
+    ))
+    criterion_checks: list[StateCriterionCheck] = Field(default_factory=list, description=(
+        "Una comprobación por cada key de cada ámbito ejecutado del candidato, ANTES de defects. Un criterio "
+        "correcto va aquí con status=satisfied, nunca en defects."
+    ))
+    defects: list[StateDefect] = Field(default_factory=list, description=(
+        "Solo defectos de selección: uno por cada key con status=defect y uno por cada restricción que falte. "
+        "[] si la selección es correcta."
+    ))
     population_composition: Literal["base_only", "requires_normalization", "uncertain"] = Field(
         default="base_only", description=(
             "Audita TODAS las population de ámbitos ejecutados, aunque changes=[]. "
@@ -131,7 +185,7 @@ class AnalysisStateReview(BaseModel):
 
 
 class InheritedCriterionObjection(BaseModel):
-    error_index: int = Field(description="Posición (desde 0) en errors del error que objeta este criterio heredado.")
+    error_index: int = Field(description="Posición (desde 0) en defects del defecto que objeta este criterio heredado.")
     scope_id: str = Field(description="scope_id del criterio heredado objetado.")
     key: str = Field(description="Key del criterio heredado objetado, tal como figura en previous_analysis.")
     claim: Literal["presentation_not_membership", "other"] = Field(description=(
@@ -144,7 +198,7 @@ class SameSelectionStateReview(AnalysisStateReview):
     """Revisión de un seguimiento same_selection cuya selección el backend ya verificó idéntica. Tipifica las
     objeciones a criterios heredados; solo se usa en esa vía (las demás conservan AnalysisStateReview)."""
     inherited_criterion_objections: list[InheritedCriterionObjection] = Field(description=(
-        "Una entrada por cada error de errors que objete un criterio heredado de previous_analysis; [] si ninguno."
+        "Una entrada por cada defecto de defects que objete un criterio heredado de previous_analysis; [] si ninguno."
     ))
 
 
@@ -152,9 +206,41 @@ SAME_SELECTION_REVIEW_NOTE = (
     "selection_preserved_by_backend=true: el backend comprobó que candidate_analysis conserva exactamente los "
     "criterios de previous_analysis y la revisión de alcance declaró same_selection. Los criterios heredados "
     "son de pertenencia; la presentación del turno anterior está aparte, en previous_request_output, y no "
-    "restringe la operación actual. Si un error objeta un criterio heredado, declara en "
-    "inherited_criterion_objections su error_index, scope_id, key y claim."
+    "restringe la operación actual. Si un defecto objeta un criterio heredado, declara en "
+    "inherited_criterion_objections su error_index (posición en defects), scope_id, key y claim."
 )
+
+
+def review_defect_errors(review):
+    """Un mensaje por defecto tipificado (scope_id, key, fragmento y motivo), en el formato que recibe la corrección
+    única. Una comprobación defect sin su defecto sigue contando como defecto."""
+    messages = []
+    declared = {(item.scope_id, item.key) for item in review.defects}
+    for item in review.defects:
+        parts = [f"scope_id={item.scope_id}", f"key={item.key}" if item.key else "restricción ausente"]
+        if item.fragment:
+            parts.append(f"fragmento=«{item.fragment}»")
+        messages.append("; ".join(parts + [item.reason]))
+    for check in review.criterion_checks:
+        if check.status == "defect" and (check.scope_id, check.key) not in declared:
+            messages.append(f"scope_id={check.scope_id}; key={check.key}; {check.reason}")
+            declared.add((check.scope_id, check.key))
+    return messages
+
+
+def review_contradictions(review):
+    """Coherencia tipada, sin leer los textos: un defecto sobre una key que la propia revisión declaró satisfied es una
+    revisión contradictoria. Bloquea igual (no se aprueba ni se descarta el defecto declarado)."""
+    statuses = {}
+    for check in review.criterion_checks:
+        statuses.setdefault((check.scope_id, check.key), set()).add(check.status)
+    found = []
+    for item in review.defects:
+        status = statuses.get((item.scope_id, item.key))
+        if item.key and status and "defect" not in status:
+            found.append(f"Revisión contradictoria del alcance: scope_id={item.scope_id}; key={item.key} se declaró "
+                         "satisfied en criterion_checks y también como defecto.")
+    return found
 
 
 def inherited_presentation_objections(review, inherited_criteria):
@@ -228,9 +314,12 @@ de los criterios de población.
 
 INFORME DE ERRORES:
 
-Incluye en errors únicamente incompatibilidades reales.
-No incluyas observaciones que afirmen que un criterio es correcto
-o que no existe error sobre él.
+Registra primero en criterion_checks una comprobación por cada key de
+cada ámbito ejecutado del candidato: status=satisfied si restringe
+correctamente la selección pedida, defect si no. Los criterios correctos
+y cualquier observación van solo ahí.
+Incluye en defects únicamente incompatibilidades reales: uno por cada key
+con status=defect y uno por cada restricción que falte (key=null).
 
 Comprueba:
 1. Que las entidades propuestas estén disponibles en sql_capabilities.
@@ -323,12 +412,14 @@ No exijas pasos de Monday, pasos RAG, dependencias del plan
 ni campos adicionales dentro de este estado.
 No conviertas preferencias de presentación en filtros de población.
 
-Devuelve valid=true y errors=[] cuando los criterios sean compatibles
+Devuelve valid=true y defects=[] cuando los criterios sean compatibles
 con la solicitud y el esquema disponible.
 
-Si existe un error, devuelve valid=false. Para cada error identifica
-scope_id, key, el criterio incorrecto y la parte concreta de la solicitud
-o del estado anterior que demuestra la incompatibilidad.
+Si existe un defecto, devuelve valid=false. Para cada defecto identifica
+scope_id, key (null si falta una restricción), fragment con la parte
+literal de la solicitud que lo demuestra (null si no depende de una) y,
+en reason, el criterio incorrecto o el estado anterior que demuestra la
+incompatibilidad.
 No propongas eliminar condiciones explícitamente solicitadas.
 
 ELIMINACIÓN EXPLÍCITA DE FILTROS:
@@ -1048,7 +1139,11 @@ def review_analysis_state(
             }, ensure_ascii=False)},
         ]
 
-    errors = list(review.errors)
+    # Errores de la revisión: los del backend (o de salidas antiguas) y uno por defecto tipificado, en ese orden,
+    # para que error_index de las objeciones heredadas apunte a defects.
+    defect_errors = review_defect_errors(review)
+    review = review.model_copy(update={"errors": list(review.errors) + defect_errors})
+    errors = list(review.errors) + review_contradictions(review)
     inconclusive = []
     if inherited_criteria and not composition_only:
         resolved = inherited_presentation_objections(review, inherited_criteria)
@@ -1077,6 +1172,10 @@ def review_analysis_state(
         errors.append("No se acreditó la conservación de las restricciones al normalizar population.")
     # valid=false solo se neutraliza si TODOS sus errores quedaron no concluyentes; sin errores sigue bloqueando.
     only_inconclusive = bool(inconclusive) and not errors and len(inconclusive) == len(review.errors)
+    if not review.valid and not errors and not only_inconclusive and review.criterion_checks:
+        # valid=false sin ningún defecto declarado y con todas las comprobaciones satisfactorias: contradictorio.
+        errors.append("Revisión contradictoria del alcance: valid=false sin defectos y con todas las "
+                      "comprobaciones satisfactorias. No se autoriza la selección.")
     if (not review.valid and not only_inconclusive) or errors:
         error = ValueError(
             "Revisión del alcance SQL: "
@@ -2483,7 +2582,7 @@ STATE_REVIEW_PROMPT += _CRITERIA_COMPOSITION_RULE
 
 _POPULATION_AUDIT_RULE = """
 AUDITORÍA OBLIGATORIA DE COMPOSICIÓN:
-Además de valid/errors, devuelve population_composition, population_issues
+Además de valid/defects, devuelve population_composition, population_issues
 y normalization_preserves_selection. Este último es true solo si no hay
 normalización o si se acredita que conserva todas las restricciones, salvo
 eliminaciones autorizadas en current_question.
