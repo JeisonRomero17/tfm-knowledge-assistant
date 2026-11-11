@@ -395,10 +395,12 @@ DEPENDENCIAS ENTRE PASOS:
   depends_on debe ser una lista vacía.
 
 - depends_on solo nombra pasos anteriores de este mismo plan. Los
-  step_id que aparecen en conversation_context pertenecen a turnos
-  anteriores: un seguimiento no depende de ellos, porque el backend
-  incorpora el análisis vigente al paso. Un paso nunca depende de sí
-  mismo.
+  pasos de turnos anteriores aparecen en conversation_context como
+  previous_turn_step y no son pasos de este plan: un seguimiento no
+  depende de ellos, porque el backend incorpora el análisis vigente
+  al paso. Si un paso necesita información que ningún paso de este
+  plan obtiene, añade ese paso; no lo sustituyas por una referencia a
+  un turno anterior. Un paso nunca depende de sí mismo.
 
 - No inventes valores que deben obtenerse de otro paso.
 
@@ -1140,6 +1142,20 @@ trates esas filas como toda la población.
 
 
 def prepare_planner_context(conversation_context):
+    def mark_previous_turn_steps(value):
+        """Renombra step_id a previous_turn_step en las ejecuciones y poblaciones de turnos anteriores (incluidos el
+        foco reciente y la aclaración pendiente). Solo cambia el nombre de la clave."""
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if key in ("executions", "result_populations") and isinstance(item, list):
+                    for entry in item:
+                        if isinstance(entry, dict) and "step_id" in entry:
+                            entry["previous_turn_step"] = entry.pop("step_id")
+                mark_previous_turn_steps(item)
+        elif isinstance(value, list):
+            for item in value:
+                mark_previous_turn_steps(item)
+
     context = deepcopy(
         conversation_context or {
             "status": "available",
@@ -1186,6 +1202,10 @@ def prepare_planner_context(conversation_context):
 
     if recent_focus is not None:
         context["recent_successful_focus"] = recent_focus
+
+    # Los pasos de turnos anteriores no comparten espacio de nombres con los del plan nuevo: un step_id
+    # «step_1» del turno previo se confundía con el step_1 del plan (dependencia de sí mismo).
+    mark_previous_turn_steps(context)
 
     # Exponer explícitamente el último estado guardado.
     # Es el antecedente, no la interpretación de la pregunta actual.

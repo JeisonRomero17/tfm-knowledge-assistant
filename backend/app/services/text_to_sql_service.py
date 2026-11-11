@@ -486,6 +486,12 @@ class RequestedOutputField(BaseModel):
     derivation: Literal["none", "null_label", "aggregate", "expression"] = Field(
         default="none", description="Transformación de salida; nunca es filtro de pertenencia."
     )
+    request_kind: Literal["requested", "default_identifier"] = Field(
+        default="requested", description=(
+            "requested: la pregunta pide mostrar este dato y request_quote lo cita. default_identifier: "
+            "identificador elegido porque el listado no especifica campos; si la pregunta especifica otros "
+            "campos, no lo incluyas."
+        ))
 
 
 class OrderingEvidence(BaseModel):
@@ -608,7 +614,9 @@ indispensable no existe, incluye el campo con resolved=false, columns=[] y
 explica qué falta. No lo sustituyas. Para COUNT(*) sin campos, fields=[],
 operation=count. Un listado necesita al menos un campo: si no se especifican,
 elige identificadores disponibles y cita la petición de listado. Si la
-pregunta ya especifica campos, no añadas identificadores no pedidos.
+pregunta ya especifica campos, no añadas identificadores no pedidos. Cada
+campo declara request_kind: requested si la pregunta pide mostrar ese dato;
+default_identifier si es un identificador elegido porque no se especificaron.
 Los criterios de analysis_scope.criteria restringen la población: la parte de
 la pregunta que los expresa no es un campo de salida ni una agrupación. Un
 seguimiento que solo añade o cambia un filtro conserva la operación de la
@@ -696,6 +704,11 @@ def plan_requested_output(client, model, payload, schema):
     return plan
 
 
+def requested_output_payload(plan):
+    """Plan de salida que reciben la generación y la reparación: request_kind solo lo usa el backend al filtrar campos."""
+    return plan.model_dump(mode="json", exclude={"fields": {"__all__": {"request_kind"}}})
+
+
 def without_selection_only_fields(plan, scope, question):
     """Un listado no proyecta un campo cuya cita es solo texto de selección cuando la pregunta especifica otros campos.
 
@@ -716,11 +729,22 @@ def without_selection_only_fields(plan, scope, question):
         letters = [index for index in range(*own) if question[index].isalnum()]
         return bool(letters) and all(any(start <= index < end for start, end in spans) for index in letters)
     flags = [selection_only(field) for field in plan.fields]
-    if not any(flags) or all(flags):
-        return plan
-    removed = [column for field, flag in zip(plan.fields, flags) if flag for column in field.columns]
-    print("[SQL OUTPUT PLAN] Campos sin texto propio retirados:", json.dumps(removed, ensure_ascii=False))
-    return plan.model_copy(update={"fields": [field for field, flag in zip(plan.fields, flags) if not flag]})
+    if any(flags) and not all(flags):
+        removed = [column for field, flag in zip(plan.fields, flags) if flag for column in field.columns]
+        print("[SQL OUTPUT PLAN] Campos sin texto propio retirados:", json.dumps(removed, ensure_ascii=False))
+        plan = plan.model_copy(update={"fields": [field for field, flag in zip(plan.fields, flags) if not flag]})
+    # Declaración tipada del plan: un identificador por defecto solo cabe si la pregunta no especifica campos. Con
+    # algún campo requested, se retira. Cubre lo que el texto no decide (p. ej., una población citada con toda la
+    # pregunta); depende de que el plan declare bien request_kind.
+    requested = [field for field in plan.fields if field.request_kind == "requested"]
+    defaults = [field for field in plan.fields if field.request_kind == "default_identifier"]
+    if requested and defaults:
+        removed = [column for field in defaults for column in field.columns]
+        print("[SQL OUTPUT PLAN] Identificadores por defecto retirados (hay campos pedidos):",
+              json.dumps(removed, ensure_ascii=False))
+        plan = plan.model_copy(update={"fields": requested + [field for field in plan.fields
+                                                              if field.request_kind not in ("requested", "default_identifier")]})
+    return plan
 
 
 def ordering_decision_for(plan, payload):
@@ -866,6 +890,22 @@ def degenerate_grouping(structured_query, columns, scope):
                     and len(condition.get("values") or []) == 1):
                 fixed.add(f"{entity}.{condition.get('column')}")
     return all(column in fixed for column in columns)
+
+
+def structured_repair_keeps_criteria(structured_query, scope):
+    """True si la consulta estructurada conserva TODOS los criterios vigentes del alcance: un binding por cada key
+    (salvo output) y al menos una condición en cada criterio que restringe (todos salvo population). Comprobación
+    tipada de la vuelta a la vía estructurada: una agrupación degenerada no autoriza perder un filtro."""
+    if not isinstance(structured_query, dict) or not isinstance(scope, dict):
+        return False
+    bindings = {binding.get("key"): binding for binding in structured_query.get("criteria") or []}
+    for key in (scope.get("criteria") or {}):
+        if key == "output":
+            continue
+        binding = bindings.get(key)
+        if binding is None or (key != "population" and not binding.get("conditions")):
+            return False
+    return True
 
 
 def full_sql_generation_format():
@@ -1166,10 +1206,10 @@ class TextToSQLService:
                         answerable=False, structured_query=None, sql="", tables_used=[],
                         explanation=output_plan.explanation or "Falta un campo de salida solicitado.",
                     )
-                payload["requested_output"] = output_plan.model_dump(mode="json")
+                payload["requested_output"] = requested_output_payload(output_plan)
             if requires_full_sql and output_plan is not None and "conditional_rule" not in output_plan.unsupported_features:
                 output_plan.unsupported_features.append("conditional_rule")
-                payload["requested_output"] = output_plan.model_dump(mode="json")
+                payload["requested_output"] = requested_output_payload(output_plan)
             generation_format = initial_generation_format(payload, schema, output_plan)
             payload["generation_mode"] = (
                 "sql" if generation_format.model_fields["structured_query"].annotation is type(None)

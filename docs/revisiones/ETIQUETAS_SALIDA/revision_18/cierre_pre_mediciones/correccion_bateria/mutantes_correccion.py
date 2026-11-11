@@ -72,6 +72,24 @@ MUTANTS = [
 ]
 
 
+REF = __import__('os').environ.get('MUTANTES_REF', 'HEAD')
+MIN_FREE_GB = 1.2
+
+
+def free_gb():
+    """Memoria física libre (Windows), para no lanzar un mutante sin margen."""
+    import ctypes
+
+    class Status(ctypes.Structure):
+        _fields_ = [('dwLength', ctypes.c_ulong), ('dwMemoryLoad', ctypes.c_ulong), ('ullTotalPhys', ctypes.c_ulonglong),
+                    ('ullAvailPhys', ctypes.c_ulonglong), ('ullTotalPageFile', ctypes.c_ulonglong), ('ullAvailPageFile', ctypes.c_ulonglong),
+                    ('ullTotalVirtual', ctypes.c_ulonglong), ('ullAvailVirtual', ctypes.c_ulonglong), ('ullAvailExtendedVirtual', ctypes.c_ulonglong)]
+    status = Status()
+    status.dwLength = ctypes.sizeof(Status)
+    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status))
+    return status.ullAvailPhys / 2 ** 30
+
+
 def run(folder):
     args = [str(PY), '-X', 'utf8', '-I', 'docs/revisiones/E5_R1/herramientas/run_offline.py', '.', 'verificar_bateria_fallos.py', *CLASSES]
     done = subprocess.run(args, cwd=folder, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=600)
@@ -81,7 +99,8 @@ def run(folder):
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
     folder = Path(temp) / 'copia'
     folder.mkdir()
-    tarfile.open(fileobj=io.BytesIO(subprocess.run(['git', 'archive', 'HEAD'], cwd=REPO, capture_output=True, check=True).stdout)).extractall(folder, filter='data')
+    tarfile.open(fileobj=io.BytesIO(subprocess.run(['git', 'archive', REF], cwd=REPO, capture_output=True, check=True).stdout)).extractall(folder, filter='data')
+    print('REF', subprocess.run(['git', 'rev-parse', '--short', REF], cwd=REPO, capture_output=True, text=True).stdout.strip(), flush=True)
     code, text = run(folder)
     print('BASE', code, text, flush=True)
     assert code == 0
@@ -91,6 +110,9 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
         assert raw.replace('\r\n', '\n').count(old) == 1, (name, raw.replace('\r\n', '\n').count(old))
     survived = []
     for name, path, old, new in [m for m in MUTANTS if not sys.argv[1:] or m[0] in sys.argv[1:]]:
+        if free_gb() < MIN_FREE_GB:
+            print(f'[PAUSA MEMORIA] {free_gb():.2f} GB libres antes de «{name}»: se detiene sin ejecutarlo.', flush=True)
+            break
         target = folder / path
         raw = target.read_bytes().decode('utf-8')
         crlf = '\r\n' in raw

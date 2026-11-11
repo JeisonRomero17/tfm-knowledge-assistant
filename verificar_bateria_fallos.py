@@ -138,6 +138,31 @@ class BateriaP8CorreccionD10Tests(unittest.TestCase):
         _, plan, _ = prepare_replies(P8_TEXT, replies, domain='cobalto')
         self.assertIn("'prioridad' ya no está", plan.steps[0].preparation_error)
 
+    def test_the_omission_changes_nothing_else(self):
+        from backend.app.services.analysis_state_service import omit_rejected_new_keys
+        second = BatAnalysisChange.model_validate_json(bat_replies(self.ROUND, self.TURN)['AnalysisChange'][1])
+        scope_id = second.scopes[0].scope_id
+        with contextlib.redirect_stdout(io.StringIO()):
+            omitted = omit_rejected_new_keys(second, {(scope_id, 'date_scope')}, None)
+        kept = [item for item in second.scopes[0].changes if item.key != 'date_scope']
+        self.assertEqual(omitted.scopes[0].changes, kept)
+        self.assertEqual((omitted.mode, omitted.execute_scope_ids), (second.mode, second.execute_scope_ids))
+
+    def test_the_omission_does_not_apply_to_stored_or_unsignalled_keys(self):
+        from backend.app.services.analysis_state_service import omit_rejected_new_keys
+        second = BatAnalysisChange.model_validate_json(bat_replies(self.ROUND, self.TURN)['AnalysisChange'][1])
+        scope_id = second.scopes[0].scope_id
+        stored = {'scopes': [{'scope_id': scope_id, 'criteria': {'date_scope': {'statement': 'Hoy.', 'origin': 'user'}}}]}
+        self.assertIs(omit_rejected_new_keys(second, {(scope_id, 'date_scope')}, stored), second)  # guardada: es un remove real
+        self.assertIs(omit_rejected_new_keys(second, {(scope_id, 'otra')}, None), second)  # no señalada
+        self.assertIs(omit_rejected_new_keys(second, {('otro_ambito', 'date_scope')}, None), second)  # otro ámbito
+
+    def test_a_remove_in_the_first_attempt_is_not_omitted(self):
+        replies = self.replies()
+        replies['AnalysisChange'] = [replies['AnalysisChange'][1], replies['AnalysisChange'][1]]  # fixture: el remove llega en el primer intento
+        _, plan, _ = prepare_replies(P8_TEXT, replies, domain='cobalto')
+        self.assertIn("'date_scope' ya no está", plan.steps[0].preparation_error)
+
     def test_reintroducing_the_period_key_still_stops_without_sql(self):
         replies = self.replies()
         replies['AnalysisChange'][1] = replies['AnalysisChange'][0]  # fixture: la corrección repite el primer intento
@@ -148,60 +173,86 @@ class BateriaP8CorreccionD10Tests(unittest.TestCase):
 # ---------------------------------------------------------------- P3b (R3): dependencia de un paso de un turno anterior
 
 class BateriaP3bDependenciaTests(unittest.TestCase):
+    """Una autodependencia no se puede atribuir con seguridad al turno anterior (podría faltar un paso del plan): se
+    sigue rechazando. La corrección está en el contrato: los pasos previos ya no comparten nombre con los del plan."""
     ROUND, ATTEMPT = 'R3', 52
 
     def plan(self):
         return PendingClarificationPlan.model_validate_json(bat_output(self.ROUND, self.ATTEMPT))
 
-    def previous(self):
-        return bat_om.OrchestratorService._previous_step_ids(bat_input(self.ROUND, self.ATTEMPT)['conversation_context'])
-
-    def test_the_recorded_plan_depends_on_itself_and_the_context_has_that_step(self):
+    def test_the_recorded_self_dependency_is_still_rejected(self):
         plan = self.plan()
         self.assertEqual(plan.steps[0].depends_on, ['step_1'])
-        self.assertEqual(self.previous(), ['step_1'])
         with self.assertRaisesRegex(ValueError, 'dependencias ausentes, circulares'):
             bat_om.OrchestratorService._normalize_plan_identity(plan)
 
-    def test_with_the_previous_turn_the_reference_is_retired(self):
-        plan = self.plan()
-        with self.assertLogs(level='WARNING') as logs:
-            normalized = bat_om.OrchestratorService._normalize_plan_identity(plan, self.previous())
-        self.assertEqual(normalized.steps[0].depends_on, [])
-        self.assertEqual(plan.steps[0].depends_on, ['step_1'])  # la salida grabada no se modifica
-        self.assertTrue(any('turno anterior' in line for line in logs.output))
+    def test_the_orchestrator_rejects_it_even_after_a_previous_step_1(self):
+        from verificar_aclaraciones import orch
+        ctx = {'status': 'available', 'turns': [{'question': 'Antes', 'status': 'success', 'executions': [{'step_id': 'step_1', 'tool': 'sql_query'}]}]}
+        plan_json = json.loads(bat_output(self.ROUND, self.ATTEMPT))
+        obj = orch(ctx, QueryPlan.model_validate({**plan_json, 'resolved_question': None}))
+        with contextlib.redirect_stderr(io.StringIO()):
+            result = obj.ask(plan_json['steps'][0]['user_fragment'], 'conv')
+        self.assertEqual((result['status'], result['error']['type']), ('failed', 'plan_validation_error'))
+        obj._prepare_sql_steps.assert_not_called()
 
     def test_other_invalid_dependencies_are_still_rejected(self):
         base = json.loads(bat_output(self.ROUND, self.ATTEMPT))
-        for depends_on, previous in ((['step_1'], []), (['step_9'], ['step_1', 'step_9']), (['step_2'], ['step_2'])):
-            plan_json = copy.deepcopy(base)
-            plan_json['steps'][0]['depends_on'] = depends_on
-            with self.subTest(depends_on=depends_on, previous=previous), self.assertRaises(ValueError):
-                bat_om.OrchestratorService._normalize_plan_identity(PendingClarificationPlan.model_validate(plan_json), previous)
+        doc = {**base['steps'][0], 'step_id': 'step_1', 'tool': 'rag_search', 'user_fragment': None, 'depends_on': []}
+        for steps in ([{**base['steps'][0], 'depends_on': ['step_9']}],
+                      [{**base['steps'][0], 'step_id': 'step_2', 'depends_on': ['step_1']}, {**doc, 'depends_on': []}],
+                      [doc, {**base['steps'][0], 'step_id': 'step_2', 'depends_on': ['step_2']}]):
+            with self.subTest(steps=[(s['step_id'], s['depends_on']) for s in steps]), self.assertRaises(ValueError):
+                bat_om.OrchestratorService._normalize_plan_identity(PendingClarificationPlan.model_validate({**base, 'steps': steps}))
 
     def test_a_valid_dependency_on_an_earlier_step_of_the_plan_is_kept(self):
         base = json.loads(bat_output(self.ROUND, self.ATTEMPT))
         doc = {**base['steps'][0], 'step_id': 'step_1', 'tool': 'rag_search', 'user_fragment': None, 'depends_on': []}
         sql = {**base['steps'][0], 'step_id': 'step_2', 'depends_on': ['step_1']}
-        plan = PendingClarificationPlan.model_validate({**base, 'steps': [doc, sql]})
-        normalized = bat_om.OrchestratorService._normalize_plan_identity(plan, ['step_1'])
+        normalized = bat_om.OrchestratorService._normalize_plan_identity(PendingClarificationPlan.model_validate({**base, 'steps': [doc, sql]}))
         self.assertEqual(normalized.steps[1].depends_on, ['step_1'])
 
-    def test_the_orchestrator_passes_the_previous_steps(self):
-        from verificar_aclaraciones import O, orch
-        ctx = {'status': 'available', 'turns': [{'question': 'Antes', 'status': 'success', 'executions': [{'step_id': 'step_1', 'tool': 'sql_query'}]}]}
-        plan_json = json.loads(bat_output(self.ROUND, self.ATTEMPT))
-        proposed = QueryPlan.model_validate({**plan_json, 'resolved_question': None})
-        obj = orch(ctx, proposed)
-        with contextlib.redirect_stderr(io.StringIO()):
-            result = obj.ask(plan_json['steps'][0]['user_fragment'], 'conv')
-        self.assertNotEqual((result.get('error') or {}).get('type'), 'plan_validation_error')
-        obj._prepare_sql_steps.assert_called_once()
-        self.assertEqual(obj._prepare_sql_steps.call_args.args[1].steps[0].depends_on, [])
+    def test_the_planner_context_names_previous_steps_apart(self):
+        from backend.app.services.planner_service import prepare_planner_context
+        recorded = bat_input(self.ROUND, self.ATTEMPT)['conversation_context']
+        self.assertIn('"step_id": "step_1"', json.dumps(recorded))  # así lo vio el planificador en R3
+        prepared = prepare_planner_context(recorded)
+        text = json.dumps(prepared, ensure_ascii=False)
+        self.assertNotIn('"step_id"', text)
+        self.assertIn('"previous_turn_step": "step_1"', text)
+        # Solo cambia el nombre de la clave: la ejecución anterior (consulta con sus criterios, SQL, contrato) se conserva.
+        before = copy.deepcopy(recorded['turns'][0]['executions'][0])
+        before['previous_turn_step'] = before.pop('step_id')
+        self.assertEqual(prepared['turns'][0]['executions'][0], before)
+        self.assertIn('CRITERIOS VIGENTES INCORPORADOS POR EL BACKEND', prepared['turns'][0]['executions'][0]['query'])
+
+    def test_the_follow_up_keeps_its_context_without_depends_on(self):
+        """El seguimiento que pasó (R2 P3b) no declaró dependencia: el periodo heredado llega por el análisis vigente."""
+        plan = PendingClarificationPlan.model_validate_json(bat_output('R2', 52))
+        self.assertEqual(plan.steps[0].depends_on, [])
+        bat_om.OrchestratorService._normalize_plan_identity(plan)
+        saved = bat_input('R2', 52)['conversation_context']['saved_sql_analysis']
+        context = {'status': 'available', 'turns': [{'question': '¿Cuántos casos de Cobalto se crearon esta semana?', 'status': 'success',
+                                                     'analysis_state': saved}]}
+        service = AnalysisStateService.__new__(AnalysisStateService)
+        service.client, service.model = Client({'AnalysisChange': [bat_output('R2', 53)], 'AnalysisStateReview': [bat_output('R2', 54)]}), 'mock'
+        orchestrator = bat_om.OrchestratorService.__new__(bat_om.OrchestratorService)
+        orchestrator.analysis_state_service = service
+        question = plan.steps[0].user_fragment
+        with contextlib.redirect_stdout(io.StringIO()):
+            orchestrator._prepare_sql_steps(question, plan, context, {'cobalto': {'sql': {'configured': True}, 'monday': {'detected': False},
+                                                                                  'confluence': {'detected': False}}})
+        step = plan.steps[0]
+        self.assertIsNone(step.preparation_error)
+        bound = json.loads(step.query.rsplit('\n', 1)[-1])
+        inherited = [key for key, value in bound['criteria'].items() if value.get('evidence_quote') == 'esta semana']
+        self.assertEqual(len(inherited), 1)  # el periodo del turno anterior sigue en el paso
+        self.assertIn('priority', bound['criteria'])
 
     def test_the_contract_says_depends_on_only_names_this_plan(self):
         from backend.app.services.planner_service import PLANNER_SYSTEM_PROMPT
-        self.assertIn('pertenecen a turnos\n  anteriores', PLANNER_SYSTEM_PROMPT)
+        self.assertIn('previous_turn_step', PLANNER_SYSTEM_PROMPT)
+        self.assertIn('Si un paso necesita información que ningún paso de este', PLANNER_SYSTEM_PROMPT)
         self.assertIn('Nunca el propio paso ni pasos de turnos anteriores', json.dumps(QueryPlan.model_json_schema(), ensure_ascii=False))
 
 
@@ -293,6 +344,27 @@ class BateriaP6AgrupacionTests(unittest.TestCase):
                 _, error, _, _ = self.run_ask(self.structured_repair(mutate))
                 self.assertIn('volvió a la vía estructurada', str(error))
 
+    def test_the_structured_return_keeps_every_filter(self):
+        def drop_period(result):
+            result['structured_query']['criteria'] = [b for b in result['structured_query']['criteria'] if b['key'] != 'created_before']
+
+        def empty_period(result):
+            for binding in result['structured_query']['criteria']:
+                if binding['key'] == 'created_before':
+                    binding['conditions'] = []
+        for mutate in (drop_period, empty_period):
+            with self.subTest(mutate=mutate.__name__):
+                _, error, _, _ = self.run_ask(self.structured_repair(mutate))
+                self.assertIn('volvió a la vía estructurada', str(error))
+
+    def test_structured_repair_keeps_criteria_is_typed(self):
+        scope = self.payload()['analysis_scope']
+        query = self.structured_repair().structured_query.model_dump(mode='json')
+        self.assertTrue(bat_tsm.structured_repair_keeps_criteria(query, scope))
+        self.assertFalse(bat_tsm.structured_repair_keeps_criteria({**query, 'criteria': query['criteria'][1:]}, scope))
+        no_population = {**query, 'criteria': [b for b in query['criteria'] if b['key'] != 'population']}
+        self.assertFalse(bat_tsm.structured_repair_keeps_criteria(no_population, scope))
+
     def test_the_recorded_sql_repair_is_still_rejected(self):
         repair = bat_tsm.full_sql_generation_format().model_validate_json(bat_output(self.ROUND, self.REPAIR))
         _, error, _, _ = self.run_ask(repair)
@@ -347,6 +419,41 @@ class BateriaP7CampoNoPedidoTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             plan = bat_tsm.plan_requested_output(client, 'mock', payload, schema)
         self.assertEqual([field.columns for field in plan.fields], [['public.invoices.invoice_number'], ['public.invoices.status']])
+
+    def test_r2_with_a_default_identifier_declaration_keeps_only_the_requested_fields(self):
+        payload = bat_input('R2', 87)
+        plan = json.loads(bat_output('R2', 87))
+        plan['fields'][0]['request_kind'] = 'default_identifier'  # fixture: la declaración que pide el contrato nuevo
+        plan = bat_tsm.RequestedOutputPlan.model_validate(plan)
+        with contextlib.redirect_stdout(io.StringIO()):
+            after = bat_tsm.without_selection_only_fields(plan, payload['analysis_scope'], payload['current_question'])
+        self.assertEqual([field.columns for field in after.fields], [['public.invoices.invoice_number'], ['public.invoices.status']])
+
+    def test_requested_fields_are_never_removed(self):
+        payload = bat_input('R2', 87)
+        plan = bat_tsm.RequestedOutputPlan.model_validate_json(bat_output('R2', 87))  # todo requested (salida grabada)
+        self.assertEqual(bat_tsm.without_selection_only_fields(plan, payload['analysis_scope'], payload['current_question']), plan)
+        only_defaults = json.loads(bat_output('R2', 87))
+        for field in only_defaults['fields']:
+            field['request_kind'] = 'default_identifier'  # fixture: listado sin campos especificados
+        only_defaults = bat_tsm.RequestedOutputPlan.model_validate(only_defaults)
+        self.assertEqual(bat_tsm.without_selection_only_fields(only_defaults, payload['analysis_scope'], payload['current_question']), only_defaults)
+
+    def test_counts_and_groupings_are_never_touched(self):
+        for round_, turn in (('R1', 'E3b'), ('R1', 'E6'), ('R1', 'P5')):
+            attempt = next(a for a, name in bat_turn_attempts(round_, turn) if name == 'AuthorizedOutputPlan')
+            plan = json.loads(bat_output(round_, attempt))
+            for field in plan['fields']:
+                field['request_kind'] = 'default_identifier'  # fixture: aunque se declarase, un conteo no se filtra
+            plan = bat_tsm.RequestedOutputPlan.model_validate(plan)
+            payload = bat_input(round_, attempt)
+            with self.subTest(turn=turn):
+                self.assertEqual(bat_tsm.without_selection_only_fields(plan, payload['analysis_scope'], payload['current_question']), plan)
+
+    def test_the_generation_does_not_receive_request_kind(self):
+        plan = bat_tsm.RequestedOutputPlan.model_validate_json(bat_output('R3', 80))
+        self.assertNotIn('request_kind', json.dumps(bat_tsm.requested_output_payload(plan)))
+        self.assertIn('request_kind', json.dumps(bat_tsm.RequestedOutputPlan.model_json_schema()))
 
     def test_r1_keeps_its_fields(self):
         before, after = self.filtered('R1', 85)
@@ -523,8 +630,8 @@ class BateriaConservacionTests(unittest.TestCase):
                     found.append((round_, turn))
         self.assertEqual(found, [('R3', 'P6')])
 
-    def test_plans_normalize_as_before_except_p3b_r3(self):
-        changed = []
+    def test_only_the_p3b_r3_plan_is_rejected(self):
+        rejected, total = [], 0
         for round_, turn in bat_all_turns():
             for attempt, name in bat_turn_attempts(round_, turn):
                 if name not in ('QueryPlan', 'PendingClarificationPlan'):
@@ -533,16 +640,22 @@ class BateriaConservacionTests(unittest.TestCase):
                 plan = model.model_validate_json(bat_output(round_, attempt))
                 if plan.status != 'ready':
                     continue
-                previous = bat_om.OrchestratorService._previous_step_ids(bat_input(round_, attempt).get('conversation_context'))
+                total += 1
                 try:
-                    old = bat_om.OrchestratorService._normalize_plan_identity(plan)
+                    bat_om.OrchestratorService._normalize_plan_identity(plan)
                 except ValueError:
-                    old = None
-                with contextlib.redirect_stderr(io.StringIO()):
-                    new = bat_om.OrchestratorService._normalize_plan_identity(plan, previous)
-                if old is None or old.model_dump() != new.model_dump():
-                    changed.append((round_, turn))
-        self.assertEqual(changed, [('R3', 'P3b_respuesta_fijada')])
+                    rejected.append((round_, turn))
+        self.assertGreater(total, 50)
+        self.assertEqual(rejected, [('R3', 'P3b_respuesta_fijada')])
+
+    def test_previous_turn_steps_never_share_names_in_any_recorded_planner_context(self):
+        from backend.app.services.planner_service import prepare_planner_context
+        for round_, turn in bat_all_turns():
+            for attempt, name in bat_turn_attempts(round_, turn):
+                if name in ('QueryPlan', 'PendingClarificationPlan'):
+                    context = bat_input(round_, attempt).get('conversation_context')
+                    with self.subTest(round=round_, turn=turn):
+                        self.assertNotIn('"step_id"', json.dumps(prepare_planner_context(context)))
 
     def test_recorded_operation_reviews_keep_their_verdict_shape(self):
         for round_, turn in bat_all_turns():

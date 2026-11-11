@@ -1101,7 +1101,9 @@ class ReglasCapacidadEstructuradaTests(unittest.TestCase):
         expected = copy.deepcopy(plan_input)
         anchor = 'elige identificadores disponibles y cita la petición de listado.\n'
         added = ('elige identificadores disponibles y cita la petición de listado. Si la\npregunta ya especifica campos, '
-                 'no añadas identificadores no pedidos.\nLos criterios de analysis_scope.criteria restringen la población: '
+                 'no añadas identificadores no pedidos. Cada\ncampo declara request_kind: requested si la pregunta pide mostrar ese dato;\n'
+                 'default_identifier si es un identificador elegido porque no se especificaron.\n'
+                 'Los criterios de analysis_scope.criteria restringen la población: '
                  'la parte de\nla pregunta que los expresa no es un campo de salida ni una agrupación. Un\nseguimiento que '
                  'solo añade o cambia un filtro conserva la operación de la\npetición anterior (un conteo sigue sin campos). '
                  'Solo es campo lo que la\npregunta pide mostrar o desglosar.\n')

@@ -318,10 +318,11 @@ class SQLService:
             if (getattr(generation, "_generation_mode", None) == "sql"
                     and repaired_generation is not None
                     and repaired_generation.structured_query is not None):
-                from backend.app.services.text_to_sql_service import degenerate_grouping
+                from backend.app.services.text_to_sql_service import degenerate_grouping, structured_repair_keeps_criteria
                 scope = build_sql_request_payload(question, domain, dependency_context, schema_context=None).get("analysis_scope")
-                if not (degenerate_columns and degenerate_grouping(
-                        repaired_generation.structured_query.model_dump(mode="json"), degenerate_columns, scope)):
+                repaired_query = repaired_generation.structured_query.model_dump(mode="json")
+                if not (degenerate_columns and degenerate_grouping(repaired_query, degenerate_columns, scope)
+                        and structured_repair_keeps_criteria(repaired_query, scope)):
                     raise ValueError(
                         "La reparación volvió a la vía estructurada; no se ejecutará. "
                         "La salida pedida requiere SQL completo."
