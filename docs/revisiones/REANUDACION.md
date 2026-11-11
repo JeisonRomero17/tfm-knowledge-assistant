@@ -762,7 +762,12 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    **Batería congelada (2026-11-11), no ejecutada:** commit `f10781d` (backend idéntico a `9f92a69`), bloques A y B, 3 rondas, límite de 5,50 USD. E3b y E6 se evalúan por nombre de columna y E6 exige la asociación agente-recuento. El ejecutor está probado offline con salidas reales grabadas: 28 pruebas y 22/22 mutantes. Congelación en `.../bateria_mediciones/congelado/indice.json`; plan y límites en `BATERIA.md`.
    **Batería ejecutada (2026-11-11, una vez, 3,30 USD):** 45 de 51 éxitos (39 directos y 6 tras aclaración), 6 fallos, 0 errores del evaluador y 0 no ejecutados. P7 da 0/3; P3b, P6 y P8 fallan una vez cada uno, en R3. Ninguna respuesta publicada contiene datos erróneos. Diagnóstico en `.../bateria_mediciones/RESULTADO.md`.
    **Correcciones de los seis fallos (2026-11-11), rama `correccion/bateria`:** `referencia_r16` (8 ficheros del backend). Reproducción con las salidas grabadas en `verificar_bateria_fallos.py` (nueva hoja, 1594/0); registro en `.../cierre_pre_mediciones/correccion_bateria/RESULTADO.md`. Ninguna está validada con el LLM real.
-   **Revalidación congelada, no ejecutada:** `.../bateria_revalidacion/congelado/indice.json` sobre `e4cb625`; mismos casos, criterios, rondas y límites (5,50 USD, 75 peticiones, 600 intentos).
+   **Revisión de las excepciones (2026-11-11):**
+   - La autodependencia se sigue rechazando; los pasos previos llegan al planificador como `previous_turn_step`.
+   - `request_kind` en el plan de salida.
+   - La vuelta a la vía estructurada conserva todos los criterios.
+   - Mutantes: 29/30 en `f64f3a7` y 37/37 en `838c170`. Cadena 1609/0.
+   **Revalidación congelada, no ejecutada:** `.../bateria_revalidacion/congelado/indice.json` sobre `8880be2` (la de `e4cb625` se conserva aparte). Mismos casos, criterios, rondas y límites (5,50 USD, 75 peticiones, 600 intentos).
    **Siguiente paso:** autorización de la revalidación. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
 
 ## Reglas de trabajo vigentes

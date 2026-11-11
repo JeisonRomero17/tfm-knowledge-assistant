@@ -103,6 +103,6 @@
   "SYNTHESIS_MODEL": "gpt-6.1-sol"
  },
  "registro": "cierre_pre_mediciones/correccion_bateria/RESULTADO.md",
- "regresion": "1607 / 1570 / 37 / 0 (verificar_bateria_fallos.py)",
+ "regresion": "1609 / 1572 / 37 / 0 (verificar_bateria_fallos.py)",
  "validacion_real": "pendiente: cierre_pre_mediciones/bateria_revalidacion/, sin autorizar"
 }

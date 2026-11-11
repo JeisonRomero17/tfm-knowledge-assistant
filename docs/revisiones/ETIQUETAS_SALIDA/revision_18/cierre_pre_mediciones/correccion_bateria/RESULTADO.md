@@ -49,11 +49,12 @@ Las pruebas acreditan lo siguiente:
 
 | Comprobación | Resultado |
 |---|---|
-| `verificar_bateria_fallos.py` (nueva hoja de la cadena): los seis fallos reproducidos con las salidas reales grabadas, la causa demostrada en el código anterior y la corrección, con pruebas negativas de cada excepción | **48 pruebas, 0 fallos** |
+| `verificar_bateria_fallos.py` (nueva hoja de la cadena): los seis fallos reproducidos con las salidas reales grabadas, la causa demostrada en el código anterior y la corrección, con pruebas negativas de cada excepción | **50 pruebas, 0 fallos** |
 | Conservación con **todas** las salidas reales de las tres rondas | Plan de salida: solo cambia R3 P7, de entre más de 30 planes. Agrupación degenerada: solo R3 P6. Planes rechazados: solo R3 P3b, de más de 50. Contextos del planificador: ninguno conserva `step_id` de turnos previos. Revisiones grabadas: sin comprobaciones, así que no hay contradicciones nuevas |
-| Cadena encadenada y `run_all_verificar` | **1607 pruebas, 37 omitidas, 0 fallos** (antes 1559) |
-| Mutantes de las correcciones (`mutantes_correccion.py`, sobre una copia exportada de HEAD) | **Parcial: 10 de 31 evaluados.** El sistema detuvo la tanda por falta de memoria, sin que fuera un fallo del script. 9 detectados y 1 superviviente, «sin pasos previos», que era un **mutante equivalente** mal escrito (`sorted(set()) or …` no cambia nada); ya está corregido a `[] and …` y queda por repasar. Faltan los 21 restantes (P6, P7 y revisor) |
-| Arneses offline | Ejecutor de la revalidación 32/0 (reutiliza las 28 del de la batería); HTTP 23, E3b 9, medición 6 |
+| Cadena encadenada y `run_all_verificar` | **1609 pruebas, 37 omitidas, 0 fallos** (antes 1559) |
+| Mutantes, primera tanda (`mutantes_correccion.py`, sobre `f64f3a7`) | Una ejecución parcial, conservada en `mutantes_correccion_resultado.txt`: el sistema la detuvo por memoria tras 10 mutantes. La tanda **completa** se repitió de forma secuencial, comprobando antes de cada mutante que quedara al menos 1,2 GB libre (`mutantes_correccion_resultado_completo_f64f3a7.txt`): **29 de 30 detectados**. El mutante equivalente ya está corregido y se detecta. Sobrevive «la generación no marca la agrupación»: ninguna prueba ejecutaba `generate()`. Se añadieron dos que lo hacen con las salidas reales de P6 |
+| Mutantes, segunda tanda (`mutantes_correccion_v2.py`, sobre `838c170`, el código revisado) | **37 de 37 detectados**, ninguno sobrevive (`mutantes_correccion_v2_resultado.txt`). Incluye el superviviente anterior y los de las excepciones revisadas |
+| Arneses offline | Ejecutor de la revalidación 32/0 (reutiliza las 28 del de la batería); HTTP 23, E3b 9, medición 6, evaluadores 44 |
 
 **Pruebas negativas de las excepciones nuevas:**
 - **Vuelta a la vía estructurada:** se rechaza si se pierde el binding del periodo o queda sin condiciones, con una agrupación real (`in` con dos valores o sin el criterio), con un criterio documental o sin la población.
@@ -71,6 +72,10 @@ Las pruebas acreditan lo siguiente:
 - **R2 P7:** si la población se cita con la pregunta entera, la retirada de `invoice_id` depende de que el plan declare `request_kind` correctamente.
 - **P3b:** sigue siendo un fallo cerrado si el modelo declara una autodependencia; la corrección reduce la probabilidad (contexto y contrato), no la elimina.
 - **Una revisión contradictoria sigue bloqueando**, aunque ahora como «revisión no concluyente». Se eligió así para no aceptar defectos declarados.
+
+## Congelación de la revalidación
+
+`bateria_revalidacion/congelado/indice.json` sobre `8880be2`, con el backend igual a `referencia_r16` revisada. Referencias, plan y reglas son iguales a los de la batería ejecutada. La congelación anterior (`e4cb625`, con el backend sin revisar) se conserva en `congelado_e4cb625/`.
 
 ## Referencia de código
 
