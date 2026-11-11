@@ -41,12 +41,13 @@ Fecha: 2026-11-11, desde las 20:40 UTC. Autorizada sobre la congelación de `888
 | C2 | no pasa (rechazado por el registrador) | — | 2,7 | 0 | pasa · 3/3 |
 | C3, C4 | no ejecutados (parada) | — | — | — | pasa · 3/3 |
 
-Recuento de R1:
-- **9 éxitos directos y 3 tras aclaración.**
-- **2 fallos del sistema:** P1 y P7.
-- **2 fallos por la cuenta:** C1 y C2.
+Recuento de R1 (corregido el 2026-11-11: la primera versión decía «9 éxitos directos», pero son 8):
+- **8 éxitos directos:** E3b, C5a, P2, P3, P4, P5, P8 y E6.
+- **3 éxitos tras aclaración:** C5b, P3b y P6. En total, 11 éxitos de 15 casos con resultado.
+- **2 fallos del prototipo:** P1 y P7.
+- **Error de cuota:** C1 recibió `429 insufficient_quota`. C2 no llegó a enviar nada: el registrador lo rechazó porque los 429 de C1 se contabilizaron por su peor caso. Es una consecuencia de la cuota, no un fallo del prototipo.
 - **0 errores del evaluador.**
-- **2 no ejecutados:** C3 y C4. R2 y R3 no se ejecutaron (34 pares más, `no_ejecutado_parada`).
+- **No ejecutados:** C3 y C4 en R1, y los 34 pares de R2 y R3 (`no_ejecutado_parada`).
 
 **E6:** pasó sin reparación de SQL, con 10 llamadas, 105,2 s y 0,231 USD. En la batería anterior: R1 91,4 s y 0,225 USD sin reparación; R2 y R3 con reparación, unos 190 s y 0,39 USD.
 

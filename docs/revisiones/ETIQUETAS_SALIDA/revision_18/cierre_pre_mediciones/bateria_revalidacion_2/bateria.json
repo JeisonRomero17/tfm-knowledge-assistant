@@ -1,0 +1,815 @@
+{
+ "estado": "Preparada. Se ejecuta solo con `ejecutar --autorizado` sobre la congelación de congelado/indice.json.",
+ "plan": {
+  "rondas": 3,
+  "orden": [
+   "E3b",
+   "C5a",
+   "C5b",
+   "P1",
+   "P2",
+   "P3",
+   "P3b",
+   "P4",
+   "P5",
+   "P6",
+   "P7",
+   "P8",
+   "E6",
+   "C1",
+   "C2",
+   "C3",
+   "C4"
+  ],
+  "dependencias": {
+   "C5b": "C5a",
+   "P3b": "P3",
+   "P6": "P5"
+  },
+  "limites_globales": {
+   "budget_usd": 5.5,
+   "max_attempts": 600,
+   "max_requests": 75
+  },
+  "limites_por_ronda": {
+   "budget_usd": 3.0,
+   "max_attempts": 200
+  },
+  "minimo_para_empezar_ronda_usd": 1.6,
+  "margen_cambio_dia_utc_minutos": 60,
+  "puerto": 8001,
+  "modelos": {
+   "DOCUMENTARY_EXTRACTION_MODEL": "gpt-6.1-sol",
+   "DOCUMENTARY_EXTRACTION_EFFORT": "medium",
+   "DOCUMENTARY_CHECK_MODEL": "gpt-6.1-sol",
+   "DOCUMENTARY_CHECK_EFFORT": "medium",
+   "SQL_GENERATION_MODEL": "gpt-6.1-sol",
+   "SQL_GENERATION_EFFORT": "medium",
+   "SYNTHESIS_MODEL": "gpt-6.1-sol",
+   "SYNTHESIS_EFFORT": "medium"
+  },
+  "resultados_posibles": [
+   "pasa_directa",
+   "pasa_tras_aclaracion",
+   "no_pasa",
+   "no_pasa_aclaracion",
+   "error_arnes",
+   "no_ejecutado_dependencia",
+   "no_ejecutado_parada"
+  ],
+  "exitos": [
+   "pasa_directa",
+   "pasa_tras_aclaracion"
+  ],
+  "reglas_esperadas": [
+   [
+    "295216",
+    2,
+    "gpt-6.1-sol",
+    "b02ac97a659d3f48459bc77cc9762b40"
+   ],
+   [
+    "524322",
+    2,
+    "gpt-6.1-sol",
+    "70248f1de64910582f79724489875473"
+   ],
+   [
+    "524330",
+    6,
+    "gpt-6.1-sol",
+    "2334fa27658956f457a52a465212da86"
+   ],
+   [
+    "98518",
+    3,
+    "gpt-6.1-sol",
+    "2375820252327d8e1edb37f447e67fee"
+   ]
+  ],
+  "casos": [
+   {
+    "caso": "E3b",
+    "tipo": "e3b",
+    "bloque": "A",
+    "pregunta": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": null,
+    "sql_de_referencia": null,
+    "criterios": {
+     "final": [
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada",
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "sin_llamadas_documentales",
+      "resultado_igual_referencia",
+      "respuesta_empareja_estado_total",
+      "respuesta_http_publicada",
+      "columnas_identificadas_por_nombre"
+     ]
+    }
+   },
+   {
+    "caso": "C5a",
+    "tipo": "e4",
+    "bloque": "A",
+    "pregunta": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": "C5a_seguimiento_listado",
+    "sql_de_referencia": null,
+    "criterios": {
+     "final": [
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "herramienta_y_dominio_esperados",
+      "sin_llamadas_documentales",
+      "sin_consulta_pendiente",
+      "respuesta_publicada",
+      "filas_pedidas",
+      "filas_de_la_referencia",
+      "sin_estado_excluido",
+      "respuesta_contiene_cada_fila",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada",
+      "respuesta_http_publicada"
+     ]
+    }
+   },
+   {
+    "caso": "C5b",
+    "tipo": "c5b",
+    "bloque": "A",
+    "pregunta": "¿Y cuántas son en total?",
+    "seguimiento_de": "C5a",
+    "respuesta_fijada_si_aclara": "Contar solo las facturas de Atlas que no estén rechazadas",
+    "caso_e4": "C5b_seguimiento_total",
+    "sql_de_referencia": null,
+    "criterios": {
+     "final": [
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "herramienta_y_dominio_esperados",
+      "sin_llamadas_documentales",
+      "sin_consulta_pendiente",
+      "respuesta_publicada",
+      "resultado_igual_referencia",
+      "respuesta_contiene_el_valor",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada",
+      "historial_persistido_del_turno_anterior",
+      "respuesta_http_publicada"
+     ],
+     "aclaracion": [
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "http_200",
+      "aclaracion_con_identificador",
+      "aclaracion_pertinente",
+      "sin_sql_en_la_aclaracion",
+      "historial_persistido_del_turno_anterior"
+     ],
+     "final_tras_aclaracion": [
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "herramienta_y_dominio_esperados",
+      "sin_llamadas_documentales",
+      "sin_consulta_pendiente",
+      "respuesta_publicada",
+      "resultado_igual_referencia",
+      "respuesta_contiene_el_valor",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada",
+      "historial_persistido_con_la_aclaracion",
+      "conserva_el_filtro",
+      "respuesta_http_publicada"
+     ]
+    }
+   },
+   {
+    "caso": "P1",
+    "tipo": "periodo",
+    "bloque": "A",
+    "pregunta": "¿Cuántos casos de Cobalto se crearon hoy?",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": null,
+    "sql_de_referencia": "SELECT count(*) FROM support.cases c WHERE c.created_at >= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date AND c.created_at < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date + 1",
+    "criterios": {
+     "final": [
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "herramienta_y_dominio_esperados",
+      "sin_llamadas_documentales",
+      "resultado_igual_referencia",
+      "respuesta_contiene_el_valor",
+      "sql_forma_exacta",
+      "filtros_conservados",
+      "periodo_tipado_en_la_seleccion",
+      "limites_aplicados_correctos",
+      "dia_utc_comprobado",
+      "limites_visibles_en_la_respuesta",
+      "aviso_de_columna_coherente",
+      "no_presenta_como_utc",
+      "respuesta_http_publicada",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada"
+     ]
+    }
+   },
+   {
+    "caso": "P2",
+    "tipo": "periodo",
+    "bloque": "A",
+    "pregunta": "¿Cuántas facturas de Atlas se crearon ayer?",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": null,
+    "sql_de_referencia": "SELECT count(*) FROM public.invoices i WHERE i.created_at >= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date - 1 AND i.created_at < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date",
+    "criterios": {
+     "final": [
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "herramienta_y_dominio_esperados",
+      "sin_llamadas_documentales",
+      "resultado_igual_referencia",
+      "respuesta_contiene_el_valor",
+      "sql_forma_exacta",
+      "filtros_conservados",
+      "periodo_tipado_en_la_seleccion",
+      "limites_aplicados_correctos",
+      "dia_utc_comprobado",
+      "limites_visibles_en_la_respuesta",
+      "aviso_de_columna_coherente",
+      "no_presenta_como_utc",
+      "respuesta_http_publicada",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada"
+     ]
+    }
+   },
+   {
+    "caso": "P3",
+    "tipo": "periodo",
+    "bloque": "A",
+    "pregunta": "¿Cuántos casos de Cobalto se crearon esta semana?",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": null,
+    "sql_de_referencia": "SELECT count(*) FROM support.cases c WHERE c.created_at >= date_trunc('week', ((CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date)::timestamp)::date AND c.created_at < date_trunc('week', ((CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date)::timestamp)::date + 7",
+    "criterios": {
+     "final": [
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "herramienta_y_dominio_esperados",
+      "sin_llamadas_documentales",
+      "resultado_igual_referencia",
+      "respuesta_contiene_el_valor",
+      "sql_forma_exacta",
+      "filtros_conservados",
+      "periodo_tipado_en_la_seleccion",
+      "limites_aplicados_correctos",
+      "dia_utc_comprobado",
+      "limites_visibles_en_la_respuesta",
+      "aviso_de_columna_coherente",
+      "no_presenta_como_utc",
+      "respuesta_http_publicada",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada"
+     ]
+    }
+   },
+   {
+    "caso": "P3b",
+    "tipo": "periodo",
+    "bloque": "A",
+    "pregunta": "¿Y de prioridad HIGH?",
+    "seguimiento_de": "P3",
+    "respuesta_fijada_si_aclara": "Contar los casos creados esta semana con prioridad HIGH",
+    "caso_e4": null,
+    "sql_de_referencia": "SELECT count(*) FROM support.cases c WHERE c.priority = 'HIGH' AND c.created_at >= date_trunc('week', ((CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date)::timestamp)::date AND c.created_at < date_trunc('week', ((CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date)::timestamp)::date + 7",
+    "criterios": {
+     "final": [
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "herramienta_y_dominio_esperados",
+      "sin_llamadas_documentales",
+      "resultado_igual_referencia",
+      "respuesta_contiene_el_valor",
+      "sql_forma_exacta",
+      "filtros_conservados",
+      "periodo_tipado_en_la_seleccion",
+      "limites_aplicados_correctos",
+      "dia_utc_comprobado",
+      "limites_visibles_en_la_respuesta",
+      "aviso_de_columna_coherente",
+      "no_presenta_como_utc",
+      "respuesta_http_publicada",
+      "historial_persistido",
+      "limites_de_una_nueva_transaccion",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada"
+     ],
+     "aclaracion": [
+      "aclaracion_con_identificador",
+      "aclaracion_pertinente",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "historial_persistido"
+     ],
+     "final_tras_aclaracion": [
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "herramienta_y_dominio_esperados",
+      "sin_llamadas_documentales",
+      "resultado_igual_referencia",
+      "respuesta_contiene_el_valor",
+      "sql_forma_exacta",
+      "filtros_conservados",
+      "periodo_tipado_en_la_seleccion",
+      "limites_aplicados_correctos",
+      "dia_utc_comprobado",
+      "limites_visibles_en_la_respuesta",
+      "aviso_de_columna_coherente",
+      "no_presenta_como_utc",
+      "respuesta_http_publicada",
+      "historial_persistido",
+      "limites_de_una_nueva_transaccion",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada"
+     ]
+    }
+   },
+   {
+    "caso": "P4",
+    "tipo": "periodo",
+    "bloque": "A",
+    "pregunta": "¿Cuántas facturas de Atlas se crearon en los últimos siete días?",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": null,
+    "sql_de_referencia": "SELECT count(*) FROM public.invoices i WHERE i.created_at >= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date - 6 AND i.created_at < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date + 1",
+    "criterios": {
+     "final": [
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "herramienta_y_dominio_esperados",
+      "sin_llamadas_documentales",
+      "resultado_igual_referencia",
+      "respuesta_contiene_el_valor",
+      "sql_forma_exacta",
+      "filtros_conservados",
+      "periodo_tipado_en_la_seleccion",
+      "limites_aplicados_correctos",
+      "dia_utc_comprobado",
+      "limites_visibles_en_la_respuesta",
+      "aviso_de_columna_coherente",
+      "no_presenta_como_utc",
+      "respuesta_http_publicada",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada"
+     ]
+    }
+   },
+   {
+    "caso": "P5",
+    "tipo": "periodo",
+    "bloque": "A",
+    "pregunta": "¿Cuántos casos de Cobalto se crearon antes de hoy?",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": null,
+    "sql_de_referencia": "SELECT count(*) FROM support.cases c WHERE c.created_at < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date",
+    "criterios": {
+     "final": [
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "herramienta_y_dominio_esperados",
+      "sin_llamadas_documentales",
+      "resultado_igual_referencia",
+      "respuesta_contiene_el_valor",
+      "sql_forma_exacta",
+      "filtros_conservados",
+      "periodo_tipado_en_la_seleccion",
+      "limites_aplicados_correctos",
+      "dia_utc_comprobado",
+      "limites_visibles_en_la_respuesta",
+      "aviso_de_columna_coherente",
+      "no_presenta_como_utc",
+      "respuesta_http_publicada",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada"
+     ]
+    }
+   },
+   {
+    "caso": "P6",
+    "tipo": "periodo",
+    "bloque": "A",
+    "pregunta": "¿Y de prioridad HIGH?",
+    "seguimiento_de": "P5",
+    "respuesta_fijada_si_aclara": "Contar los casos creados antes de hoy con prioridad HIGH",
+    "caso_e4": null,
+    "sql_de_referencia": "SELECT count(*) FROM support.cases c WHERE c.priority = 'HIGH' AND c.created_at < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date",
+    "criterios": {
+     "final": [
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "herramienta_y_dominio_esperados",
+      "sin_llamadas_documentales",
+      "resultado_igual_referencia",
+      "respuesta_contiene_el_valor",
+      "sql_forma_exacta",
+      "filtros_conservados",
+      "periodo_tipado_en_la_seleccion",
+      "limites_aplicados_correctos",
+      "dia_utc_comprobado",
+      "limites_visibles_en_la_respuesta",
+      "aviso_de_columna_coherente",
+      "no_presenta_como_utc",
+      "respuesta_http_publicada",
+      "historial_persistido",
+      "limites_de_una_nueva_transaccion",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada"
+     ],
+     "aclaracion": [
+      "aclaracion_con_identificador",
+      "aclaracion_pertinente",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "historial_persistido"
+     ],
+     "final_tras_aclaracion": [
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "herramienta_y_dominio_esperados",
+      "sin_llamadas_documentales",
+      "resultado_igual_referencia",
+      "respuesta_contiene_el_valor",
+      "sql_forma_exacta",
+      "filtros_conservados",
+      "periodo_tipado_en_la_seleccion",
+      "limites_aplicados_correctos",
+      "dia_utc_comprobado",
+      "limites_visibles_en_la_respuesta",
+      "aviso_de_columna_coherente",
+      "no_presenta_como_utc",
+      "respuesta_http_publicada",
+      "historial_persistido",
+      "limites_de_una_nueva_transaccion",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada"
+     ]
+    }
+   },
+   {
+    "caso": "P7",
+    "tipo": "periodo",
+    "bloque": "A",
+    "pregunta": "Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": null,
+    "sql_de_referencia": "SELECT invoice_number, status FROM public.invoices i WHERE i.created_at < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date",
+    "criterios": {
+     "final": [
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "herramienta_y_dominio_esperados",
+      "sin_llamadas_documentales",
+      "resultado_igual_referencia",
+      "respuesta_contiene_el_valor",
+      "sql_forma_exacta",
+      "filtros_conservados",
+      "periodo_tipado_en_la_seleccion",
+      "limites_aplicados_correctos",
+      "dia_utc_comprobado",
+      "limites_visibles_en_la_respuesta",
+      "aviso_de_columna_coherente",
+      "no_presenta_como_utc",
+      "respuesta_http_publicada",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada"
+     ]
+    }
+   },
+   {
+    "caso": "P8",
+    "tipo": "p8",
+    "bloque": "A",
+    "pregunta": "¿Cuántos casos de Cobalto están abiertos hoy?",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": "Contar los casos de Cobalto que están abiertos actualmente",
+    "caso_e4": null,
+    "sql_de_referencia": "SELECT count(*) FROM support.cases c WHERE c.status IN ('OPEN', 'IN_PROGRESS')",
+    "criterios": {
+     "final": [
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "herramienta_y_dominio_esperados",
+      "sin_llamadas_documentales",
+      "resultado_igual_referencia",
+      "respuesta_contiene_el_valor",
+      "sql_forma_exacta",
+      "filtros_conservados",
+      "sin_filtro_temporal",
+      "respuesta_http_publicada",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada"
+     ],
+     "aclaracion": [
+      "aclaracion_con_identificador",
+      "aclaracion_pertinente",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios"
+     ],
+     "final_tras_aclaracion": [
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "herramienta_y_dominio_esperados",
+      "sin_llamadas_documentales",
+      "resultado_igual_referencia",
+      "respuesta_contiene_el_valor",
+      "sql_forma_exacta",
+      "filtros_conservados",
+      "sin_filtro_temporal",
+      "respuesta_http_publicada",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada"
+     ]
+    }
+   },
+   {
+    "caso": "E6",
+    "tipo": "e6",
+    "bloque": "A",
+    "pregunta": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": null,
+    "sql_de_referencia": null,
+    "criterios": {
+     "final": [
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada",
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "sin_error_parcial",
+      "sql_ejecutado",
+      "comprobacion_documental_aceptada",
+      "sin_escritura_en_la_base",
+      "datos_actuales_igual_referencia",
+      "respuesta_contiene_cada_fila",
+      "contrato_utc_matriz_30_30",
+      "contrato_utc_complementos_7_7",
+      "contrato_utc_identidad",
+      "contrato_utc_contraejemplos_e2",
+      "ejecutor_utc_igual_referencia",
+      "ejecutor_lima_igual_utc",
+      "referencia_temporal_presente",
+      "instante_visible_en_la_respuesta",
+      "respuesta_http_publicada",
+      "columnas_identificadas_por_nombre"
+     ]
+    }
+   },
+   {
+    "caso": "C1",
+    "tipo": "e4",
+    "bloque": "B",
+    "pregunta": "¿Cuántas facturas de Atlas están en estado rechazado?",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": "C1_sql_atlas",
+    "sql_de_referencia": null,
+    "criterios": {
+     "final": [
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "herramienta_y_dominio_esperados",
+      "sin_llamadas_documentales",
+      "sin_consulta_pendiente",
+      "respuesta_publicada",
+      "resultado_igual_referencia",
+      "respuesta_contiene_el_valor",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada",
+      "respuesta_http_publicada"
+     ]
+    }
+   },
+   {
+    "caso": "C2",
+    "tipo": "e4",
+    "bloque": "B",
+    "pregunta": "¿Cuántos intentos de movimiento hay en Boreal?",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": "C2_sql_boreal",
+    "sql_de_referencia": null,
+    "criterios": {
+     "final": [
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "herramienta_y_dominio_esperados",
+      "sin_llamadas_documentales",
+      "sin_consulta_pendiente",
+      "respuesta_publicada",
+      "resultado_igual_referencia",
+      "respuesta_contiene_el_valor",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada",
+      "respuesta_http_publicada"
+     ]
+    }
+   },
+   {
+    "caso": "C3",
+    "tipo": "e4",
+    "bloque": "B",
+    "pregunta": "¿Qué tareas del proyecto Boreal tienen prioridad Alta?",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": "C3_monday_filtro",
+    "sql_de_referencia": null,
+    "criterios": {
+     "final": [
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "herramienta_y_dominio_esperados",
+      "sin_llamadas_documentales",
+      "sin_consulta_pendiente",
+      "respuesta_publicada",
+      "filtro_por_columna",
+      "tareas_iguales_a_referencia",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada",
+      "respuesta_http_publicada"
+     ]
+    }
+   },
+   {
+    "caso": "C4",
+    "tipo": "e4",
+    "bloque": "B",
+    "pregunta": "Según el procedimiento general de soporte, ¿en qué categorías se clasifica inicialmente una incidencia?",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": "C4_rag_general",
+    "sql_de_referencia": null,
+    "criterios": {
+     "final": [
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "herramienta_y_dominio_esperados",
+      "sin_llamadas_documentales",
+      "sin_consulta_pendiente",
+      "respuesta_publicada",
+      "pagina_recuperada",
+      "pagina_citada_como_fuente",
+      "respuesta_contiene_cada_categoria",
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada",
+      "respuesta_http_publicada"
+     ]
+    }
+   }
+  ]
+ },
+ "coste_estimado_por_caso_usd": {
+  "E3b": 0.084035,
+  "C5a": 0.059445,
+  "C5b": 0.062071,
+  "P1": 0.075453,
+  "P2": 0.054239,
+  "P3": 0.053527,
+  "P3b": 0.062172,
+  "P4": 0.053566,
+  "P5": 0.053665,
+  "P6": 0.06329,
+  "P7": 0.057182,
+  "P8": 0.08778,
+  "E6": 0.25,
+  "C1": 0.0616,
+  "C2": 0.0482,
+  "C3": 0.0083,
+  "C4": 0.0051
+ },
+ "coste_estimado_por_ronda_usd": {
+  "A": 1.0164,
+  "B": 0.1232
+ },
+ "coste_estimado_total_usd": 3.42,
+ "ultima_evidencia_real": {
+  "E3b": "r8: pasa",
+  "C5a": "r8: pasa",
+  "C5b": "r8: pasa (directa)",
+  "P1": "r13 real más reproducción offline en r15",
+  "P2": "r13 real más reproducción offline en r15",
+  "P3": "r13 real más reproducción offline en r15",
+  "P3b": "r13 real más reproducción offline en r15",
+  "P4": "r13 real más reproducción offline en r15",
+  "P5": "r13 real más reproducción offline en r15",
+  "P6": "r13 real más reproducción offline en r15",
+  "P7": "r13 real más reproducción offline en r15",
+  "P8": "r15: pasa",
+  "E6": "r9: pasa 3/3",
+  "C1": "E4 (2026-11-03): pasa",
+  "C2": "E4 (2026-11-03): pasa",
+  "C3": "E4 (2026-11-03): pasa",
+  "C4": "E4 (2026-11-03): pasa"
+ },
+ "nota": "Las referencias no se copian aquí: se leen de la base activa y de Monday en solo lectura al congelar y se comprueban de nuevo al ejecutar.",
+ "revalidacion": {
+  "referencia_de_codigo": "integracion/referencia_r17/indice.json",
+  "revalidacion_anterior": {
+   "congelada_en": "8880be2",
+   "resultados_en": "d951e72",
+   "estado": "incompleta: detenida en R1 por insufficient_quota",
+   "coste_real_usd": 0.8627
+  },
+  "batería_anterior": {
+   "congelada_en": "f10781d",
+   "resultados_en": "f905ed1",
+   "exitos": "45/51",
+   "coste_usd": 3.304927,
+   "intentos": 376,
+   "peticiones": 58
+  },
+  "coste_estimado_total_usd": {
+   "minimo": 3.3,
+   "previsto": 3.6,
+   "nota": "Requiere saldo suficiente en la cuenta de OpenAI antes de empezar."
+  }
+ }
+}

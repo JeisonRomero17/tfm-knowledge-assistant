@@ -434,7 +434,7 @@ class SeguimientoR6Tests(unittest.TestCase):
     def test_turns_limits_and_reference(self):
         self.assertEqual([t['id'] for t in seg.vh.TURNS], ['H2_c5a', 'H3_c5b'])
         self.assertEqual(seg.vh.LIMITS, {'budget_usd': 3.00, 'max_attempts': 30})
-        self.assertEqual(seg.vh.codigo.REFERENCE.parent.name, 'referencia_r16')  # ajuste: M1 creó r7
+        self.assertEqual(seg.vh.codigo.REFERENCE.parent.name, 'referencia_r17')  # ajuste: M1 creó r7
         same = load('validar_http_r6', HERE / 'validar_http.py')
         self.assertEqual(seg.vh.TURNS, [t for t in same.TURNS if t['id'] in ('H2_c5a', 'H3_c5b')])
 
