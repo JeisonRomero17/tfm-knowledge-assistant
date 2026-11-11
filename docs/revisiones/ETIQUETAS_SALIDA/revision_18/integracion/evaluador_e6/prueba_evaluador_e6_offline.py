@@ -28,9 +28,9 @@ FIXTURE = json.loads((HERE / 'sql_guardados_e6.json').read_text(encoding='utf-8'
 REFERENCE = FIXTURE['referencia_e6']
 
 
-def response(arm):
+def response(arm, answer=''):
     item = json.loads(json.dumps(FIXTURE['brazos'][arm]))
-    return {'question': item['question'], 'status': 'success', 'answer': '',
+    return {'question': item['question'], 'status': 'success', 'answer': answer,
             'steps': {item['step_id']: {'step_id': item['step_id'], 'tool': item['tool'], 'domain': item['domain'], 'status': 'success', 'result': item['result']}}}
 
 
@@ -59,6 +59,7 @@ class E6FixtureOrigenTests(unittest.TestCase):
                 self.assertEqual(step['tool'], 'sql_query')
                 for key, value in item['result'].items():
                     self.assertEqual(step['result'][key], value, key)
+                self.assertEqual(full['answer'], item['answer'])
 
     def test_the_m2_arm_contains_assigned_agent_id(self):
         self.assertEqual(data_of('m2')['columns'], ['assigned_agent_id', 'agente_asignado', 'casos_sla_incumplido'])
@@ -196,13 +197,16 @@ class E6CableadoBaseTests(unittest.TestCase):
         with self.assertRaises(self.cab.evaluador.E6ColumnError):
             self.rv.by_label([{'x': 2, 'y': 4}])
 
-    def test_the_new_check_is_part_of_the_e6_criteria_only(self):
-        self.assertEqual(self.rv.CRITERIA['e6'], [*self.original.CRITERIA['e6'], 'columnas_identificadas_por_nombre'])
-        self.assertEqual({k: v for k, v in self.rv.CRITERIA.items() if k != 'e6'}, {k: v for k, v in self.original.CRITERIA.items() if k != 'e6'})
+    def test_the_new_check_is_part_of_the_e6_and_e3b_criteria_only(self):
+        for kind in ('e6', 'e3b'):
+            self.assertEqual(self.rv.CRITERIA[kind], [*self.original.CRITERIA[kind], 'columnas_identificadas_por_nombre'])
+        self.assertEqual({k: v for k, v in self.rv.CRITERIA.items() if k not in ('e6', 'e3b')},
+                         {k: v for k, v in self.original.CRITERIA.items() if k not in ('e6', 'e3b')})
 
     def test_the_evaluator_is_part_of_the_frozen_files(self):
         names = [path.name for path in self.rv.harness_files()]
         self.assertIn('evaluador_e6.py', names)
+        self.assertIn('evaluador_por_nombre.py', names)
         self.assertIn('cableado.py', names)
         self.assertEqual(names[:len(self.original.harness_files())], [path.name for path in self.original.harness_files()])
 
@@ -240,6 +244,146 @@ class E6CableadoBaseTests(unittest.TestCase):
     def test_loading_the_wiring_does_not_change_the_original_module(self):
         self.assertIsNot(self.original.by_label, self.cab.evaluador.by_label)
         self.assertNotIn('columnas_identificadas_por_nombre', self.original.CRITERIA['e6'])
+        self.assertIsNot(self.original.e3.evaluate_e3b, self.rv.e3.evaluate_e3b)
+
+    def test_e3b_of_the_harness_reads_by_name(self):
+        reference = [['CLOSED', 2], ['IN_PROGRESS', 4], ['OPEN', 4]]
+        rows = [{'status_id': 2, 'status': 'CLOSED', 'case_count': 5}, {'status_id': 4, 'status': 'IN_PROGRESS', 'case_count': 4},
+                {'status_id': 4, 'status': 'OPEN', 'case_count': 4}]
+        result = {'response': {'status': 'success', 'answer': '', 'steps': {'s': {'tool': 'sql_query', 'status': 'success', 'result': {'rows': rows}}}}, 'error': None}
+        guard = type('G', (), {'records': []})()
+        named, _ = self.rv.e3.evaluate_e3b(result, reference, guard)
+        positional, _ = self.original.e3.evaluate_e3b(result, reference, guard)
+        self.assertTrue(positional['resultado_igual_referencia'])  # la base toma status_id = 2 como recuento de CLOSED
+        self.assertFalse(named['resultado_igual_referencia'])
+        self.assertTrue(named['columnas_identificadas_por_nombre'])
+
+    def test_e6_dependencies_check_the_association(self):
+        def fake(result, out):
+            return {'sql_ejecutado': True, 'respuesta_contiene_cada_fila': True}, {}, {}
+        previous = self.rv.e3.evaluate_e3a
+        self.rv.e3.evaluate_e3a = fake
+        wrong = 'Luis Mendoza: 2 casos. Diego Salazar: 4 casos. José Castro: 6 casos.'
+        try:
+            with tempfile.TemporaryDirectory() as folder:
+                good, _, _ = self.rv.EVALUATION_DEPENDENCIES['evaluate_e3a']({'response': response('m2', FIXTURE['brazos']['m2']['answer']), 'error': None}, Path(folder))
+            with tempfile.TemporaryDirectory() as folder:
+                bad, _, _ = self.rv.EVALUATION_DEPENDENCIES['evaluate_e3a']({'response': response('m2', wrong), 'error': None}, Path(folder))
+        finally:
+            self.rv.e3.evaluate_e3a = previous
+        self.assertTrue(good['respuesta_contiene_cada_fila'])
+        self.assertFalse(bad['respuesta_contiene_cada_fila'])
+
+
+ROOT_R18 = HERE.parent.parent
+nombre = load('evaluador_por_nombre_prueba', HERE / 'evaluador_por_nombre.py')
+pairs_match = load('validar_e3b_r7_prueba', ROOT_R18 / 'integracion' / 'validacion_e3b' / 'validar_e3b_r7.py').state_total_pairs_match
+E3B_REFERENCE = [['CLOSED', 2], ['IN_PROGRESS', 4], ['OPEN', 4]]
+
+
+def reordered(rows, index):
+    import itertools
+    return [dict((key, row[key]) for key in list(itertools.permutations(row))[index]) for row in rows]
+
+
+class E3bPorNombreTests(unittest.TestCase):
+    def test_recorded_real_e3b_rows_are_read_by_name(self):
+        internal = json.loads((ROOT_R18 / 'cierre_pre_mediciones' / 'revalidacion_r8' / 'salida' / 'F1_e3b' / 'E3b' / 'resultado_interno.json').read_text(encoding='utf-8'))
+        rows = nombre.sql_rows(internal)
+        self.assertEqual(list(rows[0]), ['status', 'total_casos'])
+        self.assertEqual(nombre.e3b_rows_by_name(rows), E3B_REFERENCE)
+
+    def test_recorded_column_names_of_e3b(self):
+        for names, label in ((['status', 'case_count'], 'status'), (['status', 'total_casos'], 'status'), (['estado', 'recuento'], 'estado'),
+                             (['status_id', 'status', 'total_casos'], 'status')):
+            with self.subTest(names=names):
+                self.assertEqual(nombre.resolve_e3b_columns(names)[0], label)
+
+    def test_correct_result_is_accepted_whatever_the_column_order(self):
+        base = [{'status_id': 7, 'status': s, 'total_casos': n} for s, n in E3B_REFERENCE]
+        for index in range(6):
+            rows = reordered(base, index)
+            with self.subTest(order=list(rows[0])):
+                self.assertEqual(nombre.e3b_rows_by_name(rows), E3B_REFERENCE)
+
+    def test_wrong_count_equal_to_another_integer_of_the_row_is_rejected(self):
+        rows = [{'status_id': 2, 'status': 'CLOSED', 'total_casos': 9}, {'status_id': 4, 'status': 'IN_PROGRESS', 'total_casos': 4},
+                {'status_id': 4, 'status': 'OPEN', 'total_casos': 4}]
+        self.assertNotEqual(nombre.e3b_rows_by_name(rows), E3B_REFERENCE)
+        checks, _ = nombre.evaluate_e3b_by_name(lambda r, ref, g: ({'resultado_igual_referencia': True}, {'rows': rows}), {}, E3B_REFERENCE, None)
+        self.assertFalse(checks['resultado_igual_referencia'])
+
+    def test_unidentifiable_columns_fail_explicitly(self):
+        for rows, message in (([{'status': 'OPEN', 'status_id': 4}], 'Falta la columna de recuento'), ([{'case_count': 4, 'status_id': 1}], 'Falta la columna de estado'),
+                              ([{'status': 'OPEN', 'case_count': 4, 'total': 4}], 'recuento ambigua'), ([], 'no tiene filas'),
+                              ([{'status': 'OPEN', 'case_count': '4'}], 'no es entero')):
+            with self.subTest(rows=rows), self.assertRaisesRegex(nombre.ColumnError, message):
+                nombre.e3b_rows_by_name(rows)
+        checks, _ = nombre.evaluate_e3b_by_name(lambda r, ref, g: ({'resultado_igual_referencia': True}, {'rows': [{'x': 1}]}), {}, E3B_REFERENCE, None)
+        self.assertEqual((checks['resultado_igual_referencia'], checks['columnas_identificadas_por_nombre']), (False, False))
+
+
+class E6AsociacionRespuestaTests(unittest.TestCase):
+    def associates(self, rows, answer):
+        return nombre.answer_associates_rows({'answer': answer, 'steps': {'s': {'tool': 'sql_query', 'result': {'rows': rows}}}}, pairs_match)
+
+    def test_saved_answers_of_both_arms_associate_each_agent_with_its_count(self):
+        for arm in ('control', 'm2'):
+            with self.subTest(arm=arm):
+                self.assertTrue(self.associates(data_of(arm)['rows'], FIXTURE['brazos'][arm]['answer']))
+
+    def test_recorded_real_answers_of_r9_associate(self):
+        folder = ROOT_R18 / 'cierre_pre_mediciones' / 'revalidacion_r9' / 'salida' / 'F4_e6'
+        for run in ('E6_r1', 'E6_r2', 'E6_r3'):
+            with self.subTest(run=run):
+                internal = json.loads((folder / run / 'resultado_interno.json').read_text(encoding='utf-8'))
+                self.assertTrue(nombre.answer_associates_rows(internal, pairs_match))
+
+    def test_correct_answer_is_accepted_whatever_the_column_order(self):
+        answer = FIXTURE['brazos']['m2']['answer']
+        for index in range(6):
+            rows = reordered(data_of('m2')['rows'], index)
+            with self.subTest(order=list(rows[0])):
+                self.assertTrue(self.associates(rows, answer))
+                self.assertEqual(ev.by_label(rows), REFERENCE)
+
+    def test_wrong_count_equal_to_another_integer_of_the_row_is_rejected(self):
+        rows = data_of('m2')['rows']
+        for answer in ('- **Luis Mendoza: 2 casos.**\n- **Diego Salazar: 3 casos.**\n- **José Castro: 3 casos.**',
+                       'Luis Mendoza (agente 2) tiene 4 casos, Diego Salazar 3 y José Castro 3.',
+                       '| Luis Mendoza | 2 | 4 |\n| Diego Salazar | 4 | 3 |\n| José Castro | 6 | 3 |'):
+            with self.subTest(answer=answer):
+                self.assertFalse(self.associates(rows, answer))
+
+    def test_swapped_or_missing_counts_are_rejected(self):
+        rows = data_of('control')['rows']
+        self.assertFalse(self.associates(rows, 'Luis Mendoza: 3 casos. Diego Salazar: 4 casos. José Castro: 3 casos.'))
+        self.assertFalse(self.associates(rows, 'Luis Mendoza: 4 casos. Diego Salazar: 3 casos.'))
+        self.assertFalse(self.associates(rows, 'Luis Mendoza, Diego Salazar y José Castro: 4, 3 y 3 casos.'))
+
+    def test_any_format_with_the_right_pairs_is_accepted(self):
+        rows = data_of('control')['rows']
+        for answer in ('| Agente | Casos |\n|---|---|\n| Luis Mendoza | 4 |\n| Diego Salazar | 3 |\n| José Castro | 3 |',
+                       'Luis Mendoza acumula cuatro casos; Diego Salazar tiene 3; José Castro suma 3.'):
+            with self.subTest(answer=answer):
+                self.assertTrue(self.associates(rows, answer))
+
+    def test_a_comma_between_agent_and_count_is_not_accepted(self):
+        """El emparejamiento heredado de E3b separa cláusulas por comas: es conservador y puede dar un falso fallo, nunca un falso aprobado."""
+        self.assertFalse(self.associates(data_of('control')['rows'], 'Luis Mendoza, 4; Diego Salazar, 3; José Castro, 3.'))
+
+    def test_unidentifiable_rows_never_associate(self):
+        self.assertFalse(self.associates([{'x': 1, 'y': 2}], 'x 1'))
+        self.assertFalse(self.associates([], 'Luis Mendoza: 4'))
+        self.assertFalse(self.associates([{'agente': None, 'casos': 4}], 'None: 4'))
+
+    def test_the_key_always_exists_after_the_evaluation(self):
+        def base(result, out):
+            return {'sql_ejecutado': False}, {}, {}
+        with tempfile.TemporaryDirectory() as folder:
+            checks, _, _ = nombre.evaluate_e3a_with_association(base, pairs_match, {'response': {'answer': 'x', 'steps': {}}, 'error': None}, Path(folder))
+        self.assertIs(checks['respuesta_contiene_cada_fila'], False)
+        self.assertIs(checks['columnas_identificadas_por_nombre'], False)
 
 
 if __name__ == '__main__':

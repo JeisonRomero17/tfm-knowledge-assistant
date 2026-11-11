@@ -1,6 +1,7 @@
-"""Mutantes del evaluador de E6 por nombre de columna y de su cableado, uno a uno, sobre una copia temporal. Sin red, LLM ni base.
+"""Mutantes de los evaluadores por nombre de columna (E6 y E3b) y de su cableado, uno a uno, sobre una copia temporal. Sin red, LLM ni base.
 
-Portado de mejora/m2-b (comparacion_m2/mutantes_evaluador_e6.py), con los mutantes del cableado sobre el arnés de la base.
+Portado de mejora/m2-b (comparacion_m2/mutantes_evaluador_e6.py), con los mutantes del cableado sobre el arnés de la base y los de
+evaluador_por_nombre.py (E3b por nombre y asociación agente-recuento de E6).
 Uso, desde prototype/: ..\\.venv\\Scripts\\python.exe -X utf8 <este script> [nombre del mutante ...]
 """
 import shutil
@@ -12,7 +13,11 @@ HERE = Path(__file__).resolve().parent
 REPO = Path('.').resolve()
 PY = REPO.parent / '.venv/Scripts/python.exe'
 RUN = 'docs/revisiones/E5_R1/herramientas/run_offline.py'
-EV, CAB = 'evaluador_e6.py', 'cableado.py'
+EV, PN, CAB = 'evaluador_e6.py', 'evaluador_por_nombre.py', 'cableado.py'
+DEPENDENCIES = ("    rv.EVALUATION_DEPENDENCIES = {'evaluate_e3a': lambda result, out: por_nombre.evaluate_e3a_with_association(\n"
+                "        rv.e3.evaluate_e3a, rv.ve.state_total_pairs_match, result, out)}\n")
+CRITERIA = "    rv.CRITERIA = {**rv.CRITERIA, 'e6': [*rv.CRITERIA['e6'], CHECK], 'e3b': [*rv.CRITERIA['e3b'], CHECK]}\n"
+FILES = "[*base_files(), HERE / 'evaluador_e6.py', HERE / 'evaluador_por_nombre.py', Path(__file__)]"
 MUTANTS = [
     (EV, 'el identificador puede contar', "    candidates = [name for name in names if not IDENTIFIER_NAME.search(name)]\n", '    candidates = list(names)\n'),
     (EV, 'recuento ambiguo: toma el primero', "    if len(names) > 1:\n        raise E6ColumnError(f'Columna de {role} ambigua: {sorted(names)}.')\n", ''),
@@ -28,10 +33,24 @@ MUTANTS = [
     (EV, 'no se normaliza el SQL', "    target['result']['generated_sql'] = normalized_sql(data['generated_sql'], label, count)\n", ''),
     (EV, 'no conserva el SQL original', "    (out / 'sql_original.sql').write_text(data['generated_sql'], encoding='utf-8')\n", ''),
     (EV, 'el contraste se ejecuta sin columnas', "            target['result']['generated_sql'] = None\n", '            pass\n'),
+    (PN, 'E3b: el identificador puede contar', "    candidates = [name for name in names if not ev.IDENTIFIER_NAME.search(name)]\n", '    candidates = list(names)\n'),
+    (PN, 'E3b: recuento no entero admitido', "        if not isinstance(value, int) or isinstance(value, bool):\n            raise ColumnError(f'El recuento «{count}» no es entero: {value!r}.')\n", ''),
+    (PN, 'E3b: sin filas no es error', "    if not rows:\n        raise ColumnError('El resultado no tiene filas: no se pueden identificar sus columnas.')\n", ''),
+    (PN, 'E3b: se conserva la lectura posicional', "    checks['resultado_igual_referencia'] = executed == sorted([str(state), total] for state, total in reference_rows)\n", ''),
+    (PN, 'E3b: columnas no identificables no fallan', "        checks[CHECK] = False\n        checks['resultado_igual_referencia'] = False\n", "        checks[CHECK] = False\n"),
+    (PN, 'E6: asociación sustituida por presencia', "    return bool(pairs_match((response or {}).get('answer') or '', pairs))",
+     "    return all(str(count) in ((response or {}).get('answer') or '') for _, count in pairs)"),
+    (PN, 'E6: etiquetas vacías admitidas', "    if not pairs or any(not isinstance(label, str) or not label.strip() for label, _ in pairs):\n", "    if not pairs:\n"),
+    (PN, 'E6: columnas no identificables asocian', "    except ColumnError:\n        return False\n", "    except ColumnError:\n        return True\n"),
+    (PN, 'E6: la asociación no sustituye la presencia', "    checks['respuesta_contiene_cada_fila'] = answer_associates_rows(result.get('response'), pairs_match)\n", ''),
     (CAB, 'cableado: by_label posicional', '    rv.by_label = evaluador.by_label\n', ''),
-    (CAB, 'cableado: sin el criterio nuevo', "    rv.CRITERIA = {**rv.CRITERIA, 'e6': [*rv.CRITERIA['e6'], CHECK]}\n", ''),
-    (CAB, 'cableado: evaluador fuera de la congelación', "[*base_files(), HERE / 'evaluador_e6.py', Path(__file__)]", "[*base_files(), Path(__file__)]"),
-    (CAB, 'cableado: contraste sin normalizar', "{'evaluate_e3a': lambda result, out: evaluador.evaluate_e3a_by_name(rv.e3.evaluate_e3a, result, out)}", "{'evaluate_e3a': lambda result, out: rv.e3.evaluate_e3a(result, out)}"),
+    (CAB, 'cableado: E3b posicional', "    rv.e3.evaluate_e3b = lambda result, reference_rows, guard: por_nombre.evaluate_e3b_by_name(base_e3b, result, reference_rows, guard)\n", ''),
+    (CAB, 'cableado: sin el criterio nuevo en E6', CRITERIA, "    rv.CRITERIA = {**rv.CRITERIA, 'e3b': [*rv.CRITERIA['e3b'], CHECK]}\n"),
+    (CAB, 'cableado: sin el criterio nuevo en E3b', CRITERIA, "    rv.CRITERIA = {**rv.CRITERIA, 'e6': [*rv.CRITERIA['e6'], CHECK]}\n"),
+    (CAB, 'cableado: evaluador de E6 fuera de la congelación', FILES, "[*base_files(), HERE / 'evaluador_por_nombre.py', Path(__file__)]"),
+    (CAB, 'cableado: evaluador por nombre fuera de la congelación', FILES, "[*base_files(), HERE / 'evaluador_e6.py', Path(__file__)]"),
+    (CAB, 'cableado: contraste sin normalizar', DEPENDENCIES, "    rv.EVALUATION_DEPENDENCIES = {'evaluate_e3a': lambda result, out: rv.e3.evaluate_e3a(result, out)}\n"),
+    (CAB, 'cableado: E6 sin asociación', DEPENDENCIES, "    rv.EVALUATION_DEPENDENCIES = {'evaluate_e3a': lambda result, out: evaluador.evaluate_e3a_by_name(rv.e3.evaluate_e3a, result, out)}\n"),
 ]
 
 
@@ -49,7 +68,7 @@ try:
     print('BASE', code, text, flush=True)
     assert code == 0
     sources = {}
-    for name in (EV, CAB):
+    for name in (EV, PN, CAB):
         raw = (folder / name).read_bytes().decode('utf-8')
         sources[name] = (raw, '\r\n' in raw, raw.replace('\r\n', '\n'))
     for target, name, old, new in MUTANTS:

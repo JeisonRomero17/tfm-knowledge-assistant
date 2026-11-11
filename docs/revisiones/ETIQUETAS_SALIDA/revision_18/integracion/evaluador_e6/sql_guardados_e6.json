@@ -14,6 +14,7 @@
     "sha256": "053115a04821fd30f2b9c2144fed29a9c01a6a5fcf7a7c2306784bbed2a31282"
    },
    "question": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+   "answer": "Los casos de prioridad HIGH con SLA incumplido por agente son:\n\n- Luis Mendoza: **4 casos**.\n- Diego Salazar: **3 casos**.\n- José Castro: **3 casos**.\n- Sin asignar: no se encontraron casos con SLA incumplido.\n\nSe aplicó el SLA documentado de **8 horas corridas**, con incumplimiento solo cuando el tiempo transcurrido supera estrictamente ese plazo. Para casos abiertos se calculó hasta el instante de la consulta; para cerrados, hasta su cierre. Se excluyeron los casos cuyo cumplimiento no puede determinarse por fechas ausentes o inconsistentes, o por tener un estado sin regla de cálculo.\n\n**Criterios aplicados**\n\n- **Referencia temporal:** 2026-11-09 23:20:58 UTC, instante de esta consulta. Las funciones de fecha y hora actuales se evaluaron con la sesión en UTC.",
    "step_id": "step_2",
    "tool": "sql_query",
    "domain": "cobalto",
@@ -61,6 +62,7 @@
     "sha256": "6775c0b1b6ddd9f0a06717b66af81fa33283eb5b73fd9c59e38533fbbb136979"
    },
    "question": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+   "answer": "Los casos de prioridad HIGH que han incumplido su SLA por agente son:\n\n- **Luis Mendoza: 4 casos.**\n- **Diego Salazar: 3 casos.**\n- **José Castro: 3 casos.**\n- **Sin asignar:** no se encontraron casos que incumplieran el SLA.\n\nSe considera incumplimiento superar estrictamente las **8 horas corridas**, desde la creación hasta el cierre o, para casos abiertos, hasta el instante de la consulta. Los casos con fechas ausentes o inconsistentes y los estados sin regla de cálculo quedan excluidos del recuento.\n\n**Criterios aplicados**\n\n- **Referencia temporal:** 2026-11-09 23:23:39 UTC, instante de esta consulta. Las funciones de fecha y hora actuales se evaluaron con la sesión en UTC.",
    "step_id": "step_2",
    "tool": "sql_query",
    "domain": "cobalto",
