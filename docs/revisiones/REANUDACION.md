@@ -775,7 +775,13 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    - Cadena 1629/0 y mutantes 15/15. Registro en `.../cierre_pre_mediciones/correccion_revalidacion/RESULTADO.md`.
    **Segunda revalidación congelada, no ejecutada:** `.../bateria_revalidacion_2/congelado/indice.json` sobre `2ea8102`. Mismos límites; requiere saldo en OpenAI.
    **Segunda revalidación ejecutada (2026-11-11), completa:** 47/51 (42 directos y 5 tras aclaración), 3,06 USD, sin paradas. P7 3/3 (antes 0/3) y P3b 3/3. Fallan P6 R1 y R3 (autodependencia del planificador, rechazada), P1 R2 (juicio erróneo del revisor del estado sobre el periodo) y P8 R3 (D10 eliminó la key `status` entera; el revisor lo detectó). E6 3/3, con una reparación en R2. Detalle en `.../bateria_revalidacion_2/RESULTADO.md`.
-   **Siguiente paso:** decisión del usuario sobre los cuatro fallos diagnosticados. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
+   **P1, P8 y P6 corregidos offline (2026-11-11/12), `referencia_r18`:**
+   - P1: periodo acreditado para el revisor del estado.
+   - P8: D10 con keys mixtas y guarda.
+   - P6: corrección única de identidad del plan, como máximo una llamada.
+   - Cadena 1653/0 y mutantes 17/17. Registro en `.../correccion_revalidacion_2/RESULTADO.md`.
+   **Tercera revalidación congelada, no ejecutada:** `.../bateria_revalidacion_3/congelado/indice.json` sobre `874d910`.
+   **Pendiente antes de ejecutar:** decidir la guarda que conserva las dependencias válidas en la corrección del plan, que obligaría a congelar de nuevo. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
 
 ## Reglas de trabajo vigentes
 
