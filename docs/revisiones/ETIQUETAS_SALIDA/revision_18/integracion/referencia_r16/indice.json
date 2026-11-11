@@ -2,7 +2,6 @@
  "backend_changed_since_r15": [
   "backend/app/models/planner_models.py",
   "backend/app/services/analysis_state_service.py",
-  "backend/app/services/orchestrator_service.py",
   "backend/app/services/planner_service.py",
   "backend/app/services/sql_semantic_validator_service.py",
   "backend/app/services/sql_service.py",
@@ -70,11 +69,11 @@
   "backend/app/services/monday_service.py": "478ffa5421403f179a206c3b008a5654c4dd352ceab377d9c019dd52b2f8352e",
   "backend/app/services/openai_error_service.py": "87bc7f9339ddc0b83303b7833e57f22818146e4eccc3942e33676c2797edbe0f",
   "backend/app/services/orchestrator_service backup.py": "e4a2e5df1150833642892d9e298e030a6c17eb6a803e6e75e57b8ff2f45e5a6a",
-  "backend/app/services/orchestrator_service.py": "8f068850acda92d98f250a79faa5389fc2a782181a537d877d7681464ac09d7d",
+  "backend/app/services/orchestrator_service.py": "c85bfa7e0accd01a1175555c3b514708ad4c1f5bd4f9d9ae764c494276f914ef",
   "backend/app/services/ordering_request_service.py": "2c781c3fe2fa527ddd2889cf2c40258982b1fa0d207b456c29b432fbc4931283",
   "backend/app/services/performance_service.py": "f9fe3c829b12d7de01e14a3434af3092deed6d80e29dc64a21c3998665ff8bda",
   "backend/app/services/plan_validator_service.py": "6d97a60bae60c08640cd7dd9068efe486ca5de64991165c99c58549cf6b1df04",
-  "backend/app/services/planner_service.py": "466d9d33dad1e0f9e004162c494c9e2ba2adca9ca2f83256d5993bcd1e729fce",
+  "backend/app/services/planner_service.py": "f80dae468314eb827f5211b6c7dca7841a99a6528b3f9ad761534b86557826fa",
   "backend/app/services/project_catalog_service.py": "315cac44c92bebf9d085b2596b35617bc8c1c1cac20b8756233b0fb31c7a391c",
   "backend/app/services/rag.py": "52d62f4e5e770fee5d6e8b74232e1cbd4ba2554620cc2b19fb53f31c6fe78217",
   "backend/app/services/schema_introspection.py": "5b6ef8fa3b09b078b50f90d506bd3e402beaa7d169be8a32fed6dbff889b27ad",
@@ -84,11 +83,11 @@
   "backend/app/services/sql_executor.py": "19e6b0426ae4cc8ed3ab30453c7579f76ccbcd147928151eb328908708915e6c",
   "backend/app/services/sql_operation_facts_service.py": "f9c82c401ff01bb03e3c04803708874adc17000eb4a6e508e10f7f972e1ce0fa",
   "backend/app/services/sql_semantic_validator_service.py": "74043c6a76f8902305d044a615eb6e0529ff30b409bdf653c45030e01736a46c",
-  "backend/app/services/sql_service.py": "428dc384daf7f2b8194dd9c1b71307ab299147d183ed2c4478fbf0adeb4010e6",
+  "backend/app/services/sql_service.py": "55cb2438aa43e4e0cddb3fd185752600b5afdb70567a1a5fe436b0fb0af03ae4",
   "backend/app/services/sql_validator.py": "12696ad8d89326cae5aa51013b56f111db449d8e537e10f171893b81efc16031",
   "backend/app/services/structured_sql_service.py": "9f85338b531b1e2a90b13ce0d86274fe1a7ff75575428096520f9a40bfea667f",
   "backend/app/services/synthesis_service.py": "7d04dcbff41e2491488685de5cdfceaf27c647d66c504eaf67441c234724d0d0",
-  "backend/app/services/text_to_sql_service.py": "05dbdb65cf0a1bd7716d1ef8db5443b8b13bf2898469e3c41decb9c92873e78d",
+  "backend/app/services/text_to_sql_service.py": "43bad6832d7f4d1c69d077823cde3944e9a4da7c1bbcf3cd19e1b4740953ac06",
   "backend/app/services/value_binding_service.py": "5f393fcb48e0b3ee1b6e97b3465c69d75dfc16a305028881d97d6b42659fe1f3",
   "backend/main.py": "0425b56a066653a7257ae8b6854b3e2806e4d3b94fda6753638ea0f35f07c140"
  },
@@ -104,6 +103,6 @@
   "SYNTHESIS_MODEL": "gpt-6.1-sol"
  },
  "registro": "cierre_pre_mediciones/correccion_bateria/RESULTADO.md",
- "regresion": "1594 / 1557 / 37 / 0 (verificar_bateria_fallos.py)",
+ "regresion": "1607 / 1570 / 37 / 0 (verificar_bateria_fallos.py)",
  "validacion_real": "pendiente: cierre_pre_mediciones/bateria_revalidacion/, sin autorizar"
 }

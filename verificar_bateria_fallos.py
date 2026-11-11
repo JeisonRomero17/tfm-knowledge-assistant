@@ -380,6 +380,31 @@ class BateriaP6AgrupacionTests(unittest.TestCase):
         documentary['criteria']['priority']['origin'] = 'documentation'
         self.assertFalse(bat_tsm.degenerate_grouping(query, ['support.cases.priority'], documentary))
 
+    def run_generate(self, round_, plan_attempt, generation_attempt, schema_attempt):
+        payload = bat_input(round_, plan_attempt)
+        replies = {'AuthorizedOutputPlan': bat_output(round_, plan_attempt), 'generation': bat_output(round_, generation_attempt)}
+
+        def parse(**kwargs):
+            name = kwargs['text_format'].__name__
+            text = replies['AuthorizedOutputPlan' if name == 'AuthorizedOutputPlan' else 'generation']
+            return SimpleNamespace(output_parsed=kwargs['text_format'].model_validate_json(text))
+        service = bat_tsm.TextToSQLService.__new__(bat_tsm.TextToSQLService)
+        service.client, service.model = SimpleNamespace(responses=SimpleNamespace(parse=parse)), 'mock'
+        schema = bat_input(*schema_attempt)['schema']
+        with contextlib.redirect_stdout(io.StringIO()), patch.object(bat_tsm, 'build_sql_context', lambda domain: payload['authorized_schema']), \
+                patch.object(bat_tsm, 'get_domain_schema', lambda domain: copy.deepcopy(schema)):
+            return service.generate(question=bat_question_with_scope(payload['current_question'], payload['analysis_scope']),
+                                    domain=payload['domain'], dependency_context=None)
+
+    def test_the_real_generation_marks_the_grouping_only_columns(self):
+        generation = self.run_generate('R3', self.PLAN, self.GENERATION, ('R2', 81))
+        self.assertEqual(generation._generation_mode, 'sql')
+        self.assertEqual(generation._grouping_only_columns, ['support.cases.priority'])
+
+    def test_a_structured_generation_marks_nothing(self):
+        generation = self.run_generate('R2', 79, 80, ('R2', 81))  # R2 P6 tras la aclaración: conteo sin campos
+        self.assertEqual((generation._generation_mode, generation._grouping_only_columns), ('structured', []))
+
     def test_the_output_plan_prompt_separates_filters_from_fields(self):
         self.assertIn('no es un campo de salida ni una agrupación', bat_tsm.OUTPUT_PLAN_PROMPT)
 
