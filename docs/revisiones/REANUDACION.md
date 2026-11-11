@@ -759,8 +759,8 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    **M2 cerrado sin integrar (2026-11-09)** en la rama `mejora/m2-b` (`.../latencia_e6/CIERRE_M2.md`, commit `a7bcabc`). Esta base (`9f92a69`, `referencia_r15`) conserva el revisor original.
    **Instalación aislada desde cero (2026-11-09), sin llamadas de pago:** dependencias, esquema, datos, regresión 1559/0, arranque del backend y build del frontend reproducidos; datos idénticos a los validados. Sin Confluence, reglas documentales ni Monday, así que E6 no se puede ejecutar ahí (`.../cierre_pre_mediciones/instalacion_aislada/RESULTADO.md`).
    **Evaluador de E6 por nombre de columna portado a la base (2026-11-09):** commit `f48a8fb`, backend idéntico a `9f92a69`; regresión 1559/0, mutantes 18/18 y contraste de los SQL guardados de ambos brazos en la base aislada (`.../integracion/evaluador_e6/RESULTADO.md`).
-   **Commit candidato para las mediciones: `f48a8fb`.** Batería preparada, no ejecutada (`.../cierre_pre_mediciones/bateria_mediciones/BATERIA.md` y `bateria.json`).
-   **Siguiente paso:** decisiones del usuario (bloque B, repeticiones, lecturas posicionales de E3b y E6), ejecutor de la batería, congelación y autorización. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
+   **Batería congelada (2026-11-11), no ejecutada:** commit `f10781d` (backend idéntico a `9f92a69`), bloques A y B, 3 rondas, límite de 5,50 USD. E3b y E6 se evalúan por nombre de columna y E6 exige la asociación agente-recuento. El ejecutor está probado offline con salidas reales grabadas: 28 pruebas y 22/22 mutantes. Congelación en `.../bateria_mediciones/congelado/indice.json`; plan y límites en `BATERIA.md`.
+   **Siguiente paso:** autorización expresa de la ejecución única de la batería sobre el entorno activo. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
 
 ## Reglas de trabajo vigentes
 
