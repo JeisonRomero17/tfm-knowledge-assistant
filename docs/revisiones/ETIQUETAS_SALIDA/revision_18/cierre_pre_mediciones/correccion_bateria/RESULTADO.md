@@ -38,7 +38,7 @@ P7 pasó en r13 con la proyección exacta (`invoice_number`, `status`), y ese cr
 | `verificar_bateria_fallos.py` (nueva hoja de la cadena): los seis fallos reproducidos con las salidas reales grabadas, la causa demostrada en el código anterior y la corrección | **37 pruebas, 0 fallos** |
 | Conservación con **todas** las salidas reales de las tres rondas | Plan de salida: solo cambia R3 P7, de entre más de 30 planes. Agrupación degenerada: solo R3 P6. Normalización del plan: solo R3 P3b. Revisiones grabadas: sin comprobaciones, así que no hay contradicciones nuevas |
 | Cadena encadenada y `run_all_verificar` | **1594 pruebas, 37 omitidas, 0 fallos** (antes 1559) |
-| Mutantes de las correcciones (`mutantes_correccion.py`, sobre una copia exportada de HEAD) | Ver `mutantes_correccion_resultado.txt` |
+| Mutantes de las correcciones (`mutantes_correccion.py`, sobre una copia exportada de HEAD) | **Parcial: 10 de 31 evaluados.** El sistema detuvo la tanda por falta de memoria, sin que fuera un fallo del script. 9 detectados y 1 superviviente, «sin pasos previos», que era un **mutante equivalente** mal escrito (`sorted(set()) or …` no cambia nada); ya está corregido a `[] and …` y queda por repasar. Faltan los 21 restantes (P6, P7 y revisor) |
 | Arneses offline | Ejecutor de la revalidación 32/0 (reutiliza las 28 del de la batería); HTTP 23, E3b 9, medición 6 |
 
 **Ajustes de pruebas existentes**, cada uno justificado por el cambio de contrato:

@@ -27,7 +27,7 @@ MUTANTS = [
     ('retira cualquier paso previo', O, 'if item == step.step_id and item in set(previous_step_ids or ())]', 'if item in set(previous_step_ids or ())]'),
     ('el orquestador no pasa los pasos previos', O, 'self._normalize_plan_identity(plan, self._previous_step_ids(conversation_context))',
      'self._normalize_plan_identity(plan)'),
-    ('sin pasos previos', O, '        return sorted({\n            execution.get("step_id")', '        return sorted(set()) or sorted({\n            execution.get("step_id")'),
+    ('sin pasos previos', O, '        return sorted({\n            execution.get("step_id")', '        return [] and sorted({\n            execution.get("step_id")'),
     # P8
     ('mensaje sin keys nuevas', S, "    new = [key for key in keys if key not in set(inherited or ())]\n", '    new = []\n'),
     ('todas las keys como heredadas', A, 'question, conflicts, [key for key in conflicts if key in inherited]))', 'question, conflicts, conflicts))'),

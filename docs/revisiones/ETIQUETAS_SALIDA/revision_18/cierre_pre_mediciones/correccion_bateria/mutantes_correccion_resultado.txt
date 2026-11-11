@@ -1,0 +1,13 @@
+BASE 0 Ran 37 tests in 0.669s OK
+DETECTADO | autodependencia sin retirar | Ran 37 tests in 0.473s FAILED (failures=1, errors=2)
+DETECTADO | retira cualquier autodependencia | Ran 37 tests in 0.544s FAILED (failures=3)
+DETECTADO | retira cualquier paso previo | Ran 37 tests in 0.487s FAILED (failures=3)
+DETECTADO | el orquestador no pasa los pasos previos | Ran 37 tests in 0.442s FAILED (failures=1)
+SOBREVIVE | sin pasos previos | Ran 37 tests in 0.448s OK
+DETECTADO | mensaje sin keys nuevas | Ran 37 tests in 0.450s FAILED (failures=2)
+DETECTADO | todas las keys como heredadas | Ran 37 tests in 0.452s FAILED (failures=1)
+DETECTADO | el remove de la key nueva no se omite | Ran 37 tests in 0.651s FAILED (failures=1)
+DETECTADO | se omite cualquier remove | Ran 37 tests in 0.455s FAILED (errors=1)
+DETECTADO | instrucción genérica de citas | 
+
+[INTERRUMPIDO] La tanda se detuvo por falta de memoria del sistema tras 10 mutantes. «sin pasos previos» era equivalente y se corrigió en mutantes_correccion.py; pendiente de repetir.

@@ -761,7 +761,9 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    **Evaluador de E6 por nombre de columna portado a la base (2026-11-09):** commit `f48a8fb`, backend idéntico a `9f92a69`; regresión 1559/0, mutantes 18/18 y contraste de los SQL guardados de ambos brazos en la base aislada (`.../integracion/evaluador_e6/RESULTADO.md`).
    **Batería congelada (2026-11-11), no ejecutada:** commit `f10781d` (backend idéntico a `9f92a69`), bloques A y B, 3 rondas, límite de 5,50 USD. E3b y E6 se evalúan por nombre de columna y E6 exige la asociación agente-recuento. El ejecutor está probado offline con salidas reales grabadas: 28 pruebas y 22/22 mutantes. Congelación en `.../bateria_mediciones/congelado/indice.json`; plan y límites en `BATERIA.md`.
    **Batería ejecutada (2026-11-11, una vez, 3,30 USD):** 45 de 51 éxitos (39 directos y 6 tras aclaración), 6 fallos, 0 errores del evaluador y 0 no ejecutados. P7 da 0/3; P3b, P6 y P8 fallan una vez cada uno, en R3. Ninguna respuesta publicada contiene datos erróneos. Diagnóstico en `.../bateria_mediciones/RESULTADO.md`.
-   **Siguiente paso:** decisión del usuario sobre los fallos diagnosticados. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
+   **Correcciones de los seis fallos (2026-11-11), rama `correccion/bateria`:** `referencia_r16` (8 ficheros del backend). Reproducción con las salidas grabadas en `verificar_bateria_fallos.py` (nueva hoja, 1594/0); registro en `.../cierre_pre_mediciones/correccion_bateria/RESULTADO.md`. Ninguna está validada con el LLM real.
+   **Revalidación congelada, no ejecutada:** `.../bateria_revalidacion/congelado/indice.json` sobre `e4cb625`; mismos casos, criterios, rondas y límites (5,50 USD, 75 peticiones, 600 intentos).
+   **Siguiente paso:** autorización de la revalidación. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
 
 ## Reglas de trabajo vigentes
 
