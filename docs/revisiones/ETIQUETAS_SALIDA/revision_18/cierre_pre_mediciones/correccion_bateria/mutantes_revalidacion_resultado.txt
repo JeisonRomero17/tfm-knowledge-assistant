@@ -1,0 +1,18 @@
+REF a4ad640
+BASE 0 Ran 20 tests in 0.693s OK
+DETECTADO | errores sin los defectos tipificados | Ran 20 tests in 0.728s FAILED (failures=3, errors=1)
+DETECTADO | contradicción ignorada | Ran 20 tests in 0.460s FAILED (failures=1)
+DETECTADO | comprobación defect sin defecto ignorada | Ran 20 tests in 0.612s FAILED (failures=1)
+DETECTADO | valid=false sin defectos no es contradictorio | Ran 20 tests in 0.653s FAILED (failures=1)
+DETECTADO | errors vuelve al esquema del estado | Ran 20 tests in 0.420s FAILED (failures=4)
+DETECTADO | comprobaciones del estado al final | Ran 20 tests in 0.628s FAILED (failures=2)
+DETECTADO | mensaje sin fragmento | Ran 20 tests in 0.607s FAILED (failures=1)
+DETECTADO | defecto sin key ni restricción ausente | Ran 20 tests in 0.389s FAILED (failures=2)
+DETECTADO | sin palabras numeradas | Ran 20 tests in 0.385s FAILED (errors=1)
+DETECTADO | sin cita desde el tramo | Ran 20 tests in 0.606s FAILED (errors=2)
+DETECTADO | tramo sin comprobar el rango | Ran 20 tests in 0.619s FAILED (errors=2)
+DETECTADO | validación literal retirada | Ran 20 tests in 0.603s FAILED (failures=5)
+DETECTADO | el esquema pide la cita | Ran 20 tests in 0.646s FAILED (failures=1)
+DETECTADO | la generación recibe el tramo | Ran 20 tests in 0.632s FAILED (failures=1)
+DETECTADO | tramo recortado | Ran 20 tests in 0.388s FAILED (failures=3)
+sobreviven: []

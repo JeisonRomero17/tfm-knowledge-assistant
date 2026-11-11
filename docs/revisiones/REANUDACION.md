@@ -769,7 +769,12 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    - Mutantes: 29/30 en `f64f3a7` y 37/37 en `838c170`. Cadena 1609/0.
    **Revalidación congelada, no ejecutada:** `.../bateria_revalidacion/congelado/indice.json` sobre `8880be2` (la de `e4cb625` se conserva aparte). Mismos casos, criterios, rondas y límites (5,50 USD, 75 peticiones, 600 intentos).
    **Revalidación ejecutada (2026-11-11), incompleta:** se detuvo en R1, en C2, por `429 insufficient_quota` (sin saldo en OpenAI). Gasto real: 0,86 USD. En R1: 11 éxitos (8 directos y 3 tras aclaración; la primera versión decía 9 directos por error); fallan P1 (el revisor del estado rechaza con un motivo que dice que no hay defecto) y P7 (cita no literal en el plan de salida). Detalle en `.../bateria_revalidacion/RESULTADO.md`.
-   **Siguiente paso:** recargar el saldo y decidir sobre P1 y P7. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
+   **P1 y P7 corregidos offline (2026-11-11), `referencia_r17`:**
+   - P1: revisor del estado con `criterion_checks` y `defects` tipados.
+   - P7: citas del plan de salida por tramo de palabras (`request_span`).
+   - Cadena 1629/0 y mutantes 15/15. Registro en `.../cierre_pre_mediciones/correccion_revalidacion/RESULTADO.md`.
+   **Segunda revalidación congelada, no ejecutada:** `.../bateria_revalidacion_2/congelado/indice.json` sobre `2ea8102`. Mismos límites; requiere saldo en OpenAI.
+   **Siguiente paso:** recargar el saldo y autorizar la segunda revalidación. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
 
 ## Reglas de trabajo vigentes
 
