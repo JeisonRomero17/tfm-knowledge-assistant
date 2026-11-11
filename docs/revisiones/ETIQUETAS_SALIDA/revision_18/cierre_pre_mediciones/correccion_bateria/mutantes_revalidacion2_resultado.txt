@@ -1,0 +1,20 @@
+REF 50db832
+BASE 0 Ran 21 tests in 0.256s OK
+DETECTADO | el revisor no recibe el periodo | Ran 21 tests in 0.179s FAILED (errors=1)
+DETECTADO | sin la nota de procedencia | Ran 21 tests in 0.165s FAILED (errors=1)
+DETECTADO | periodo acreditado sin comprobar | Ran 21 tests in 0.116s FAILED (failures=3)
+SOBREVIVE | procedencia siempre de la pregunta | Ran 21 tests in 0.163s OK
+DETECTADO | se declaran periodos en peticiones sin periodo | Ran 21 tests in 0.117s FAILED (failures=3)
+DETECTADO | todas las keys como solo periodo | Ran 21 tests in 0.198s FAILED (failures=3)
+DETECTADO | mensaje sin keys mixtas | Ran 21 tests in 0.162s FAILED (failures=2)
+DETECTADO | sin guarda de la key mixta | Ran 21 tests in 0.187s FAILED (failures=1)
+SOBREVIVE | una key mixta puede omitirse | Ran 21 tests in 0.163s OK
+DETECTADO | guarda que no detecta la ausencia | Ran 21 tests in 0.209s FAILED (failures=2)
+DETECTADO | sin corrección del plan | Ran 21 tests in 0.163s FAILED (failures=1)
+DETECTADO | se acepta cualquier cambio | Ran 21 tests in 0.198s FAILED (failures=5)
+DETECTADO | cambios de pasos aceptados | Ran 21 tests in 0.166s FAILED (failures=2)
+DETECTADO | cambio de consulta aceptado | Ran 21 tests in 0.162s FAILED (failures=2)
+DETECTADO | cambio de pregunta resuelta aceptado | Ran 21 tests in 0.165s FAILED (failures=1)
+DETECTADO | plan válido con llamada | Ran 21 tests in 0.153s FAILED (errors=2)
+DETECTADO | el backend borra la autodependencia | Ran 21 tests in 0.164s FAILED (failures=6)
+sobreviven: ['procedencia siempre de la pregunta', 'una key mixta puede omitirse']

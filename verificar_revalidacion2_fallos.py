@@ -104,6 +104,19 @@ class Reval2P1PeriodoAcreditadoTests(unittest.TestCase):
         self.assertEqual({k: v for k, v in user.items() if k != 'available_sources'}, {k: v for k, v in recorded.items() if k != 'available_sources'})
         self.assertEqual(list(user), list(recorded))
 
+    def test_a_period_kept_from_the_selection_is_declared_as_stored(self):
+        criterion = {'statement': 'Creado antes de hoy.', 'origin': 'user', 'evidence_quote': 'antes de hoy'}
+        contract = {'version': 1, 'bindings': {'created_before': {
+            'criterion': {'statement': criterion['statement'], 'origin': 'user'},
+            'binding': {'key': 'created_before', 'conditions': [{'kind': 'column', 'column': 'created_at', 'operator': 'lt', 'values': [],
+                                                                  'value_quote': 'antes de hoy', 'value_source': 'before_current_day'}]}}}}
+        state = {'execute_scope_ids': ['s'], 'scopes': [{'scope_id': 's', 'selection_contract': contract, 'criteria': {
+            'population': {'statement': 'Casos de Cobalto.', 'origin': 'user', 'evidence_quote': 'casos de Cobalto'},
+            'created_before': criterion, 'priority': {'statement': 'Prioridad HIGH.', 'origin': 'user', 'evidence_quote': 'de prioridad HIGH'}}}]}
+        found = r2_asm.accredited_temporal_criteria(state, '¿Y de prioridad HIGH?')
+        self.assertEqual(found, {'s': {'created_before': {'period': 'before_current_day', 'value_quote': 'antes de hoy',
+                                                          'evidence_quote': 'antes de hoy', 'basis': 'stored_selection'}}})
+
     def test_an_unaccredited_period_is_not_declared(self):
         state = {'execute_scope_ids': ['s'], 'scopes': [{'scope_id': 's', 'criteria': {
             'population': {'statement': 'Casos de hoy.', 'origin': 'user', 'evidence_quote': 'casos'},
@@ -140,6 +153,13 @@ class Reval2P8CorreccionMixtaTests(unittest.TestCase):
         step = plan.steps[0]
         self.assertIsNone(step.preparation_error)
         self.assertIn('Casos abiertos.', step.query)
+
+    def test_a_remove_of_the_mixed_key_is_not_treated_as_the_omission(self):
+        second = json.loads(r2_output('R3', 81))
+        second['scopes'][0]['changes'].append({'action': 'remove', 'key': 'status', 'statement': None, 'origin': 'user',
+                                               'evidence_quote': 'están abiertos hoy', 'kind': 'membership'})  # fixture
+        _, plan, _ = prepare_replies(P8_QUESTION, self.replies(json.dumps(second, ensure_ascii=False)), domain='cobalto')
+        self.assertIn("'status' ya no está", plan.steps[0].preparation_error)
 
     def test_keeping_the_period_in_the_mixed_key_still_stops(self):
         second = json.loads(r2_output('R3', 81))
