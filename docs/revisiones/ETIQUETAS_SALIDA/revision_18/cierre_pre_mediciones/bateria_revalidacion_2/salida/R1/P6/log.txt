@@ -1,0 +1,18 @@
+[API] Solicitud recibida: ¿Y de prioridad HIGH?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.46s, Status=200
+[CATALOG] Monday: 1.46s, proyectos=5
+[CATALOG] Confluence: 2.86s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.86s, dominios=5
+[ORCH] Catálogo obtenido en 2.86s. Proyectos=5
+[PERF] {"trace": "caa2eddf9759", "stage": "conversation.load", "ms": 45.62, "outcome": "returned"}
+[SCOPE REVIEW] {"seconds": 1.697, "intent": "change_selection", "basis": "implicit", "evidence_quote": "¿Y de prioridad HIGH?", "entity_quote": "", "project_quote": "", "source_quote": "", "filter_instruction": "set", "filter_target_status": "unique", "filter_target_scope_id": "cobalto_cases_created_before_today", "filter_target_keys": ["priority"], "filter_absence_confirmed": false, "message": "¿Quieres añadir la prioridad HIGH a los casos de soporte de Cobalto creados antes de hoy, o contar solo los casos de soporte de Cobalto con prioridad HIGH?", "options": ["Casos de soporte de Cobalto creados antes de hoy y con prioridad HIGH", "Casos de soporte de Cobalto con prioridad HIGH", "Aclarar otro alcance"]}
+[ORCH] Planner terminó en 1.74s. Status=clarification_required
+[ORCH] Plan generado: {"reasoning":"El alcance requiere una elección del usuario antes de ejecutar.","status":"clarification_required","message":"¿Quieres añadir la prioridad HIGH a los casos de soporte de Cobalto creados antes de hoy, o contar solo los casos de soporte de Cobalto con prioridad HIGH?","resolved_question":null,"clarification_options":["Casos de soporte de Cobalto creados antes de hoy y con prioridad HIGH","Casos de soporte de Cobalto con prioridad HIGH","Aclarar otro alcance"],"steps":[]}
+[PERF] {"trace": "caa2eddf9759", "stage": "conversation.save_total", "ms": 60.9, "outcome": "returned"}
+[PERF] {"trace": "caa2eddf9759", "stage": "request.total", "ms": 4668.43, "outcome": "returned"}
+[API] Orchestrator terminó. Status=clarification_required, tiempo=4.67s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:55820 - "POST /api/query HTTP/1.1" 200 OK

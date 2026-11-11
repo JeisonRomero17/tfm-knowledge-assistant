@@ -1,0 +1,27 @@
+{
+ "question": "¿Y de prioridad HIGH?",
+ "status": "clarification_required",
+ "answer": "¿Quieres añadir PRIORITY HIGH a los casos de Cobalto creados esta semana, o cambiar la selección para contar solo casos con prioridad HIGH?\n\n1. Añadir PRIORITY HIGH a los casos de Cobalto creados esta semana\n2. Cambiar la selección para contar solo casos de Cobalto con prioridad HIGH",
+ "sources": [],
+ "evidence_sufficient": null,
+ "error": null,
+ "conversation_id": "c4f16157-0992-42de-87c6-4e3fc42ea7ad",
+ "clarification": {
+  "id": "8407286877d14a8e9bd1255b98f942cf",
+  "message": "¿Quieres añadir PRIORITY HIGH a los casos de Cobalto creados esta semana, o cambiar la selección para contar solo casos con prioridad HIGH?",
+  "stage": "choose",
+  "options": [
+   {
+    "id": "1",
+    "label": "Añadir PRIORITY HIGH a los casos de Cobalto creados esta semana"
+   },
+   {
+    "id": "2",
+    "label": "Cambiar la selección para contar solo casos de Cobalto con prioridad HIGH"
+   }
+  ],
+  "accepts_free_text": true
+ },
+ "request_id": null,
+ "project": null
+}

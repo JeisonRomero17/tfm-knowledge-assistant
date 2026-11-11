@@ -1,0 +1,203 @@
+{
+ "question": "¿Cuántos casos de Cobalto se crearon esta semana?",
+ "plan": {
+  "reasoning": "La pregunta solicita un conteo de casos en el proyecto Cobalto y se refiere a una entidad operacional de PostgreSQL (support.cases). No requiere documentación ni Monday. La restricción temporal 'esta semana' debe preservarse en la consulta SQL.",
+  "status": "ready",
+  "message": null,
+  "resolved_question": null,
+  "clarification_options": [],
+  "steps": [
+   {
+    "step_id": "step_1",
+    "analysis_scope_id": "cobalto.support.cases",
+    "user_fragment": "¿Cuántos casos de Cobalto se crearon esta semana?",
+    "preparation_error": null,
+    "tool": "sql_query",
+    "domain": "cobalto",
+    "query": "¿Cuántos casos de Cobalto se crearon esta semana?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"cobalto.support.cases\", \"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"statement\": \"Casos de soporte de Cobalto.\", \"origin\": \"user\", \"evidence_quote\": \"casos de Cobalto\"}, \"created_period\": {\"statement\": \"Creado esta semana.\", \"origin\": \"user\", \"evidence_quote\": \"esta semana\"}}}",
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [],
+    "depends_on": []
+   }
+  ]
+ },
+ "steps": {
+  "step_1": {
+   "step_id": "step_1",
+   "tool": "sql_query",
+   "domain": "cobalto",
+   "query": "¿Cuántos casos de Cobalto se crearon esta semana?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"cobalto.support.cases\", \"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"statement\": \"Casos de soporte de Cobalto.\", \"origin\": \"user\", \"evidence_quote\": \"casos de Cobalto\"}, \"created_period\": {\"statement\": \"Creado esta semana.\", \"origin\": \"user\", \"evidence_quote\": \"esta semana\"}}}",
+   "depends_on": [],
+   "status": "success",
+   "result": {
+    "source": "postgresql",
+    "domain": "cobalto",
+    "question": "¿Cuántos casos de Cobalto se crearon esta semana?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"cobalto.support.cases\", \"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"statement\": \"Casos de soporte de Cobalto.\", \"origin\": \"user\", \"evidence_quote\": \"casos de Cobalto\"}, \"created_period\": {\"statement\": \"Creado esta semana.\", \"origin\": \"user\", \"evidence_quote\": \"esta semana\"}}}",
+    "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"created_at\" >= date_trunc('week', CURRENT_DATE)::date AND \"created_at\" < date_trunc('week', CURRENT_DATE)::date + 7);",
+    "selection_contract": {
+     "version": 1,
+     "domain": "cobalto",
+     "entity": "support.cases",
+     "bindings": {
+      "population": {
+       "criterion": {
+        "statement": "Casos de soporte de Cobalto.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "population",
+        "conditions": []
+       }
+      },
+      "created_period": {
+       "criterion": {
+        "statement": "Creado esta semana.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "created_period",
+        "conditions": [
+         {
+          "kind": "column",
+          "column": "created_at",
+          "duration": null,
+          "operator": "eq",
+          "values": [],
+          "value_quote": "esta semana",
+          "value_source": "current_week",
+          "derivation": null
+         }
+        ]
+       }
+      }
+     }
+    },
+    "original_sql": "",
+    "sql_repaired": false,
+    "repair_error": null,
+    "declared_tables": [
+     "support.cases"
+    ],
+    "validated_tables": [
+     "support.cases"
+    ],
+    "explanation": "Operación count sobre support.cases (Casos de soporte de Cobalto.). Criterios aplicados: Creado esta semana.",
+    "columns": [
+     "count"
+    ],
+    "rows": [
+     {
+      "count": 0
+     }
+    ],
+    "row_count": 1,
+    "returned_row_count": 1,
+    "total_row_count": 1,
+    "truncated": false,
+    "temporal_reference": {
+     "instant_utc": "2026-11-11T22:35:15.718837Z",
+     "session_time_zone": "UTC",
+     "zones_applied_by_sql": [],
+     "day_basis": "utc_transaction_day",
+     "transaction_day_utc": "2026-11-11",
+     "relative_bounds": [
+      {
+       "key": "created_period",
+       "column": "created_at",
+       "period": "current_week",
+       "lower": "date_trunc('week', CURRENT_DATE)::date",
+       "upper": "date_trunc('week', CURRENT_DATE)::date + 7",
+       "from": "2026-11-09",
+       "to": "2026-11-16"
+      }
+     ],
+     "day_verified": true,
+     "columns_without_documented_zone": [],
+     "schema_available": true
+    }
+   },
+   "error": null
+  }
+ },
+ "answer": "Esta semana se crearon **0 casos** de Cobalto.\n\n**Criterios aplicados**\n\n- **Registros de Cobalto:**\n  - created_at, esta semana: desde 2026-11-09 00:00 UTC (incluido) hasta 2026-11-16 00:00 UTC (excluido)\n- **Referencia temporal:** 2026-11-11 22:35:15 UTC, instante de esta consulta. Las funciones de fecha y hora actuales se evaluaron con la sesión en UTC.\n- **Día actual usado en la consulta:** 2026-11-11 (día UTC de esta transacción).",
+ "sources": [
+  {
+   "source": "postgresql",
+   "title": "support.cases",
+   "reference": "support.cases",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "status": "success",
+ "error": null,
+ "insufficiency_causes": [],
+ "context_reliable": true,
+ "analysis_state": {
+  "request_mode": "new",
+  "scopes": [
+   {
+    "scope_id": "cobalto.support.cases",
+    "domain": "cobalto",
+    "entity": "support.cases",
+    "criteria": {
+     "population": {
+      "statement": "Casos de soporte de Cobalto.",
+      "origin": "user",
+      "evidence_quote": "casos de Cobalto"
+     },
+     "created_period": {
+      "statement": "Creado esta semana.",
+      "origin": "user",
+      "evidence_quote": "esta semana"
+     }
+    },
+    "selection_contract": {
+     "version": 1,
+     "domain": "cobalto",
+     "entity": "support.cases",
+     "bindings": {
+      "population": {
+       "criterion": {
+        "statement": "Casos de soporte de Cobalto.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "population",
+        "conditions": []
+       }
+      },
+      "created_period": {
+       "criterion": {
+        "statement": "Creado esta semana.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "created_period",
+        "conditions": [
+         {
+          "kind": "column",
+          "column": "created_at",
+          "duration": null,
+          "operator": "eq",
+          "values": [],
+          "value_quote": "esta semana",
+          "value_source": "current_week",
+          "derivation": null
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  ],
+  "execute_scope_ids": [
+   "cobalto.support.cases"
+  ]
+ },
+ "resolved_question": "¿Cuántos casos de Cobalto se crearon esta semana?",
+ "pending_clarification": null
+}

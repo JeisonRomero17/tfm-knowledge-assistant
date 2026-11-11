@@ -1,0 +1,135 @@
+{
+ "question": "¿Cuántos intentos de movimiento hay en Boreal?",
+ "plan": {
+  "reasoning": "La pregunta solicita un conteo de registros operacionales del dominio Boreal. La entidad más probable es PostgreSQL, específicamente los intentos de procesamiento/sincronización de movimientos, que en el catálogo corresponden a public.movement_attempts. No se requiere documentación adicional ni Monday.",
+  "status": "ready",
+  "message": null,
+  "resolved_question": null,
+  "clarification_options": [],
+  "steps": [
+   {
+    "step_id": "step_1",
+    "analysis_scope_id": "boreal_movement_attempts",
+    "user_fragment": "¿Cuántos intentos de movimiento hay en Boreal?",
+    "preparation_error": null,
+    "tool": "sql_query",
+    "domain": "boreal",
+    "query": "¿Cuántos intentos de movimiento hay en Boreal?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"boreal_movement_attempts\", \"domain\": \"boreal\", \"entity\": \"public.movement_attempts\", \"criteria\": {\"population\": {\"statement\": \"Intentos de procesamiento o sincronización de los movimientos con el WMS en Boreal.\", \"origin\": \"user\", \"evidence_quote\": \"¿Cuántos intentos de movimiento hay en Boreal?\"}}}",
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [],
+    "depends_on": []
+   }
+  ]
+ },
+ "steps": {
+  "step_1": {
+   "step_id": "step_1",
+   "tool": "sql_query",
+   "domain": "boreal",
+   "query": "¿Cuántos intentos de movimiento hay en Boreal?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"boreal_movement_attempts\", \"domain\": \"boreal\", \"entity\": \"public.movement_attempts\", \"criteria\": {\"population\": {\"statement\": \"Intentos de procesamiento o sincronización de los movimientos con el WMS en Boreal.\", \"origin\": \"user\", \"evidence_quote\": \"¿Cuántos intentos de movimiento hay en Boreal?\"}}}",
+   "depends_on": [],
+   "status": "success",
+   "result": {
+    "source": "postgresql",
+    "domain": "boreal",
+    "question": "¿Cuántos intentos de movimiento hay en Boreal?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"boreal_movement_attempts\", \"domain\": \"boreal\", \"entity\": \"public.movement_attempts\", \"criteria\": {\"population\": {\"statement\": \"Intentos de procesamiento o sincronización de los movimientos con el WMS en Boreal.\", \"origin\": \"user\", \"evidence_quote\": \"¿Cuántos intentos de movimiento hay en Boreal?\"}}}",
+    "generated_sql": "SELECT COUNT(*) AS count\nFROM public.movement_attempts;",
+    "selection_contract": {
+     "version": 1,
+     "domain": "boreal",
+     "entity": "public.movement_attempts",
+     "bindings": {
+      "population": {
+       "criterion": {
+        "statement": "Intentos de procesamiento o sincronización de los movimientos con el WMS en Boreal.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "population",
+        "conditions": []
+       }
+      }
+     }
+    },
+    "original_sql": "",
+    "sql_repaired": false,
+    "repair_error": null,
+    "declared_tables": [
+     "public.movement_attempts"
+    ],
+    "validated_tables": [
+     "public.movement_attempts"
+    ],
+    "explanation": "Operación count sobre public.movement_attempts (Intentos de procesamiento o sincronización de los movimientos con el WMS en Boreal.). Criterios aplicados: ninguno además de la entidad.",
+    "columns": [
+     "count"
+    ],
+    "rows": [
+     {
+      "count": 101
+     }
+    ],
+    "row_count": 1,
+    "returned_row_count": 1,
+    "total_row_count": 1,
+    "truncated": false
+   },
+   "error": null
+  }
+ },
+ "answer": "Hay **101 intentos de movimiento** en Boreal.\n\n**Criterios aplicados**\n\n- **Registros de Boreal:**\n  - sin filtros adicionales",
+ "sources": [
+  {
+   "source": "postgresql",
+   "title": "public.movement_attempts",
+   "reference": "public.movement_attempts",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "status": "success",
+ "error": null,
+ "insufficiency_causes": [],
+ "context_reliable": true,
+ "analysis_state": {
+  "request_mode": "new",
+  "scopes": [
+   {
+    "scope_id": "boreal_movement_attempts",
+    "domain": "boreal",
+    "entity": "public.movement_attempts",
+    "criteria": {
+     "population": {
+      "statement": "Intentos de procesamiento o sincronización de los movimientos con el WMS en Boreal.",
+      "origin": "user",
+      "evidence_quote": "¿Cuántos intentos de movimiento hay en Boreal?"
+     }
+    },
+    "selection_contract": {
+     "version": 1,
+     "domain": "boreal",
+     "entity": "public.movement_attempts",
+     "bindings": {
+      "population": {
+       "criterion": {
+        "statement": "Intentos de procesamiento o sincronización de los movimientos con el WMS en Boreal.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "population",
+        "conditions": []
+       }
+      }
+     }
+    }
+   }
+  ],
+  "execute_scope_ids": [
+   "boreal_movement_attempts"
+  ]
+ },
+ "resolved_question": "¿Cuántos intentos de movimiento hay en Boreal?",
+ "pending_clarification": null
+}

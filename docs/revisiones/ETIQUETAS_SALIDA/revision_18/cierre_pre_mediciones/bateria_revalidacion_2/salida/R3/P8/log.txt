@@ -1,0 +1,33 @@
+[API] Solicitud recibida: ¿Cuántos casos de Cobalto están abiertos hoy?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.39s, Status=200
+[CATALOG] Monday: 1.39s, proyectos=5
+[CATALOG] Confluence: 2.26s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.26s, dominios=5
+[ORCH] Catálogo obtenido en 2.26s. Proyectos=5
+[PERF] {"trace": "c382155c3afa", "stage": "conversation.load", "ms": 35.95, "outcome": "returned"}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 2.41s
+[ORCH] Planner terminó en 2.45s. Status=ready
+[ORCH] Plan generado: {"reasoning":"La pregunta solicita un conteo de casos del proyecto Cobalto con un criterio temporal y de estado, lo que corresponde a registros operacionales SQL en la entidad support.cases. No se requiere documentación adicional ni Monday.","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":"¿Cuántos casos de Cobalto están abiertos hoy?","preparation_error":null,"tool":"sql_query","domain":"cobalto","query":"Contar los casos de soporte de Cobalto que están abiertos hoy.","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]}]}
+[CONTEXT] Fragmento SQL validado: step=step_1 source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"cobalto.support.cases","domain":"cobalto","entity":"support.cases","changes":[{"action":"set","key":"population","statement":"Casos de Cobalto.","origin":"user","evidence_quote":"casos de Cobalto","kind":"membership"},{"action":"set","key":"status","statement":"Casos abiertos hoy.","origin":"user","evidence_quote":"están abiertos hoy","kind":"membership"}]}],"execute_scope_ids":["cobalto.support.cases"]}
+[ANALYSIS STATE] Cambio rechazado; un intento de corrección: En esta pregunta «hoy» describe el estado actual, no un periodo. Las keys status no pueden expresarlo. Las keys status son nuevas en esta petición y no están guardadas: si su único contenido es ese periodo, no las incluyas en changes (no uses action=remove para ellas); si contienen otro criterio, quita el periodo de su statement. Conserva los demás criterios.
+[ANALYSIS STATE] Decisión: {"mode":"new","message":"Corrección de las operaciones propuestas según el rechazo: se conserva la población base y se elimina la key de estado que solo expresaba el periodo/estado actual, sin convertirla en criterio.","scopes":[{"scope_id":"cobalto.support.cases","domain":"cobalto","entity":"support.cases","changes":[{"action":"set","key":"population","statement":"Casos de Cobalto.","origin":"user","evidence_quote":"casos de Cobalto","kind":"membership"}]}],"execute_scope_ids":["cobalto.support.cases"]}
+[ANALYSIS STATE] Revisión: {"valid":false,"errors":[],"criterion_checks":[{"scope_id":"cobalto.support.cases","key":"population","status":"satisfied","reason":"La población base 'Casos de Cobalto.' restringe correctamente a los casos del dominio solicitado y está respaldada por la solicitud actual."}],"defects":[{"scope_id":"cobalto.support.cases","key":null,"fragment":"¿Cuántos casos de Cobalto están abiertos hoy?","reason":"Falta un criterio de selección para 'abiertos hoy'. La selección propuesta solo incluye la población base y no incorpora la restricción de estado abierta ni el filtro temporal implícito en 'hoy'."}],"population_composition":"base_only","normalization_preserves_selection":false,"population_issues":[]}
+[PERF] {"trace": "c382155c3afa", "stage": "state.review", "ms": 2119.53, "outcome": "raised"}
+[PERF] {"trace": "c382155c3afa", "stage": "state.resolve_total", "ms": 5969.75, "outcome": "raised"}
+[ANALYSIS STATE] Step=step_1 no preparado: Revisión del alcance SQL: scope_id=cobalto.support.cases; restricción ausente; fragmento=«¿Cuántos casos de Cobalto están abiertos hoy?»; Falta un criterio de selección para 'abiertos hoy'. La selección propuesta solo incluye la población base y no incorpora la restricción de estado abierta ni el filtro temporal implícito en 'hoy'.; No se acreditó la conservación de las restricciones al normalizar population.
+[PERF] {"trace": "c382155c3afa", "stage": "state.prepare_total", "ms": 5970.39, "outcome": "returned"}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator terminó en 0.0001s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=sql_query, domain=cobalto
+[ORCH] Step=step_1, tool=sql_query terminó en 0.00s. Status=failed
+[PERF] {"trace": "c382155c3afa", "stage": "conversation.save_total", "ms": 66.97, "outcome": "returned"}
+[PERF] {"trace": "c382155c3afa", "stage": "request.total", "ms": 10750.18, "outcome": "returned"}
+[API] Orchestrator terminó. Status=failed, tiempo=10.75s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:57894 - "POST /api/query HTTP/1.1" 200 OK

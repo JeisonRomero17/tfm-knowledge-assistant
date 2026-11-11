@@ -774,7 +774,8 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    - P7: citas del plan de salida por tramo de palabras (`request_span`).
    - Cadena 1629/0 y mutantes 15/15. Registro en `.../cierre_pre_mediciones/correccion_revalidacion/RESULTADO.md`.
    **Segunda revalidación congelada, no ejecutada:** `.../bateria_revalidacion_2/congelado/indice.json` sobre `2ea8102`. Mismos límites; requiere saldo en OpenAI.
-   **Siguiente paso:** recargar el saldo y autorizar la segunda revalidación. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
+   **Segunda revalidación ejecutada (2026-11-11), completa:** 47/51 (42 directos y 5 tras aclaración), 3,06 USD, sin paradas. P7 3/3 (antes 0/3) y P3b 3/3. Fallan P6 R1 y R3 (autodependencia del planificador, rechazada), P1 R2 (juicio erróneo del revisor del estado sobre el periodo) y P8 R3 (D10 eliminó la key `status` entera; el revisor lo detectó). E6 3/3, con una reparación en R2. Detalle en `.../bateria_revalidacion_2/RESULTADO.md`.
+   **Siguiente paso:** decisión del usuario sobre los cuatro fallos diagnosticados. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
 
 ## Reglas de trabajo vigentes
 

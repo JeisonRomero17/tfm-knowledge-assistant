@@ -1,0 +1,33 @@
+[API] Solicitud recibida: ¿Cuántos casos de Cobalto se crearon hoy?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.31s, Status=200
+[CATALOG] Monday: 1.31s, proyectos=5
+[CATALOG] Confluence: 2.17s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.17s, dominios=5
+[ORCH] Catálogo obtenido en 2.17s. Proyectos=5
+[PERF] {"trace": "2c9cc047bd2d", "stage": "conversation.load", "ms": 46.11, "outcome": "returned"}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 2.51s
+[ORCH] Planner terminó en 2.56s. Status=ready
+[ORCH] Plan generado: {"reasoning":"La pregunta solicita un conteo de registros operacionales sobre casos de soporte del proyecto Cobalto. La entidad corresponde a PostgreSQL (support.cases) y el filtro temporal 'hoy' debe aplicarse directamente en SQL. No se requiere documentación ni Monday.","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":"¿Cuántos casos de Cobalto se crearon hoy?","preparation_error":null,"tool":"sql_query","domain":"cobalto","query":"Contar los casos de soporte de Cobalto creados hoy.","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]}]}
+[CONTEXT] Fragmento SQL validado: step=step_1 source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"cobalto.support.cases","domain":"cobalto","entity":"support.cases","changes":[{"action":"set","key":"population","statement":"Casos de soporte de Cobalto creados hoy.","origin":"user","evidence_quote":"¿Cuántos casos de Cobalto se crearon hoy?","kind":"membership"}]}],"execute_scope_ids":["cobalto.support.cases"]}
+[ANALYSIS STATE] Cambio rechazado; un intento de corrección: population solo puede usar palabras de la solicitud del usuario o de la identificación autorizada de la entidad (registro y contexto vigente). Palabras no acreditadas: creados. No añadas condiciones a population: las que el usuario pide van en keys propias con su cita.
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"cobalto.support.cases","domain":"cobalto","entity":"support.cases","changes":[{"action":"set","key":"population","statement":"Casos de Cobalto.","origin":"user","evidence_quote":"¿Cuántos casos de Cobalto se crearon hoy?","kind":"membership"},{"action":"set","key":"date_scope","statement":"Creados hoy.","origin":"user","evidence_quote":"hoy","kind":"membership"}]}],"execute_scope_ids":["cobalto.support.cases"]}
+[ANALYSIS STATE] Revisión: {"valid":false,"errors":[],"criterion_checks":[{"scope_id":"cobalto.support.cases","key":"population","status":"satisfied","reason":"La población base 'Casos de Cobalto.' corresponde a la entidad solicitada en '¿Cuántos casos de Cobalto se crearon hoy?' y está disponible en sql_capabilities como support.cases."},{"scope_id":"cobalto.support.cases","key":"date_scope","status":"defect","reason":"'Creados hoy.' es una restricción temporal de selección, pero no debe mantenerse como criterio separado en criteria bajo esta revisión; la petición contiene una operación de conteo y esta key mezcla selección con salida/tiempo sin una correspondencia válida aquí."}],"defects":[{"scope_id":"cobalto.support.cases","key":"date_scope","fragment":"hoy","reason":"El criterio date_scope no debe figurar como restricción de población en esta revisión; la selección pedida es solo la población base de casos de Cobalto y el resto corresponde a la operación de salida/filtrado temporal a validar fuera de criteria."}],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "2c9cc047bd2d", "stage": "state.review", "ms": 2023.76, "outcome": "raised"}
+[PERF] {"trace": "2c9cc047bd2d", "stage": "state.resolve_total", "ms": 5889.3, "outcome": "raised"}
+[ANALYSIS STATE] Step=step_1 no preparado: Revisión del alcance SQL: scope_id=cobalto.support.cases; key=date_scope; fragmento=«hoy»; El criterio date_scope no debe figurar como restricción de población en esta revisión; la selección pedida es solo la población base de casos de Cobalto y el resto corresponde a la operación de salida/filtrado temporal a validar fuera de criteria.
+[PERF] {"trace": "2c9cc047bd2d", "stage": "state.prepare_total", "ms": 5889.94, "outcome": "returned"}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator terminó en 0.0001s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=sql_query, domain=cobalto
+[ORCH] Step=step_1, tool=sql_query terminó en 0.00s. Status=failed
+[PERF] {"trace": "2c9cc047bd2d", "stage": "conversation.save_total", "ms": 57.67, "outcome": "returned"}
+[PERF] {"trace": "2c9cc047bd2d", "stage": "request.total", "ms": 10677.72, "outcome": "returned"}
+[API] Orchestrator terminó. Status=failed, tiempo=10.68s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:56653 - "POST /api/query HTTP/1.1" 200 OK

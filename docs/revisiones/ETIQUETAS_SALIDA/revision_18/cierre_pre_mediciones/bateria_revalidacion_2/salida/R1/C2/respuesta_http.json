@@ -1,0 +1,19 @@
+{
+ "question": "¿Cuántos intentos de movimiento hay en Boreal?",
+ "status": "success",
+ "answer": "Hay **101 intentos de movimiento** en Boreal.\n\n**Criterios aplicados**\n\n- **Registros de Boreal:**\n  - sin filtros adicionales",
+ "sources": [
+  {
+   "source": "postgresql",
+   "title": "public.movement_attempts",
+   "reference": "public.movement_attempts",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "error": null,
+ "conversation_id": "1eeca214-f9e2-49b1-afeb-2b4721c34398",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

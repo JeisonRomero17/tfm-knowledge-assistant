@@ -1,0 +1,22 @@
+{
+ "question": "¿Cuántos casos de Cobalto están abiertos hoy?",
+ "status": "failed",
+ "answer": null,
+ "sources": [],
+ "evidence_sufficient": null,
+ "error": {
+  "type": "tool_execution_error",
+  "message": "No fue posible completar la consulta porque las consultas requeridas fallaron o no pudieron ejecutarse por sus dependencias.",
+  "details": [
+   {
+    "type": "analysis_preparation_failed",
+    "message": "Revisión del alcance SQL: scope_id=cobalto.support.cases; restricción ausente; fragmento=«¿Cuántos casos de Cobalto están abiertos hoy?»; Falta un criterio de selección para 'abiertos hoy'. La selección propuesta solo incluye la población base y no incorpora la restricción de estado abierta ni el filtro temporal implícito en 'hoy'.; No se acreditó la conservación de las restricciones al normalizar population.",
+    "retryable": false
+   }
+  ]
+ },
+ "conversation_id": "fea8675e-5f65-4e0f-a47d-a5662dabbd0a",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

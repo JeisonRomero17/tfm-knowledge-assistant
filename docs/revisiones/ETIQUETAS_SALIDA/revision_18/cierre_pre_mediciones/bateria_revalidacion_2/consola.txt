@@ -1,0 +1,65 @@
+credenciales: cargadas desde /.env
+[MONDAY HTTP] Duración=1.71s, Status=200
+[MONDAY HTTP] Duración=2.09s, Status=200
+{
+ "stopped": null,
+ "ledger": {
+  "cost_usd": 3.062524,
+  "attempts": 354,
+  "requests": 58,
+  "phases": [
+   {
+    "phase": "R1",
+    "limits": {
+     "budget_usd": 3.0,
+     "max_attempts": 200
+    },
+    "cost_usd": 1.034662,
+    "attempts": 116,
+    "sdk_retries": 0,
+    "refused": 0
+   },
+   {
+    "phase": "R2",
+    "limits": {
+     "budget_usd": 3.0,
+     "max_attempts": 200
+    },
+    "cost_usd": 1.138718,
+    "attempts": 127,
+    "sdk_retries": 0,
+    "refused": 0
+   },
+   {
+    "phase": "R3",
+    "limits": {
+     "budget_usd": 3.0,
+     "max_attempts": 200
+    },
+    "cost_usd": 0.889144,
+    "attempts": 111,
+    "sdk_retries": 0,
+    "refused": 0
+   }
+  ]
+ },
+ "recuento": {
+  "E3b": "3/3",
+  "C5a": "3/3",
+  "C5b": "3/3",
+  "P1": "2/3",
+  "P2": "3/3",
+  "P3": "3/3",
+  "P3b": "3/3",
+  "P4": "3/3",
+  "P5": "3/3",
+  "P6": "1/3",
+  "P7": "3/3",
+  "P8": "2/3",
+  "E6": "3/3",
+  "C1": "3/3",
+  "C2": "3/3",
+  "C3": "3/3",
+  "C4": "3/3"
+ }
+}

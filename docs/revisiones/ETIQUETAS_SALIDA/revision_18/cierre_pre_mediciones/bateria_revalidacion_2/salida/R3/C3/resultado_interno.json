@@ -1,0 +1,286 @@
+{
+ "question": "¿Qué tareas del proyecto Boreal tienen prioridad Alta?",
+ "plan": {
+  "reasoning": "La pregunta solicita tareas de un proyecto específico (Boreal) filtradas por una columna de Monday. No requiere documentación ni SQL. En el tablero de Boreal existe la columna 'Prioridad' con la etiqueta 'Alta', por lo que se puede planificar una búsqueda en Monday usando ese filtro estructurado y sin criterio textual adicional.",
+  "status": "ready",
+  "message": null,
+  "resolved_question": null,
+  "clarification_options": [],
+  "steps": [
+   {
+    "step_id": "step_1",
+    "analysis_scope_id": null,
+    "user_fragment": null,
+    "preparation_error": null,
+    "tool": "monday_search",
+    "domain": "boreal",
+    "query": null,
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [
+     {
+      "column_name": "Prioridad",
+      "requested_term": "Alta"
+     }
+    ],
+    "depends_on": []
+   }
+  ]
+ },
+ "steps": {
+  "step_1": {
+   "step_id": "step_1",
+   "tool": "monday_search",
+   "domain": "boreal",
+   "query": null,
+   "depends_on": [],
+   "status": "success",
+   "result": {
+    "source": "monday",
+    "project": "boreal",
+    "board_id": "18433805133",
+    "filters": [
+     {
+      "column_id": "color_mm7rhxmv",
+      "label_ids": [
+       "110"
+      ]
+     }
+    ],
+    "applied_criteria": [
+     {
+      "column": "Prioridad",
+      "operator": "in",
+      "values": [
+       "Alta"
+      ]
+     }
+    ],
+    "count": 3,
+    "returned_count": 3,
+    "truncated": false,
+    "items": [
+     {
+      "id": "13197484812",
+      "name": "Integración con WMS",
+      "url": "https://rjeisontonnys-team.monday.com/boards/18433805133/pulses/13197484812",
+      "group": {
+       "id": "group_mm7rqgmy",
+       "title": "Pendientes"
+      },
+      "column_values": [
+       {
+        "id": "color_mm7rqq7",
+        "text": "En curso",
+        "type": "status",
+        "value": "{\"index\":0,\"changed_at\":\"2026-10-02T23:17:21.181Z\"}"
+       },
+       {
+        "id": "date_mm7rkz1a",
+        "text": "2026-09-25",
+        "type": "date",
+        "value": "{\"date\":\"2026-09-25\",\"changed_at\":\"2026-10-02T23:17:23.014Z\"}"
+       },
+       {
+        "id": "color_mm7rhxmv",
+        "text": "Alta",
+        "type": "status",
+        "value": "{\"index\":110,\"changed_at\":\"2026-10-02T23:17:24.830Z\"}"
+       },
+       {
+        "id": "timerange_mm7r35dv",
+        "text": "2026-09-21 - 2026-09-25",
+        "type": "timeline",
+        "value": "{\"to\":\"2026-09-25\",\"from\":\"2026-09-21\",\"changed_at\":\"2026-10-02T23:17:26.621Z\"}"
+       },
+       {
+        "id": "dependency_mm7rgn28",
+        "text": null,
+        "type": "dependency",
+        "value": null,
+        "display_value": "Implementación de Inventory Service",
+        "linked_item_ids": [
+         "13197478608"
+        ],
+        "linked_items": [
+         {
+          "id": "13197478608",
+          "name": "Implementación de Inventory Service"
+         }
+        ]
+       },
+       {
+        "id": "long_text_mm7rg0fm",
+        "text": "Implementar la comunicación entre Boreal y el WMS para sincronizar los movimientos de inventario de los almacenes.",
+        "type": "long_text",
+        "value": "{\"text\":\"Implementar la comunicación entre Boreal y el WMS para sincronizar los movimientos de inventario de los almacenes.\",\"changed_at\":\"2026-10-02T23:17:28.338Z\"}"
+       }
+      ],
+      "status": "En curso"
+     },
+     {
+      "id": "13197483532",
+      "name": "Manejo de errores de sincronización",
+      "url": "https://rjeisontonnys-team.monday.com/boards/18433805133/pulses/13197483532",
+      "group": {
+       "id": "group_mm7rqgmy",
+       "title": "Pendientes"
+      },
+      "column_values": [
+       {
+        "id": "color_mm7rqq7",
+        "text": "En curso",
+        "type": "status",
+        "value": "{\"index\":0,\"changed_at\":\"2026-10-02T23:17:42.358Z\"}"
+       },
+       {
+        "id": "date_mm7rkz1a",
+        "text": "2026-09-28",
+        "type": "date",
+        "value": "{\"date\":\"2026-09-28\",\"changed_at\":\"2026-10-02T23:17:44.012Z\"}"
+       },
+       {
+        "id": "color_mm7rhxmv",
+        "text": "Alta",
+        "type": "status",
+        "value": "{\"index\":110,\"changed_at\":\"2026-10-02T23:17:45.686Z\"}"
+       },
+       {
+        "id": "timerange_mm7r35dv",
+        "text": "2026-09-24 - 2026-09-28",
+        "type": "timeline",
+        "value": "{\"to\":\"2026-09-28\",\"from\":\"2026-09-24\",\"changed_at\":\"2026-10-02T23:17:47.368Z\"}"
+       },
+       {
+        "id": "dependency_mm7rgn28",
+        "text": null,
+        "type": "dependency",
+        "value": null,
+        "display_value": "Integración con WMS",
+        "linked_item_ids": [
+         "13197484812"
+        ],
+        "linked_items": [
+         {
+          "id": "13197484812",
+          "name": "Integración con WMS"
+         }
+        ]
+       },
+       {
+        "id": "long_text_mm7rg0fm",
+        "text": "Implementar el tratamiento de errores producidos durante la sincronización de movimientos con el WMS.",
+        "type": "long_text",
+        "value": "{\"text\":\"Implementar el tratamiento de errores producidos durante la sincronización de movimientos con el WMS.\",\"changed_at\":\"2026-10-02T23:17:49.030Z\"}"
+       }
+      ],
+      "status": "En curso"
+     },
+     {
+      "id": "13197485158",
+      "name": "Pruebas de integración con WMS",
+      "url": "https://rjeisontonnys-team.monday.com/boards/18433805133/pulses/13197485158",
+      "group": {
+       "id": "group_mm7rqgmy",
+       "title": "Pendientes"
+      },
+      "column_values": [
+       {
+        "id": "color_mm7rqq7",
+        "text": "No iniciado",
+        "type": "status",
+        "value": "{\"index\":17,\"changed_at\":\"2026-10-02T23:17:52.849Z\"}"
+       },
+       {
+        "id": "date_mm7rkz1a",
+        "text": "2026-09-30",
+        "type": "date",
+        "value": "{\"date\":\"2026-09-30\",\"changed_at\":\"2026-10-02T23:17:54.517Z\"}"
+       },
+       {
+        "id": "color_mm7rhxmv",
+        "text": "Alta",
+        "type": "status",
+        "value": "{\"index\":110,\"changed_at\":\"2026-10-02T23:17:56.188Z\"}"
+       },
+       {
+        "id": "timerange_mm7r35dv",
+        "text": "2026-09-28 - 2026-09-30",
+        "type": "timeline",
+        "value": "{\"to\":\"2026-09-30\",\"from\":\"2026-09-28\",\"changed_at\":\"2026-10-02T23:17:57.855Z\"}"
+       },
+       {
+        "id": "dependency_mm7rgn28",
+        "text": null,
+        "type": "dependency",
+        "value": null,
+        "display_value": "Manejo de errores de sincronización",
+        "linked_item_ids": [
+         "13197483532"
+        ],
+        "linked_items": [
+         {
+          "id": "13197483532",
+          "name": "Manejo de errores de sincronización"
+         }
+        ]
+       },
+       {
+        "id": "long_text_mm7rg0fm",
+        "text": "Validar mediante pruebas los principales escenarios de comunicación entre Boreal y el WMS.",
+        "type": "long_text",
+        "value": "{\"text\":\"Validar mediante pruebas los principales escenarios de comunicación entre Boreal y el WMS.\",\"changed_at\":\"2026-10-02T23:17:59.638Z\"}"
+       }
+      ],
+      "status": "No iniciado"
+     }
+    ]
+   },
+   "error": null
+  }
+ },
+ "answer": "Las tareas del proyecto Boreal con prioridad Alta son:\n- **Integración con WMS** — En curso.\n- **Manejo de errores de sincronización** — En curso.\n- **Pruebas de integración con WMS** — No iniciado.\n\n**Criterios aplicados**\n\n- **Tareas de Boreal:** Prioridad: Alta",
+ "sources": [
+  {
+   "source": "monday",
+   "title": "Monday - Integración con WMS",
+   "reference": "https://rjeisontonnys-team.monday.com/boards/18433805133/pulses/13197484812",
+   "metadata": {
+    "board_id": "18433805133",
+    "item_id": "13197484812",
+    "status": "En curso"
+   }
+  },
+  {
+   "source": "monday",
+   "title": "Monday - Manejo de errores de sincronización",
+   "reference": "https://rjeisontonnys-team.monday.com/boards/18433805133/pulses/13197483532",
+   "metadata": {
+    "board_id": "18433805133",
+    "item_id": "13197483532",
+    "status": "En curso"
+   }
+  },
+  {
+   "source": "monday",
+   "title": "Monday - Pruebas de integración con WMS",
+   "reference": "https://rjeisontonnys-team.monday.com/boards/18433805133/pulses/13197485158",
+   "metadata": {
+    "board_id": "18433805133",
+    "item_id": "13197485158",
+    "status": "No iniciado"
+   }
+  }
+ ],
+ "evidence_sufficient": true,
+ "status": "success",
+ "error": null,
+ "insufficiency_causes": [],
+ "context_reliable": true,
+ "analysis_state": {
+  "execute_scope_ids": []
+ },
+ "resolved_question": "¿Qué tareas del proyecto Boreal tienen prioridad Alta?",
+ "pending_clarification": null
+}

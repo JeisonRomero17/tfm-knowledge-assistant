@@ -1,0 +1,18 @@
+[API] Solicitud recibida: ¿Y de prioridad HIGH?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.54s, Status=200
+[CATALOG] Monday: 1.55s, proyectos=5
+[CATALOG] Confluence: 3.00s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 3.00s, dominios=5
+[ORCH] Catálogo obtenido en 3.00s. Proyectos=5
+[PERF] {"trace": "38039e44b21c", "stage": "conversation.load", "ms": 37.9, "outcome": "returned"}
+[SCOPE REVIEW] {"seconds": 1.807, "intent": "change_selection", "basis": "implicit", "evidence_quote": "¿Y de prioridad HIGH?", "entity_quote": "", "project_quote": "", "source_quote": "", "filter_instruction": "set", "filter_target_status": "already_absent", "filter_target_scope_id": "scope_cobalto_cases_created_this_week", "filter_target_keys": ["priority"], "filter_absence_confirmed": false, "message": "¿Quieres añadir PRIORITY HIGH a los casos de Cobalto creados esta semana, o cambiar la selección para contar solo casos con prioridad HIGH?", "options": ["Añadir PRIORITY HIGH a los casos de Cobalto creados esta semana", "Cambiar la selección para contar solo casos de Cobalto con prioridad HIGH"]}
+[ORCH] Planner terminó en 1.85s. Status=clarification_required
+[ORCH] Plan generado: {"reasoning":"El alcance requiere una elección del usuario antes de ejecutar.","status":"clarification_required","message":"¿Quieres añadir PRIORITY HIGH a los casos de Cobalto creados esta semana, o cambiar la selección para contar solo casos con prioridad HIGH?","resolved_question":null,"clarification_options":["Añadir PRIORITY HIGH a los casos de Cobalto creados esta semana","Cambiar la selección para contar solo casos de Cobalto con prioridad HIGH"],"steps":[]}
+[PERF] {"trace": "38039e44b21c", "stage": "conversation.save_total", "ms": 46.78, "outcome": "returned"}
+[PERF] {"trace": "38039e44b21c", "stage": "request.total", "ms": 4892.03, "outcome": "returned"}
+[API] Orchestrator terminó. Status=clarification_required, tiempo=4.89s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:55646 - "POST /api/query HTTP/1.1" 200 OK

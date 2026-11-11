@@ -1,0 +1,67 @@
+[API] Solicitud recibida: ¿Cuántos casos de Cobalto se crearon hoy?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.34s, Status=200
+[CATALOG] Monday: 1.34s, proyectos=5
+[CATALOG] Confluence: 2.41s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.41s, dominios=5
+[ORCH] Catálogo obtenido en 2.41s. Proyectos=5
+[PERF] {"trace": "fc66504e4d2a", "stage": "conversation.load", "ms": 35.55, "outcome": "returned"}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 2.53s
+[ORCH] Planner terminó en 2.57s. Status=ready
+[ORCH] Plan generado: {"reasoning":"La pregunta solicita un conteo de registros operacionales de soporte del proyecto Cobalto, por lo que corresponde consultar PostgreSQL sobre support.cases. El criterio temporal 'hoy' debe incorporarse en la consulta SQL. No se requiere documentación ni Monday.","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":"¿Cuántos casos de Cobalto se crearon hoy?","preparation_error":null,"tool":"sql_query","domain":"cobalto","query":"Contar los registros de support.cases del proyecto Cobalto creados hoy.","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]}]}
+[CONTEXT] Fragmento SQL validado: step=step_1 source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":"Solicitud independiente para contar los casos creados hoy en Cobalto.","scopes":[{"scope_id":"cobalto.support.cases","domain":"cobalto","entity":"support.cases","changes":[{"action":"set","key":"population","statement":"Casos de soporte de Cobalto.","origin":"user","evidence_quote":"¿Cuántos casos de Cobalto se crearon hoy?","kind":"membership"},{"action":"set","key":"created_today","statement":"Casos creados hoy.","origin":"user","evidence_quote":"se crearon hoy","kind":"membership"}]}],"execute_scope_ids":["cobalto.support.cases"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"criterion_checks":[{"scope_id":"cobalto.support.cases","key":"population","status":"satisfied","reason":"La población base 'Casos de soporte de Cobalto.' restringe correctamente a los casos del dominio solicitado en la entidad autorizada support.cases."},{"scope_id":"cobalto.support.cases","key":"created_today","status":"satisfied","reason":"'Casos creados hoy.' corresponde exactamente a la condición pedida en 'se crearon hoy' y restringe la selección de registros."}],"defects":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "fc66504e4d2a", "stage": "state.review", "ms": 1946.39, "outcome": "returned"}
+[PERF] {"trace": "fc66504e4d2a", "stage": "state.resolve_total", "ms": 4016.41, "outcome": "returned"}
+[PERF] {"trace": "fc66504e4d2a", "stage": "state.prepare_total", "ms": 4017.83, "outcome": "returned"}
+[ANALYSIS STATE] {"request_mode": "new", "scopes": [{"scope_id": "cobalto.support.cases", "domain": "cobalto", "entity": "support.cases", "criteria": {"population": {"statement": "Casos de soporte de Cobalto.", "origin": "user", "evidence_quote": "¿Cuántos casos de Cobalto se crearon hoy?"}, "created_today": {"statement": "Casos creados hoy.", "origin": "user", "evidence_quote": "se crearon hoy"}}}], "execute_scope_ids": ["cobalto.support.cases"]}
+[ORCH] Validator terminó en 0.0001s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=sql_query, domain=cobalto
+[SQL ENTRADA] step=step_1 domain=cobalto question=¿Cuántos casos de Cobalto se crearon hoy?
+
+CRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:
+Aplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.
+{"scope_id": "cobalto.support.cases", "domain": "cobalto", "entity": "support.cases", "criteria": {"population": {"statement": "Casos de soporte de Cobalto.", "origin": "user", "evidence_quote": "¿Cuántos casos de Cobalto se crearon hoy?"}, "created_today": {"statement": "Casos creados hoy.", "origin": "user", "evidence_quote": "se crearon hoy"}}}
+[SQL SCHEMA CACHE] miss domain=cobalto
+[PERF] {"trace": "fc66504e4d2a", "stage": "sql.schema_total", "ms": 1624.75, "outcome": "returned"}
+[SQL CONTEXTO DEPENDENCIAS] None
+[SQL SCHEMA CACHE] hit domain=cobalto
+[PERF] {"trace": "fc66504e4d2a", "stage": "sql.schema_total", "ms": 0.29, "outcome": "returned"}
+[PERF] {"trace": "fc66504e4d2a", "stage": "sql.predicate_review", "ms": 0.01, "outcome": "returned"}
+[SQL OUTPUT PLAN] {"count_target":"rows","operation":"count","fields":[],"unsupported_features":[],"explanation":"La pregunta pide contar casos creados hoy; la selección se expresa como un conteo de filas sin campos de salida.","ordering":{"kind":"none_by_interpretation","evidence":[],"rationale":"No se pide un orden de presentación ni un criterio de selección dependiente del orden."}}
+[PERF] {"trace": "fc66504e4d2a", "stage": "sql.output_plan", "ms": 1803.75, "outcome": "returned"}
+[SQL ORDERING DECISION] {"declared": "none_by_interpretation", "effective": "none_by_interpretation", "basis": "llm_interpretation", "evidence": [], "consistency_checks": {"ordering_terms_in_question": [], "ordering_terms_in_current_output": [], "previous_request_output": false, "context_available": true}, "demoted_reason": null}
+[SQL GENERATION MODE] structured
+[PERF] {"trace": "fc66504e4d2a", "stage": "sql.generate", "ms": 6907.27, "outcome": "returned"}
+[SQL SCHEMA CACHE] hit domain=cobalto
+[PERF] {"trace": "fc66504e4d2a", "stage": "sql.schema_total", "ms": 0.61, "outcome": "returned"}
+[SQL STRUCTURED INPUT] {"domain": "cobalto", "query": {"operation": "count", "columns": [], "order_by": [], "criteria": [{"key": "population", "conditions": []}, {"key": "created_today", "conditions": [{"kind": "column", "column": "created_at", "duration": null, "operator": "eq", "values": [], "value_quote": "hoy", "value_source": "current_day", "derivation": null}]}], "limit": null}}
+[PERF] {"trace": "fc66504e4d2a", "stage": "sql.compile", "ms": 2.89, "outcome": "returned"}
+[SQL STRUCTURED] SELECT COUNT(*) AS count
+FROM support.cases
+WHERE ("created_at" >= CURRENT_DATE AND "created_at" < CURRENT_DATE + 1);
+[SQL OPERATION REVIEW] {"valid":true,"errors":[],"aspect_checks":[{"aspect":"selection","status":"satisfied","reason":"La consulta se limita a support.cases y aplica el criterio temporal de creación hoy sobre created_at, que coincide con la población y el filtro autorizados."},{"aspect":"output_fields","status":"satisfied","reason":"Devuelve el conteo pedido; el alias count no añade ni omite campos requeridos."},{"aspect":"operation","status":"satisfied","reason":"COUNT(*) es la agregación adecuada para responder '¿Cuántos casos...?'."},{"aspect":"ordering","status":"not_applicable","reason":"La pregunta no pide ordenación ni hay cláusulas de selección por orden."},{"aspect":"schema","status":"satisfied","reason":"Usa support.cases.created_at, columna existente y autorizada por el esquema."},{"aspect":"cardinality","status":"not_applicable","reason":"No hay JOIN ni otras construcciones que multipliquen o eliminen filas más allá del filtro autorizado."},{"aspect":"identity_merge","status":"not_applicable","reason":"No hay GROUP BY, por lo que no interviene partición de identidad."},{"aspect":"requested_entity","status":"not_applicable","reason":"No se agrupa por otra entidad ni por una categoría distinta."},{"aspect":"presentation","status":"satisfied","reason":"El alias de salida count es inocuo y no afecta al resultado."},{"aspect":"other","status":"not_applicable","reason":"No se aprecia ningún defecto adicional."}],"issues":[],"grouping_kind":"none","entity_grouping_checks":[]}
+[PERF] {"trace": "fc66504e4d2a", "stage": "sql.operation_review", "ms": 2714.13, "outcome": "returned"}
+[PERF] {"trace": "fc66504e4d2a", "stage": "sql.database_total", "ms": 85.77, "outcome": "returned"}
+[SQL SCHEMA CACHE] hit domain=cobalto
+[PERF] {"trace": "fc66504e4d2a", "stage": "sql.schema_total", "ms": 0.39, "outcome": "returned"}
+[PERF] {"trace": "fc66504e4d2a", "stage": "sql.checked_attempt", "ms": 2807.4, "outcome": "returned"}
+[SQL DIAGNOSTICO] {"step_id": "step_1", "domain": "cobalto", "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"created_at\" >= CURRENT_DATE AND \"created_at\" < CURRENT_DATE + 1);", "sql_repaired": false, "explanation": "Operación count sobre support.cases (Casos de soporte de Cobalto.). Criterios aplicados: Casos creados hoy.", "columns": ["count"], "rows": [{"count": 0}]}
+[ORCH] Step=step_1, tool=sql_query terminó en 9.72s. Status=success
+[ORCH] Iniciando Synthesis...
+[RESULT SIZE] {"step_id": "step_1", "tool": "sql_query", "domain": "cobalto", "result_summary": {"measures": "result_rows", "unit": "filas del resultado", "returned_count": 1, "total_count": 1, "total_known": true, "truncated": false, "metadata_consistent": true}}
+[SYNTHESIS DIAG] {"evidence": [{"evidence_id": "step_1_sql", "tool": "sql_query", "empty_result": false, "chunk_id": null}]}
+[SYNTHESIS DIAG] {"evidence_sufficient": true, "used_evidence_ids": ["step_1_sql"]}
+[SYNTHESIS SUFFICIENCY] {"model": true, "final": true, "causes": [], "operations": [{"request_quote": "¿Cuántos casos de Cobalto se crearon hoy?", "evidence_ids": ["step_1_sql"], "requires_full_tool_result": false, "resolved": true}]}
+[ORCH] Synthesis terminó en 3.13s
+[ORCH] Consulta completa en 21.85s
+[PERF] {"trace": "fc66504e4d2a", "stage": "conversation.save_total", "ms": 77.53, "outcome": "returned"}
+[PERF] {"trace": "fc66504e4d2a", "stage": "request.total", "ms": 21925.84, "outcome": "returned"}
+[API] Orchestrator terminó. Status=success, tiempo=21.93s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:57511 - "POST /api/query HTTP/1.1" 200 OK

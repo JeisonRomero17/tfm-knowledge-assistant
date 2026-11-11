@@ -1,0 +1,18 @@
+[API] Solicitud recibida: ¿Y de prioridad HIGH?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=2.00s, Status=200
+[CATALOG] Monday: 2.00s, proyectos=5
+[CATALOG] Confluence: 2.42s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.42s, dominios=5
+[ORCH] Catálogo obtenido en 2.42s. Proyectos=5
+[PERF] {"trace": "0c6716e5411e", "stage": "conversation.load", "ms": 35.36, "outcome": "returned"}
+[SCOPE REVIEW] {"seconds": 4.944, "intent": "change_selection", "basis": "implicit", "evidence_quote": "¿Y de prioridad HIGH?", "entity_quote": "", "project_quote": "", "source_quote": "", "filter_instruction": "set", "filter_target_status": "ambiguous", "filter_target_scope_id": null, "filter_target_keys": ["priority"], "filter_absence_confirmed": false, "message": "¿Quieres añadir prioridad HIGH a la selección anterior de casos de Cobalto, o cambiar a una selección nueva solo por prioridad HIGH?", "options": ["Añadir prioridad HIGH a los casos de Cobalto ya seleccionados", "Contar solo casos de Cobalto con prioridad HIGH", "Necesito otra combinación de filtros"]}
+[ORCH] Planner terminó en 4.98s. Status=clarification_required
+[ORCH] Plan generado: {"reasoning":"El alcance requiere una elección del usuario antes de ejecutar.","status":"clarification_required","message":"¿Quieres añadir prioridad HIGH a la selección anterior de casos de Cobalto, o cambiar a una selección nueva solo por prioridad HIGH?","resolved_question":null,"clarification_options":["Añadir prioridad HIGH a los casos de Cobalto ya seleccionados","Contar solo casos de Cobalto con prioridad HIGH","Necesito otra combinación de filtros"],"steps":[]}
+[PERF] {"trace": "0c6716e5411e", "stage": "conversation.save_total", "ms": 40.02, "outcome": "returned"}
+[PERF] {"trace": "0c6716e5411e", "stage": "request.total", "ms": 7446.54, "outcome": "returned"}
+[API] Orchestrator terminó. Status=clarification_required, tiempo=7.45s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:57668 - "POST /api/query HTTP/1.1" 200 OK
