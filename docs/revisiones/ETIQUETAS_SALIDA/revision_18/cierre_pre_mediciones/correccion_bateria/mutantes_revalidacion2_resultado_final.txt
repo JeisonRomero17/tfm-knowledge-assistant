@@ -1,0 +1,20 @@
+REF 874d910
+BASE 0 Ran 23 tests in 0.260s OK
+DETECTADO | el revisor no recibe el periodo | Ran 23 tests in 0.178s FAILED (errors=1)
+DETECTADO | sin la nota de procedencia | Ran 23 tests in 0.185s FAILED (errors=1)
+DETECTADO | periodo acreditado sin comprobar | Ran 23 tests in 0.131s FAILED (failures=4)
+DETECTADO | procedencia siempre de la pregunta | Ran 23 tests in 0.163s FAILED (failures=1)
+DETECTADO | se declaran periodos en peticiones sin periodo | Ran 23 tests in 0.120s FAILED (failures=4)
+DETECTADO | todas las keys como solo periodo | Ran 23 tests in 0.166s FAILED (failures=3, errors=1)
+DETECTADO | mensaje sin keys mixtas | Ran 23 tests in 0.166s FAILED (failures=2)
+DETECTADO | sin guarda de la key mixta | Ran 23 tests in 0.174s FAILED (failures=1)
+DETECTADO | una key mixta puede omitirse | Ran 23 tests in 0.166s FAILED (failures=1)
+DETECTADO | guarda que no detecta la ausencia | Ran 23 tests in 0.166s FAILED (failures=2)
+DETECTADO | sin corrección del plan | Ran 23 tests in 0.190s FAILED (failures=1)
+DETECTADO | se acepta cualquier cambio | Ran 23 tests in 0.200s FAILED (failures=5)
+DETECTADO | cambios de pasos aceptados | Ran 23 tests in 0.180s FAILED (failures=2)
+DETECTADO | cambio de consulta aceptado | Ran 23 tests in 0.170s FAILED (failures=2)
+DETECTADO | cambio de pregunta resuelta aceptado | Ran 23 tests in 0.176s FAILED (failures=1)
+DETECTADO | plan válido con llamada | Ran 23 tests in 0.153s FAILED (errors=2)
+DETECTADO | el backend borra la autodependencia | Ran 23 tests in 0.181s FAILED (failures=6)
+sobreviven: []
