@@ -1,0 +1,22 @@
+{
+ "question": "¿Cuántos casos de Cobalto están abiertos hoy?",
+ "status": "failed",
+ "answer": null,
+ "sources": [],
+ "evidence_sufficient": null,
+ "error": {
+  "type": "tool_execution_error",
+  "message": "No fue posible completar la consulta porque las consultas requeridas fallaron o no pudieron ejecutarse por sus dependencias.",
+  "details": [
+   {
+    "type": "analysis_preparation_failed",
+    "message": "El criterio 'date_scope' ya no está en los criterios vigentes. Si la solicitud pide quitarlo, omite esa operación remove: el resultado solicitado ya está aplicado. Conserva los demás criterios y execute_scope_ids. Devuelve changes=[] si no hay otros cambios. No vuelvas a añadir el criterio ni cambies de análisis.",
+    "retryable": false
+   }
+  ]
+ },
+ "conversation_id": "75856309-727b-442f-a4eb-86523461a962",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

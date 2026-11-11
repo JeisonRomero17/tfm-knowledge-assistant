@@ -1,0 +1,46 @@
+{
+ "sql": "SELECT \"agente\" AS etiqueta, \"casos_incumplidos\" AS recuento\nFROM (\nSELECT (CASE WHEN (c . assigned_agent_id IS NULL) THEN ('Sin asignar') WHEN (c . assigned_agent_id IS NOT NULL) THEN (a . agent_name) ELSE NULL END) AS agente , COUNT ( * ) AS casos_incumplidos FROM support . cases AS c LEFT JOIN support . agents AS a ON a . agent_id = c . assigned_agent_id WHERE c . priority = 'HIGH' AND c . created_at IS NOT NULL AND ( ( c . status IN ( 'OPEN' , 'IN_PROGRESS' ) AND c . created_at <= ( CURRENT_TIMESTAMP AT TIME ZONE 'UTC' ) ) OR ( c . status = 'CLOSED' AND c . closed_at IS NOT NULL AND c . closed_at >= c . created_at AND c . created_at <= ( CURRENT_TIMESTAMP AT TIME ZONE 'UTC' ) AND c . closed_at <= ( CURRENT_TIMESTAMP AT TIME ZONE 'UTC' ) ) ) AND (CASE WHEN (c . status IN ( 'OPEN' , 'IN_PROGRESS' ) AND c . created_at IS NOT NULL AND c . created_at <= ( CURRENT_TIMESTAMP AT TIME ZONE 'UTC' )) THEN (( CURRENT_TIMESTAMP AT TIME ZONE 'UTC' ) - c . created_at) WHEN (c . status = 'CLOSED' AND c . created_at IS NOT NULL AND c . closed_at IS NOT NULL AND c . closed_at >= c . created_at AND c . created_at <= ( CURRENT_TIMESTAMP AT TIME ZONE 'UTC' ) AND c . closed_at <= ( CURRENT_TIMESTAMP AT TIME ZONE 'UTC' )) THEN (c . closed_at - c . created_at) ELSE NULL END) > (CASE WHEN (c . priority = 'HIGH') THEN (INTERVAL '8 hours') ELSE NULL END) GROUP BY c . assigned_agent_id , a . agent_name \n) AS resultado_e6",
+ "current_data": {
+  "executed_rows": [
+   {
+    "etiqueta": "Luis Mendoza",
+    "recuento": 4
+   },
+   {
+    "etiqueta": "Diego Salazar",
+    "recuento": 3
+   },
+   {
+    "etiqueta": "José Castro",
+    "recuento": 3
+   }
+  ],
+  "executed_by_label": {
+   "Luis Mendoza": 4,
+   "Diego Salazar": 3,
+   "José Castro": 3
+  },
+  "reference_by_label": {
+   "Luis Mendoza": 4,
+   "Diego Salazar": 3,
+   "José Castro": 3
+  },
+  "equal": true,
+  "reference_t_ref": "2026-11-11 18:35:20.202758+00",
+  "open_cases_near_threshold": 0,
+  "high_without_agent": 0
+ },
+ "matrix": {
+  "t_ref": "2026-10-29 12:00:00+00",
+  "UTC": {
+   "agree": 30,
+   "cases": 30,
+   "disagreements": []
+  },
+  "America/Lima": {
+   "agree": 30,
+   "cases": 30,
+   "disagreements": []
+  }
+ }
+}

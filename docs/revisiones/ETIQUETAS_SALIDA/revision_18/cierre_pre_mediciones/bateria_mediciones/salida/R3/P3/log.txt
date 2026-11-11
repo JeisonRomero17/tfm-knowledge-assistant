@@ -1,0 +1,71 @@
+[API] Solicitud recibida: ¿Cuántos casos de Cobalto se crearon esta semana?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=2.40s, Status=200
+[CATALOG] Monday: 2.41s, proyectos=5
+[CATALOG] Confluence: 3.51s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 3.51s, dominios=5
+[ORCH] Catálogo obtenido en 3.51s. Proyectos=5
+[PERF] {"trace": "a8c867c13ae5", "stage": "conversation.load", "ms": 36.45, "outcome": "returned"}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 2.26s
+[ORCH] Planner terminó en 2.30s. Status=ready
+[ORCH] Plan generado: {"reasoning":"La pregunta solicita un conteo de casos del proyecto Cobalto creados en un rango temporal, lo que corresponde a registros operacionales de PostgreSQL y no a documentación ni a Monday. La entidad apropiada es support.cases en el dominio cobalto. No se requiere aclaración ni herramientas adicionales.","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":"¿Cuántos casos de Cobalto se crearon esta semana?","preparation_error":null,"tool":"sql_query","domain":"cobalto","query":"Contar los casos de Cobalto creados esta semana.","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]}]}
+[CONTEXT] Fragmento SQL validado: step=step_1 source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":"Solicitud independiente para contar los casos de Cobalto creados esta semana.","scopes":[{"scope_id":"cobalto_cases","domain":"cobalto","entity":"support.cases","changes":[{"action":"set","key":"population","statement":"Casos de Cobalto.","origin":"user","evidence_quote":"casos de Cobalto","kind":"membership"},{"action":"set","key":"created_at","statement":"Casos creados esta semana.","origin":"user","evidence_quote":"se crearon esta semana","kind":"membership"}]}],"execute_scope_ids":["cobalto_cases"]}
+[ANALYSIS STATE] Revisión: {"valid":false,"errors":["scope_id=cobalto_cases; key=created_at; criterio=Casos creados esta semana.; incompatible con la solicitud actual porque '¿Cuántos casos de Cobalto se crearon esta semana?' pide ese filtro de selección y debe conservarse como criterio de pertenencia, no como salida."],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "a8c867c13ae5", "stage": "state.review", "ms": 1870.78, "outcome": "raised"}
+[ANALYSIS STATE] Cambio rechazado; un intento de corrección: Revisión del alcance SQL: scope_id=cobalto_cases; key=created_at; criterio=Casos creados esta semana.; incompatible con la solicitud actual porque '¿Cuántos casos de Cobalto se crearon esta semana?' pide ese filtro de selección y debe conservarse como criterio de pertenencia, no como salida.
+[ANALYSIS STATE] Decisión: {"mode":"new","message":"Corrección de la extracción para mantener el alcance y el periodo como criterios separados.","scopes":[{"scope_id":"cobalto_cases","domain":"cobalto","entity":"support.cases","changes":[{"action":"set","key":"population","statement":"Casos de Cobalto.","origin":"user","evidence_quote":"casos de Cobalto","kind":"membership"},{"action":"set","key":"created_at","statement":"Creación durante esta semana.","origin":"user","evidence_quote":"esta semana","kind":"membership"}]}],"execute_scope_ids":["cobalto_cases"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "a8c867c13ae5", "stage": "state.review", "ms": 1306.94, "outcome": "returned"}
+[PERF] {"trace": "a8c867c13ae5", "stage": "state.resolve_total", "ms": 7365.6, "outcome": "returned"}
+[PERF] {"trace": "a8c867c13ae5", "stage": "state.prepare_total", "ms": 7366.22, "outcome": "returned"}
+[ANALYSIS STATE] {"request_mode": "new", "scopes": [{"scope_id": "cobalto_cases", "domain": "cobalto", "entity": "support.cases", "criteria": {"population": {"statement": "Casos de Cobalto.", "origin": "user", "evidence_quote": "casos de Cobalto"}, "created_at": {"statement": "Creación durante esta semana.", "origin": "user", "evidence_quote": "esta semana"}}}], "execute_scope_ids": ["cobalto_cases"]}
+[ORCH] Validator terminó en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=sql_query, domain=cobalto
+[SQL ENTRADA] step=step_1 domain=cobalto question=¿Cuántos casos de Cobalto se crearon esta semana?
+
+CRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:
+Aplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.
+{"scope_id": "cobalto_cases", "domain": "cobalto", "entity": "support.cases", "criteria": {"population": {"statement": "Casos de Cobalto.", "origin": "user", "evidence_quote": "casos de Cobalto"}, "created_at": {"statement": "Creación durante esta semana.", "origin": "user", "evidence_quote": "esta semana"}}}
+[SQL SCHEMA CACHE] miss domain=cobalto
+[PERF] {"trace": "a8c867c13ae5", "stage": "sql.schema_total", "ms": 1622.67, "outcome": "returned"}
+[SQL CONTEXTO DEPENDENCIAS] None
+[SQL SCHEMA CACHE] hit domain=cobalto
+[PERF] {"trace": "a8c867c13ae5", "stage": "sql.schema_total", "ms": 0.29, "outcome": "returned"}
+[PERF] {"trace": "a8c867c13ae5", "stage": "sql.predicate_review", "ms": 0.01, "outcome": "returned"}
+[SQL OUTPUT PLAN] {"count_target":"rows","operation":"count","fields":[],"unsupported_features":[],"explanation":"Se pide contar casos creados durante esta semana en el dominio Cobalto; es un COUNT(*) sobre la población filtrada por fecha de creación, sin campos de salida adicionales.","ordering":{"kind":"none_by_interpretation","evidence":[],"rationale":"La pregunta solo solicita una cantidad, no un orden de presentación."}}
+[PERF] {"trace": "a8c867c13ae5", "stage": "sql.output_plan", "ms": 2465.65, "outcome": "returned"}
+[SQL ORDERING DECISION] {"declared": "none_by_interpretation", "effective": "none_by_interpretation", "basis": "llm_interpretation", "evidence": [], "consistency_checks": {"ordering_terms_in_question": [], "ordering_terms_in_current_output": [], "previous_request_output": false, "context_available": true}, "demoted_reason": null}
+[SQL GENERATION MODE] structured
+[PERF] {"trace": "a8c867c13ae5", "stage": "sql.generate", "ms": 12209.87, "outcome": "returned"}
+[SQL SCHEMA CACHE] hit domain=cobalto
+[PERF] {"trace": "a8c867c13ae5", "stage": "sql.schema_total", "ms": 0.61, "outcome": "returned"}
+[SQL STRUCTURED INPUT] {"domain": "cobalto", "query": {"operation": "count", "columns": [], "order_by": [], "criteria": [{"key": "population", "conditions": []}, {"key": "created_at", "conditions": [{"kind": "column", "column": "created_at", "duration": null, "operator": "eq", "values": [], "value_quote": "esta semana", "value_source": "current_week", "derivation": null}]}], "limit": null}}
+[PERF] {"trace": "a8c867c13ae5", "stage": "sql.compile", "ms": 1.51, "outcome": "returned"}
+[SQL STRUCTURED] SELECT COUNT(*) AS count
+FROM support.cases
+WHERE ("created_at" >= date_trunc('week', CURRENT_DATE)::date AND "created_at" < date_trunc('week', CURRENT_DATE)::date + 7);
+[SQL OPERATION REVIEW] {"valid":true,"errors":[],"issues":[],"grouping_kind":"none","entity_grouping_checks":[]}
+[PERF] {"trace": "a8c867c13ae5", "stage": "sql.operation_review", "ms": 1369.44, "outcome": "returned"}
+[PERF] {"trace": "a8c867c13ae5", "stage": "sql.database_total", "ms": 64.77, "outcome": "returned"}
+[SQL SCHEMA CACHE] hit domain=cobalto
+[PERF] {"trace": "a8c867c13ae5", "stage": "sql.schema_total", "ms": 0.33, "outcome": "returned"}
+[PERF] {"trace": "a8c867c13ae5", "stage": "sql.checked_attempt", "ms": 1440.07, "outcome": "returned"}
+[SQL DIAGNOSTICO] {"step_id": "step_1", "domain": "cobalto", "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"created_at\" >= date_trunc('week', CURRENT_DATE)::date AND \"created_at\" < date_trunc('week', CURRENT_DATE)::date + 7);", "sql_repaired": false, "explanation": "Operación count sobre support.cases (Casos de Cobalto.). Criterios aplicados: Creación durante esta semana.", "columns": ["count"], "rows": [{"count": 0}]}
+[ORCH] Step=step_1, tool=sql_query terminó en 13.65s. Status=success
+[ORCH] Iniciando Synthesis...
+[RESULT SIZE] {"step_id": "step_1", "tool": "sql_query", "domain": "cobalto", "result_summary": {"measures": "result_rows", "unit": "filas del resultado", "returned_count": 1, "total_count": 1, "total_known": true, "truncated": false, "metadata_consistent": true}}
+[SYNTHESIS DIAG] {"evidence": [{"evidence_id": "step_1_sql", "tool": "sql_query", "empty_result": false, "chunk_id": null}]}
+[SYNTHESIS DIAG] {"evidence_sufficient": true, "used_evidence_ids": ["step_1_sql"]}
+[SYNTHESIS SUFFICIENCY] {"model": true, "final": true, "causes": [], "operations": [{"request_quote": "¿Cuántos casos de Cobalto se crearon esta semana?", "evidence_ids": ["step_1_sql"], "requires_full_tool_result": false, "resolved": true}]}
+[ORCH] Synthesis terminó en 3.60s
+[ORCH] Consulta completa en 30.42s
+[PERF] {"trace": "a8c867c13ae5", "stage": "conversation.save_total", "ms": 53.25, "outcome": "returned"}
+[PERF] {"trace": "a8c867c13ae5", "stage": "request.total", "ms": 30477.13, "outcome": "returned"}
+[API] Orchestrator terminó. Status=success, tiempo=30.48s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:64043 - "POST /api/query HTTP/1.1" 200 OK

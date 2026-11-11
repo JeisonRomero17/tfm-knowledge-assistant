@@ -1,0 +1,19 @@
+{
+ "question": "¿Cuántos casos de Cobalto se crearon esta semana?",
+ "status": "success",
+ "answer": "Esta semana se crearon **0 casos** de Cobalto.\n\n**Criterios aplicados**\n\n- **Registros de Cobalto:**\n  - created_at, esta semana: desde 2026-11-09 00:00 UTC (incluido) hasta 2026-11-16 00:00 UTC (excluido)\n- **Referencia temporal:** 2026-11-11 18:30:01 UTC, instante de esta consulta. Las funciones de fecha y hora actuales se evaluaron con la sesión en UTC.\n- **Día actual usado en la consulta:** 2026-11-11 (día UTC de esta transacción).",
+ "sources": [
+  {
+   "source": "postgresql",
+   "title": "support.cases",
+   "reference": "support.cases",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "error": null,
+ "conversation_id": "558a4dd8-37d3-4395-814d-f38af1436451",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

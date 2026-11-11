@@ -1,0 +1,24 @@
+{
+ "question": "¿Y de prioridad HIGH?",
+ "status": "failed",
+ "answer": null,
+ "sources": [],
+ "evidence_sufficient": null,
+ "error": {
+  "type": "tool_execution_error",
+  "message": "No fue posible completar la consulta porque las consultas requeridas fallaron o no pudieron ejecutarse por sus dependencias.",
+  "details": [
+   {
+    "type": "tool_execution_error",
+    "message": "La reparación no devolvió structured_query; el conteo no se ejecutará.",
+    "retryable": false,
+    "service": null,
+    "status_code": null
+   }
+  ]
+ },
+ "conversation_id": "787e3843-0252-4a85-afeb-f0d35d2ac848",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

@@ -1,0 +1,67 @@
+[API] Solicitud recibida: ¿Cuántos casos de Cobalto están abiertos hoy?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.43s, Status=200
+[CATALOG] Monday: 1.43s, proyectos=5
+[CATALOG] Confluence: 3.21s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 3.21s, dominios=5
+[ORCH] Catálogo obtenido en 3.21s. Proyectos=5
+[PERF] {"trace": "d641685ea81c", "stage": "conversation.load", "ms": 46.61, "outcome": "returned"}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 3.32s
+[ORCH] Planner terminó en 3.37s. Status=ready
+[ORCH] Plan generado: {"reasoning":"La pregunta solicita un conteo sobre la entidad de soporte 'casos' del proyecto Cobalto, que corresponde a PostgreSQL (support.cases). No se requiere documentación ni Monday. El filtro temporal 'hoy' debe conservarse en la consulta SQL como criterio de fecha vigente, y el estado 'abiertos' como condición operacional del caso. No hay ambigüedad suficiente para pedir aclaración porque la entidad y el proyecto están explícitos.","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":"¿Cuántos casos de Cobalto están abiertos hoy?","preparation_error":null,"tool":"sql_query","domain":"cobalto","query":"Contar los casos de soporte del proyecto Cobalto que están abiertos hoy, aplicando el criterio de estado 'abiertos' y la restricción temporal 'hoy'.","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]}]}
+[CONTEXT] Fragmento SQL validado: step=step_1 source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"cobalto_support_cases","domain":"cobalto","entity":"support.cases","changes":[{"action":"set","key":"population","statement":"Casos de Cobalto.","origin":"user","evidence_quote":"¿Cuántos casos de Cobalto están abiertos hoy?","kind":"membership"},{"action":"set","key":"status","statement":"Casos abiertos hoy.","origin":"user","evidence_quote":"están abiertos hoy","kind":"membership"}]}],"execute_scope_ids":["cobalto_support_cases"]}
+[ANALYSIS STATE] Cambio rechazado; un intento de corrección: En esta pregunta «hoy» describe el estado actual, no un periodo. Las keys status no pueden expresarlo: quita ese periodo de su statement y elimina las keys cuyo único contenido sea ese periodo. Conserva los demás criterios.
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"cobalto_support_cases","domain":"cobalto","entity":"support.cases","changes":[{"action":"set","key":"population","statement":"Casos de Cobalto.","origin":"user","evidence_quote":"¿Cuántos casos de Cobalto están abiertos hoy?","kind":"membership"},{"action":"set","key":"status","statement":"Casos abiertos.","origin":"user","evidence_quote":"están abiertos","kind":"membership"}]}],"execute_scope_ids":["cobalto_support_cases"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "d641685ea81c", "stage": "state.review", "ms": 1554.7, "outcome": "returned"}
+[PERF] {"trace": "d641685ea81c", "stage": "state.resolve_total", "ms": 5277.14, "outcome": "returned"}
+[PERF] {"trace": "d641685ea81c", "stage": "state.prepare_total", "ms": 5278.03, "outcome": "returned"}
+[ANALYSIS STATE] {"request_mode": "new", "scopes": [{"scope_id": "cobalto_support_cases", "domain": "cobalto", "entity": "support.cases", "criteria": {"population": {"statement": "Casos de Cobalto.", "origin": "user", "evidence_quote": "¿Cuántos casos de Cobalto están abiertos hoy?"}, "status": {"statement": "Casos abiertos.", "origin": "user", "evidence_quote": "están abiertos"}}}], "execute_scope_ids": ["cobalto_support_cases"]}
+[ORCH] Validator terminó en 0.0001s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=sql_query, domain=cobalto
+[SQL ENTRADA] step=step_1 domain=cobalto question=¿Cuántos casos de Cobalto están abiertos hoy?
+
+CRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:
+Aplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.
+{"scope_id": "cobalto_support_cases", "domain": "cobalto", "entity": "support.cases", "criteria": {"population": {"statement": "Casos de Cobalto.", "origin": "user", "evidence_quote": "¿Cuántos casos de Cobalto están abiertos hoy?"}, "status": {"statement": "Casos abiertos.", "origin": "user", "evidence_quote": "están abiertos"}}}
+[SQL SCHEMA CACHE] miss domain=cobalto
+[PERF] {"trace": "d641685ea81c", "stage": "sql.schema_total", "ms": 1516.6, "outcome": "returned"}
+[SQL CONTEXTO DEPENDENCIAS] None
+[SQL SCHEMA CACHE] hit domain=cobalto
+[PERF] {"trace": "d641685ea81c", "stage": "sql.schema_total", "ms": 0.28, "outcome": "returned"}
+[PERF] {"trace": "d641685ea81c", "stage": "sql.predicate_review", "ms": 0.01, "outcome": "returned"}
+[SQL OUTPUT PLAN] {"count_target":"rows","operation":"count","fields":[],"unsupported_features":[],"explanation":"Se pide un conteo de casos que cumplen la selección: casos de Cobalto abiertos hoy. La población es 'Casos de Cobalto' y el estado solicitado es 'están abiertos'; no hay campos de salida adicionales.","ordering":{"kind":"none_by_interpretation","evidence":[],"rationale":"No se pide orden de presentación ni selección dependiente del orden."}}
+[PERF] {"trace": "d641685ea81c", "stage": "sql.output_plan", "ms": 2265.54, "outcome": "returned"}
+[SQL ORDERING DECISION] {"declared": "none_by_interpretation", "effective": "none_by_interpretation", "basis": "llm_interpretation", "evidence": [], "consistency_checks": {"ordering_terms_in_question": [], "ordering_terms_in_current_output": [], "previous_request_output": false, "context_available": true}, "demoted_reason": null}
+[SQL GENERATION MODE] structured
+[PERF] {"trace": "d641685ea81c", "stage": "sql.generate", "ms": 7411.28, "outcome": "returned"}
+[SQL SCHEMA CACHE] hit domain=cobalto
+[PERF] {"trace": "d641685ea81c", "stage": "sql.schema_total", "ms": 0.61, "outcome": "returned"}
+[SQL STRUCTURED INPUT] {"domain": "cobalto", "query": {"operation": "count", "columns": [], "order_by": [], "criteria": [{"key": "population", "conditions": []}, {"key": "status", "conditions": [{"kind": "column", "column": "status", "duration": null, "operator": "in", "values": ["OPEN", "IN_PROGRESS"], "value_quote": "", "value_source": "literal", "derivation": null}]}], "limit": null}}
+[PERF] {"trace": "d641685ea81c", "stage": "sql.compile", "ms": 0.66, "outcome": "returned"}
+[SQL STRUCTURED] SELECT COUNT(*) AS count
+FROM support.cases
+WHERE ("status" IN ('OPEN', 'IN_PROGRESS'));
+[SQL OPERATION REVIEW] {"valid":true,"errors":[],"issues":[],"grouping_kind":"none","entity_grouping_checks":[]}
+[PERF] {"trace": "d641685ea81c", "stage": "sql.operation_review", "ms": 1782.33, "outcome": "returned"}
+[PERF] {"trace": "d641685ea81c", "stage": "sql.database_total", "ms": 42.61, "outcome": "returned"}
+[PERF] {"trace": "d641685ea81c", "stage": "sql.checked_attempt", "ms": 1828.33, "outcome": "returned"}
+[SQL DIAGNOSTICO] {"step_id": "step_1", "domain": "cobalto", "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"status\" IN ('OPEN', 'IN_PROGRESS'));", "sql_repaired": false, "explanation": "Operación count sobre support.cases (Casos de Cobalto.). Criterios aplicados: Casos abiertos.", "columns": ["count"], "rows": [{"count": 32}]}
+[ORCH] Step=step_1, tool=sql_query terminó en 9.24s. Status=success
+[ORCH] Iniciando Synthesis...
+[RESULT SIZE] {"step_id": "step_1", "tool": "sql_query", "domain": "cobalto", "result_summary": {"measures": "result_rows", "unit": "filas del resultado", "returned_count": 1, "total_count": 1, "total_known": true, "truncated": false, "metadata_consistent": true}}
+[SYNTHESIS DIAG] {"evidence": [{"evidence_id": "step_1_sql", "tool": "sql_query", "empty_result": false, "chunk_id": null}]}
+[SYNTHESIS DIAG] {"evidence_sufficient": true, "used_evidence_ids": ["step_1_sql"]}
+[SYNTHESIS SUFFICIENCY] {"model": true, "final": true, "causes": [], "operations": [{"request_quote": "¿Cuántos casos de Cobalto están abiertos hoy?", "evidence_ids": ["step_1_sql"], "requires_full_tool_result": false, "resolved": true}]}
+[ORCH] Synthesis terminó en 3.43s
+[ORCH] Consulta completa en 24.53s
+[PERF] {"trace": "d641685ea81c", "stage": "conversation.save_total", "ms": 66.05, "outcome": "returned"}
+[PERF] {"trace": "d641685ea81c", "stage": "request.total", "ms": 24598.15, "outcome": "returned"}
+[API] Orchestrator terminó. Status=success, tiempo=24.60s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:62564 - "POST /api/query HTTP/1.1" 200 OK

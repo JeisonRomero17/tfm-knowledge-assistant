@@ -1,0 +1,16 @@
+{
+ "question": "Contar los casos creados esta semana con prioridad HIGH",
+ "status": "failed",
+ "answer": null,
+ "sources": [],
+ "evidence_sufficient": null,
+ "error": {
+  "type": "plan_validation_error",
+  "message": "El plan contiene dependencias ausentes, circulares o fuera de orden. No se preparó ni ejecutó ninguna consulta.",
+  "retryable": false
+ },
+ "conversation_id": "558a4dd8-37d3-4395-814d-f38af1436451",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

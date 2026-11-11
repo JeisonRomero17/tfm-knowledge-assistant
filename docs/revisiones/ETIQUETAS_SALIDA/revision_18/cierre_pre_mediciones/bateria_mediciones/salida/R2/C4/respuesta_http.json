@@ -1,0 +1,24 @@
+{
+ "question": "Según el procedimiento general de soporte, ¿en qué categorías se clasifica inicialmente una incidencia?",
+ "status": "success",
+ "answer": "Según el procedimiento general de soporte, una incidencia se clasifica inicialmente según su naturaleza en:\n\n- **Funcional:** relacionada con reglas de negocio, datos o comportamiento funcional.\n- **Técnica:** relacionada con infraestructura, conectividad, disponibilidad o integración.\n- **Acceso:** relacionada con permisos, autenticación o autorización.\n- **Datos:** relacionada con inconsistencias o información no disponible.",
+ "sources": [
+  {
+   "source": "confluence",
+   "title": "Procedimiento general de soporte",
+   "reference": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/589825/Procedimiento+general+de+soporte",
+   "metadata": {
+    "chunk_id": "confluence_589825_0000",
+    "section": null,
+    "content_type": "page_text",
+    "retrieval_method": "semantic"
+   }
+  }
+ ],
+ "evidence_sufficient": true,
+ "error": null,
+ "conversation_id": "90e8b274-5bbb-49c0-9b4c-f4e3910a5857",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

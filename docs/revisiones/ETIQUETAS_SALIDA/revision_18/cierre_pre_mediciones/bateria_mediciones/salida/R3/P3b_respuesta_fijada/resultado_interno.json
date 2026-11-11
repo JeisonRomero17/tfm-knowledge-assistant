@@ -1,0 +1,103 @@
+{
+ "question": "Contar los casos creados esta semana con prioridad HIGH",
+ "resolved_question": "Contar los casos creados esta semana con prioridad HIGH",
+ "status": "failed",
+ "answer": null,
+ "sources": [],
+ "evidence_sufficient": null,
+ "plan": {
+  "reasoning": "La pregunta actual es una modificación inequívoca del alcance SQL previo sobre casos de Cobalto: conserva la población y el criterio de creación esta semana, y añade el filtro de prioridad HIGH. No hace falta aclaración ni otra fuente.",
+  "status": "ready",
+  "message": null,
+  "resolved_question": "Contar los casos de Cobalto creados esta semana que además tengan prioridad HIGH.",
+  "clarification_options": [],
+  "steps": [
+   {
+    "step_id": "step_1",
+    "analysis_scope_id": null,
+    "user_fragment": "Contar los casos creados esta semana con prioridad HIGH",
+    "preparation_error": null,
+    "tool": "sql_query",
+    "domain": "cobalto",
+    "query": "Contar los casos de Cobalto creados esta semana que además tengan prioridad HIGH.",
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [],
+    "depends_on": [
+     "step_1"
+    ]
+   }
+  ]
+ },
+ "steps": {},
+ "error": {
+  "type": "plan_validation_error",
+  "message": "El plan contiene dependencias ausentes, circulares o fuera de orden. No se preparó ni ejecutó ninguna consulta.",
+  "retryable": false
+ },
+ "analysis_state": {
+  "scopes": [
+   {
+    "domain": "cobalto",
+    "entity": "support.cases",
+    "criteria": {
+     "created_at": {
+      "origin": "user",
+      "statement": "Creación durante esta semana.",
+      "evidence_quote": "esta semana"
+     },
+     "population": {
+      "origin": "user",
+      "statement": "Casos de Cobalto.",
+      "evidence_quote": "casos de Cobalto"
+     }
+    },
+    "scope_id": "cobalto_cases",
+    "selection_contract": {
+     "domain": "cobalto",
+     "entity": "support.cases",
+     "version": 1,
+     "bindings": {
+      "created_at": {
+       "binding": {
+        "key": "created_at",
+        "conditions": [
+         {
+          "kind": "column",
+          "column": "created_at",
+          "values": [],
+          "duration": null,
+          "operator": "eq",
+          "derivation": null,
+          "value_quote": "esta semana",
+          "value_source": "current_week"
+         }
+        ]
+       },
+       "criterion": {
+        "origin": "user",
+        "statement": "Creación durante esta semana."
+       }
+      },
+      "population": {
+       "binding": {
+        "key": "population",
+        "conditions": []
+       },
+       "criterion": {
+        "origin": "user",
+        "statement": "Casos de Cobalto."
+       }
+      }
+     }
+    }
+   }
+  ],
+  "request_mode": "new",
+  "execute_scope_ids": [
+   "cobalto_cases"
+  ]
+ },
+ "pending_clarification": null
+}

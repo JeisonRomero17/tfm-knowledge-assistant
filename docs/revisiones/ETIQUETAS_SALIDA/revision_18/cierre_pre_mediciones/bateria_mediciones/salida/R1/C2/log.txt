@@ -1,0 +1,64 @@
+[API] Solicitud recibida: ¿Cuántos intentos de movimiento hay en Boreal?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.33s, Status=200
+[CATALOG] Monday: 1.33s, proyectos=5
+[CATALOG] Confluence: 2.21s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.21s, dominios=5
+[ORCH] Catálogo obtenido en 2.21s. Proyectos=5
+[PERF] {"trace": "fd9ad8cb2ce4", "stage": "conversation.load", "ms": 35.95, "outcome": "returned"}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 2.55s
+[ORCH] Planner terminó en 2.59s. Status=ready
+[ORCH] Plan generado: {"reasoning":"La pregunta solicita un conteo sobre una entidad operacional de Boreal. Según el catálogo, Boreal tiene PostgreSQL configurado y existe la entidad public.movement_attempts, que corresponde a intentos de procesamiento o sincronización de movimientos. No se requieren otras fuentes ni aclaración.","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":"¿Cuántos intentos de movimiento hay en Boreal?","preparation_error":null,"tool":"sql_query","domain":"boreal","query":"Contar los registros de public.movement_attempts en Boreal.","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]}]}
+[CONTEXT] Fragmento SQL validado: step=step_1 source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"boreal_movement_attempts","domain":"boreal","entity":"public.movement_attempts","changes":[{"action":"set","key":"population","statement":"Intentos de procesamiento o sincronización de los movimientos con el WMS en Boreal.","origin":"user","evidence_quote":"¿Cuántos intentos de movimiento hay en Boreal?","kind":"membership"}]}],"execute_scope_ids":["boreal_movement_attempts"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "fd9ad8cb2ce4", "stage": "state.review", "ms": 1072.61, "outcome": "returned"}
+[PERF] {"trace": "fd9ad8cb2ce4", "stage": "state.resolve_total", "ms": 3100.63, "outcome": "returned"}
+[PERF] {"trace": "fd9ad8cb2ce4", "stage": "state.prepare_total", "ms": 3101.32, "outcome": "returned"}
+[ANALYSIS STATE] {"request_mode": "new", "scopes": [{"scope_id": "boreal_movement_attempts", "domain": "boreal", "entity": "public.movement_attempts", "criteria": {"population": {"statement": "Intentos de procesamiento o sincronización de los movimientos con el WMS en Boreal.", "origin": "user", "evidence_quote": "¿Cuántos intentos de movimiento hay en Boreal?"}}}], "execute_scope_ids": ["boreal_movement_attempts"]}
+[ORCH] Validator terminó en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=sql_query, domain=boreal
+[SQL ENTRADA] step=step_1 domain=boreal question=¿Cuántos intentos de movimiento hay en Boreal?
+
+CRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:
+Aplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.
+{"scope_id": "boreal_movement_attempts", "domain": "boreal", "entity": "public.movement_attempts", "criteria": {"population": {"statement": "Intentos de procesamiento o sincronización de los movimientos con el WMS en Boreal.", "origin": "user", "evidence_quote": "¿Cuántos intentos de movimiento hay en Boreal?"}}}
+[SQL SCHEMA CACHE] miss domain=boreal
+[PERF] {"trace": "fd9ad8cb2ce4", "stage": "sql.schema_total", "ms": 1547.55, "outcome": "returned"}
+[SQL CONTEXTO DEPENDENCIAS] None
+[SQL SCHEMA CACHE] hit domain=boreal
+[PERF] {"trace": "fd9ad8cb2ce4", "stage": "sql.schema_total", "ms": 0.28, "outcome": "returned"}
+[PERF] {"trace": "fd9ad8cb2ce4", "stage": "sql.predicate_review", "ms": 0.01, "outcome": "returned"}
+[SQL OUTPUT PLAN] {"count_target":"rows","operation":"count","fields":[],"unsupported_features":[],"explanation":"La pregunta pide un conteo total de intentos de movimiento en Boreal. La población está dada por el scope sobre public.movement_attempts, y no se solicitan campos de salida adicionales ni orden.","ordering":{"kind":"none_by_interpretation","evidence":[],"rationale":"La petición no solicita ningún orden de presentación ni un orden necesario para seleccionar registros."}}
+[PERF] {"trace": "fd9ad8cb2ce4", "stage": "sql.output_plan", "ms": 1879.78, "outcome": "returned"}
+[SQL ORDERING DECISION] {"declared": "none_by_interpretation", "effective": "none_by_interpretation", "basis": "llm_interpretation", "evidence": [], "consistency_checks": {"ordering_terms_in_question": [], "ordering_terms_in_current_output": [], "previous_request_output": false, "context_available": true}, "demoted_reason": null}
+[SQL GENERATION MODE] structured
+[PERF] {"trace": "fd9ad8cb2ce4", "stage": "sql.generate", "ms": 6586.71, "outcome": "returned"}
+[SQL SCHEMA CACHE] hit domain=boreal
+[PERF] {"trace": "fd9ad8cb2ce4", "stage": "sql.schema_total", "ms": 0.6, "outcome": "returned"}
+[SQL STRUCTURED INPUT] {"domain": "boreal", "query": {"operation": "count", "columns": [], "order_by": [], "criteria": [{"key": "population", "conditions": []}], "limit": null}}
+[PERF] {"trace": "fd9ad8cb2ce4", "stage": "sql.compile", "ms": 0.63, "outcome": "returned"}
+[SQL STRUCTURED] SELECT COUNT(*) AS count
+FROM public.movement_attempts;
+[SQL OPERATION REVIEW] {"valid":true,"errors":[],"issues":[],"grouping_kind":"none","entity_grouping_checks":[]}
+[PERF] {"trace": "fd9ad8cb2ce4", "stage": "sql.operation_review", "ms": 1383.4, "outcome": "returned"}
+[PERF] {"trace": "fd9ad8cb2ce4", "stage": "sql.database_total", "ms": 69.12, "outcome": "returned"}
+[PERF] {"trace": "fd9ad8cb2ce4", "stage": "sql.checked_attempt", "ms": 1455.57, "outcome": "returned"}
+[SQL DIAGNOSTICO] {"step_id": "step_1", "domain": "boreal", "generated_sql": "SELECT COUNT(*) AS count\nFROM public.movement_attempts;", "sql_repaired": false, "explanation": "Operación count sobre public.movement_attempts (Intentos de procesamiento o sincronización de los movimientos con el WMS en Boreal.). Criterios aplicados: ninguno además de la entidad.", "columns": ["count"], "rows": [{"count": 101}]}
+[ORCH] Step=step_1, tool=sql_query terminó en 8.04s. Status=success
+[ORCH] Iniciando Synthesis...
+[RESULT SIZE] {"step_id": "step_1", "tool": "sql_query", "domain": "boreal", "result_summary": {"measures": "result_rows", "unit": "filas del resultado", "returned_count": 1, "total_count": 1, "total_known": true, "truncated": false, "metadata_consistent": true}}
+[SYNTHESIS DIAG] {"evidence": [{"evidence_id": "step_1_sql", "tool": "sql_query", "empty_result": false, "chunk_id": null}]}
+[SYNTHESIS DIAG] {"evidence_sufficient": true, "used_evidence_ids": ["step_1_sql"]}
+[SYNTHESIS SUFFICIENCY] {"model": true, "final": true, "causes": [], "operations": [{"request_quote": "¿Cuántos intentos de movimiento hay en Boreal?", "evidence_ids": ["step_1_sql"], "requires_full_tool_result": false, "resolved": true}]}
+[ORCH] Synthesis terminó en 3.70s
+[ORCH] Consulta completa en 19.65s
+[PERF] {"trace": "fd9ad8cb2ce4", "stage": "conversation.save_total", "ms": 56.34, "outcome": "returned"}
+[PERF] {"trace": "fd9ad8cb2ce4", "stage": "request.total", "ms": 19710.03, "outcome": "returned"}
+[API] Orchestrator terminó. Status=success, tiempo=19.71s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:62733 - "POST /api/query HTTP/1.1" 200 OK

@@ -1,0 +1,18 @@
+[API] Solicitud recibida: ¿Y cuántas son en total?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.29s, Status=200
+[CATALOG] Monday: 1.29s, proyectos=5
+[CATALOG] Confluence: 2.57s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.58s, dominios=5
+[ORCH] Catálogo obtenido en 2.58s. Proyectos=5
+[PERF] {"trace": "58b98bbbc2ab", "stage": "conversation.load", "ms": 43.59, "outcome": "returned"}
+[SCOPE REVIEW] {"seconds": 1.773, "intent": "new_request", "basis": "current_question", "evidence_quote": "¿Y cuántas son en total?", "entity_quote": "", "project_quote": "", "source_quote": "", "filter_instruction": "other", "filter_target_status": "not_applicable", "filter_target_scope_id": null, "filter_target_keys": [], "filter_absence_confirmed": false, "message": "¿Te refieres al conjunto anterior de facturas de Atlas que no estén rechazadas, o a todas las facturas de Atlas?", "options": ["Las facturas de Atlas que no estén rechazadas", "Todas las facturas de Atlas"]}
+[ORCH] Planner terminó en 1.82s. Status=clarification_required
+[ORCH] Plan generado: {"reasoning":"El alcance requiere una elección del usuario antes de ejecutar.","status":"clarification_required","message":"¿Te refieres al conjunto anterior de facturas de Atlas que no estén rechazadas, o a todas las facturas de Atlas?","resolved_question":null,"clarification_options":["Las facturas de Atlas que no estén rechazadas","Todas las facturas de Atlas"],"steps":[]}
+[PERF] {"trace": "58b98bbbc2ab", "stage": "conversation.save_total", "ms": 94.96, "outcome": "returned"}
+[PERF] {"trace": "58b98bbbc2ab", "stage": "request.total", "ms": 4489.96, "outcome": "returned"}
+[API] Orchestrator terminó. Status=clarification_required, tiempo=4.49s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:62091 - "POST /api/query HTTP/1.1" 200 OK

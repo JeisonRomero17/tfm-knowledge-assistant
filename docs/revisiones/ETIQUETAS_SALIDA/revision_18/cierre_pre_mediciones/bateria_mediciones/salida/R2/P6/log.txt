@@ -1,0 +1,18 @@
+[API] Solicitud recibida: ¿Y de prioridad HIGH?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.34s, Status=200
+[CATALOG] Monday: 1.34s, proyectos=5
+[CATALOG] Confluence: 2.37s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.37s, dominios=5
+[ORCH] Catálogo obtenido en 2.37s. Proyectos=5
+[PERF] {"trace": "2d34a6b90516", "stage": "conversation.load", "ms": 68.23, "outcome": "returned"}
+[SCOPE REVIEW] {"seconds": 1.822, "intent": "change_selection", "basis": "implicit", "evidence_quote": "¿Y de prioridad HIGH?", "entity_quote": "", "project_quote": "", "source_quote": "", "filter_instruction": "set", "filter_target_status": "already_absent", "filter_target_scope_id": "cobalto_support_cases_created_before_today", "filter_target_keys": [], "filter_absence_confirmed": true, "message": "¿Quieres contar los casos de soporte de Cobalto con prioridad HIGH, o mantener la selección anterior y además filtrar por prioridad HIGH?", "options": ["Casos de soporte de Cobalto con prioridad HIGH", "Mantener la selección anterior y añadir prioridad HIGH"]}
+[ORCH] Planner terminó en 1.89s. Status=clarification_required
+[ORCH] Plan generado: {"reasoning":"El alcance requiere una elección del usuario antes de ejecutar.","status":"clarification_required","message":"¿Quieres contar los casos de soporte de Cobalto con prioridad HIGH, o mantener la selección anterior y además filtrar por prioridad HIGH?","resolved_question":null,"clarification_options":["Casos de soporte de Cobalto con prioridad HIGH","Mantener la selección anterior y añadir prioridad HIGH"],"steps":[]}
+[PERF] {"trace": "2d34a6b90516", "stage": "conversation.save_total", "ms": 86.8, "outcome": "returned"}
+[PERF] {"trace": "2d34a6b90516", "stage": "request.total", "ms": 4349.39, "outcome": "returned"}
+[API] Orchestrator terminó. Status=clarification_required, tiempo=4.35s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:63324 - "POST /api/query HTTP/1.1" 200 OK

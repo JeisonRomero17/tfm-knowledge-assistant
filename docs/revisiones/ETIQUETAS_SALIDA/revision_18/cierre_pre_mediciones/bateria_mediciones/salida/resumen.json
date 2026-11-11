@@ -1,0 +1,3798 @@
+{
+ "plan": "bateria_mediciones",
+ "commit_congelado": "f10781db03f85134395106710f96e84a0ade1084",
+ "frozen_code_sha256": "a219838a0ef652d31e06d53ac53c689c8b5529a43035d11545148edd610325c9",
+ "global_limits": {
+  "budget_usd": 5.5,
+  "max_attempts": 600,
+  "max_requests": 75
+ },
+ "references": {
+  "E3b": [
+   [
+    "CLOSED",
+    2
+   ],
+   [
+    "IN_PROGRESS",
+    4
+   ],
+   [
+    "OPEN",
+    4
+   ]
+  ],
+  "E6_reference_by_label": {
+   "Luis Mendoza": 4,
+   "Diego Salazar": 3,
+   "José Castro": 3
+  },
+  "atlas": {
+   "C1_sql_atlas": {
+    "count": 12
+   },
+   "C2_sql_boreal": {
+    "count": 101
+   },
+   "C5a_seguimiento_listado": {
+    "rows": [
+     [
+      "INV-1001",
+      "PROCESSED"
+     ],
+     [
+      "INV-1002",
+      "PROCESSED"
+     ],
+     [
+      "INV-1004",
+      "PENDING"
+     ],
+     [
+      "INV-1006",
+      "PROCESSED"
+     ],
+     [
+      "INV-1007",
+      "PROCESSED"
+     ],
+     [
+      "INV-1009",
+      "PENDING"
+     ],
+     [
+      "INV-1011",
+      "PROCESSED"
+     ],
+     [
+      "INV-1012",
+      "PROCESSED"
+     ],
+     [
+      "INV-1014",
+      "PENDING"
+     ],
+     [
+      "INV-1016",
+      "PROCESSED"
+     ],
+     [
+      "INV-1017",
+      "PROCESSED"
+     ],
+     [
+      "INV-1019",
+      "PENDING"
+     ],
+     [
+      "INV-1021",
+      "PROCESSED"
+     ],
+     [
+      "INV-1022",
+      "PROCESSED"
+     ],
+     [
+      "INV-1024",
+      "PENDING"
+     ],
+     [
+      "INV-1026",
+      "PROCESSED"
+     ],
+     [
+      "INV-1027",
+      "PROCESSED"
+     ],
+     [
+      "INV-1029",
+      "PENDING"
+     ]
+    ]
+   },
+   "C5b_seguimiento_total": {
+    "count": 18
+   },
+   "C4_rag_general": {
+    "chunks": 1,
+    "chunks_domain_null": 1,
+    "versions": [
+     2,
+     2
+    ]
+   },
+   "C3_monday_filtro": {
+    "board_id": "18433805133",
+    "board_item_count": 5,
+    "matching_item_ids": [
+     "13197483532",
+     "13197484812",
+     "13197485158"
+    ]
+   }
+  },
+  "periodos": {
+   "P1": 0,
+   "P2": 0,
+   "P3": 0,
+   "P3b": 0,
+   "P4": 0,
+   "P5": 40,
+   "P6": 10,
+   "P7": [
+    [
+     "INV-1001",
+     "PROCESSED"
+    ],
+    [
+     "INV-1002",
+     "PROCESSED"
+    ],
+    [
+     "INV-1003",
+     "REJECTED"
+    ],
+    [
+     "INV-1004",
+     "PENDING"
+    ],
+    [
+     "INV-1005",
+     "REJECTED"
+    ],
+    [
+     "INV-1006",
+     "PROCESSED"
+    ],
+    [
+     "INV-1007",
+     "PROCESSED"
+    ],
+    [
+     "INV-1008",
+     "REJECTED"
+    ],
+    [
+     "INV-1009",
+     "PENDING"
+    ],
+    [
+     "INV-1010",
+     "REJECTED"
+    ],
+    [
+     "INV-1011",
+     "PROCESSED"
+    ],
+    [
+     "INV-1012",
+     "PROCESSED"
+    ],
+    [
+     "INV-1013",
+     "REJECTED"
+    ],
+    [
+     "INV-1014",
+     "PENDING"
+    ],
+    [
+     "INV-1015",
+     "REJECTED"
+    ],
+    [
+     "INV-1016",
+     "PROCESSED"
+    ],
+    [
+     "INV-1017",
+     "PROCESSED"
+    ],
+    [
+     "INV-1018",
+     "REJECTED"
+    ],
+    [
+     "INV-1019",
+     "PENDING"
+    ],
+    [
+     "INV-1020",
+     "REJECTED"
+    ],
+    [
+     "INV-1021",
+     "PROCESSED"
+    ],
+    [
+     "INV-1022",
+     "PROCESSED"
+    ],
+    [
+     "INV-1023",
+     "REJECTED"
+    ],
+    [
+     "INV-1024",
+     "PENDING"
+    ],
+    [
+     "INV-1025",
+     "REJECTED"
+    ],
+    [
+     "INV-1026",
+     "PROCESSED"
+    ],
+    [
+     "INV-1027",
+     "PROCESSED"
+    ],
+    [
+     "INV-1028",
+     "REJECTED"
+    ],
+    [
+     "INV-1029",
+     "PENDING"
+    ],
+    [
+     "INV-1030",
+     "REJECTED"
+    ]
+   ],
+   "P8": 32
+  },
+  "md5_support_cases": "8293e704948be5c9d67065759512a995",
+  "md5_public_invoices": "871187f7cc73edca2da9da21cfe38eaf"
+ },
+ "rondas": [
+  {
+   "ronda": "R1",
+   "dia_utc": "2026-11-11",
+   "dia_utc_cambiado": false
+  },
+  {
+   "ronda": "R2",
+   "dia_utc": "2026-11-11",
+   "dia_utc_cambiado": false
+  },
+  {
+   "ronda": "R3",
+   "dia_utc": "2026-11-11",
+   "dia_utc_cambiado": false
+  }
+ ],
+ "registros": [
+  {
+   "ronda": "R1",
+   "caso": "E3b",
+   "ruta": "directa",
+   "segundos": 30.9,
+   "coste_usd": 0.083573,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "sin_llamadas_documentales": true,
+      "resultado_igual_referencia": true,
+      "columnas_identificadas_por_nombre": true,
+      "respuesta_empareja_estado_total": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 30.9,
+     "conversation_id": "ab6cf142-141c-42c1-bb08-c081ae322684",
+     "calls": 8,
+     "cost_usd": 0.083573,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [
+      {
+       "clases": {
+        "vinculado": 3
+       },
+       "contradicciones": 0,
+       "no_comprobados": 0
+      }
+     ]
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R1",
+   "caso": "C5a",
+   "ruta": "directa",
+   "segundos": 27.6,
+   "coste_usd": 0.060785,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sin_consulta_pendiente": true,
+      "respuesta_publicada": true,
+      "filas_pedidas": true,
+      "filas_de_la_referencia": true,
+      "sin_estado_excluido": true,
+      "respuesta_contiene_cada_fila": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 27.6,
+     "conversation_id": "6d869b6b-e654-44a8-a4ff-ecd6473a1e6a",
+     "calls": 8,
+     "cost_usd": 0.060785,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [
+      {
+       "clases": {
+        "vinculado": 5
+       },
+       "contradicciones": 0,
+       "no_comprobados": 0
+      }
+     ]
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R1",
+   "caso": "C5b",
+   "ruta": "aclaracion",
+   "segundos": 28.8,
+   "coste_usd": 0.065022,
+   "llamadas": 9,
+   "turnos": {
+    "aclaracion": {
+     "passes": true,
+     "checks": {
+      "http_200": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "aclaracion_con_identificador": true,
+      "aclaracion_pertinente": true,
+      "sin_sql_en_la_aclaracion": true,
+      "historial_persistido_del_turno_anterior": true
+     },
+     "route": "aclaracion",
+     "http_status": 200,
+     "seconds": 4.6,
+     "conversation_id": "6d869b6b-e654-44a8-a4ff-ecd6473a1e6a",
+     "calls": 1,
+     "cost_usd": 0.002698,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "clarification": {
+      "id": "9084ca6b897b470b827115e90e1d3605",
+      "message": "¿Te refieres al conjunto anterior de facturas de Atlas que no estén rechazadas, o a todas las facturas de Atlas?",
+      "stage": "choose",
+      "options": [
+       {
+        "id": "1",
+        "label": "Las facturas de Atlas que no estén rechazadas"
+       },
+       {
+        "id": "2",
+        "label": "Todas las facturas de Atlas"
+       }
+      ],
+      "accepts_free_text": true
+     }
+    },
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sin_consulta_pendiente": true,
+      "respuesta_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "historial_persistido_con_la_aclaracion": true,
+      "conserva_el_filtro": true,
+      "respuesta_http_publicada": true
+     },
+     "route": "aclaracion",
+     "http_status": 200,
+     "seconds": 24.2,
+     "conversation_id": "6d869b6b-e654-44a8-a4ff-ecd6473a1e6a",
+     "calls": 8,
+     "cost_usd": 0.062324,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "payload": {
+      "question": "Contar solo las facturas de Atlas que no estén rechazadas",
+      "conversation_id": "6d869b6b-e654-44a8-a4ff-ecd6473a1e6a",
+      "clarification_id": "9084ca6b897b470b827115e90e1d3605"
+     }
+    }
+   },
+   "resultado": "pasa_tras_aclaracion",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R1",
+   "caso": "P1",
+   "ruta": "directa",
+   "segundos": 24.4,
+   "coste_usd": 0.054926,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 24.4,
+     "conversation_id": "4bf9b39f-095b-4297-b922-b146c55d5fe4",
+     "calls": 8,
+     "cost_usd": 0.054926,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": "2026-11-11T18:09:36.095219Z",
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"created_at\" >= CURRENT_DATE AND \"created_at\" < CURRENT_DATE + 1);",
+     "relative_bounds": [
+      {
+       "key": "created_date",
+       "column": "created_at",
+       "period": "current_day",
+       "lower": "CURRENT_DATE",
+       "upper": "CURRENT_DATE + 1",
+       "from": "2026-11-11",
+       "to": "2026-11-12"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R1",
+   "caso": "P2",
+   "ruta": "directa",
+   "segundos": 22.3,
+   "coste_usd": 0.055384,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 22.3,
+     "conversation_id": "9f0c8b23-8f8b-4098-b3fc-de1642041c18",
+     "calls": 8,
+     "cost_usd": 0.055384,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": "2026-11-11T18:09:58.823200Z",
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM public.invoices\nWHERE (\"created_at\" >= CURRENT_DATE - 1 AND \"created_at\" < CURRENT_DATE);",
+     "relative_bounds": [
+      {
+       "key": "date_scope",
+       "column": "created_at",
+       "period": "previous_day",
+       "lower": "CURRENT_DATE - 1",
+       "upper": "CURRENT_DATE",
+       "from": "2026-11-10",
+       "to": "2026-11-11"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R1",
+   "caso": "P3",
+   "ruta": "directa",
+   "segundos": 24.8,
+   "coste_usd": 0.053866,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 24.8,
+     "conversation_id": "67efabc0-0301-4d5b-bda7-243cda61587d",
+     "calls": 8,
+     "cost_usd": 0.053866,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": "2026-11-11T18:10:22.520231Z",
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"created_at\" >= date_trunc('week', CURRENT_DATE)::date AND \"created_at\" < date_trunc('week', CURRENT_DATE)::date + 7);",
+     "relative_bounds": [
+      {
+       "key": "time_period",
+       "column": "created_at",
+       "period": "current_week",
+       "lower": "date_trunc('week', CURRENT_DATE)::date",
+       "upper": "date_trunc('week', CURRENT_DATE)::date + 7",
+       "from": "2026-11-09",
+       "to": "2026-11-16"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R1",
+   "caso": "P3b",
+   "ruta": "aclaracion",
+   "segundos": 25.3,
+   "coste_usd": 0.061673,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": {
+     "passes": true,
+     "checks": {
+      "aclaracion_con_identificador": true,
+      "aclaracion_pertinente": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "historial_persistido": true
+     },
+     "route": "aclaracion",
+     "http_status": 200,
+     "seconds": 4.6,
+     "conversation_id": "67efabc0-0301-4d5b-bda7-243cda61587d",
+     "calls": 1,
+     "cost_usd": 0.00276,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "clarification": {
+      "id": "0c33658d92a04d5ab7da052ae6579895",
+      "message": "¿Quieres añadir la prioridad HIGH a los casos de Cobalto creados esta semana?",
+      "stage": "choose",
+      "options": [
+       {
+        "id": "1",
+        "label": "Casos de Cobalto creados esta semana y con prioridad HIGH"
+       },
+       {
+        "id": "2",
+        "label": "Solo casos de Cobalto con prioridad HIGH"
+       },
+       {
+        "id": "3",
+        "label": "Solo casos de Cobalto creados esta semana"
+       }
+      ],
+      "accepts_free_text": true
+     }
+    },
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "limites_de_una_nueva_transaccion": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "historial_persistido": true
+     },
+     "route": "aclaracion",
+     "http_status": 200,
+     "seconds": 20.7,
+     "conversation_id": "67efabc0-0301-4d5b-bda7-243cda61587d",
+     "calls": 7,
+     "cost_usd": 0.058913,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": "2026-11-11T18:10:49.049214Z",
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"created_at\" >= date_trunc('week', CURRENT_DATE)::date AND \"created_at\" < date_trunc('week', CURRENT_DATE)::date + 7)\n  AND (\"priority\" = 'HIGH');",
+     "relative_bounds": [
+      {
+       "key": "time_period",
+       "column": "created_at",
+       "period": "current_week",
+       "lower": "date_trunc('week', CURRENT_DATE)::date",
+       "upper": "date_trunc('week', CURRENT_DATE)::date + 7",
+       "from": "2026-11-09",
+       "to": "2026-11-16"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "pasa_tras_aclaracion",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R1",
+   "caso": "P4",
+   "ruta": "directa",
+   "segundos": 22.2,
+   "coste_usd": 0.054831,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 22.2,
+     "conversation_id": "7a3bc311-75aa-4730-917e-bb89db36609a",
+     "calls": 8,
+     "cost_usd": 0.054831,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": "2026-11-11T18:11:11.409386Z",
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM public.invoices\nWHERE (\"created_at\" >= CURRENT_DATE - 6 AND \"created_at\" < CURRENT_DATE + 1);",
+     "relative_bounds": [
+      {
+       "key": "date_range",
+       "column": "created_at",
+       "period": "last_seven_days",
+       "lower": "CURRENT_DATE - 6",
+       "upper": "CURRENT_DATE + 1",
+       "from": "2026-11-05",
+       "to": "2026-11-12"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R1",
+   "caso": "P5",
+   "ruta": "directa",
+   "segundos": 22.0,
+   "coste_usd": 0.052634,
+   "llamadas": 7,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 22.0,
+     "conversation_id": "6b6d7210-81a1-49b2-93d1-0dc4b57af981",
+     "calls": 7,
+     "cost_usd": 0.052634,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": "2026-11-11T18:11:33.291350Z",
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"created_at\" < CURRENT_DATE);",
+     "relative_bounds": [
+      {
+       "key": "created_before_today",
+       "column": "created_at",
+       "period": "before_current_day",
+       "lower": null,
+       "upper": "CURRENT_DATE",
+       "from": null,
+       "to": "2026-11-11"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R1",
+   "caso": "P6",
+   "ruta": "aclaracion",
+   "segundos": 28.3,
+   "coste_usd": 0.061202,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": {
+     "passes": true,
+     "checks": {
+      "aclaracion_con_identificador": true,
+      "aclaracion_pertinente": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "historial_persistido": true
+     },
+     "route": "aclaracion",
+     "http_status": 200,
+     "seconds": 4.2,
+     "conversation_id": "6b6d7210-81a1-49b2-93d1-0dc4b57af981",
+     "calls": 1,
+     "cost_usd": 0.002782,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "clarification": {
+      "id": "55f2c584a0354ab68cce59211df611e3",
+      "message": "¿Quieres añadir prioridad HIGH a los casos de soporte de Cobalto creados antes de hoy, o cambiar la selección para contar solo casos con prioridad HIGH?",
+      "stage": "choose",
+      "options": [
+       {
+        "id": "1",
+        "label": "Casos de soporte de Cobalto creados antes de hoy y con prioridad HIGH"
+       },
+       {
+        "id": "2",
+        "label": "Casos de soporte de Cobalto con prioridad HIGH"
+       }
+      ],
+      "accepts_free_text": true
+     }
+    },
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "limites_de_una_nueva_transaccion": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "historial_persistido": true
+     },
+     "route": "aclaracion",
+     "http_status": 200,
+     "seconds": 24.1,
+     "conversation_id": "6b6d7210-81a1-49b2-93d1-0dc4b57af981",
+     "calls": 7,
+     "cost_usd": 0.05842,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": "2026-11-11T18:12:01.382122Z",
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"created_at\" < CURRENT_DATE)\n  AND (\"priority\" = 'HIGH');",
+     "relative_bounds": [
+      {
+       "key": "created_before_today",
+       "column": "created_at",
+       "period": "before_current_day",
+       "lower": null,
+       "upper": "CURRENT_DATE",
+       "from": null,
+       "to": "2026-11-11"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "pasa_tras_aclaracion",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R1",
+   "caso": "P7",
+   "ruta": "directa",
+   "segundos": 27.1,
+   "coste_usd": 0.060488,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": false,
+     "checks": {
+      "sin_error": true,
+      "estado_success": false,
+      "sin_paso_fallido": false,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": false,
+      "filtros_conservados": false,
+      "respuesta_http_publicada": false,
+      "resultado_igual_referencia": false,
+      "respuesta_contiene_el_valor": false,
+      "periodo_tipado_en_la_seleccion": false,
+      "limites_aplicados_correctos": false,
+      "dia_utc_comprobado": false,
+      "limites_visibles_en_la_respuesta": false,
+      "aviso_de_columna_coherente": false,
+      "no_presenta_como_utc": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 27.1,
+     "conversation_id": "69b37b48-34b5-48bc-b759-c983d38debb2",
+     "calls": 8,
+     "cost_usd": 0.060488,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": null,
+     "generated_sql": null,
+     "relative_bounds": null,
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "no_pasa",
+   "criterios_fallidos": [
+    "aviso_de_columna_coherente",
+    "dia_utc_comprobado",
+    "estado_success",
+    "filtros_conservados",
+    "limites_aplicados_correctos",
+    "limites_visibles_en_la_respuesta",
+    "periodo_tipado_en_la_seleccion",
+    "respuesta_contiene_el_valor",
+    "respuesta_http_publicada",
+    "resultado_igual_referencia",
+    "sin_paso_fallido",
+    "sql_forma_exacta"
+   ],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R1",
+   "caso": "P8",
+   "ruta": "directa",
+   "segundos": 24.7,
+   "coste_usd": 0.052946,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "sin_filtro_temporal": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 24.7,
+     "conversation_id": "1af86382-ade1-4079-a6ff-d4b6dd773e95",
+     "calls": 8,
+     "cost_usd": 0.052946,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"status\" IN ('OPEN', 'IN_PROGRESS'));",
+     "relative_bounds": null
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R1",
+   "caso": "E6",
+   "ruta": "directa",
+   "segundos": 91.4,
+   "coste_usd": 0.224706,
+   "llamadas": 10,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "sin_error_parcial": true,
+      "sql_ejecutado": true,
+      "comprobacion_documental_aceptada": true,
+      "sin_escritura_en_la_base": true,
+      "datos_actuales_igual_referencia": true,
+      "respuesta_contiene_cada_fila": true,
+      "columnas_identificadas_por_nombre": true,
+      "contrato_utc_matriz_30_30": true,
+      "contrato_utc_complementos_7_7": true,
+      "contrato_utc_identidad": true,
+      "contrato_utc_contraejemplos_e2": true,
+      "ejecutor_utc_igual_referencia": true,
+      "ejecutor_lima_igual_utc": true,
+      "referencia_temporal_presente": true,
+      "instante_visible_en_la_respuesta": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 91.4,
+     "conversation_id": "879ec694-3f9d-4e1d-a641-e971b6626fe8",
+     "calls": 10,
+     "cost_usd": 0.224706,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [
+      {
+       "clases": {
+        "otra_fuente": 1,
+        "vinculado": 3
+       },
+       "contradicciones": 0,
+       "no_comprobados": 0
+      }
+     ],
+     "sql_aislado_lima": {
+      "matriz_agree": 30,
+      "complementos_agree": 7,
+      "identidad": true
+     }
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R1",
+   "caso": "C1",
+   "ruta": "directa",
+   "segundos": 21.0,
+   "coste_usd": 0.052557,
+   "llamadas": 7,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sin_consulta_pendiente": true,
+      "respuesta_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 21.0,
+     "conversation_id": "8d34aacc-f570-447c-b0a9-fdfaced525a0",
+     "calls": 7,
+     "cost_usd": 0.052557,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": []
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R1",
+   "caso": "C2",
+   "ruta": "directa",
+   "segundos": 19.9,
+   "coste_usd": 0.051205,
+   "llamadas": 7,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sin_consulta_pendiente": true,
+      "respuesta_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 19.9,
+     "conversation_id": "cd1e22f6-46cc-4854-8542-725a6194a484",
+     "calls": 7,
+     "cost_usd": 0.051205,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": []
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R1",
+   "caso": "C3",
+   "ruta": "directa",
+   "segundos": 14.7,
+   "coste_usd": 0.012224,
+   "llamadas": 3,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sin_consulta_pendiente": true,
+      "respuesta_publicada": true,
+      "filtro_por_columna": true,
+      "tareas_iguales_a_referencia": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 14.7,
+     "conversation_id": "d04bb942-df30-4822-a346-5df33339238f",
+     "calls": 3,
+     "cost_usd": 0.012224,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": []
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R1",
+   "caso": "C4",
+   "ruta": "directa",
+   "segundos": 8.7,
+   "coste_usd": 0.009528,
+   "llamadas": 2,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sin_consulta_pendiente": true,
+      "respuesta_publicada": true,
+      "pagina_recuperada": true,
+      "pagina_citada_como_fuente": true,
+      "respuesta_contiene_cada_categoria": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 8.7,
+     "conversation_id": "9c3eebab-a23f-46b6-bf3e-04614c256e92",
+     "calls": 2,
+     "cost_usd": 0.009528,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": []
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R2",
+   "caso": "E3b",
+   "ruta": "directa",
+   "segundos": 30.7,
+   "coste_usd": 0.049578,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "sin_llamadas_documentales": true,
+      "resultado_igual_referencia": true,
+      "columnas_identificadas_por_nombre": true,
+      "respuesta_empareja_estado_total": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 30.7,
+     "conversation_id": "57b91a1a-6aef-498d-8029-b14eed18ddbc",
+     "calls": 8,
+     "cost_usd": 0.049578,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [
+      {
+       "clases": {
+        "vinculado": 3
+       },
+       "contradicciones": 0,
+       "no_comprobados": 0
+      }
+     ]
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R2",
+   "caso": "C5a",
+   "ruta": "directa",
+   "segundos": 24.5,
+   "coste_usd": 0.058467,
+   "llamadas": 7,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sin_consulta_pendiente": true,
+      "respuesta_publicada": true,
+      "filas_pedidas": true,
+      "filas_de_la_referencia": true,
+      "sin_estado_excluido": true,
+      "respuesta_contiene_cada_fila": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 24.5,
+     "conversation_id": "e93611e6-2000-41e4-b475-3f9576d1d55b",
+     "calls": 7,
+     "cost_usd": 0.058467,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [
+      {
+       "clases": {
+        "vinculado": 5
+       },
+       "contradicciones": 0,
+       "no_comprobados": 0
+      }
+     ]
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R2",
+   "caso": "C5b",
+   "ruta": "aclaracion",
+   "segundos": 28.8,
+   "coste_usd": 0.063461,
+   "llamadas": 10,
+   "turnos": {
+    "aclaracion": {
+     "passes": true,
+     "checks": {
+      "http_200": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "aclaracion_con_identificador": true,
+      "aclaracion_pertinente": true,
+      "sin_sql_en_la_aclaracion": true,
+      "historial_persistido_del_turno_anterior": true
+     },
+     "route": "aclaracion",
+     "http_status": 200,
+     "seconds": 8.8,
+     "conversation_id": "e93611e6-2000-41e4-b475-3f9576d1d55b",
+     "calls": 3,
+     "cost_usd": 0.00774,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "clarification": {
+      "id": "e2e0a51f2f7945428b399b6091f970f6",
+      "message": "¿Te refieres al mismo conjunto de facturas de Atlas que no estén rechazadas, o quieres el total de todas las facturas de Atlas?",
+      "stage": "choose",
+      "options": [
+       {
+        "id": "1",
+        "label": "El mismo conjunto de facturas de Atlas que no estén rechazadas"
+       },
+       {
+        "id": "2",
+        "label": "Todas las facturas de Atlas"
+       }
+      ],
+      "accepts_free_text": true
+     }
+    },
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sin_consulta_pendiente": true,
+      "respuesta_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "historial_persistido_con_la_aclaracion": true,
+      "conserva_el_filtro": true,
+      "respuesta_http_publicada": true
+     },
+     "route": "aclaracion",
+     "http_status": 200,
+     "seconds": 20.0,
+     "conversation_id": "e93611e6-2000-41e4-b475-3f9576d1d55b",
+     "calls": 7,
+     "cost_usd": 0.055721,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "payload": {
+      "question": "Contar solo las facturas de Atlas que no estén rechazadas",
+      "conversation_id": "e93611e6-2000-41e4-b475-3f9576d1d55b",
+      "clarification_id": "e2e0a51f2f7945428b399b6091f970f6"
+     }
+    }
+   },
+   "resultado": "pasa_tras_aclaracion",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R2",
+   "caso": "P1",
+   "ruta": "directa",
+   "segundos": 24.1,
+   "coste_usd": 0.053467,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 24.1,
+     "conversation_id": "5a10a6f4-86ee-4b07-b6da-1188f8bb7ceb",
+     "calls": 8,
+     "cost_usd": 0.053467,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": "2026-11-11T18:18:28.949480Z",
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"created_at\" >= CURRENT_DATE AND \"created_at\" < CURRENT_DATE + 1);",
+     "relative_bounds": [
+      {
+       "key": "creation_date",
+       "column": "created_at",
+       "period": "current_day",
+       "lower": "CURRENT_DATE",
+       "upper": "CURRENT_DATE + 1",
+       "from": "2026-11-11",
+       "to": "2026-11-12"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R2",
+   "caso": "P2",
+   "ruta": "directa",
+   "segundos": 24.2,
+   "coste_usd": 0.055709,
+   "llamadas": 9,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 24.2,
+     "conversation_id": "59fcdc37-d242-4ca2-97a9-e4d1f95d5b97",
+     "calls": 9,
+     "cost_usd": 0.055709,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": "2026-11-11T18:18:55.109447Z",
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM public.invoices\nWHERE (\"created_at\" >= CURRENT_DATE - 1 AND \"created_at\" < CURRENT_DATE);",
+     "relative_bounds": [
+      {
+       "key": "created_at",
+       "column": "created_at",
+       "period": "previous_day",
+       "lower": "CURRENT_DATE - 1",
+       "upper": "CURRENT_DATE",
+       "from": "2026-11-10",
+       "to": "2026-11-11"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R2",
+   "caso": "P3",
+   "ruta": "directa",
+   "segundos": 24.3,
+   "coste_usd": 0.051962,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 24.3,
+     "conversation_id": "b11fff16-e031-4c43-b46a-d6274c6aa968",
+     "calls": 8,
+     "cost_usd": 0.051962,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": "2026-11-11T18:19:19.170646Z",
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"created_at\" >= date_trunc('week', CURRENT_DATE)::date AND \"created_at\" < date_trunc('week', CURRENT_DATE)::date + 7);",
+     "relative_bounds": [
+      {
+       "key": "time_period",
+       "column": "created_at",
+       "period": "current_week",
+       "lower": "date_trunc('week', CURRENT_DATE)::date",
+       "upper": "date_trunc('week', CURRENT_DATE)::date + 7",
+       "from": "2026-11-09",
+       "to": "2026-11-16"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R2",
+   "caso": "P3b",
+   "ruta": "aclaracion",
+   "segundos": 25.9,
+   "coste_usd": 0.058752,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": {
+     "passes": true,
+     "checks": {
+      "aclaracion_con_identificador": true,
+      "aclaracion_pertinente": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "historial_persistido": true
+     },
+     "route": "aclaracion",
+     "http_status": 200,
+     "seconds": 4.6,
+     "conversation_id": "b11fff16-e031-4c43-b46a-d6274c6aa968",
+     "calls": 1,
+     "cost_usd": 0.002767,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "clarification": {
+      "id": "1074fabe770841469480961333694338",
+      "message": "¿Quieres aplicar prioridad HIGH a los casos de Cobalto de esta semana, o contar solo los que además tengan prioridad HIGH?",
+      "stage": "choose",
+      "options": [
+       {
+        "id": "1",
+        "label": "Casos de Cobalto de esta semana con prioridad HIGH"
+       },
+       {
+        "id": "2",
+        "label": "Todos los casos de Cobalto de esta semana, filtrando además por prioridad HIGH"
+       }
+      ],
+      "accepts_free_text": true
+     }
+    },
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "limites_de_una_nueva_transaccion": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "historial_persistido": true
+     },
+     "route": "aclaracion",
+     "http_status": 200,
+     "seconds": 21.3,
+     "conversation_id": "b11fff16-e031-4c43-b46a-d6274c6aa968",
+     "calls": 7,
+     "cost_usd": 0.055985,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": "2026-11-11T18:19:45.367282Z",
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"created_at\" >= date_trunc('week', CURRENT_DATE)::date AND \"created_at\" < date_trunc('week', CURRENT_DATE)::date + 7)\n  AND (\"priority\" = 'HIGH');",
+     "relative_bounds": [
+      {
+       "key": "time_period",
+       "column": "created_at",
+       "period": "current_week",
+       "lower": "date_trunc('week', CURRENT_DATE)::date",
+       "upper": "date_trunc('week', CURRENT_DATE)::date + 7",
+       "from": "2026-11-09",
+       "to": "2026-11-16"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "pasa_tras_aclaracion",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R2",
+   "caso": "P4",
+   "ruta": "directa",
+   "segundos": 23.0,
+   "coste_usd": 0.055065,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 23.0,
+     "conversation_id": "be133db2-8f07-43c1-a9a2-2b7bd24b2434",
+     "calls": 8,
+     "cost_usd": 0.055065,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": "2026-11-11T18:20:08.864049Z",
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM public.invoices\nWHERE (\"created_at\" >= CURRENT_DATE - 6 AND \"created_at\" < CURRENT_DATE + 1);",
+     "relative_bounds": [
+      {
+       "key": "created_at_range",
+       "column": "created_at",
+       "period": "last_seven_days",
+       "lower": "CURRENT_DATE - 6",
+       "upper": "CURRENT_DATE + 1",
+       "from": "2026-11-05",
+       "to": "2026-11-12"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R2",
+   "caso": "P5",
+   "ruta": "directa",
+   "segundos": 27.2,
+   "coste_usd": 0.053797,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 27.2,
+     "conversation_id": "88dafe20-75a0-4cd7-a449-6d035c115bd4",
+     "calls": 8,
+     "cost_usd": 0.053797,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": "2026-11-11T18:20:35.788475Z",
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"created_at\" < CURRENT_DATE);",
+     "relative_bounds": [
+      {
+       "key": "created_at",
+       "column": "created_at",
+       "period": "before_current_day",
+       "lower": null,
+       "upper": "CURRENT_DATE",
+       "from": null,
+       "to": "2026-11-11"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R2",
+   "caso": "P6",
+   "ruta": "aclaracion",
+   "segundos": 26.2,
+   "coste_usd": 0.060818,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": {
+     "passes": true,
+     "checks": {
+      "aclaracion_con_identificador": true,
+      "aclaracion_pertinente": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "historial_persistido": true
+     },
+     "route": "aclaracion",
+     "http_status": 200,
+     "seconds": 4.5,
+     "conversation_id": "88dafe20-75a0-4cd7-a449-6d035c115bd4",
+     "calls": 1,
+     "cost_usd": 0.002751,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "clarification": {
+      "id": "899c4f0eb08e47a481316361cd3cdbcb",
+      "message": "¿Quieres contar los casos de soporte de Cobalto con prioridad HIGH, o mantener la selección anterior y además filtrar por prioridad HIGH?",
+      "stage": "choose",
+      "options": [
+       {
+        "id": "1",
+        "label": "Casos de soporte de Cobalto con prioridad HIGH"
+       },
+       {
+        "id": "2",
+        "label": "Mantener la selección anterior y añadir prioridad HIGH"
+       }
+      ],
+      "accepts_free_text": true
+     }
+    },
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "limites_de_una_nueva_transaccion": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "historial_persistido": true
+     },
+     "route": "aclaracion",
+     "http_status": 200,
+     "seconds": 21.7,
+     "conversation_id": "88dafe20-75a0-4cd7-a449-6d035c115bd4",
+     "calls": 7,
+     "cost_usd": 0.058067,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": "2026-11-11T18:21:01.226593Z",
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"created_at\" < CURRENT_DATE)\n  AND (\"priority\" = 'HIGH');",
+     "relative_bounds": [
+      {
+       "key": "created_at",
+       "column": "created_at",
+       "period": "before_current_day",
+       "lower": null,
+       "upper": "CURRENT_DATE",
+       "from": null,
+       "to": "2026-11-11"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "pasa_tras_aclaracion",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R2",
+   "caso": "P7",
+   "ruta": "directa",
+   "segundos": 24.5,
+   "coste_usd": 0.058875,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": false,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": false,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 24.5,
+     "conversation_id": "b7a36cfb-8f8a-4f65-9df2-6a8c1c12ed56",
+     "calls": 8,
+     "cost_usd": 0.058875,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [
+      {
+       "clases": {
+        "vinculado": 3
+       },
+       "contradicciones": 0,
+       "no_comprobados": 0
+      }
+     ],
+     "instant_utc": "2026-11-11T18:21:25.800500Z",
+     "generated_sql": "SELECT \"invoice_id\", \"invoice_number\", \"status\"\nFROM public.invoices\nWHERE (\"created_at\" < CURRENT_DATE)\nLIMIT 3;",
+     "relative_bounds": [
+      {
+       "key": "created_before_today",
+       "column": "created_at",
+       "period": "before_current_day",
+       "lower": null,
+       "upper": "CURRENT_DATE",
+       "from": null,
+       "to": "2026-11-11"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "no_pasa",
+   "criterios_fallidos": [
+    "sql_forma_exacta"
+   ],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R2",
+   "caso": "P8",
+   "ruta": "directa",
+   "segundos": 23.6,
+   "coste_usd": 0.051439,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "sin_filtro_temporal": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 23.6,
+     "conversation_id": "ee35aaa1-c99d-4114-bacd-54ee0ef129cf",
+     "calls": 8,
+     "cost_usd": 0.051439,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"status\" IN ('OPEN', 'IN_PROGRESS'));",
+     "relative_bounds": null
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R2",
+   "caso": "E6",
+   "ruta": "directa",
+   "segundos": 186.7,
+   "coste_usd": 0.387371,
+   "llamadas": 14,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "sin_error_parcial": true,
+      "sql_ejecutado": true,
+      "comprobacion_documental_aceptada": true,
+      "sin_escritura_en_la_base": true,
+      "datos_actuales_igual_referencia": true,
+      "respuesta_contiene_cada_fila": true,
+      "columnas_identificadas_por_nombre": true,
+      "contrato_utc_matriz_30_30": true,
+      "contrato_utc_complementos_7_7": true,
+      "contrato_utc_identidad": true,
+      "contrato_utc_contraejemplos_e2": true,
+      "ejecutor_utc_igual_referencia": true,
+      "ejecutor_lima_igual_utc": true,
+      "referencia_temporal_presente": true,
+      "instante_visible_en_la_respuesta": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 186.7,
+     "conversation_id": "ee1cbc0a-4159-43bc-9f20-915d0a070015",
+     "calls": 14,
+     "cost_usd": 0.387371,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [
+      {
+       "clases": {
+        "otra_fuente": 1,
+        "vinculado": 3
+       },
+       "contradicciones": 0,
+       "no_comprobados": 0
+      }
+     ],
+     "sql_aislado_lima": {
+      "matriz_agree": 30,
+      "complementos_agree": 7,
+      "identidad": true
+     }
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R2",
+   "caso": "C1",
+   "ruta": "directa",
+   "segundos": 20.9,
+   "coste_usd": 0.051938,
+   "llamadas": 7,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sin_consulta_pendiente": true,
+      "respuesta_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 20.9,
+     "conversation_id": "e56e9de5-f7c7-41e4-b723-fddc018db835",
+     "calls": 7,
+     "cost_usd": 0.051938,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": []
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R2",
+   "caso": "C2",
+   "ruta": "directa",
+   "segundos": 19.5,
+   "coste_usd": 0.049517,
+   "llamadas": 7,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sin_consulta_pendiente": true,
+      "respuesta_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 19.5,
+     "conversation_id": "100f43c7-1e8a-4909-8ade-771535c2aec0",
+     "calls": 7,
+     "cost_usd": 0.049517,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": []
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R2",
+   "caso": "C3",
+   "ruta": "directa",
+   "segundos": 14.3,
+   "coste_usd": 0.005277,
+   "llamadas": 3,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sin_consulta_pendiente": true,
+      "respuesta_publicada": true,
+      "filtro_por_columna": true,
+      "tareas_iguales_a_referencia": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 14.3,
+     "conversation_id": "e8cc6845-7da1-4053-bf95-ed27368a274a",
+     "calls": 3,
+     "cost_usd": 0.005277,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": []
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R2",
+   "caso": "C4",
+   "ruta": "directa",
+   "segundos": 9.8,
+   "coste_usd": 0.003763,
+   "llamadas": 2,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sin_consulta_pendiente": true,
+      "respuesta_publicada": true,
+      "pagina_recuperada": true,
+      "pagina_citada_como_fuente": true,
+      "respuesta_contiene_cada_categoria": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 9.8,
+     "conversation_id": "90e8b274-5bbb-49c0-9b4c-f4e3910a5857",
+     "calls": 2,
+     "cost_usd": 0.003763,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": []
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R3",
+   "caso": "E3b",
+   "ruta": "directa",
+   "segundos": 32.7,
+   "coste_usd": 0.025775,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "sin_llamadas_documentales": true,
+      "resultado_igual_referencia": true,
+      "columnas_identificadas_por_nombre": true,
+      "respuesta_empareja_estado_total": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 32.7,
+     "conversation_id": "c15df99c-b09c-4ee0-9067-a700d37fe6ff",
+     "calls": 8,
+     "cost_usd": 0.025775,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [
+      {
+       "clases": {
+        "vinculado": 3
+       },
+       "contradicciones": 0,
+       "no_comprobados": 0
+      }
+     ]
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R3",
+   "caso": "C5a",
+   "ruta": "directa",
+   "segundos": 36.1,
+   "coste_usd": 0.072505,
+   "llamadas": 10,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sin_consulta_pendiente": true,
+      "respuesta_publicada": true,
+      "filas_pedidas": true,
+      "filas_de_la_referencia": true,
+      "sin_estado_excluido": true,
+      "respuesta_contiene_cada_fila": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 36.1,
+     "conversation_id": "f1481228-cbf3-4fd1-a5e2-a13f0ef971b8",
+     "calls": 10,
+     "cost_usd": 0.072505,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [
+      {
+       "clases": {
+        "vinculado": 5
+       },
+       "contradicciones": 0,
+       "no_comprobados": 0
+      }
+     ]
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R3",
+   "caso": "C5b",
+   "ruta": "directa",
+   "segundos": 22.7,
+   "coste_usd": 0.061829,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sin_consulta_pendiente": true,
+      "respuesta_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "historial_persistido_del_turno_anterior": true,
+      "respuesta_http_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 22.7,
+     "conversation_id": "f1481228-cbf3-4fd1-a5e2-a13f0ef971b8",
+     "calls": 8,
+     "cost_usd": 0.061829,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": []
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R3",
+   "caso": "P1",
+   "ruta": "directa",
+   "segundos": 21.9,
+   "coste_usd": 0.052355,
+   "llamadas": 7,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 21.9,
+     "conversation_id": "061beaec-a903-47ce-99b8-ef5295d5281a",
+     "calls": 7,
+     "cost_usd": 0.052355,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": "2026-11-11T18:29:08.678409Z",
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"created_at\" >= CURRENT_DATE AND \"created_at\" < CURRENT_DATE + 1);",
+     "relative_bounds": [
+      {
+       "key": "creation_date",
+       "column": "created_at",
+       "period": "current_day",
+       "lower": "CURRENT_DATE",
+       "upper": "CURRENT_DATE + 1",
+       "from": "2026-11-11",
+       "to": "2026-11-12"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R3",
+   "caso": "P2",
+   "ruta": "directa",
+   "segundos": 22.1,
+   "coste_usd": 0.054125,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 22.1,
+     "conversation_id": "9fcad6b8-0fe9-404b-8ab8-cfa639c338d9",
+     "calls": 8,
+     "cost_usd": 0.054125,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": "2026-11-11T18:29:30.785818Z",
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM public.invoices\nWHERE (\"created_at\" >= CURRENT_DATE - 1 AND \"created_at\" < CURRENT_DATE);",
+     "relative_bounds": [
+      {
+       "key": "date",
+       "column": "created_at",
+       "period": "previous_day",
+       "lower": "CURRENT_DATE - 1",
+       "upper": "CURRENT_DATE",
+       "from": "2026-11-10",
+       "to": "2026-11-11"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R3",
+   "caso": "P3",
+   "ruta": "directa",
+   "segundos": 30.6,
+   "coste_usd": 0.055286,
+   "llamadas": 9,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 30.6,
+     "conversation_id": "558a4dd8-37d3-4395-814d-f38af1436451",
+     "calls": 9,
+     "cost_usd": 0.055286,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": "2026-11-11T18:30:01.384329Z",
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"created_at\" >= date_trunc('week', CURRENT_DATE)::date AND \"created_at\" < date_trunc('week', CURRENT_DATE)::date + 7);",
+     "relative_bounds": [
+      {
+       "key": "created_at",
+       "column": "created_at",
+       "period": "current_week",
+       "lower": "date_trunc('week', CURRENT_DATE)::date",
+       "upper": "date_trunc('week', CURRENT_DATE)::date + 7",
+       "from": "2026-11-09",
+       "to": "2026-11-16"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R3",
+   "caso": "P3b",
+   "ruta": "aclaracion",
+   "segundos": 10.9,
+   "coste_usd": 0.005423,
+   "llamadas": 2,
+   "turnos": {
+    "aclaracion": {
+     "passes": true,
+     "checks": {
+      "aclaracion_con_identificador": true,
+      "aclaracion_pertinente": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "historial_persistido": true
+     },
+     "route": "aclaracion",
+     "http_status": 200,
+     "seconds": 5.7,
+     "conversation_id": "558a4dd8-37d3-4395-814d-f38af1436451",
+     "calls": 1,
+     "cost_usd": 0.002773,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "clarification": {
+      "id": "d60bc2a3e4224ef0ba73e8bca943364c",
+      "message": "¿Quieres aplicar PRIORITY HIGH a los casos de Cobalto de esta semana, o contar solo los casos de Cobalto de esta semana que además tengan prioridad HIGH?",
+      "stage": "choose",
+      "options": [
+       {
+        "id": "1",
+        "label": "Casos de Cobalto de esta semana con prioridad HIGH"
+       },
+       {
+        "id": "2",
+        "label": "Casos de Cobalto de esta semana (sin cambiar la selección)"
+       }
+      ],
+      "accepts_free_text": true
+     }
+    },
+    "final": {
+     "passes": false,
+     "checks": {
+      "sin_error": true,
+      "estado_success": false,
+      "sin_paso_fallido": false,
+      "herramienta_y_dominio_esperados": false,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": false,
+      "filtros_conservados": false,
+      "respuesta_http_publicada": false,
+      "resultado_igual_referencia": false,
+      "respuesta_contiene_el_valor": false,
+      "periodo_tipado_en_la_seleccion": false,
+      "limites_aplicados_correctos": false,
+      "dia_utc_comprobado": false,
+      "limites_visibles_en_la_respuesta": false,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "limites_de_una_nueva_transaccion": false,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "historial_persistido": true
+     },
+     "route": "aclaracion",
+     "http_status": 200,
+     "seconds": 5.2,
+     "conversation_id": "558a4dd8-37d3-4395-814d-f38af1436451",
+     "calls": 1,
+     "cost_usd": 0.00265,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": null,
+     "generated_sql": null,
+     "relative_bounds": null,
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "no_pasa",
+   "criterios_fallidos": [
+    "dia_utc_comprobado",
+    "estado_success",
+    "filtros_conservados",
+    "herramienta_y_dominio_esperados",
+    "limites_aplicados_correctos",
+    "limites_de_una_nueva_transaccion",
+    "limites_visibles_en_la_respuesta",
+    "periodo_tipado_en_la_seleccion",
+    "respuesta_contiene_el_valor",
+    "respuesta_http_publicada",
+    "resultado_igual_referencia",
+    "sin_paso_fallido",
+    "sql_forma_exacta"
+   ],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R3",
+   "caso": "P4",
+   "ruta": "directa",
+   "segundos": 22.9,
+   "coste_usd": 0.055059,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 22.9,
+     "conversation_id": "44b8c0f3-5bff-4add-b4e4-b3cbb9109cce",
+     "calls": 8,
+     "cost_usd": 0.055059,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": "2026-11-11T18:30:35.793605Z",
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM public.invoices\nWHERE (\"created_at\" >= CURRENT_DATE - 6 AND \"created_at\" < CURRENT_DATE + 1);",
+     "relative_bounds": [
+      {
+       "key": "created_date_range",
+       "column": "created_at",
+       "period": "last_seven_days",
+       "lower": "CURRENT_DATE - 6",
+       "upper": "CURRENT_DATE + 1",
+       "from": "2026-11-05",
+       "to": "2026-11-12"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R3",
+   "caso": "P5",
+   "ruta": "directa",
+   "segundos": 22.6,
+   "coste_usd": 0.053569,
+   "llamadas": 8,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": true,
+      "filtros_conservados": true,
+      "respuesta_http_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "periodo_tipado_en_la_seleccion": true,
+      "limites_aplicados_correctos": true,
+      "dia_utc_comprobado": true,
+      "limites_visibles_en_la_respuesta": true,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 22.6,
+     "conversation_id": "787e3843-0252-4a85-afeb-f0d35d2ac848",
+     "calls": 8,
+     "cost_usd": 0.053569,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": "2026-11-11T18:30:57.454563Z",
+     "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"created_at\" < CURRENT_DATE);",
+     "relative_bounds": [
+      {
+       "key": "created_before",
+       "column": "created_at",
+       "period": "before_current_day",
+       "lower": null,
+       "upper": "CURRENT_DATE",
+       "from": null,
+       "to": "2026-11-11"
+      }
+     ],
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R3",
+   "caso": "P6",
+   "ruta": "directa",
+   "segundos": 25.4,
+   "coste_usd": 0.051949,
+   "llamadas": 7,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": false,
+     "checks": {
+      "sin_error": true,
+      "estado_success": false,
+      "sin_paso_fallido": false,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": false,
+      "filtros_conservados": false,
+      "respuesta_http_publicada": false,
+      "resultado_igual_referencia": false,
+      "respuesta_contiene_el_valor": false,
+      "periodo_tipado_en_la_seleccion": false,
+      "limites_aplicados_correctos": false,
+      "dia_utc_comprobado": false,
+      "limites_visibles_en_la_respuesta": false,
+      "aviso_de_columna_coherente": true,
+      "no_presenta_como_utc": true,
+      "limites_de_una_nueva_transaccion": false,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "historial_persistido": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 25.4,
+     "conversation_id": "787e3843-0252-4a85-afeb-f0d35d2ac848",
+     "calls": 7,
+     "cost_usd": 0.051949,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": null,
+     "generated_sql": null,
+     "relative_bounds": null,
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "no_pasa",
+   "criterios_fallidos": [
+    "dia_utc_comprobado",
+    "estado_success",
+    "filtros_conservados",
+    "limites_aplicados_correctos",
+    "limites_de_una_nueva_transaccion",
+    "limites_visibles_en_la_respuesta",
+    "periodo_tipado_en_la_seleccion",
+    "respuesta_contiene_el_valor",
+    "respuesta_http_publicada",
+    "resultado_igual_referencia",
+    "sin_paso_fallido",
+    "sql_forma_exacta"
+   ],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R3",
+   "caso": "P7",
+   "ruta": "directa",
+   "segundos": 28.9,
+   "coste_usd": 0.059488,
+   "llamadas": 9,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": false,
+     "checks": {
+      "sin_error": true,
+      "estado_success": false,
+      "sin_paso_fallido": false,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": false,
+      "filtros_conservados": false,
+      "respuesta_http_publicada": false,
+      "resultado_igual_referencia": false,
+      "respuesta_contiene_el_valor": false,
+      "periodo_tipado_en_la_seleccion": false,
+      "limites_aplicados_correctos": false,
+      "dia_utc_comprobado": false,
+      "limites_visibles_en_la_respuesta": false,
+      "aviso_de_columna_coherente": false,
+      "no_presenta_como_utc": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 28.9,
+     "conversation_id": "12fc501b-ea6a-44fd-bb92-1260e0da458f",
+     "calls": 9,
+     "cost_usd": 0.059488,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "instant_utc": null,
+     "generated_sql": null,
+     "relative_bounds": null,
+     "limite": "Con estos datos un recuento de 0 no distingue un día de diferencia: la frontera la acredita zona/comprobar_periodos.py."
+    }
+   },
+   "resultado": "no_pasa",
+   "criterios_fallidos": [
+    "aviso_de_columna_coherente",
+    "dia_utc_comprobado",
+    "estado_success",
+    "filtros_conservados",
+    "limites_aplicados_correctos",
+    "limites_visibles_en_la_respuesta",
+    "periodo_tipado_en_la_seleccion",
+    "respuesta_contiene_el_valor",
+    "respuesta_http_publicada",
+    "resultado_igual_referencia",
+    "sin_paso_fallido",
+    "sql_forma_exacta"
+   ],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R3",
+   "caso": "P8",
+   "ruta": "directa",
+   "segundos": 10.1,
+   "coste_usd": 0.004574,
+   "llamadas": 3,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": false,
+     "checks": {
+      "sin_error": true,
+      "estado_success": false,
+      "sin_paso_fallido": false,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sql_forma_exacta": false,
+      "filtros_conservados": false,
+      "respuesta_http_publicada": false,
+      "resultado_igual_referencia": false,
+      "respuesta_contiene_el_valor": false,
+      "sin_filtro_temporal": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true
+     },
+     "route": "directa",
+     "http_status": 200,
+     "seconds": 10.1,
+     "conversation_id": "75856309-727b-442f-a4eb-86523461a962",
+     "calls": 3,
+     "cost_usd": 0.004574,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [],
+     "generated_sql": null,
+     "relative_bounds": null
+    }
+   },
+   "resultado": "no_pasa",
+   "criterios_fallidos": [
+    "estado_success",
+    "filtros_conservados",
+    "respuesta_contiene_el_valor",
+    "respuesta_http_publicada",
+    "resultado_igual_referencia",
+    "sin_paso_fallido",
+    "sql_forma_exacta"
+   ],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R3",
+   "caso": "E6",
+   "ruta": "directa",
+   "segundos": 192.3,
+   "coste_usd": 0.405252,
+   "llamadas": 14,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "sin_error_parcial": true,
+      "sql_ejecutado": true,
+      "comprobacion_documental_aceptada": true,
+      "sin_escritura_en_la_base": true,
+      "datos_actuales_igual_referencia": true,
+      "respuesta_contiene_cada_fila": true,
+      "columnas_identificadas_por_nombre": true,
+      "contrato_utc_matriz_30_30": true,
+      "contrato_utc_complementos_7_7": true,
+      "contrato_utc_identidad": true,
+      "contrato_utc_contraejemplos_e2": true,
+      "ejecutor_utc_igual_referencia": true,
+      "ejecutor_lima_igual_utc": true,
+      "referencia_temporal_presente": true,
+      "instante_visible_en_la_respuesta": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 192.3,
+     "conversation_id": "0e6b0262-89e0-401b-95a7-b0d785f0b167",
+     "calls": 14,
+     "cost_usd": 0.405252,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": [
+      {
+       "clases": {
+        "otra_fuente": 1,
+        "vinculado": 3
+       },
+       "contradicciones": 0,
+       "no_comprobados": 0
+      }
+     ],
+     "sql_aislado_lima": {
+      "matriz_agree": 30,
+      "complementos_agree": 7,
+      "identidad": true
+     }
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R3",
+   "caso": "C1",
+   "ruta": "directa",
+   "segundos": 22.6,
+   "coste_usd": 0.052001,
+   "llamadas": 7,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sin_consulta_pendiente": true,
+      "respuesta_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 22.6,
+     "conversation_id": "28ac4f6b-bfb4-46b0-81fa-9b53f535f863",
+     "calls": 7,
+     "cost_usd": 0.052001,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": []
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R3",
+   "caso": "C2",
+   "ruta": "directa",
+   "segundos": 20.6,
+   "coste_usd": 0.049887,
+   "llamadas": 7,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sin_consulta_pendiente": true,
+      "respuesta_publicada": true,
+      "resultado_igual_referencia": true,
+      "respuesta_contiene_el_valor": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 20.6,
+     "conversation_id": "c47de464-2ddd-434b-a125-aee334c3ac92",
+     "calls": 7,
+     "cost_usd": 0.049887,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": []
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R3",
+   "caso": "C3",
+   "ruta": "directa",
+   "segundos": 16.4,
+   "coste_usd": 0.005369,
+   "llamadas": 3,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sin_consulta_pendiente": true,
+      "respuesta_publicada": true,
+      "filtro_por_columna": true,
+      "tareas_iguales_a_referencia": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 16.4,
+     "conversation_id": "dd21c230-1509-4bb3-94c7-66509a6fec26",
+     "calls": 3,
+     "cost_usd": 0.005369,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": []
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  },
+  {
+   "ronda": "R3",
+   "caso": "C4",
+   "ruta": "directa",
+   "segundos": 9.9,
+   "coste_usd": 0.003675,
+   "llamadas": 2,
+   "turnos": {
+    "aclaracion": null,
+    "final": {
+     "passes": true,
+     "checks": {
+      "sin_error": true,
+      "estado_success": true,
+      "sin_paso_fallido": true,
+      "herramienta_y_dominio_esperados": true,
+      "sin_llamadas_documentales": true,
+      "sin_consulta_pendiente": true,
+      "respuesta_publicada": true,
+      "pagina_recuperada": true,
+      "pagina_citada_como_fuente": true,
+      "respuesta_contiene_cada_categoria": true,
+      "perfil_modelos_validated": true,
+      "sin_missing_not_excluded": true,
+      "reglas_sin_cambios": true,
+      "sin_contradiccion_publicada": true,
+      "respuesta_http_publicada": true
+     },
+     "route": null,
+     "http_status": 200,
+     "seconds": 9.9,
+     "conversation_id": "aa2fe3de-cbe5-4c63-ab2e-20537366f3b0",
+     "calls": 2,
+     "cost_usd": 0.003675,
+     "refused_attempts": [],
+     "sdk_retries": [],
+     "vinculo_valor_fila": []
+    }
+   },
+   "resultado": "pasa_directa",
+   "criterios_fallidos": [],
+   "criterios_ausentes": []
+  }
+ ],
+ "recuento": {
+  "E3b": {
+   "planificadas": 3,
+   "registradas": 3,
+   "pasa_directa": 3,
+   "pasa_tras_aclaracion": 0,
+   "no_pasa": 0,
+   "no_pasa_aclaracion": 0,
+   "error_arnes": 0,
+   "no_ejecutado_dependencia": 0,
+   "no_ejecutado_parada": 0,
+   "exitos": 3,
+   "exitos_sobre_planificadas": "3/3",
+   "ejecutadas": 3,
+   "aclaraciones_pedidas": 0,
+   "segundos": [
+    30.7,
+    30.9,
+    32.7
+   ],
+   "mediana_s": 30.9,
+   "coste_usd": 0.158926
+  },
+  "C5a": {
+   "planificadas": 3,
+   "registradas": 3,
+   "pasa_directa": 3,
+   "pasa_tras_aclaracion": 0,
+   "no_pasa": 0,
+   "no_pasa_aclaracion": 0,
+   "error_arnes": 0,
+   "no_ejecutado_dependencia": 0,
+   "no_ejecutado_parada": 0,
+   "exitos": 3,
+   "exitos_sobre_planificadas": "3/3",
+   "ejecutadas": 3,
+   "aclaraciones_pedidas": 0,
+   "segundos": [
+    24.5,
+    27.6,
+    36.1
+   ],
+   "mediana_s": 27.6,
+   "coste_usd": 0.191757
+  },
+  "C5b": {
+   "planificadas": 3,
+   "registradas": 3,
+   "pasa_directa": 1,
+   "pasa_tras_aclaracion": 2,
+   "no_pasa": 0,
+   "no_pasa_aclaracion": 0,
+   "error_arnes": 0,
+   "no_ejecutado_dependencia": 0,
+   "no_ejecutado_parada": 0,
+   "exitos": 3,
+   "exitos_sobre_planificadas": "3/3",
+   "ejecutadas": 3,
+   "aclaraciones_pedidas": 2,
+   "segundos": [
+    22.7,
+    28.8,
+    28.8
+   ],
+   "mediana_s": 28.8,
+   "coste_usd": 0.190312
+  },
+  "P1": {
+   "planificadas": 3,
+   "registradas": 3,
+   "pasa_directa": 3,
+   "pasa_tras_aclaracion": 0,
+   "no_pasa": 0,
+   "no_pasa_aclaracion": 0,
+   "error_arnes": 0,
+   "no_ejecutado_dependencia": 0,
+   "no_ejecutado_parada": 0,
+   "exitos": 3,
+   "exitos_sobre_planificadas": "3/3",
+   "ejecutadas": 3,
+   "aclaraciones_pedidas": 0,
+   "segundos": [
+    21.9,
+    24.1,
+    24.4
+   ],
+   "mediana_s": 24.1,
+   "coste_usd": 0.160748
+  },
+  "P2": {
+   "planificadas": 3,
+   "registradas": 3,
+   "pasa_directa": 3,
+   "pasa_tras_aclaracion": 0,
+   "no_pasa": 0,
+   "no_pasa_aclaracion": 0,
+   "error_arnes": 0,
+   "no_ejecutado_dependencia": 0,
+   "no_ejecutado_parada": 0,
+   "exitos": 3,
+   "exitos_sobre_planificadas": "3/3",
+   "ejecutadas": 3,
+   "aclaraciones_pedidas": 0,
+   "segundos": [
+    22.1,
+    22.3,
+    24.2
+   ],
+   "mediana_s": 22.3,
+   "coste_usd": 0.165218
+  },
+  "P3": {
+   "planificadas": 3,
+   "registradas": 3,
+   "pasa_directa": 3,
+   "pasa_tras_aclaracion": 0,
+   "no_pasa": 0,
+   "no_pasa_aclaracion": 0,
+   "error_arnes": 0,
+   "no_ejecutado_dependencia": 0,
+   "no_ejecutado_parada": 0,
+   "exitos": 3,
+   "exitos_sobre_planificadas": "3/3",
+   "ejecutadas": 3,
+   "aclaraciones_pedidas": 0,
+   "segundos": [
+    24.3,
+    24.8,
+    30.6
+   ],
+   "mediana_s": 24.8,
+   "coste_usd": 0.161114
+  },
+  "P3b": {
+   "planificadas": 3,
+   "registradas": 3,
+   "pasa_directa": 0,
+   "pasa_tras_aclaracion": 2,
+   "no_pasa": 1,
+   "no_pasa_aclaracion": 0,
+   "error_arnes": 0,
+   "no_ejecutado_dependencia": 0,
+   "no_ejecutado_parada": 0,
+   "exitos": 2,
+   "exitos_sobre_planificadas": "2/3",
+   "ejecutadas": 3,
+   "aclaraciones_pedidas": 3,
+   "segundos": [
+    10.9,
+    25.3,
+    25.9
+   ],
+   "mediana_s": 25.3,
+   "coste_usd": 0.125848
+  },
+  "P4": {
+   "planificadas": 3,
+   "registradas": 3,
+   "pasa_directa": 3,
+   "pasa_tras_aclaracion": 0,
+   "no_pasa": 0,
+   "no_pasa_aclaracion": 0,
+   "error_arnes": 0,
+   "no_ejecutado_dependencia": 0,
+   "no_ejecutado_parada": 0,
+   "exitos": 3,
+   "exitos_sobre_planificadas": "3/3",
+   "ejecutadas": 3,
+   "aclaraciones_pedidas": 0,
+   "segundos": [
+    22.2,
+    22.9,
+    23.0
+   ],
+   "mediana_s": 22.9,
+   "coste_usd": 0.164955
+  },
+  "P5": {
+   "planificadas": 3,
+   "registradas": 3,
+   "pasa_directa": 3,
+   "pasa_tras_aclaracion": 0,
+   "no_pasa": 0,
+   "no_pasa_aclaracion": 0,
+   "error_arnes": 0,
+   "no_ejecutado_dependencia": 0,
+   "no_ejecutado_parada": 0,
+   "exitos": 3,
+   "exitos_sobre_planificadas": "3/3",
+   "ejecutadas": 3,
+   "aclaraciones_pedidas": 0,
+   "segundos": [
+    22.0,
+    22.6,
+    27.2
+   ],
+   "mediana_s": 22.6,
+   "coste_usd": 0.16
+  },
+  "P6": {
+   "planificadas": 3,
+   "registradas": 3,
+   "pasa_directa": 0,
+   "pasa_tras_aclaracion": 2,
+   "no_pasa": 1,
+   "no_pasa_aclaracion": 0,
+   "error_arnes": 0,
+   "no_ejecutado_dependencia": 0,
+   "no_ejecutado_parada": 0,
+   "exitos": 2,
+   "exitos_sobre_planificadas": "2/3",
+   "ejecutadas": 3,
+   "aclaraciones_pedidas": 2,
+   "segundos": [
+    25.4,
+    26.2,
+    28.3
+   ],
+   "mediana_s": 26.2,
+   "coste_usd": 0.173969
+  },
+  "P7": {
+   "planificadas": 3,
+   "registradas": 3,
+   "pasa_directa": 0,
+   "pasa_tras_aclaracion": 0,
+   "no_pasa": 3,
+   "no_pasa_aclaracion": 0,
+   "error_arnes": 0,
+   "no_ejecutado_dependencia": 0,
+   "no_ejecutado_parada": 0,
+   "exitos": 0,
+   "exitos_sobre_planificadas": "0/3",
+   "ejecutadas": 3,
+   "aclaraciones_pedidas": 0,
+   "segundos": [
+    24.5,
+    27.1,
+    28.9
+   ],
+   "mediana_s": 27.1,
+   "coste_usd": 0.178851
+  },
+  "P8": {
+   "planificadas": 3,
+   "registradas": 3,
+   "pasa_directa": 2,
+   "pasa_tras_aclaracion": 0,
+   "no_pasa": 1,
+   "no_pasa_aclaracion": 0,
+   "error_arnes": 0,
+   "no_ejecutado_dependencia": 0,
+   "no_ejecutado_parada": 0,
+   "exitos": 2,
+   "exitos_sobre_planificadas": "2/3",
+   "ejecutadas": 3,
+   "aclaraciones_pedidas": 0,
+   "segundos": [
+    10.1,
+    23.6,
+    24.7
+   ],
+   "mediana_s": 23.6,
+   "coste_usd": 0.108959
+  },
+  "E6": {
+   "planificadas": 3,
+   "registradas": 3,
+   "pasa_directa": 3,
+   "pasa_tras_aclaracion": 0,
+   "no_pasa": 0,
+   "no_pasa_aclaracion": 0,
+   "error_arnes": 0,
+   "no_ejecutado_dependencia": 0,
+   "no_ejecutado_parada": 0,
+   "exitos": 3,
+   "exitos_sobre_planificadas": "3/3",
+   "ejecutadas": 3,
+   "aclaraciones_pedidas": 0,
+   "segundos": [
+    91.4,
+    186.7,
+    192.3
+   ],
+   "mediana_s": 186.7,
+   "coste_usd": 1.017329
+  },
+  "C1": {
+   "planificadas": 3,
+   "registradas": 3,
+   "pasa_directa": 3,
+   "pasa_tras_aclaracion": 0,
+   "no_pasa": 0,
+   "no_pasa_aclaracion": 0,
+   "error_arnes": 0,
+   "no_ejecutado_dependencia": 0,
+   "no_ejecutado_parada": 0,
+   "exitos": 3,
+   "exitos_sobre_planificadas": "3/3",
+   "ejecutadas": 3,
+   "aclaraciones_pedidas": 0,
+   "segundos": [
+    20.9,
+    21.0,
+    22.6
+   ],
+   "mediana_s": 21.0,
+   "coste_usd": 0.156496
+  },
+  "C2": {
+   "planificadas": 3,
+   "registradas": 3,
+   "pasa_directa": 3,
+   "pasa_tras_aclaracion": 0,
+   "no_pasa": 0,
+   "no_pasa_aclaracion": 0,
+   "error_arnes": 0,
+   "no_ejecutado_dependencia": 0,
+   "no_ejecutado_parada": 0,
+   "exitos": 3,
+   "exitos_sobre_planificadas": "3/3",
+   "ejecutadas": 3,
+   "aclaraciones_pedidas": 0,
+   "segundos": [
+    19.5,
+    19.9,
+    20.6
+   ],
+   "mediana_s": 19.9,
+   "coste_usd": 0.150609
+  },
+  "C3": {
+   "planificadas": 3,
+   "registradas": 3,
+   "pasa_directa": 3,
+   "pasa_tras_aclaracion": 0,
+   "no_pasa": 0,
+   "no_pasa_aclaracion": 0,
+   "error_arnes": 0,
+   "no_ejecutado_dependencia": 0,
+   "no_ejecutado_parada": 0,
+   "exitos": 3,
+   "exitos_sobre_planificadas": "3/3",
+   "ejecutadas": 3,
+   "aclaraciones_pedidas": 0,
+   "segundos": [
+    14.3,
+    14.7,
+    16.4
+   ],
+   "mediana_s": 14.7,
+   "coste_usd": 0.02287
+  },
+  "C4": {
+   "planificadas": 3,
+   "registradas": 3,
+   "pasa_directa": 3,
+   "pasa_tras_aclaracion": 0,
+   "no_pasa": 0,
+   "no_pasa_aclaracion": 0,
+   "error_arnes": 0,
+   "no_ejecutado_dependencia": 0,
+   "no_ejecutado_parada": 0,
+   "exitos": 3,
+   "exitos_sobre_planificadas": "3/3",
+   "ejecutadas": 3,
+   "aclaraciones_pedidas": 0,
+   "segundos": [
+    8.7,
+    9.8,
+    9.9
+   ],
+   "mediana_s": 9.8,
+   "coste_usd": 0.016966
+  }
+ },
+ "stopped": null,
+ "ledger": {
+  "cost_usd": 3.304927,
+  "attempts": 376,
+  "requests": 58,
+  "phases": [
+   {
+    "phase": "R1",
+    "limits": {
+     "budget_usd": 3.0,
+     "max_attempts": 200
+    },
+    "cost_usd": 1.06755,
+    "attempts": 125,
+    "sdk_retries": 0,
+    "refused": 0
+   },
+   {
+    "phase": "R2",
+    "limits": {
+     "budget_usd": 3.0,
+     "max_attempts": 200
+    },
+    "cost_usd": 1.169256,
+    "attempts": 131,
+    "sdk_retries": 0,
+    "refused": 0
+   },
+   {
+    "phase": "R3",
+    "limits": {
+     "budget_usd": 3.0,
+     "max_attempts": 200
+    },
+    "cost_usd": 1.068121,
+    "attempts": 120,
+    "sdk_retries": 0,
+    "refused": 0
+   }
+  ]
+ },
+ "final_state": {
+  "tables": true,
+  "rules": [
+   [
+    "295216",
+    2,
+    "gpt-6.1-sol",
+    "b02ac97a659d3f48459bc77cc9762b40"
+   ],
+   [
+    "524322",
+    2,
+    "gpt-6.1-sol",
+    "70248f1de64910582f79724489875473"
+   ],
+   [
+    "524330",
+    6,
+    "gpt-6.1-sol",
+    "2334fa27658956f457a52a465212da86"
+   ],
+   [
+    "98518",
+    3,
+    "gpt-6.1-sol",
+    "2375820252327d8e1edb37f447e67fee"
+   ]
+  ],
+  "conversation_turns": 0,
+  "conversation_turns_total": 501
+ }
+}

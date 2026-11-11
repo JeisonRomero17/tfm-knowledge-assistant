@@ -1,0 +1,27 @@
+{
+ "question": "¿Y cuántas son en total?",
+ "status": "clarification_required",
+ "answer": "¿Te refieres al mismo conjunto de facturas de Atlas que no estén rechazadas, o quieres el total de todas las facturas de Atlas?\n\n1. El mismo conjunto de facturas de Atlas que no estén rechazadas\n2. Todas las facturas de Atlas",
+ "sources": [],
+ "evidence_sufficient": null,
+ "error": null,
+ "conversation_id": "e93611e6-2000-41e4-b475-3f9576d1d55b",
+ "clarification": {
+  "id": "e2e0a51f2f7945428b399b6091f970f6",
+  "message": "¿Te refieres al mismo conjunto de facturas de Atlas que no estén rechazadas, o quieres el total de todas las facturas de Atlas?",
+  "stage": "choose",
+  "options": [
+   {
+    "id": "1",
+    "label": "El mismo conjunto de facturas de Atlas que no estén rechazadas"
+   },
+   {
+    "id": "2",
+    "label": "Todas las facturas de Atlas"
+   }
+  ],
+  "accepts_free_text": true
+ },
+ "request_id": null,
+ "project": null
+}

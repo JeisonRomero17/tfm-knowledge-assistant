@@ -1,0 +1,43 @@
+{
+ "question": "¿Qué tareas del proyecto Boreal tienen prioridad Alta?",
+ "status": "success",
+ "answer": "Las tareas de Boreal con prioridad Alta son:\n- **Integración con WMS** — En curso.\n- **Manejo de errores de sincronización** — En curso.\n- **Pruebas de integración con WMS** — No iniciado.\n\n**Criterios aplicados**\n\n- **Tareas de Boreal:** Prioridad: Alta",
+ "sources": [
+  {
+   "source": "monday",
+   "title": "Monday - Integración con WMS",
+   "reference": "https://rjeisontonnys-team.monday.com/boards/18433805133/pulses/13197484812",
+   "metadata": {
+    "board_id": "18433805133",
+    "item_id": "13197484812",
+    "status": "En curso"
+   }
+  },
+  {
+   "source": "monday",
+   "title": "Monday - Manejo de errores de sincronización",
+   "reference": "https://rjeisontonnys-team.monday.com/boards/18433805133/pulses/13197483532",
+   "metadata": {
+    "board_id": "18433805133",
+    "item_id": "13197483532",
+    "status": "En curso"
+   }
+  },
+  {
+   "source": "monday",
+   "title": "Monday - Pruebas de integración con WMS",
+   "reference": "https://rjeisontonnys-team.monday.com/boards/18433805133/pulses/13197485158",
+   "metadata": {
+    "board_id": "18433805133",
+    "item_id": "13197485158",
+    "status": "No iniciado"
+   }
+  }
+ ],
+ "evidence_sufficient": true,
+ "error": null,
+ "conversation_id": "dd21c230-1509-4bb3-94c7-66509a6fec26",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

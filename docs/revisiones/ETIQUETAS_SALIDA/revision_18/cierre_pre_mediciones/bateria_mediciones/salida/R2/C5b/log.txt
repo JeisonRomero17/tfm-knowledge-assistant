@@ -1,0 +1,22 @@
+[API] Solicitud recibida: ¿Y cuántas son en total?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.34s, Status=200
+[CATALOG] Monday: 1.35s, proyectos=5
+[CATALOG] Confluence: 2.49s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.49s, dominios=5
+[ORCH] Catálogo obtenido en 2.49s. Proyectos=5
+[PERF] {"trace": "ff082687c36a", "stage": "conversation.load", "ms": 39.91, "outcome": "returned"}
+[SCOPE REVIEW] {"seconds": 2.391, "intent": "same_selection", "basis": "implicit", "evidence_quote": "¿Y cuántas son en total?", "entity_quote": "", "project_quote": "", "source_quote": "", "filter_instruction": "other", "filter_target_status": "not_applicable", "filter_target_scope_id": null, "filter_target_keys": [], "filter_absence_confirmed": false, "message": "¿Te refieres al mismo conjunto de facturas de Atlas que no estén rechazadas, o quieres el total de todas las facturas de Atlas?", "options": ["El mismo conjunto de facturas de Atlas que no estén rechazadas", "Todas las facturas de Atlas"]}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 2.45s
+[PLANNER] Revisión de metadata diferida: 1.32s
+[ORCH] Planner terminó en 6.21s. Status=clarification_required
+[ORCH] Plan generado: {"reasoning":"La pregunta actual es un seguimiento del último resultado exitoso sobre facturas de Atlas. Hay dos interpretaciones plausibles: contar el mismo conjunto filtrado por 'no rechazadas' o contar todas las facturas de Atlas. Según el contexto provisto, se debe solicitar aclaración antes de planificar una consulta SQL.","status":"clarification_required","message":"¿Te refieres al mismo conjunto de facturas de Atlas que no estén rechazadas, o quieres el total de todas las facturas de Atlas?","resolved_question":null,"clarification_options":["El mismo conjunto de facturas de Atlas que no estén rechazadas","Todas las facturas de Atlas"],"steps":[]}
+[PERF] {"trace": "ff082687c36a", "stage": "conversation.save_total", "ms": 66.22, "outcome": "returned"}
+[PERF] {"trace": "ff082687c36a", "stage": "request.total", "ms": 8764.59, "outcome": "returned"}
+[API] Orchestrator terminó. Status=clarification_required, tiempo=8.77s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:62966 - "POST /api/query HTTP/1.1" 200 OK

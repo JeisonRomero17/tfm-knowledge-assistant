@@ -1,0 +1,20 @@
+[API] Solicitud recibida: Contar los casos creados esta semana con prioridad HIGH
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.37s, Status=200
+[CATALOG] Monday: 1.37s, proyectos=5
+[CATALOG] Confluence: 2.69s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.69s, dominios=5
+[ORCH] Catálogo obtenido en 2.69s. Proyectos=5
+[PERF] {"trace": "996fb0c64dca", "stage": "conversation.load", "ms": 36.35, "outcome": "returned"}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 2.28s
+[ORCH] Planner terminó en 2.32s. Status=ready
+[ORCH] Plan generado: {"reasoning":"La pregunta actual es una modificación inequívoca del alcance SQL previo sobre casos de Cobalto: conserva la población y el criterio de creación esta semana, y añade el filtro de prioridad HIGH. No hace falta aclaración ni otra fuente.","status":"ready","message":null,"resolved_question":"Contar los casos de Cobalto creados esta semana que además tengan prioridad HIGH.","clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":"Contar los casos creados esta semana con prioridad HIGH","preparation_error":null,"tool":"sql_query","domain":"cobalto","query":"Contar los casos de Cobalto creados esta semana que además tengan prioridad HIGH.","status":null,"priority":null,"group":null,"filters":[],"depends_on":["step_1"]}]}
+[PERF] {"trace": "996fb0c64dca", "stage": "conversation.save_total", "ms": 79.7, "outcome": "returned"}
+[PERF] {"trace": "996fb0c64dca", "stage": "request.total", "ms": 5088.2, "outcome": "returned"}
+[API] Orchestrator terminó. Status=failed, tiempo=5.09s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:64105 - "POST /api/query HTTP/1.1" 200 OK

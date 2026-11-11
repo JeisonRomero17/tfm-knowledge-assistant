@@ -1,0 +1,136 @@
+{
+ "question": "¿Y de prioridad HIGH?",
+ "plan": {
+  "reasoning": "La pregunta actual es un seguimiento inequívoco sobre la selección SQL previa de casos de Cobalto, y solicita añadir el criterio de prioridad HIGH. Debe conservarse la población y el filtro de creación antes de hoy, aplicando además el nuevo criterio de prioridad. La fuente correspondiente sigue siendo PostgreSQL para support.cases en el dominio cobalto.",
+  "status": "ready",
+  "message": null,
+  "resolved_question": null,
+  "clarification_options": [],
+  "steps": [
+   {
+    "step_id": "step_1",
+    "analysis_scope_id": "cobalto.support.cases",
+    "user_fragment": "¿Y de prioridad HIGH?",
+    "preparation_error": null,
+    "tool": "sql_query",
+    "domain": "cobalto",
+    "query": "¿Y de prioridad HIGH?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"origin\": \"user\", \"statement\": \"Casos de Cobalto.\", \"evidence_quote\": \"¿Cuántos casos de Cobalto se crearon antes de hoy?\"}, \"created_before\": {\"origin\": \"user\", \"statement\": \"Creado antes de hoy.\", \"evidence_quote\": \"antes de hoy\"}, \"priority\": {\"statement\": \"Casos de prioridad HIGH.\", \"origin\": \"user\", \"evidence_quote\": \"de prioridad HIGH\"}}, \"scope_id\": \"cobalto.support.cases\", \"selection_contract\": {\"domain\": \"cobalto\", \"entity\": \"support.cases\", \"version\": 1, \"bindings\": {\"population\": {\"binding\": {\"key\": \"population\", \"conditions\": []}, \"criterion\": {\"origin\": \"user\", \"statement\": \"Casos de Cobalto.\"}}, \"created_before\": {\"binding\": {\"key\": \"created_before\", \"conditions\": [{\"kind\": \"column\", \"column\": \"created_at\", \"values\": [], \"duration\": null, \"operator\": \"lt\", \"derivation\": null, \"value_quote\": \"antes de hoy\", \"value_source\": \"before_current_day\"}]}, \"criterion\": {\"origin\": \"user\", \"statement\": \"Creado antes de hoy.\"}}}}}",
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [],
+    "depends_on": []
+   }
+  ]
+ },
+ "validation": {
+  "valid": true,
+  "issues": [],
+  "blocked": []
+ },
+ "steps": {
+  "step_1": {
+   "step_id": "step_1",
+   "tool": "sql_query",
+   "domain": "cobalto",
+   "query": "¿Y de prioridad HIGH?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"origin\": \"user\", \"statement\": \"Casos de Cobalto.\", \"evidence_quote\": \"¿Cuántos casos de Cobalto se crearon antes de hoy?\"}, \"created_before\": {\"origin\": \"user\", \"statement\": \"Creado antes de hoy.\", \"evidence_quote\": \"antes de hoy\"}, \"priority\": {\"statement\": \"Casos de prioridad HIGH.\", \"origin\": \"user\", \"evidence_quote\": \"de prioridad HIGH\"}}, \"scope_id\": \"cobalto.support.cases\", \"selection_contract\": {\"domain\": \"cobalto\", \"entity\": \"support.cases\", \"version\": 1, \"bindings\": {\"population\": {\"binding\": {\"key\": \"population\", \"conditions\": []}, \"criterion\": {\"origin\": \"user\", \"statement\": \"Casos de Cobalto.\"}}, \"created_before\": {\"binding\": {\"key\": \"created_before\", \"conditions\": [{\"kind\": \"column\", \"column\": \"created_at\", \"values\": [], \"duration\": null, \"operator\": \"lt\", \"derivation\": null, \"value_quote\": \"antes de hoy\", \"value_source\": \"before_current_day\"}]}, \"criterion\": {\"origin\": \"user\", \"statement\": \"Creado antes de hoy.\"}}}}}",
+   "depends_on": [],
+   "status": "failed",
+   "result": null,
+   "error": {
+    "type": "tool_execution_error",
+    "message": "La reparación no devolvió structured_query; el conteo no se ejecutará.",
+    "retryable": false,
+    "service": null,
+    "status_code": null
+   }
+  }
+ },
+ "answer": null,
+ "sources": [],
+ "evidence_sufficient": null,
+ "status": "failed",
+ "error": {
+  "type": "tool_execution_error",
+  "message": "No fue posible completar la consulta porque las consultas requeridas fallaron o no pudieron ejecutarse por sus dependencias.",
+  "details": [
+   {
+    "type": "tool_execution_error",
+    "message": "La reparación no devolvió structured_query; el conteo no se ejecutará.",
+    "retryable": false,
+    "service": null,
+    "status_code": null
+   }
+  ]
+ },
+ "analysis_state": {
+  "request_mode": "follow_up",
+  "scopes": [
+   {
+    "domain": "cobalto",
+    "entity": "support.cases",
+    "criteria": {
+     "population": {
+      "origin": "user",
+      "statement": "Casos de Cobalto.",
+      "evidence_quote": "¿Cuántos casos de Cobalto se crearon antes de hoy?"
+     },
+     "created_before": {
+      "origin": "user",
+      "statement": "Creado antes de hoy.",
+      "evidence_quote": "antes de hoy"
+     },
+     "priority": {
+      "statement": "Casos de prioridad HIGH.",
+      "origin": "user",
+      "evidence_quote": "de prioridad HIGH"
+     }
+    },
+    "scope_id": "cobalto.support.cases",
+    "selection_contract": {
+     "domain": "cobalto",
+     "entity": "support.cases",
+     "version": 1,
+     "bindings": {
+      "population": {
+       "binding": {
+        "key": "population",
+        "conditions": []
+       },
+       "criterion": {
+        "origin": "user",
+        "statement": "Casos de Cobalto."
+       }
+      },
+      "created_before": {
+       "binding": {
+        "key": "created_before",
+        "conditions": [
+         {
+          "kind": "column",
+          "column": "created_at",
+          "values": [],
+          "duration": null,
+          "operator": "lt",
+          "derivation": null,
+          "value_quote": "antes de hoy",
+          "value_source": "before_current_day"
+         }
+        ]
+       },
+       "criterion": {
+        "origin": "user",
+        "statement": "Creado antes de hoy."
+       }
+      }
+     }
+    }
+   }
+  ],
+  "execute_scope_ids": [
+   "cobalto.support.cases"
+  ]
+ },
+ "resolved_question": "¿Y de prioridad HIGH?",
+ "pending_clarification": null
+}

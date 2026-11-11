@@ -760,7 +760,8 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    **Instalación aislada desde cero (2026-11-09), sin llamadas de pago:** dependencias, esquema, datos, regresión 1559/0, arranque del backend y build del frontend reproducidos; datos idénticos a los validados. Sin Confluence, reglas documentales ni Monday, así que E6 no se puede ejecutar ahí (`.../cierre_pre_mediciones/instalacion_aislada/RESULTADO.md`).
    **Evaluador de E6 por nombre de columna portado a la base (2026-11-09):** commit `f48a8fb`, backend idéntico a `9f92a69`; regresión 1559/0, mutantes 18/18 y contraste de los SQL guardados de ambos brazos en la base aislada (`.../integracion/evaluador_e6/RESULTADO.md`).
    **Batería congelada (2026-11-11), no ejecutada:** commit `f10781d` (backend idéntico a `9f92a69`), bloques A y B, 3 rondas, límite de 5,50 USD. E3b y E6 se evalúan por nombre de columna y E6 exige la asociación agente-recuento. El ejecutor está probado offline con salidas reales grabadas: 28 pruebas y 22/22 mutantes. Congelación en `.../bateria_mediciones/congelado/indice.json`; plan y límites en `BATERIA.md`.
-   **Siguiente paso:** autorización expresa de la ejecución única de la batería sobre el entorno activo. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
+   **Batería ejecutada (2026-11-11, una vez, 3,30 USD):** 45 de 51 éxitos (39 directos y 6 tras aclaración), 6 fallos, 0 errores del evaluador y 0 no ejecutados. P7 da 0/3; P3b, P6 y P8 fallan una vez cada uno, en R3. Ninguna respuesta publicada contiene datos erróneos. Diagnóstico en `.../bateria_mediciones/RESULTADO.md`.
+   **Siguiente paso:** decisión del usuario sobre los fallos diagnosticados. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
 
 ## Reglas de trabajo vigentes
 

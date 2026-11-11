@@ -1,0 +1,31 @@
+[API] Solicitud recibida: ¿Cuántos casos de Cobalto están abiertos hoy?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.34s, Status=200
+[CATALOG] Monday: 1.34s, proyectos=5
+[CATALOG] Confluence: 2.61s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.62s, dominios=5
+[ORCH] Catálogo obtenido en 2.62s. Proyectos=5
+[PERF] {"trace": "d70b8ea1772c", "stage": "conversation.load", "ms": 64.43, "outcome": "returned"}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 2.71s
+[ORCH] Planner terminó en 2.77s. Status=ready
+[ORCH] Plan generado: {"reasoning":"La pregunta se refiere a casos del proyecto Cobalto, que corresponden a la entidad PostgreSQL support.cases. Solicita un conteo actual con un filtro temporal ('hoy') y un estado ('abiertos'), por lo que la herramienta adecuada es sql_query. No hay ambigüedad ni necesidad de aclaración adicional.","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":"¿Cuántos casos de Cobalto están abiertos hoy?","preparation_error":null,"tool":"sql_query","domain":"cobalto","query":"Contar los casos de soporte del proyecto Cobalto que están abiertos hoy.","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]}]}
+[CONTEXT] Fragmento SQL validado: step=step_1 source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":"Solicitud independiente para contar los casos de soporte del dominio Cobalto que están abiertos hoy.","scopes":[{"scope_id":"cobalto_cases_open_today","domain":"cobalto","entity":"support.cases","changes":[{"action":"set","key":"population","statement":"Casos de soporte de Cobalto.","origin":"user","evidence_quote":"¿Cuántos casos de Cobalto están abiertos hoy? ","kind":"membership"},{"action":"set","key":"status","statement":"Casos que están abiertos.","origin":"user","evidence_quote":"están abiertos","kind":"membership"},{"action":"set","key":"date_scope","statement":"Casos correspondientes a hoy.","origin":"user","evidence_quote":"hoy","kind":"membership"}]}],"execute_scope_ids":["cobalto_cases_open_today"]}
+[ANALYSIS STATE] Cambio rechazado; un intento de corrección: En esta pregunta «hoy» describe el estado actual, no un periodo. Las keys date_scope no pueden expresarlo: quita ese periodo de su statement y elimina las keys cuyo único contenido sea ese periodo. Conserva los demás criterios.
+[ANALYSIS STATE] Decisión: {"mode":"new","message":"Corrijo solo la extracción de cita y elimino el criterio de periodo; se mantiene la población base y el estado abierto.","scopes":[{"scope_id":"cobalto_cases_open_today","domain":"cobalto","entity":"support.cases","changes":[{"action":"set","key":"population","statement":"Casos de soporte de Cobalto.","origin":"user","evidence_quote":"¿Cuántos casos de Cobalto están abiertos hoy?","kind":"membership"},{"action":"set","key":"status","statement":"Casos que están abiertos.","origin":"user","evidence_quote":"están abiertos","kind":"membership"},{"action":"remove","key":"date_scope","statement":null,"origin":"user","evidence_quote":"hoy","kind":"membership"}]}],"execute_scope_ids":["cobalto_cases_open_today"]}
+[PERF] {"trace": "d70b8ea1772c", "stage": "state.resolve_total", "ms": 4533.8, "outcome": "raised"}
+[ANALYSIS STATE] Step=step_1 no preparado: El criterio 'date_scope' ya no está en los criterios vigentes. Si la solicitud pide quitarlo, omite esa operación remove: el resultado solicitado ya está aplicado. Conserva los demás criterios y execute_scope_ids. Devuelve changes=[] si no hay otros cambios. No vuelvas a añadir el criterio ni cambies de análisis.
+[PERF] {"trace": "d70b8ea1772c", "stage": "state.prepare_total", "ms": 4534.62, "outcome": "returned"}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator terminó en 0.0001s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=sql_query, domain=cobalto
+[ORCH] Step=step_1, tool=sql_query terminó en 0.00s. Status=failed
+[PERF] {"trace": "d70b8ea1772c", "stage": "conversation.save_total", "ms": 73.16, "outcome": "returned"}
+[PERF] {"trace": "d70b8ea1772c", "stage": "request.total", "ms": 9996.75, "outcome": "returned"}
+[API] Orchestrator terminó. Status=failed, tiempo=10.00s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:64310 - "POST /api/query HTTP/1.1" 200 OK

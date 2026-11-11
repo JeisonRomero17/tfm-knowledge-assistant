@@ -1,0 +1,203 @@
+{
+ "question": "¿Cuántos casos de Cobalto se crearon hoy?",
+ "plan": {
+  "reasoning": "La pregunta solicita un conteo de registros operacionales de soporte en el proyecto Cobalto, por lo que corresponde usar SQL sobre la entidad support.cases. El criterio temporal 'hoy' debe preservarse en la consulta para que el backend lo resuelva según el esquema/fecha aplicables.",
+  "status": "ready",
+  "message": null,
+  "resolved_question": null,
+  "clarification_options": [],
+  "steps": [
+   {
+    "step_id": "step_1",
+    "analysis_scope_id": "cobalto.support.cases",
+    "user_fragment": "¿Cuántos casos de Cobalto se crearon hoy?",
+    "preparation_error": null,
+    "tool": "sql_query",
+    "domain": "cobalto",
+    "query": "¿Cuántos casos de Cobalto se crearon hoy?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"cobalto.support.cases\", \"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"statement\": \"Casos de soporte de Cobalto.\", \"origin\": \"user\", \"evidence_quote\": \"¿Cuántos casos de Cobalto se crearon hoy?\"}, \"created_date\": {\"statement\": \"Creación hoy.\", \"origin\": \"user\", \"evidence_quote\": \"se crearon hoy\"}}}",
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [],
+    "depends_on": []
+   }
+  ]
+ },
+ "steps": {
+  "step_1": {
+   "step_id": "step_1",
+   "tool": "sql_query",
+   "domain": "cobalto",
+   "query": "¿Cuántos casos de Cobalto se crearon hoy?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"cobalto.support.cases\", \"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"statement\": \"Casos de soporte de Cobalto.\", \"origin\": \"user\", \"evidence_quote\": \"¿Cuántos casos de Cobalto se crearon hoy?\"}, \"created_date\": {\"statement\": \"Creación hoy.\", \"origin\": \"user\", \"evidence_quote\": \"se crearon hoy\"}}}",
+   "depends_on": [],
+   "status": "success",
+   "result": {
+    "source": "postgresql",
+    "domain": "cobalto",
+    "question": "¿Cuántos casos de Cobalto se crearon hoy?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"cobalto.support.cases\", \"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"statement\": \"Casos de soporte de Cobalto.\", \"origin\": \"user\", \"evidence_quote\": \"¿Cuántos casos de Cobalto se crearon hoy?\"}, \"created_date\": {\"statement\": \"Creación hoy.\", \"origin\": \"user\", \"evidence_quote\": \"se crearon hoy\"}}}",
+    "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"created_at\" >= CURRENT_DATE AND \"created_at\" < CURRENT_DATE + 1);",
+    "selection_contract": {
+     "version": 1,
+     "domain": "cobalto",
+     "entity": "support.cases",
+     "bindings": {
+      "population": {
+       "criterion": {
+        "statement": "Casos de soporte de Cobalto.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "population",
+        "conditions": []
+       }
+      },
+      "created_date": {
+       "criterion": {
+        "statement": "Creación hoy.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "created_date",
+        "conditions": [
+         {
+          "kind": "column",
+          "column": "created_at",
+          "duration": null,
+          "operator": "eq",
+          "values": [],
+          "value_quote": "hoy",
+          "value_source": "current_day",
+          "derivation": null
+         }
+        ]
+       }
+      }
+     }
+    },
+    "original_sql": "",
+    "sql_repaired": false,
+    "repair_error": null,
+    "declared_tables": [
+     "support.cases"
+    ],
+    "validated_tables": [
+     "support.cases"
+    ],
+    "explanation": "Operación count sobre support.cases (Casos de soporte de Cobalto.). Criterios aplicados: Creación hoy.",
+    "columns": [
+     "count"
+    ],
+    "rows": [
+     {
+      "count": 0
+     }
+    ],
+    "row_count": 1,
+    "returned_row_count": 1,
+    "total_row_count": 1,
+    "truncated": false,
+    "temporal_reference": {
+     "instant_utc": "2026-11-11T18:09:36.095219Z",
+     "session_time_zone": "UTC",
+     "zones_applied_by_sql": [],
+     "day_basis": "utc_transaction_day",
+     "transaction_day_utc": "2026-11-11",
+     "relative_bounds": [
+      {
+       "key": "created_date",
+       "column": "created_at",
+       "period": "current_day",
+       "lower": "CURRENT_DATE",
+       "upper": "CURRENT_DATE + 1",
+       "from": "2026-11-11",
+       "to": "2026-11-12"
+      }
+     ],
+     "day_verified": true,
+     "columns_without_documented_zone": [],
+     "schema_available": true
+    }
+   },
+   "error": null
+  }
+ },
+ "answer": "Hoy se crearon **0 casos** de Cobalto.\n\n**Criterios aplicados**\n\n- **Registros de Cobalto:**\n  - created_at, hoy: desde 2026-11-11 00:00 UTC (incluido) hasta 2026-11-12 00:00 UTC (excluido)\n- **Referencia temporal:** 2026-11-11 18:09:36 UTC, instante de esta consulta. Las funciones de fecha y hora actuales se evaluaron con la sesión en UTC.\n- **Día actual usado en la consulta:** 2026-11-11 (día UTC de esta transacción).",
+ "sources": [
+  {
+   "source": "postgresql",
+   "title": "support.cases",
+   "reference": "support.cases",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "status": "success",
+ "error": null,
+ "insufficiency_causes": [],
+ "context_reliable": true,
+ "analysis_state": {
+  "request_mode": "new",
+  "scopes": [
+   {
+    "scope_id": "cobalto.support.cases",
+    "domain": "cobalto",
+    "entity": "support.cases",
+    "criteria": {
+     "population": {
+      "statement": "Casos de soporte de Cobalto.",
+      "origin": "user",
+      "evidence_quote": "¿Cuántos casos de Cobalto se crearon hoy?"
+     },
+     "created_date": {
+      "statement": "Creación hoy.",
+      "origin": "user",
+      "evidence_quote": "se crearon hoy"
+     }
+    },
+    "selection_contract": {
+     "version": 1,
+     "domain": "cobalto",
+     "entity": "support.cases",
+     "bindings": {
+      "population": {
+       "criterion": {
+        "statement": "Casos de soporte de Cobalto.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "population",
+        "conditions": []
+       }
+      },
+      "created_date": {
+       "criterion": {
+        "statement": "Creación hoy.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "created_date",
+        "conditions": [
+         {
+          "kind": "column",
+          "column": "created_at",
+          "duration": null,
+          "operator": "eq",
+          "values": [],
+          "value_quote": "hoy",
+          "value_source": "current_day",
+          "derivation": null
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  ],
+  "execute_scope_ids": [
+   "cobalto.support.cases"
+  ]
+ },
+ "resolved_question": "¿Cuántos casos de Cobalto se crearon hoy?",
+ "pending_clarification": null
+}

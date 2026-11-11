@@ -1,0 +1,188 @@
+{
+ "question": "¿Cuántos casos de Cobalto están abiertos hoy?",
+ "plan": {
+  "reasoning": "La pregunta solicita un conteo de registros operacionales de soporte en el proyecto Cobalto, por lo que corresponde usar SQL sobre la entidad support.cases. El criterio 'abiertos hoy' se conserva como condición temporal/estado a resolver por el backend, y no se requiere documentación adicional ni Monday.",
+  "status": "ready",
+  "message": null,
+  "resolved_question": null,
+  "clarification_options": [],
+  "steps": [
+   {
+    "step_id": "step_1",
+    "analysis_scope_id": "cobalto.support.cases",
+    "user_fragment": "¿Cuántos casos de Cobalto están abiertos hoy?",
+    "preparation_error": null,
+    "tool": "sql_query",
+    "domain": "cobalto",
+    "query": "¿Cuántos casos de Cobalto están abiertos hoy?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"cobalto.support.cases\", \"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"statement\": \"Casos de Cobalto.\", \"origin\": \"user\", \"evidence_quote\": \"¿Cuántos casos de Cobalto están abiertos hoy?\"}, \"status\": {\"statement\": \"Casos abiertos.\", \"origin\": \"user\", \"evidence_quote\": \"están abiertos\"}}}",
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [],
+    "depends_on": []
+   }
+  ]
+ },
+ "steps": {
+  "step_1": {
+   "step_id": "step_1",
+   "tool": "sql_query",
+   "domain": "cobalto",
+   "query": "¿Cuántos casos de Cobalto están abiertos hoy?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"cobalto.support.cases\", \"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"statement\": \"Casos de Cobalto.\", \"origin\": \"user\", \"evidence_quote\": \"¿Cuántos casos de Cobalto están abiertos hoy?\"}, \"status\": {\"statement\": \"Casos abiertos.\", \"origin\": \"user\", \"evidence_quote\": \"están abiertos\"}}}",
+   "depends_on": [],
+   "status": "success",
+   "result": {
+    "source": "postgresql",
+    "domain": "cobalto",
+    "question": "¿Cuántos casos de Cobalto están abiertos hoy?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"cobalto.support.cases\", \"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"statement\": \"Casos de Cobalto.\", \"origin\": \"user\", \"evidence_quote\": \"¿Cuántos casos de Cobalto están abiertos hoy?\"}, \"status\": {\"statement\": \"Casos abiertos.\", \"origin\": \"user\", \"evidence_quote\": \"están abiertos\"}}}",
+    "generated_sql": "SELECT COUNT(*) AS count\nFROM support.cases\nWHERE (\"status\" IN ('OPEN', 'IN_PROGRESS'));",
+    "selection_contract": {
+     "version": 1,
+     "domain": "cobalto",
+     "entity": "support.cases",
+     "bindings": {
+      "population": {
+       "criterion": {
+        "statement": "Casos de Cobalto.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "population",
+        "conditions": []
+       }
+      },
+      "status": {
+       "criterion": {
+        "statement": "Casos abiertos.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "status",
+        "conditions": [
+         {
+          "kind": "column",
+          "column": "status",
+          "duration": null,
+          "operator": "in",
+          "values": [
+           "OPEN",
+           "IN_PROGRESS"
+          ],
+          "value_quote": "Casos abiertos.",
+          "value_source": "literal",
+          "derivation": null
+         }
+        ]
+       }
+      }
+     }
+    },
+    "original_sql": "",
+    "sql_repaired": false,
+    "repair_error": null,
+    "declared_tables": [
+     "support.cases"
+    ],
+    "validated_tables": [
+     "support.cases"
+    ],
+    "explanation": "Operación count sobre support.cases (Casos de Cobalto.). Criterios aplicados: Casos abiertos.",
+    "columns": [
+     "count"
+    ],
+    "rows": [
+     {
+      "count": 32
+     }
+    ],
+    "row_count": 1,
+    "returned_row_count": 1,
+    "total_row_count": 1,
+    "truncated": false
+   },
+   "error": null
+  }
+ },
+ "answer": "Hoy hay **32 casos abiertos** de Cobalto.\n\n**Criterios aplicados**\n\n- **Registros de Cobalto:**\n  - Estado: uno de OPEN, IN_PROGRESS",
+ "sources": [
+  {
+   "source": "postgresql",
+   "title": "support.cases",
+   "reference": "support.cases",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "status": "success",
+ "error": null,
+ "insufficiency_causes": [],
+ "context_reliable": true,
+ "analysis_state": {
+  "request_mode": "new",
+  "scopes": [
+   {
+    "scope_id": "cobalto.support.cases",
+    "domain": "cobalto",
+    "entity": "support.cases",
+    "criteria": {
+     "population": {
+      "statement": "Casos de Cobalto.",
+      "origin": "user",
+      "evidence_quote": "¿Cuántos casos de Cobalto están abiertos hoy?"
+     },
+     "status": {
+      "statement": "Casos abiertos.",
+      "origin": "user",
+      "evidence_quote": "están abiertos"
+     }
+    },
+    "selection_contract": {
+     "version": 1,
+     "domain": "cobalto",
+     "entity": "support.cases",
+     "bindings": {
+      "population": {
+       "criterion": {
+        "statement": "Casos de Cobalto.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "population",
+        "conditions": []
+       }
+      },
+      "status": {
+       "criterion": {
+        "statement": "Casos abiertos.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "status",
+        "conditions": [
+         {
+          "kind": "column",
+          "column": "status",
+          "duration": null,
+          "operator": "in",
+          "values": [
+           "OPEN",
+           "IN_PROGRESS"
+          ],
+          "value_quote": "Casos abiertos.",
+          "value_source": "literal",
+          "derivation": null
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  ],
+  "execute_scope_ids": [
+   "cobalto.support.cases"
+  ]
+ },
+ "resolved_question": "¿Cuántos casos de Cobalto están abiertos hoy?",
+ "pending_clarification": null
+}

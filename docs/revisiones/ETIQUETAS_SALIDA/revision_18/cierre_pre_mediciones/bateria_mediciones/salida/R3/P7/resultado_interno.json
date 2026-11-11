@@ -1,0 +1,105 @@
+{
+ "question": "Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.",
+ "plan": {
+  "reasoning": "La solicitud pide un listado de registros operacionales del proyecto Atlas (facturas) con un filtro temporal y campos específicos. Eso corresponde a PostgreSQL, no a documentación ni Monday. Se requiere una sola consulta SQL autónoma sobre public.invoices para obtener 3 facturas creadas antes de hoy e incluir su número y estado.",
+  "status": "ready",
+  "message": null,
+  "resolved_question": null,
+  "clarification_options": [],
+  "steps": [
+   {
+    "step_id": "step_1",
+    "analysis_scope_id": "atlas.invoices",
+    "user_fragment": "Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.",
+    "preparation_error": null,
+    "tool": "sql_query",
+    "domain": "atlas",
+    "query": "Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"atlas.invoices\", \"domain\": \"atlas\", \"entity\": \"public.invoices\", \"criteria\": {\"population\": {\"statement\": \"Facturas electrónicas de Atlas.\", \"origin\": \"user\", \"evidence_quote\": \"facturas de Atlas\"}, \"created_before_today\": {\"statement\": \"Facturas creadas antes de hoy.\", \"origin\": \"user\", \"evidence_quote\": \"creadas antes de hoy\"}}}",
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [],
+    "depends_on": []
+   }
+  ]
+ },
+ "validation": {
+  "valid": true,
+  "issues": [],
+  "blocked": []
+ },
+ "steps": {
+  "step_1": {
+   "step_id": "step_1",
+   "tool": "sql_query",
+   "domain": "atlas",
+   "query": "Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"atlas.invoices\", \"domain\": \"atlas\", \"entity\": \"public.invoices\", \"criteria\": {\"population\": {\"statement\": \"Facturas electrónicas de Atlas.\", \"origin\": \"user\", \"evidence_quote\": \"facturas de Atlas\"}, \"created_before_today\": {\"statement\": \"Facturas creadas antes de hoy.\", \"origin\": \"user\", \"evidence_quote\": \"creadas antes de hoy\"}}}",
+   "depends_on": [],
+   "status": "failed",
+   "result": null,
+   "error": {
+    "type": "tool_execution_error",
+    "message": "Operación SQL rechazada: [output_fields] La solicitud pide mostrar 3 facturas con su número y su estado; la consulta devuelve exactamente esos dos campos, pero no incluye un identificador de factura. No hay defecto por este motivo.",
+    "retryable": false,
+    "service": null,
+    "status_code": null
+   }
+  }
+ },
+ "answer": null,
+ "sources": [],
+ "evidence_sufficient": null,
+ "status": "failed",
+ "error": {
+  "type": "tool_execution_error",
+  "message": "No fue posible completar la consulta porque las consultas requeridas fallaron o no pudieron ejecutarse por sus dependencias.",
+  "details": [
+   {
+    "type": "tool_execution_error",
+    "message": "Operación SQL rechazada: [output_fields] La solicitud pide mostrar 3 facturas con su número y su estado; la consulta devuelve exactamente esos dos campos, pero no incluye un identificador de factura. No hay defecto por este motivo.",
+    "retryable": false,
+    "service": null,
+    "status_code": null
+   }
+  ]
+ },
+ "analysis_state": {
+  "request_mode": "new",
+  "scopes": [
+   {
+    "scope_id": "atlas.invoices",
+    "domain": "atlas",
+    "entity": "public.invoices",
+    "criteria": {
+     "population": {
+      "statement": "Facturas electrónicas de Atlas.",
+      "origin": "user",
+      "evidence_quote": "facturas de Atlas"
+     },
+     "created_before_today": {
+      "statement": "Facturas creadas antes de hoy.",
+      "origin": "user",
+      "evidence_quote": "creadas antes de hoy"
+     }
+    }
+   }
+  ],
+  "execute_scope_ids": [
+   "atlas.invoices"
+  ],
+  "request_output": {
+   "atlas.invoices": {
+    "output_limit": {
+     "statement": "Mostrar 3 facturas.",
+     "evidence_quote": "Muéstrame 3 facturas"
+    },
+    "output_columns": {
+     "statement": "Incluir el número y el estado de cada factura.",
+     "evidence_quote": "con su número y su estado."
+    }
+   }
+  }
+ },
+ "resolved_question": "Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.",
+ "pending_clarification": null
+}

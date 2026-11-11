@@ -1,0 +1,55 @@
+[API] Solicitud recibida: ¿Y de prioridad HIGH?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.37s, Status=200
+[CATALOG] Monday: 1.37s, proyectos=5
+[CATALOG] Confluence: 2.65s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.65s, dominios=5
+[ORCH] Catálogo obtenido en 2.65s. Proyectos=5
+[PERF] {"trace": "cbb9076fbf36", "stage": "conversation.load", "ms": 57.28, "outcome": "returned"}
+[SCOPE REVIEW] {"seconds": 1.597, "intent": "change_selection", "basis": "explicit_reference", "evidence_quote": "¿Y de prioridad HIGH?", "entity_quote": "", "project_quote": "", "source_quote": "", "filter_instruction": "set", "filter_target_status": "unique", "filter_target_scope_id": "cobalto.support.cases", "filter_target_keys": ["priority"], "filter_absence_confirmed": false, "message": null, "options": []}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 3.16s
+[ORCH] Planner terminó en 4.81s. Status=ready
+[ORCH] Plan generado: {"reasoning":"La pregunta actual es un seguimiento inequívoco sobre la selección SQL previa de casos de Cobalto, y solicita añadir el criterio de prioridad HIGH. Debe conservarse la población y el filtro de creación antes de hoy, aplicando además el nuevo criterio de prioridad. La fuente correspondiente sigue siendo PostgreSQL para support.cases en el dominio cobalto.","status":"ready","message":null,"resolved_question":"¿Cuántos casos de Cobalto se crearon antes de hoy y son de prioridad HIGH?","clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":"¿Y de prioridad HIGH?","preparation_error":null,"tool":"sql_query","domain":"cobalto","query":"Consultar los casos de Cobalto creados antes de hoy y de prioridad HIGH.","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]}]}
+[CONTEXT] resolved_question ignorada: no hay aclaración pendiente.
+[CONTEXT] Fragmento SQL validado: step=step_1 source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"follow_up","message":null,"scopes":[{"scope_id":"cobalto.support.cases","domain":"cobalto","entity":"support.cases","changes":[{"action":"set","key":"priority","statement":"Casos de prioridad HIGH.","origin":"user","evidence_quote":"de prioridad HIGH","kind":"membership"}]}],"execute_scope_ids":["cobalto.support.cases"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "cbb9076fbf36", "stage": "state.review", "ms": 1294.72, "outcome": "returned"}
+[PERF] {"trace": "cbb9076fbf36", "stage": "state.resolve_total", "ms": 3460.03, "outcome": "returned"}
+[PERF] {"trace": "cbb9076fbf36", "stage": "state.prepare_total", "ms": 3461.54, "outcome": "returned"}
+[ANALYSIS STATE] {"request_mode": "follow_up", "scopes": [{"domain": "cobalto", "entity": "support.cases", "criteria": {"population": {"origin": "user", "statement": "Casos de Cobalto.", "evidence_quote": "¿Cuántos casos de Cobalto se crearon antes de hoy?"}, "created_before": {"origin": "user", "statement": "Creado antes de hoy.", "evidence_quote": "antes de hoy"}, "priority": {"statement": "Casos de prioridad HIGH.", "origin": "user", "evidence_quote": "de prioridad HIGH"}}, "scope_id": "cobalto.support.cases", "selection_contract": {"domain": "cobalto", "entity": "support.cases", "version": 1, "bindings": {"population": {"binding": {"key": "population", "conditions": []}, "criterion": {"origin": "user", "statement": "Casos de Cobalto."}}, "created_before": {"binding": {"key": "created_before", "conditions": [{"kind": "column", "column": "created_at", "values": [], "duration": null, "operator": "lt", "derivation": null, "value_quote": "antes de hoy", "value_source": "before_current_day"}]}, "criterion": {"origin": "user", "statement": "Creado antes de hoy."}}}}}], "execute_scope_ids": ["cobalto.support.cases"]}
+[ORCH] Validator terminó en 0.0001s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=sql_query, domain=cobalto
+[SQL ENTRADA] step=step_1 domain=cobalto question=¿Y de prioridad HIGH?
+
+CRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:
+Aplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.
+{"domain": "cobalto", "entity": "support.cases", "criteria": {"population": {"origin": "user", "statement": "Casos de Cobalto.", "evidence_quote": "¿Cuántos casos de Cobalto se crearon antes de hoy?"}, "created_before": {"origin": "user", "statement": "Creado antes de hoy.", "evidence_quote": "antes de hoy"}, "priority": {"statement": "Casos de prioridad HIGH.", "origin": "user", "evidence_quote": "de prioridad HIGH"}}, "scope_id": "cobalto.support.cases", "selection_contract": {"domain": "cobalto", "entity": "support.cases", "version": 1, "bindings": {"population": {"binding": {"key": "population", "conditions": []}, "criterion": {"origin": "user", "statement": "Casos de Cobalto."}}, "created_before": {"binding": {"key": "created_before", "conditions": [{"kind": "column", "column": "created_at", "values": [], "duration": null, "operator": "lt", "derivation": null, "value_quote": "antes de hoy", "value_source": "before_current_day"}]}, "criterion": {"origin": "user", "statement": "Creado antes de hoy."}}}}}
+[SQL SCHEMA CACHE] miss domain=cobalto
+[PERF] {"trace": "cbb9076fbf36", "stage": "sql.schema_total", "ms": 1509.03, "outcome": "returned"}
+[SQL CONTEXTO DEPENDENCIAS] None
+[SQL SCHEMA CACHE] hit domain=cobalto
+[PERF] {"trace": "cbb9076fbf36", "stage": "sql.schema_total", "ms": 0.28, "outcome": "returned"}
+[PERF] {"trace": "cbb9076fbf36", "stage": "sql.predicate_review", "ms": 0.01, "outcome": "returned"}
+[SQL OUTPUT PLAN] {"count_target":"rows","operation":"count","fields":[{"request_quote":"¿Y de prioridad HIGH?","columns":["support.cases.priority"],"resolved":true,"derivation":"none"}],"unsupported_features":[],"explanation":"La petición actual añade el filtro de prioridad HIGH sobre la población de casos ya acotada en el alcance. La salida pedida sigue siendo un conteo de casos, por lo que se cuenta filas; el único campo de salida solicitado explícitamente en esta pregunta es la prioridad para aplicar esa restricción.","ordering":{"kind":"none_by_interpretation","evidence":[],"rationale":"No se pide orden de presentación ni selección dependiente del orden."}}
+[PERF] {"trace": "cbb9076fbf36", "stage": "sql.output_plan", "ms": 2875.91, "outcome": "returned"}
+[SQL ORDERING DECISION] {"declared": "none_by_interpretation", "effective": "none_by_interpretation", "basis": "llm_interpretation", "evidence": [], "consistency_checks": {"ordering_terms_in_question": [], "ordering_terms_in_current_output": [], "previous_request_output": false, "context_available": true}, "demoted_reason": null}
+[SQL STRUCTURED CAPABILITY] agrupación requerida por columnas: ["support.cases.priority"]
+[SQL GENERATION MODE] sql
+[PERF] {"trace": "cbb9076fbf36", "stage": "sql.generate", "ms": 7839.87, "outcome": "returned"}
+[PERF] {"trace": "cbb9076fbf36", "stage": "sql.checked_attempt", "ms": 3.87, "outcome": "raised"}
+[SQL REPAIR REQUEST] Este conteo simple requiere structured_query. Devuelve operation=count, columns=[], order_by=[] y los bindings de todos los criterios vigentes. Una duración en WHERE se representa con kind=duration, incluyendo las ramas de estados abiertos y cerrados respaldadas por la documentación. No añadas un filtro de estado que el usuario no haya solicitado. No basta con modificar failed_sql.
+[SQL SCHEMA CACHE] hit domain=cobalto
+[PERF] {"trace": "cbb9076fbf36", "stage": "sql.schema_total", "ms": 0.61, "outcome": "returned"}
+[PERF] {"trace": "cbb9076fbf36", "stage": "sql.repair", "ms": 6459.69, "outcome": "returned"}
+[ORCH STEP ERROR] step=step_1 tool=sql_query error_class=StructuredCountRequired type=tool_execution_error
+[ORCH] Step=step_1, tool=sql_query terminó en 14.31s. Status=failed
+[PERF] {"trace": "cbb9076fbf36", "stage": "conversation.save_total", "ms": 56.12, "outcome": "returned"}
+[PERF] {"trace": "cbb9076fbf36", "stage": "request.total", "ms": 25298.45, "outcome": "returned"}
+[API] Orchestrator terminó. Status=failed, tiempo=25.30s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:64219 - "POST /api/query HTTP/1.1" 200 OK

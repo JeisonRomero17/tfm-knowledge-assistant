@@ -1,0 +1,18 @@
+[API] Solicitud recibida: ¿Y de prioridad HIGH?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.52s, Status=200
+[CATALOG] Monday: 1.53s, proyectos=5
+[CATALOG] Confluence: 2.52s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.52s, dominios=5
+[ORCH] Catálogo obtenido en 2.52s. Proyectos=5
+[PERF] {"trace": "c10e08f5b208", "stage": "conversation.load", "ms": 37.35, "outcome": "returned"}
+[SCOPE REVIEW] {"seconds": 1.833, "intent": "change_selection", "basis": "implicit", "evidence_quote": "¿Y de prioridad HIGH?", "entity_quote": "", "project_quote": "", "source_quote": "", "filter_instruction": "set", "filter_target_status": "already_absent", "filter_target_scope_id": "cobalto.support.cases", "filter_target_keys": ["priority"], "filter_absence_confirmed": false, "message": "¿Quieres aplicar prioridad HIGH a los casos de Cobalto de esta semana, o contar solo los que además tengan prioridad HIGH?", "options": ["Casos de Cobalto de esta semana con prioridad HIGH", "Todos los casos de Cobalto de esta semana, filtrando además por prioridad HIGH"]}
+[ORCH] Planner terminó en 1.87s. Status=clarification_required
+[ORCH] Plan generado: {"reasoning":"El alcance requiere una elección del usuario antes de ejecutar.","status":"clarification_required","message":"¿Quieres aplicar prioridad HIGH a los casos de Cobalto de esta semana, o contar solo los que además tengan prioridad HIGH?","resolved_question":null,"clarification_options":["Casos de Cobalto de esta semana con prioridad HIGH","Todos los casos de Cobalto de esta semana, filtrando además por prioridad HIGH"],"steps":[]}
+[PERF] {"trace": "c10e08f5b208", "stage": "conversation.save_total", "ms": 131.76, "outcome": "returned"}
+[PERF] {"trace": "c10e08f5b208", "stage": "request.total", "ms": 4525.17, "outcome": "returned"}
+[API] Orchestrator terminó. Status=clarification_required, tiempo=4.53s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:63167 - "POST /api/query HTTP/1.1" 200 OK

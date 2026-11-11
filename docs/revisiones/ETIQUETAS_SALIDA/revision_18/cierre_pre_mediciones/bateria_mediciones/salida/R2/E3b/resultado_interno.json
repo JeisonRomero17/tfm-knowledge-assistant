@@ -1,0 +1,125 @@
+{
+ "question": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?",
+ "plan": {
+  "reasoning": "La pregunta solicita un conteo agregado de casos por estado dentro del dominio Cobalto. Esa entidad corresponde a los registros operacionales SQL del catálogo (support.cases), no a Monday ni a documentación. Se requiere una única consulta SQL sobre Cobalto para contar casos con prioridad HIGH agrupados por estado.",
+  "status": "ready",
+  "message": null,
+  "resolved_question": null,
+  "clarification_options": [],
+  "steps": [
+   {
+    "step_id": "step_1",
+    "analysis_scope_id": "cobalto_support_cases",
+    "user_fragment": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?",
+    "preparation_error": null,
+    "tool": "sql_query",
+    "domain": "cobalto",
+    "query": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"cobalto_support_cases\", \"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"statement\": \"Casos de soporte de Cobalto.\", \"origin\": \"user\", \"evidence_quote\": \"¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?\"}, \"priority\": {\"statement\": \"Casos con prioridad HIGH.\", \"origin\": \"user\", \"evidence_quote\": \"de prioridad HIGH\"}}}",
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [],
+    "depends_on": []
+   }
+  ]
+ },
+ "steps": {
+  "step_1": {
+   "step_id": "step_1",
+   "tool": "sql_query",
+   "domain": "cobalto",
+   "query": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"cobalto_support_cases\", \"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"statement\": \"Casos de soporte de Cobalto.\", \"origin\": \"user\", \"evidence_quote\": \"¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?\"}, \"priority\": {\"statement\": \"Casos con prioridad HIGH.\", \"origin\": \"user\", \"evidence_quote\": \"de prioridad HIGH\"}}}",
+   "depends_on": [],
+   "status": "success",
+   "result": {
+    "source": "postgresql",
+    "domain": "cobalto",
+    "question": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"cobalto_support_cases\", \"domain\": \"cobalto\", \"entity\": \"support.cases\", \"criteria\": {\"population\": {\"statement\": \"Casos de soporte de Cobalto.\", \"origin\": \"user\", \"evidence_quote\": \"¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?\"}, \"priority\": {\"statement\": \"Casos con prioridad HIGH.\", \"origin\": \"user\", \"evidence_quote\": \"de prioridad HIGH\"}}}",
+    "generated_sql": "SELECT c.status, COUNT(*) AS case_count\nFROM support.cases AS c\nWHERE c.priority = 'HIGH'\nGROUP BY c.status;",
+    "selection_contract": null,
+    "original_sql": "SELECT c.status, COUNT(*) AS case_count\nFROM support.cases AS c\nWHERE c.priority = 'HIGH'\nGROUP BY c.status;",
+    "sql_repaired": false,
+    "repair_error": null,
+    "declared_tables": [
+     "support.cases"
+    ],
+    "validated_tables": [
+     "support.cases"
+    ],
+    "explanation": "Cuenta los casos de prioridad HIGH de Cobalto agrupados por estado, incluyendo todos los estados presentes, sin restricciones temporales ni exclusiones adicionales.",
+    "columns": [
+     "status",
+     "case_count"
+    ],
+    "rows": [
+     {
+      "status": "CLOSED",
+      "case_count": 2
+     },
+     {
+      "status": "IN_PROGRESS",
+      "case_count": 4
+     },
+     {
+      "status": "OPEN",
+      "case_count": 4
+     }
+    ],
+    "row_count": 3,
+    "returned_row_count": 3,
+    "total_row_count": 3,
+    "truncated": false
+   },
+   "error": null
+  }
+ },
+ "answer": "Casos de prioridad HIGH en Cobalto, por estado:\n\n- CLOSED: **2** casos.\n- IN_PROGRESS: **4** casos.\n- OPEN: **4** casos.",
+ "sources": [
+  {
+   "source": "postgresql",
+   "title": "support.cases",
+   "reference": "support.cases",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "status": "success",
+ "error": null,
+ "insufficiency_causes": [],
+ "context_reliable": true,
+ "analysis_state": {
+  "request_mode": "new",
+  "scopes": [
+   {
+    "scope_id": "cobalto_support_cases",
+    "domain": "cobalto",
+    "entity": "support.cases",
+    "criteria": {
+     "population": {
+      "statement": "Casos de soporte de Cobalto.",
+      "origin": "user",
+      "evidence_quote": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?"
+     },
+     "priority": {
+      "statement": "Casos con prioridad HIGH.",
+      "origin": "user",
+      "evidence_quote": "de prioridad HIGH"
+     }
+    }
+   }
+  ],
+  "execute_scope_ids": [
+   "cobalto_support_cases"
+  ],
+  "request_output": {
+   "cobalto_support_cases": {
+    "status": {
+     "statement": "Casos separados por estado.",
+     "evidence_quote": "por estado"
+    }
+   }
+  }
+ },
+ "resolved_question": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?",
+ "pending_clarification": null
+}
