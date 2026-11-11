@@ -206,16 +206,26 @@ def temporal_state_conflicts(question, scope, previous_scope=None):
     return conflicts
 
 
-def temporal_state_conflict_message(question, keys, inherited=()):
+def period_only_keys(scope, keys):
+    '''De las keys en conflicto, las que solo expresan el periodo: su cita no contiene nada más que el periodo y palabras
+    vacías. Las demás (mixtas, p. ej. cita «están abiertos hoy») contienen otro criterio que hay que conservar.'''
+    criteria = (scope or {}).get('criteria') or {}
+    return [key for key in keys if _only_expresses_a_period((criteria.get(key) or {}).get('evidence_quote') or '')]
+
+
+def temporal_state_conflict_message(question, keys, inherited=(), period_only=None):
     '''Motivo del rechazo: la corrección única lo recibe tal cual.
 
-    Distingue las keys que este turno propuso por primera vez de las heredadas del análisis vigente: una key nueva nunca
-    se guardó, así que se omite de changes (action=remove sobre ella no tiene nada que retirar); una heredada se retira
-    con action=remove o se corrige su statement.'''
+    Distingue, por key, retirar solo el periodo de eliminar un criterio completo. Una key cuyo único contenido es el
+    periodo se omite si es nueva (nunca se guardó: action=remove no tiene nada que retirar) o se retira con remove si es
+    heredada. Una key mixta contiene otro criterio: se conserva y solo se quita el periodo de su statement.
+    period_only=None mantiene la forma anterior (sin clasificar), para quien no tenga el ámbito.'''
     names = ', '.join(f'«{item[1]}»' for item in _requested_period_mentions(question))
     listed = ', '.join(keys)
-    new = [key for key in keys if key not in set(inherited or ())]
-    old = [key for key in keys if key in set(inherited or ())]
+    only = list(keys) if period_only is None else [key for key in keys if key in set(period_only)]
+    mixed = [] if period_only is None else [key for key in keys if key not in set(period_only)]
+    new = [key for key in only if key not in set(inherited or ())]
+    old = [key for key in only if key in set(inherited or ())]
     how = []
     if new:
         how.append(f'Las keys {", ".join(new)} son nuevas en esta petición y no están guardadas: si su único contenido es ese '
@@ -224,8 +234,17 @@ def temporal_state_conflict_message(question, keys, inherited=()):
     if old:
         how.append(f'Las keys {", ".join(old)} vienen del análisis vigente: si su único contenido es ese periodo, '
                    'retíralas con action=remove; si contienen otro criterio, quita el periodo de su statement.')
+    if mixed:
+        how.append(f'Las keys {", ".join(mixed)} contienen además otro criterio: consérvalas con action=set, quita solo '
+                   f'{names} de su statement y cita en evidence_quote el criterio que expresan. No las elimines ni las omitas.')
     return (f'En esta pregunta {names} describe el estado actual, no un periodo. Las keys {listed} no pueden expresarlo. '
             + ' '.join(how) + ' Conserva los demás criterios.')
+
+
+def removed_mixed_keys(candidate, required):
+    '''(scope_id, key) mixtas que la corrección debía conservar y ya no están en el candidato.'''
+    present = {(scope.get('scope_id'), key) for scope in (candidate or {}).get('scopes', []) for key in (scope.get('criteria') or {})}
+    return sorted(pair for pair in required if pair not in present)
 
 
 def lost_period_message(periods):

@@ -211,6 +211,38 @@ SAME_SELECTION_REVIEW_NOTE = (
 )
 
 
+ACCREDITED_TEMPORAL_NOTE = (
+    "accredited_temporal_criteria lista criterios cuyo periodo relativo el backend acreditó desde el texto del usuario: "
+    "basis=current_question si la pregunta actual lo contiene literalmente en esa cita; basis=stored_selection si la "
+    "selección vigente ya lo tenía acreditado y el seguimiento lo conserva. Un periodo así restringe QUÉ registros "
+    "pertenecen (selección), no la salida. Comprueba igualmente que el periodo y su cita corresponden a lo que pide "
+    "current_question; si no corresponde, es un defecto de esa key."
+)
+
+
+def accredited_temporal_criteria(state, question):
+    """{scope_id: {key: {period, value_quote, evidence_quote, basis}}} de los criterios con periodo acreditado en los
+    ámbitos ejecutados del candidato. Determinista: las mismas funciones que acreditan el periodo para el SQL."""
+    from backend.app.services.structured_sql_service import accredited_bound_for_request, accredited_temporal_bound
+    selected = set((state or {}).get("execute_scope_ids", []))
+    found = {}
+    for scope in (state or {}).get("scopes", []):
+        if scope.get("scope_id") not in selected:
+            continue
+        for key, criterion in (scope.get("criteria") or {}).items():
+            if key == "output" or not isinstance(criterion, dict):
+                continue
+            current = accredited_temporal_bound(key, criterion, question)
+            bound = current or accredited_bound_for_request(key, criterion, scope, question)
+            if bound:
+                found.setdefault(scope["scope_id"], {})[key] = {
+                    "period": bound["value_source"], "value_quote": bound["value_quote"],
+                    "evidence_quote": criterion.get("evidence_quote"),
+                    "basis": "current_question" if current else "stored_selection",
+                }
+    return found
+
+
 def review_defect_errors(review):
     """Un mensaje por defecto tipificado (scope_id, key, fragmento y motivo), en el formato que recibe la corrección
     única. Una comprobación defect sin su defecto sigue contando como defecto."""
@@ -1031,6 +1063,14 @@ def review_analysis_state(
         ],
         text_format=AnalysisStateReview,
     )
+    accredited = accredited_temporal_criteria(state, question)
+    if accredited and not composition_only:
+        # Interpretación temporal ya acreditada por el backend desde el texto del usuario: solo se añade si existe, para
+        # que el resto de revisiones reciba exactamente la misma petición.
+        user = json.loads(review_request["input"][2]["content"])
+        user["accredited_temporal_criteria"] = accredited
+        user["accredited_temporal_note"] = ACCREDITED_TEMPORAL_NOTE
+        review_request["input"][2]["content"] = json.dumps(user, ensure_ascii=False)
     if inherited_criteria and not composition_only:
         # Solo en un seguimiento same_selection con la selección verificada idéntica.
         review_request["text_format"] = SameSelectionStateReview
@@ -1862,6 +1902,8 @@ class AnalysisStateService:
         initial_mode = None
         # Keys nuevas que el rechazo por estado actual pidió omitir: un remove de ellas en la corrección es esa omisión.
         omitted_new_keys = set()
+        # Keys mixtas (periodo y otro criterio) que el rechazo por estado actual pidió conservar sin el periodo.
+        kept_mixed_keys = set()
         rejected_review_candidate = None
         rejected_review_error = None
         normalization_required = False
@@ -1996,11 +2038,20 @@ class AnalysisStateService:
                 # Una lectura ambigua no se corrige: la aclara la guarda final del orquestador.
                 from backend.app.services.structured_sql_service import (
                     lost_period_message,
+                    period_only_keys,
+                    removed_mixed_keys,
                     temporal_period_lost,
                     temporal_reading,
                     temporal_state_conflict_message,
                     temporal_state_conflicts,
                 )
+
+                # La corrección de D10 no puede eliminar un criterio que contenía algo más que el periodo.
+                lost = removed_mixed_keys(candidate, kept_mixed_keys) if attempt == 1 else []
+                if lost:
+                    raise ValueError(
+                        "La corrección eliminó " + ", ".join(key for _, key in lost) + ", que contenía otro criterio "
+                        "además del periodo. No se ejecuta la consulta para no perder esa restricción.")
 
                 if temporal_reading(question) == "event":
                     executed = set(candidate.get("execute_scope_ids", []))
@@ -2023,10 +2074,14 @@ class AnalysisStateService:
                         )
                         if conflicts:
                             inherited = set(((known.get(item.get("scope_id")) or {}).get("criteria") or {}))
+                            only = period_only_keys(item, conflicts)
                             conflict = ValueError(temporal_state_conflict_message(
-                                question, conflicts, [key for key in conflicts if key in inherited]))
+                                question, conflicts, [key for key in conflicts if key in inherited], only))
+                            # Solo una key nueva cuyo único contenido es el periodo puede omitirse; una mixta se conserva.
                             conflict.temporal_state_new_keys = {
-                                (item.get("scope_id"), key) for key in conflicts if key not in inherited}
+                                (item.get("scope_id"), key) for key in only if key not in inherited}
+                            conflict.temporal_state_keep_keys = {
+                                (item.get("scope_id"), key) for key in conflicts if key not in only}
                             raise conflict
 
                 # La igualdad de criterios no acredita su composición histórica.
@@ -2113,6 +2168,7 @@ class AnalysisStateService:
                 from backend.app.services.structured_sql_service import temporal_period_hint
 
                 omitted_new_keys = set(getattr(exc, "temporal_state_new_keys", set()) or set())
+                kept_mixed_keys = set(getattr(exc, "temporal_state_keep_keys", set()) or set())
 
                 print(
                     "[ANALYSIS STATE] Cambio rechazado; "
