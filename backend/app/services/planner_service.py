@@ -394,6 +394,12 @@ DEPENDENCIAS ENTRE PASOS:
 - Si los pasos pueden ejecutarse de manera independiente,
   depends_on debe ser una lista vacía.
 
+- depends_on solo nombra pasos anteriores de este mismo plan. Los
+  step_id que aparecen en conversation_context pertenecen a turnos
+  anteriores: un seguimiento no depende de ellos, porque el backend
+  incorpora el análisis vigente al paso. Un paso nunca depende de sí
+  mismo.
+
 - No inventes valores que deben obtenerse de otro paso.
 
 - Cuando una consulta SQL dependa de una regla recuperada mediante

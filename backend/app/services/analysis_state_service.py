@@ -1191,6 +1191,28 @@ def identification_population(statement, question, sources=()):
     )
 
 
+def omit_rejected_new_keys(change, keys, previous):
+    """En la corrección única, un action=remove sobre una key que el rechazo por estado actual señaló como NUEVA (no está
+    en el análisis vigente) es la omisión pedida: se quita de changes. Solo esas keys y solo si siguen sin estar guardadas;
+    cualquier otro remove de una key ausente sigue rechazándose en merge_analysis_change."""
+    stored = {(scope.get("scope_id"), key) for scope in (previous or {}).get("scopes", []) for key in (scope.get("criteria") or {})}
+    removed = []
+    scopes = []
+    for scope in change.scopes:
+        kept = []
+        for operation in scope.changes:
+            pair = (scope.scope_id, operation.key)
+            if operation.action == "remove" and pair in keys and pair not in stored:
+                removed.append(operation.key)
+                continue
+            kept.append(operation)
+        scopes.append(scope.model_copy(update={"changes": kept}))
+    if not removed:
+        return change
+    print("[ANALYSIS STATE] remove de una key nueva rechazada tratado como omisión:", json.dumps(removed, ensure_ascii=False))
+    return change.model_copy(update={"scopes": scopes})
+
+
 def merge_analysis_change(
     previous,
     change,
@@ -1739,6 +1761,8 @@ class AnalysisStateService:
         })
 
         initial_mode = None
+        # Keys nuevas que el rechazo por estado actual pidió omitir: un remove de ellas en la corrección es esa omisión.
+        omitted_new_keys = set()
         rejected_review_candidate = None
         rejected_review_error = None
         normalization_required = False
@@ -1802,6 +1826,9 @@ class AnalysisStateService:
                         "La corrección cambió el tipo de solicitud "
                         "sin resolver los criterios."
                     )
+
+            if attempt == 1 and omitted_new_keys:
+                change = omit_rejected_new_keys(change, omitted_new_keys, previous)
 
             print(
                 "[ANALYSIS STATE] Decisión:",
@@ -1896,7 +1923,12 @@ class AnalysisStateService:
                             if item.get("scope_id") in executed else []
                         )
                         if conflicts:
-                            raise ValueError(temporal_state_conflict_message(question, conflicts))
+                            inherited = set(((known.get(item.get("scope_id")) or {}).get("criteria") or {}))
+                            conflict = ValueError(temporal_state_conflict_message(
+                                question, conflicts, [key for key in conflicts if key in inherited]))
+                            conflict.temporal_state_new_keys = {
+                                (item.get("scope_id"), key) for key in conflicts if key not in inherited}
+                            raise conflict
 
                 # La igualdad de criterios no acredita su composición histórica.
                 # Solo reutilizar la auditoría si todos los ámbitos seleccionados
@@ -1981,6 +2013,8 @@ class AnalysisStateService:
 
                 from backend.app.services.structured_sql_service import temporal_period_hint
 
+                omitted_new_keys = set(getattr(exc, "temporal_state_new_keys", set()) or set())
+
                 print(
                     "[ANALYSIS STATE] Cambio rechazado; "
                     "un intento de corrección:",
@@ -2021,7 +2055,13 @@ class AnalysisStateService:
                 # Error estructural de ámbitos: la instrucción genérica de citas no
                 # lo resuelve; la orientación sobre citas se conserva para las claves
                 # que se muevan y, si hubo otro defecto, también para él.
-                if getattr(exc, "unexecuted_output_scope", False):
+                if getattr(exc, "temporal_state_new_keys", None) is not None:
+                    # Rechazo por estado actual: no es un problema de citas. La instrucción está en el propio motivo.
+                    correction_instruction = (
+                        "Corrige solo las keys señaladas como indica el rechazo; no cambies a clarify por "
+                        "este error ni inventes umbrales. "
+                    )
+                elif getattr(exc, "unexecuted_output_scope", False):
                     correction_instruction = (
                         "Corrige la estructura de ámbitos con una de las dos alternativas "
                         "indicadas; no cambies a clarify por este error ni inventes umbrales. "

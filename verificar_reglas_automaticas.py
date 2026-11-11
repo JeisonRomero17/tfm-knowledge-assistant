@@ -1096,7 +1096,18 @@ class ReglasCapacidadEstructuradaTests(unittest.TestCase):
                 patch.object(self.tsm, 'get_domain_schema', lambda domain: copy.deepcopy(self.schema)):
             service.generate(question=question, domain='cobalto', dependency_context=None)
         self.assertEqual([name for name, _ in sent], ['AuthorizedOutputPlan', 'RelatedSQLGenerationResult'])
-        self.assertEqual(sent[0][1]['input'], plan_input)
+        # Batería r18: el prompt del plan de salida añade un párrafo (campos no pedidos y criterios de pertenencia).
+        # La petición es la grabada con exactamente ese párrafo; el resto, byte a byte.
+        expected = copy.deepcopy(plan_input)
+        anchor = 'elige identificadores disponibles y cita la petición de listado.\n'
+        added = ('elige identificadores disponibles y cita la petición de listado. Si la\npregunta ya especifica campos, '
+                 'no añadas identificadores no pedidos.\nLos criterios de analysis_scope.criteria restringen la población: '
+                 'la parte de\nla pregunta que los expresa no es un campo de salida ni una agrupación. Un\nseguimiento que '
+                 'solo añade o cambia un filtro conserva la operación de la\npetición anterior (un conteo sigue sin campos). '
+                 'Solo es campo lo que la\npregunta pide mostrar o desglosar.\n')
+        self.assertEqual(expected[0]['content'].count(anchor), 1)
+        expected[0]['content'] = expected[0]['content'].replace(anchor, added)
+        self.assertEqual(sent[0][1]['input'], expected)
         generation = json.loads(sent[1][1]['input'][-1]['content'])
         self.assertEqual(generation['generation_mode'], 'sql')
         self.assertEqual(generation['requested_output'], replies['AuthorizedOutputPlan']['output_parsed'])

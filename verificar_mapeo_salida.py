@@ -79,7 +79,8 @@ class OutputMappingTests(unittest.TestCase):
         self.assertEqual(payload,before);self.assertEqual(schema,RS);self.assertEqual(base,SQLGenerationResult.model_json_schema())
     def test_reviewer_instructions_accept_implicit_asc_and_only_errors(self):
         self.assertIn('ORDER BY columna equivale a ORDER BY columna ASC',vm.OPERATION_REVIEW_PROMPT)
-        self.assertIn('errors contiene exclusivamente incumplimientos',vm.OPERATION_REVIEW_PROMPT)
+        # Batería r18: errors ya no es parte del esquema del modelo; la regla se aplica a issues.
+        self.assertIn('issues contiene exclusivamente incumplimientos',vm.OPERATION_REVIEW_PROMPT)
     def test_planning_format_is_strict_and_scope_remains_separate(self):
         plan=mapping();g,calls=self.model(plan)
         with patch.object(gm,'build_sql_context',return_value='fixture'),patch.object(gm,'get_domain_schema',return_value=RS):g.generate(QUESTION,'cobalto')

@@ -59,7 +59,9 @@ class SQLService:
                 generation.sql,
                 payload.get("analysis_scope"),
             ):
-                raise StructuredCountRequired(
+                grouping = (list(getattr(generation, "_grouping_only_columns", None) or [])
+                            if getattr(generation, "_generation_mode", None) == "sql" else [])
+                required = StructuredCountRequired(
                     "Este conteo simple requiere structured_query. "
                     "Devuelve operation=count, columns=[], order_by=[] y "
                     "los bindings de todos los criterios vigentes. "
@@ -68,7 +70,19 @@ class SQLService:
                     "respaldadas por la documentación. No añadas un filtro "
                     "de estado que el usuario no haya solicitado. "
                     "No basta con modificar failed_sql."
+                    + (
+                        " El plan de salida tomó como agrupación las columnas "
+                        + ", ".join(grouping) + ", pero el SQL generado es un conteo sin agrupar. "
+                        "Si un criterio vigente fija cada una de esas columnas a un único valor, el grupo es único: "
+                        "devuelve structured_query con ese criterio como condición eq de un solo valor. "
+                        "Si la pregunta pide de verdad un recuento por cada valor, el conteo simple no la responde."
+                        if grouping else ""
+                    )
                 )
+                # Agrupación posiblemente degenerada: la reparación puede volver a la vía estructurada
+                # (y solo se acepta si degenerate_grouping lo acredita).
+                required.grouping_only_columns = grouping
+                raise required
 
             # Un periodo acreditado solo se garantiza por la vía tipada, salvo que el backend exija SQL completo.
             if (structured is None and payload.get("accredited_temporal_bounds")
@@ -256,11 +270,29 @@ class SQLService:
             # Guardamos el error producido por PostgreSQL
             # o por la validación de la primera consulta.
             repair_error = str(exc)
+            # Una objeción de orden «no pedido» contra un orden que el backend acreditó con citas literales no
+            # puede atenderse retirándolo: assert_repair_preserves_output lo conserva. La reparación lo sabe de antemano.
+            from backend.app.services.sql_semantic_validator_service import accredited_order_objected
+            if (generation is not None and generation.structured_query is not None
+                    and generation.structured_query.order_by
+                    and accredited_order_objected(getattr(generation, "_ordering_decision", None),
+                                                  getattr(exc, "operation_issues", None))):
+                decision = getattr(generation, "_ordering_decision", None) or {}
+                quotes = [item.get("quote") for item in decision.get("evidence") or [] if item.get("verified")]
+                repair_error += (
+                    " La objeción de orden contradice el orden acreditado por el backend ("
+                    + str(decision.get("effective")) + ", citas literales: "
+                    + json.dumps(quotes, ensure_ascii=False)
+                    + "): conserva su ORDER BY y corrige solo los demás defectos."
+                )
+                print("[SQL REPAIR ACCREDITED ORDER]", json.dumps(
+                    {"effective": decision.get("effective"), "evidence": quotes}, ensure_ascii=False))
             print("[SQL REPAIR REQUEST]", repair_error)
             # =================================================
             # 3. Un único intento de reparación
             # =================================================
 
+            degenerate_columns = list(getattr(exc, "grouping_only_columns", None) or [])
             repaired_generation = self.text_to_sql.repair(
                 question=question,
                 domain=domain,
@@ -275,18 +307,28 @@ class SQLService:
                 requires_full_sql=(isinstance(exc, ConditionalRuleRequired)
                                    or getattr(generation, "_requires_full_sql", False)),
                 documentary_predicate_reviews=getattr(generation, "_documentary_predicate_reviews", []),
-                generation_mode=getattr(generation, "_generation_mode", None),
+                # Agrupación posiblemente degenerada: la reparación se ofrece en la vía estructurada que exige
+                # StructuredCountRequired; en cualquier otro caso conserva la vía de la generación.
+                generation_mode=(None if degenerate_columns else getattr(generation, "_generation_mode", None)),
             )
 
             # La vía exigida por las capacidades se conserva: una reparación de una generación
-            # en SQL completo no puede volver a la estructura simple (perdería la salida pedida).
+            # en SQL completo no puede volver a la estructura simple (perdería la salida pedida),
+            # salvo una agrupación degenerada acreditada: cada columna fijada a un único valor.
             if (getattr(generation, "_generation_mode", None) == "sql"
                     and repaired_generation is not None
                     and repaired_generation.structured_query is not None):
-                raise ValueError(
-                    "La reparación volvió a la vía estructurada; no se ejecutará. "
-                    "La salida pedida requiere SQL completo."
-                )
+                from backend.app.services.text_to_sql_service import degenerate_grouping
+                scope = build_sql_request_payload(question, domain, dependency_context, schema_context=None).get("analysis_scope")
+                if not (degenerate_columns and degenerate_grouping(
+                        repaired_generation.structured_query.model_dump(mode="json"), degenerate_columns, scope)):
+                    raise ValueError(
+                        "La reparación volvió a la vía estructurada; no se ejecutará. "
+                        "La salida pedida requiere SQL completo."
+                    )
+                print("[SQL DEGENERATE GROUPING]", json.dumps(
+                    {"columns": degenerate_columns, "basis": "each_grouping_column_fixed_to_one_value_by_user_criterion"},
+                    ensure_ascii=False))
 
             if (
                 isinstance(exc, StructuredCountRequired)

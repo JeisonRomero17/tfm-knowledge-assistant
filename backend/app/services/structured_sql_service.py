@@ -206,12 +206,26 @@ def temporal_state_conflicts(question, scope, previous_scope=None):
     return conflicts
 
 
-def temporal_state_conflict_message(question, keys):
-    '''Motivo del rechazo: la corrección única lo recibe tal cual.'''
+def temporal_state_conflict_message(question, keys, inherited=()):
+    '''Motivo del rechazo: la corrección única lo recibe tal cual.
+
+    Distingue las keys que este turno propuso por primera vez de las heredadas del análisis vigente: una key nueva nunca
+    se guardó, así que se omite de changes (action=remove sobre ella no tiene nada que retirar); una heredada se retira
+    con action=remove o se corrige su statement.'''
     names = ', '.join(f'«{item[1]}»' for item in _requested_period_mentions(question))
     listed = ', '.join(keys)
-    return (f'En esta pregunta {names} describe el estado actual, no un periodo. Las keys {listed} no pueden expresarlo: '
-            'quita ese periodo de su statement y elimina las keys cuyo único contenido sea ese periodo. Conserva los demás criterios.')
+    new = [key for key in keys if key not in set(inherited or ())]
+    old = [key for key in keys if key in set(inherited or ())]
+    how = []
+    if new:
+        how.append(f'Las keys {", ".join(new)} son nuevas en esta petición y no están guardadas: si su único contenido es ese '
+                   'periodo, no las incluyas en changes (no uses action=remove para ellas); si contienen otro criterio, '
+                   'quita el periodo de su statement.')
+    if old:
+        how.append(f'Las keys {", ".join(old)} vienen del análisis vigente: si su único contenido es ese periodo, '
+                   'retíralas con action=remove; si contienen otro criterio, quita el periodo de su statement.')
+    return (f'En esta pregunta {names} describe el estado actual, no un periodo. Las keys {listed} no pueden expresarlo. '
+            + ' '.join(how) + ' Conserva los demás criterios.')
 
 
 def lost_period_message(periods):

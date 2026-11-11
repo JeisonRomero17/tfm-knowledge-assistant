@@ -423,7 +423,9 @@ class OperationIssueContractTests(unittest.TestCase):
         self.assertNotIn('missing_not_excluded', schema)
         prompt = vm.OPERATION_REVIEW_PROMPT
         self.assertIn('identity_merge\nes solo la afirmación', prompt)
-        self.assertIn('errors debe quedar vacío', prompt)
+        # Batería r18: errors ya no forma parte del esquema del modelo (lo rellena el backend); los defectos van en issues.
+        self.assertIn('issues contiene exclusivamente incumplimientos', prompt)
+        self.assertNotIn('"errors"', json.dumps(vm.SQLOperationReview.model_json_schema()['properties']))
         captured = {}
 
         def parse(**kwargs):

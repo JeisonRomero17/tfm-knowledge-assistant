@@ -146,8 +146,11 @@ class PlanStep(BaseModel):
     depends_on: list[str] = Field(
         default_factory=list,
         description=(
-            "IDs de los pasos cuyos resultados son "
-            "necesarios antes de ejecutar este paso."
+            "IDs de pasos ANTERIORES de este mismo plan cuyos "
+            "resultados son necesarios antes de ejecutar este paso. "
+            "Nunca el propio paso ni pasos de turnos anteriores: el "
+            "análisis y los resultados previos llegan por el contexto, "
+            "no por depends_on."
         )
     )
 

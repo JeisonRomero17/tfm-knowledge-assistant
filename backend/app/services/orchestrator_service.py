@@ -240,7 +240,7 @@ class OrchestratorService:
 
         if plan.status == "ready":
             try:
-                plan = self._normalize_plan_identity(plan)
+                plan = self._normalize_plan_identity(plan, self._previous_step_ids(conversation_context))
             except ValueError as exc:
                 result = {
                     "question": original_user_question,
@@ -621,14 +621,35 @@ class OrchestratorService:
         return blocked
 
     @staticmethod
-    def _normalize_plan_identity(plan):
-        """Normalizar solo repeticiones exactas; no adivinar dependencias/IDs."""
+    def _previous_step_ids(conversation_context):
+        """Identificadores de pasos ejecutados en turnos anteriores (contexto de la conversación)."""
+        return sorted({
+            execution.get("step_id")
+            for turn in ((conversation_context or {}).get("turns") or [])
+            for execution in (turn.get("executions") or [])
+            if isinstance(execution, dict) and isinstance(execution.get("step_id"), str)
+        })
+
+    @staticmethod
+    def _normalize_plan_identity(plan, previous_step_ids=()):
+        """Normalizar solo repeticiones exactas; no adivinar dependencias/IDs.
+
+        Única excepción acreditada: un paso que depende de sí mismo con un identificador que también nombra un paso
+        de un turno anterior (conversation_context). Esa referencia apunta fuera del plan: el turno anterior llega al
+        paso por el análisis vigente, no por depends_on, así que se retira. Cualquier otra dependencia ausente,
+        circular o fuera de orden se sigue rechazando.
+        """
         normalized = plan.model_copy(deep=True)
         unique = {}
         steps = []
+        retired = []
         for step in normalized.steps:
             if not step.step_id.strip():
                 raise ValueError("El plan contiene un identificador de paso vacío.")
+            outside = [item for item in step.depends_on if item == step.step_id and item in set(previous_step_ids or ())]
+            if outside:
+                step.depends_on = [item for item in step.depends_on if item not in outside]
+                retired.append(step.step_id)
             snapshot = step.model_dump(mode="json")
             if step.step_id in unique:
                 if snapshot != unique[step.step_id]:
@@ -648,7 +669,10 @@ class OrchestratorService:
                 )
             seen.add(step.step_id)
         normalized.steps = steps
-        if len(steps) == len(plan.steps):
+        if retired:
+            logger.warning("[PLAN] Dependencia de un paso consigo mismo que nombra un paso de un turno anterior; "
+                           "retirada: %s", retired)
+        if len(steps) == len(plan.steps) and not retired:
             # Mantener el flujo existente de preparación para planes sin copias.
             return plan
         if len(steps) != len(plan.steps):
