@@ -1,0 +1,19 @@
+{
+ "question": "¿Y cuántas son en total?",
+ "status": "success",
+ "answer": "Son **18 facturas** en total.\n\n**Criterios aplicados**\n\n- **Registros de Atlas:**\n  - Estado: distinto de REJECTED",
+ "sources": [
+  {
+   "source": "postgresql",
+   "title": "public.invoices",
+   "reference": "public.invoices",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "error": null,
+ "conversation_id": "638f6253-2854-4ead-9eda-4c31272b6687",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

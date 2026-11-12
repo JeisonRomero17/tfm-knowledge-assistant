@@ -1,0 +1,38 @@
+[API] Solicitud recibida: Según el procedimiento general de soporte, ¿en qué categorías se clasifica inicialmente una incidencia?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.59s, Status=200
+[CATALOG] Monday: 1.60s, proyectos=5
+[CATALOG] Confluence: 2.53s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.53s, dominios=5
+[ORCH] Catálogo obtenido en 2.53s. Proyectos=5
+[PERF] {"trace": "f86c21bb80f1", "stage": "conversation.load", "ms": 36.53, "outcome": "returned"}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 1.84s
+[ORCH] Planner terminó en 1.87s. Status=ready
+[ORCH] Plan generado: {"reasoning":"La pregunta solicita una regla o clasificación del procedimiento general de soporte, no un dato operacional de Monday ni SQL. Corresponde consultar documentación corporativa general de Confluence sin asociarla a un proyecto específico.","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"rag_search","domain":null,"query":"procedimiento general de soporte: en qué categorías se clasifica inicialmente una incidencia","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]}]}
+[PERF] {"trace": "f86c21bb80f1", "stage": "state.prepare_total", "ms": 0.01, "outcome": "returned"}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator terminó en 0.0000s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=rag_search, domain=None
+[RAG PERF] Query recibida: 'procedimiento general de soporte: en qué categorías se clasifica inicialmente una incidencia' | Caracteres: 92
+[RAG PERF] Embedding: 0.462s
+[RAG PERF] Conexion PostgreSQL: 0.030s
+[RAG PERF] Busqueda vectorial: 0.006s
+[RAG DIAG] domain=None top_k=5 min_similarity=0.5 candidatos=[{'chunk_id': 'confluence_589825_0000', 'domain': None, 'page_title': 'Procedimiento general de soporte', 'similarity': 0.6773839189181389}, {'chunk_id': 'confluence_295193_0000', 'domain': 'atlas', 'page_title': 'Atlas - Soporte operativo', 'similarity': 0.4809813333435078}, {'chunk_id': 'confluence_425986_0004', 'domain': None, 'page_title': 'Estándares de desarrollo', 'similarity': 0.45577526619729536}, {'chunk_id': 'confluence_295193_0002', 'domain': 'atlas', 'page_title': 'Atlas - Soporte operativo', 'similarity': 0.4467185868835031}, {'chunk_id': 'confluence_425986_0005', 'domain': None, 'page_title': 'Estándares de desarrollo', 'similarity': 0.4354029893875122}]
+[RAG DIAG] aceptados=1 metadata=0 vecinos=0 finales=1 ids=['confluence_589825_0000']
+[RAG PERF] Tiempo total: 0.502s
+[ORCH] Step=step_1, tool=rag_search terminó en 0.50s. Status=success
+[ORCH] Iniciando Synthesis...
+[SYNTHESIS DIAG] {"evidence": [{"evidence_id": "step_1_rag_1", "tool": "rag_search", "empty_result": false, "chunk_id": "confluence_589825_0000"}]}
+[SYNTHESIS DIAG] {"evidence_sufficient": true, "used_evidence_ids": ["step_1_rag_1"]}
+[SYNTHESIS SUFFICIENCY] {"model": true, "final": true, "causes": [], "operations": [{"request_quote": "¿en qué categorías se clasifica inicialmente una incidencia?", "evidence_ids": ["step_1_rag_1"], "requires_full_tool_result": false, "resolved": true}]}
+[ORCH] Synthesis terminó en 2.95s
+[ORCH] Consulta completa en 7.85s
+[PERF] {"trace": "f86c21bb80f1", "stage": "conversation.save_total", "ms": 49.79, "outcome": "returned"}
+[PERF] {"trace": "f86c21bb80f1", "stage": "request.total", "ms": 7902.79, "outcome": "returned"}
+[API] Orchestrator terminó. Status=success, tiempo=7.90s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:49300 - "POST /api/query HTTP/1.1" 200 OK

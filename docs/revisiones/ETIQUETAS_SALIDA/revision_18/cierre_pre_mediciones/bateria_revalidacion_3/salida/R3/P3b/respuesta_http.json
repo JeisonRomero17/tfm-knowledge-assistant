@@ -1,0 +1,31 @@
+{
+ "question": "¿Y de prioridad HIGH?",
+ "status": "clarification_required",
+ "answer": "¿Quieres que añada prioridad HIGH a la selección actual de casos de soporte de Cobalto, o que cuente solo los casos HIGH cambiando el criterio actual?\n\n1. Añadir prioridad HIGH a los casos de soporte de Cobalto\n2. Sustituir el criterio actual por prioridad HIGH\n3. Contar todas las prioridades dentro de los casos de soporte de Cobalto",
+ "sources": [],
+ "evidence_sufficient": null,
+ "error": null,
+ "conversation_id": "6712f465-878a-4e89-958a-21d8a0f58143",
+ "clarification": {
+  "id": "c62e8ee3c6094307b025c7983c16f979",
+  "message": "¿Quieres que añada prioridad HIGH a la selección actual de casos de soporte de Cobalto, o que cuente solo los casos HIGH cambiando el criterio actual?",
+  "stage": "choose",
+  "options": [
+   {
+    "id": "1",
+    "label": "Añadir prioridad HIGH a los casos de soporte de Cobalto"
+   },
+   {
+    "id": "2",
+    "label": "Sustituir el criterio actual por prioridad HIGH"
+   },
+   {
+    "id": "3",
+    "label": "Contar todas las prioridades dentro de los casos de soporte de Cobalto"
+   }
+  ],
+  "accepts_free_text": true
+ },
+ "request_id": null,
+ "project": null
+}

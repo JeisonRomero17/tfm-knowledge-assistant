@@ -1,0 +1,18 @@
+[API] Solicitud recibida: ¿Y de prioridad HIGH?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.31s, Status=200
+[CATALOG] Monday: 1.31s, proyectos=5
+[CATALOG] Confluence: 2.26s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.26s, dominios=5
+[ORCH] Catálogo obtenido en 2.26s. Proyectos=5
+[PERF] {"trace": "39ac1e964161", "stage": "conversation.load", "ms": 67.79, "outcome": "returned"}
+[SCOPE REVIEW] {"seconds": 2.172, "intent": "change_selection", "basis": "implicit", "evidence_quote": "¿Y de prioridad HIGH?", "entity_quote": "", "project_quote": "", "source_quote": "", "filter_instruction": "set", "filter_target_status": "unique", "filter_target_scope_id": "cobalto_support_cases", "filter_target_keys": ["priority"], "filter_absence_confirmed": false, "message": "¿Quieres que añada prioridad HIGH a la selección actual de casos de soporte de Cobalto, o que cuente solo los casos HIGH cambiando el criterio actual?", "options": ["Añadir prioridad HIGH a los casos de soporte de Cobalto", "Sustituir el criterio actual por prioridad HIGH", "Contar todas las prioridades dentro de los casos de soporte de Cobalto"]}
+[ORCH] Planner terminó en 2.24s. Status=clarification_required
+[ORCH] Plan generado: {"reasoning":"El alcance requiere una elección del usuario antes de ejecutar.","status":"clarification_required","message":"¿Quieres que añada prioridad HIGH a la selección actual de casos de soporte de Cobalto, o que cuente solo los casos HIGH cambiando el criterio actual?","resolved_question":null,"clarification_options":["Añadir prioridad HIGH a los casos de soporte de Cobalto","Sustituir el criterio actual por prioridad HIGH","Contar todas las prioridades dentro de los casos de soporte de Cobalto"],"steps":[]}
+[PERF] {"trace": "39ac1e964161", "stage": "conversation.save_total", "ms": 79.23, "outcome": "returned"}
+[PERF] {"trace": "39ac1e964161", "stage": "request.total", "ms": 4584.11, "outcome": "returned"}
+[API] Orchestrator terminó. Status=clarification_required, tiempo=4.59s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:65165 - "POST /api/query HTTP/1.1" 200 OK

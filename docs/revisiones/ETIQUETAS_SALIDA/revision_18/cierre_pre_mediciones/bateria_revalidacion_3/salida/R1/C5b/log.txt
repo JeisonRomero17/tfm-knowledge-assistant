@@ -1,0 +1,67 @@
+[API] Solicitud recibida: ¿Y cuántas son en total?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.44s, Status=200
+[CATALOG] Monday: 1.44s, proyectos=5
+[CATALOG] Confluence: 3.61s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 3.61s, dominios=5
+[ORCH] Catálogo obtenido en 3.61s. Proyectos=5
+[PERF] {"trace": "e1832ded5d16", "stage": "conversation.load", "ms": 52.07, "outcome": "returned"}
+[SCOPE REVIEW] {"seconds": 2.242, "intent": "same_selection", "basis": "explicit_reference", "evidence_quote": "¿Y cuántas son en total?", "entity_quote": "", "project_quote": "", "source_quote": "", "filter_instruction": "other", "filter_target_status": "not_applicable", "filter_target_scope_id": null, "filter_target_keys": [], "filter_absence_confirmed": false, "message": null, "options": []}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 2.58s
+[ORCH] Planner terminó en 4.88s. Status=ready
+[ORCH] Plan generado: {"reasoning":"La pregunta actual es un seguimiento inequívoco de la selección previa de facturas de Atlas que no están rechazadas. Solo cambia la presentación a un conteo, conservando la misma población y criterio. Corresponde SQL sobre la misma entidad.","status":"ready","message":null,"resolved_question":"¿Cuántas facturas de Atlas que no estén rechazadas hay en total?","clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":"¿Y cuántas son en total?","preparation_error":null,"tool":"sql_query","domain":"atlas","query":"Contar las facturas de Atlas que no estén rechazadas, conservando la misma población y el mismo criterio de exclusión de estado que la selección previa.","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]}]}
+[CONTEXT] resolved_question ignorada: no hay aclaración pendiente.
+[CONTEXT] Fragmento SQL validado: step=step_1 source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"follow_up","message":null,"scopes":[{"scope_id":"atlas_invoices","domain":"atlas","entity":"public.invoices","changes":[]}],"execute_scope_ids":["atlas_invoices"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"criterion_checks":[{"scope_id":"atlas_invoices","key":"population","status":"satisfied","reason":"Describe correctamente la población base de facturas de Atlas y no añade un filtro indebido."},{"scope_id":"atlas_invoices","key":"status_exclusion","status":"satisfied","reason":"Conserva la restricción heredada de que no estén rechazadas, que sigue siendo válida para la misma selección."}],"defects":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[],"inherited_criterion_objections":[]}
+[PERF] {"trace": "e1832ded5d16", "stage": "state.review", "ms": 1663.0, "outcome": "returned"}
+[PERF] {"trace": "e1832ded5d16", "stage": "state.resolve_total", "ms": 3142.91, "outcome": "returned"}
+[PERF] {"trace": "e1832ded5d16", "stage": "state.prepare_total", "ms": 3144.72, "outcome": "returned"}
+[ANALYSIS STATE] {"request_mode": "follow_up", "scopes": [{"domain": "atlas", "entity": "public.invoices", "criteria": {"population": {"origin": "user", "statement": "Facturas electrónicas procesadas por Atlas.", "evidence_quote": "facturas de Atlas"}, "status_exclusion": {"origin": "user", "statement": "No estén rechazadas.", "evidence_quote": "que no estén rechazadas"}}, "scope_id": "atlas_invoices", "selection_contract": {"domain": "atlas", "entity": "public.invoices", "version": 1, "bindings": {"population": {"binding": {"key": "population", "conditions": []}, "criterion": {"origin": "user", "statement": "Facturas electrónicas procesadas por Atlas."}}, "status_exclusion": {"binding": {"key": "status_exclusion", "conditions": [{"kind": "column", "column": "status", "values": ["REJECTED"], "duration": null, "operator": "ne", "derivation": null, "value_quote": "No estén rechazadas.", "value_source": "literal"}]}, "criterion": {"origin": "user", "statement": "No estén rechazadas."}}}}}], "execute_scope_ids": ["atlas_invoices"]}
+[ORCH] Validator terminó en 0.0001s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=sql_query, domain=atlas
+[SQL ENTRADA] step=step_1 domain=atlas question=¿Y cuántas son en total?
+
+CRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:
+Aplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.
+{"domain": "atlas", "entity": "public.invoices", "criteria": {"population": {"origin": "user", "statement": "Facturas electrónicas procesadas por Atlas.", "evidence_quote": "facturas de Atlas"}, "status_exclusion": {"origin": "user", "statement": "No estén rechazadas.", "evidence_quote": "que no estén rechazadas"}}, "scope_id": "atlas_invoices", "selection_contract": {"domain": "atlas", "entity": "public.invoices", "version": 1, "bindings": {"population": {"binding": {"key": "population", "conditions": []}, "criterion": {"origin": "user", "statement": "Facturas electrónicas procesadas por Atlas."}}, "status_exclusion": {"binding": {"key": "status_exclusion", "conditions": [{"kind": "column", "column": "status", "values": ["REJECTED"], "duration": null, "operator": "ne", "derivation": null, "value_quote": "No estén rechazadas.", "value_source": "literal"}]}, "criterion": {"origin": "user", "statement": "No estén rechazadas."}}}}}
+[SQL SCHEMA CACHE] miss domain=atlas
+[PERF] {"trace": "e1832ded5d16", "stage": "sql.schema_total", "ms": 1568.96, "outcome": "returned"}
+[SQL CONTEXTO DEPENDENCIAS] None
+[SQL SCHEMA CACHE] hit domain=atlas
+[PERF] {"trace": "e1832ded5d16", "stage": "sql.schema_total", "ms": 0.32, "outcome": "returned"}
+[PERF] {"trace": "e1832ded5d16", "stage": "sql.predicate_review", "ms": 0.01, "outcome": "returned"}
+[SQL OUTPUT PLAN] {"count_target":"rows","operation":"count","fields":[],"unsupported_features":[],"explanation":"La pregunta pide el total de casos dentro del alcance vigente ('facturas de Atlas' que no estén rechazadas), así que corresponde un conteo de filas sin campos de salida.","ordering":{"kind":"none_by_interpretation","evidence":[],"rationale":"No se solicita un orden ni hay selección dependiente del orden en la pregunta actual."}}
+[PERF] {"trace": "e1832ded5d16", "stage": "sql.output_plan", "ms": 1780.38, "outcome": "returned"}
+[SQL ORDERING DECISION] {"declared": "none_by_interpretation", "effective": "undetermined", "basis": null, "evidence": [], "consistency_checks": {"ordering_terms_in_question": [], "ordering_terms_in_current_output": [], "previous_request_output": true, "context_available": true}, "demoted_reason": "la petición anterior declaró una salida que podría heredarse"}
+[SQL GENERATION MODE] structured
+[PERF] {"trace": "e1832ded5d16", "stage": "sql.generate", "ms": 6188.87, "outcome": "returned"}
+[SQL SCHEMA CACHE] hit domain=atlas
+[PERF] {"trace": "e1832ded5d16", "stage": "sql.schema_total", "ms": 0.64, "outcome": "returned"}
+[SQL STRUCTURED INPUT] {"domain": "atlas", "query": {"operation": "count", "columns": [], "order_by": [], "criteria": [{"key": "population", "conditions": []}, {"key": "status_exclusion", "conditions": [{"kind": "column", "column": "status", "duration": null, "operator": "ne", "values": ["REJECTED"], "value_quote": "No estén rechazadas.", "value_source": "literal", "derivation": null}]}], "limit": null}}
+[PERF] {"trace": "e1832ded5d16", "stage": "sql.compile", "ms": 0.51, "outcome": "returned"}
+[SQL STRUCTURED] SELECT COUNT(*) AS count
+FROM public.invoices
+WHERE ("status" <> 'REJECTED');
+[SQL OPERATION REVIEW] {"valid":true,"errors":[],"aspect_checks":[{"aspect":"selection","status":"satisfied","reason":"La población base es public.invoices y el filtro autorizado \"status\" <> 'REJECTED' está aplicado en la consulta principal."},{"aspect":"output_fields","status":"satisfied","reason":"La salida pedida para este conteo total queda cubierta por COUNT(*)."},{"aspect":"operation","status":"satisfied","reason":"La operación solicitada es un conteo total y la consulta usa COUNT(*)."},{"aspect":"schema","status":"satisfied","reason":"La tabla public.invoices y la columna status existen en el esquema autorizado."},{"aspect":"requested_entity","status":"not_applicable","reason":"No hay agrupación por entidad ni por categoría en esta operación."},{"aspect":"identity_merge","status":"not_applicable","reason":"No hay GROUP BY."},{"aspect":"cardinality","status":"not_applicable","reason":"No hay JOIN ni otras construcciones que multipliquen o reduzcan filas más allá del filtro autorizado."},{"aspect":"ordering","status":"not_applicable","reason":"No se pide orden y no hay ORDER BY."},{"aspect":"presentation","status":"not_applicable","reason":"No hay etiquetas de presentación ni problemas de legibilidad relevantes."},{"aspect":"other","status":"not_applicable","reason":"No se detectan otros defectos."}],"issues":[],"grouping_kind":"none","entity_grouping_checks":[]}
+[PERF] {"trace": "e1832ded5d16", "stage": "sql.operation_review", "ms": 3297.57, "outcome": "returned"}
+[PERF] {"trace": "e1832ded5d16", "stage": "sql.database_total", "ms": 63.56, "outcome": "returned"}
+[PERF] {"trace": "e1832ded5d16", "stage": "sql.checked_attempt", "ms": 3364.51, "outcome": "returned"}
+[SQL DIAGNOSTICO] {"step_id": "step_1", "domain": "atlas", "generated_sql": "SELECT COUNT(*) AS count\nFROM public.invoices\nWHERE (\"status\" <> 'REJECTED');", "sql_repaired": false, "explanation": "Operación count sobre public.invoices (Facturas electrónicas procesadas por Atlas.). Criterios aplicados: No estén rechazadas.", "columns": ["count"], "rows": [{"count": 18}]}
+[ORCH] Step=step_1, tool=sql_query terminó en 9.55s. Status=success
+[ORCH] Iniciando Synthesis...
+[RESULT SIZE] {"step_id": "step_1", "tool": "sql_query", "domain": "atlas", "result_summary": {"measures": "result_rows", "unit": "filas del resultado", "returned_count": 1, "total_count": 1, "total_known": true, "truncated": false, "metadata_consistent": true}}
+[SYNTHESIS DIAG] {"evidence": [{"evidence_id": "step_1_sql", "tool": "sql_query", "empty_result": false, "chunk_id": null}]}
+[SYNTHESIS DIAG] {"evidence_sufficient": true, "used_evidence_ids": ["step_1_sql"]}
+[SYNTHESIS SUFFICIENCY] {"model": true, "final": true, "causes": [], "operations": [{"request_quote": "¿Y cuántas son en total?", "evidence_ids": ["step_1_sql"], "requires_full_tool_result": false, "resolved": true}]}
+[ORCH] Synthesis terminó en 3.51s
+[ORCH] Consulta completa en 24.70s
+[PERF] {"trace": "e1832ded5d16", "stage": "conversation.save_total", "ms": 80.15, "outcome": "returned"}
+[PERF] {"trace": "e1832ded5d16", "stage": "request.total", "ms": 24783.12, "outcome": "returned"}
+[API] Orchestrator terminó. Status=success, tiempo=24.78s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:63100 - "POST /api/query HTTP/1.1" 200 OK

@@ -1,0 +1,1 @@
+El resultado no tiene filas: no se pueden identificar sus columnas.

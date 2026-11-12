@@ -1,0 +1,18 @@
+[API] Solicitud recibida: ¿Y de prioridad HIGH?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.30s, Status=200
+[CATALOG] Monday: 1.31s, proyectos=5
+[CATALOG] Confluence: 2.21s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.21s, dominios=5
+[ORCH] Catálogo obtenido en 2.21s. Proyectos=5
+[PERF] {"trace": "77f75e389172", "stage": "conversation.load", "ms": 52.15, "outcome": "returned"}
+[SCOPE REVIEW] {"seconds": 2.233, "intent": "change_selection", "basis": "implicit", "evidence_quote": "¿Y de prioridad HIGH?", "entity_quote": "", "project_quote": "", "source_quote": "", "filter_instruction": "set", "filter_target_status": "unique", "filter_target_scope_id": "cobalto.support.cases.base", "filter_target_keys": ["priority"], "filter_absence_confirmed": false, "message": "¿Quieres añadir prioridad HIGH a la selección actual de casos de soporte de Cobalto, manteniendo la restricción de creación antes de hoy, o prefieres cambiar el alcance a todos los casos de soporte de Cobalto con prioridad HIGH?", "options": ["Casos de soporte de Cobalto creados antes de hoy y con prioridad HIGH", "Todos los casos de soporte de Cobalto con prioridad HIGH"]}
+[ORCH] Planner terminó en 2.29s. Status=clarification_required
+[ORCH] Plan generado: {"reasoning":"El alcance requiere una elección del usuario antes de ejecutar.","status":"clarification_required","message":"¿Quieres añadir prioridad HIGH a la selección actual de casos de soporte de Cobalto, manteniendo la restricción de creación antes de hoy, o prefieres cambiar el alcance a todos los casos de soporte de Cobalto con prioridad HIGH?","resolved_question":null,"clarification_options":["Casos de soporte de Cobalto creados antes de hoy y con prioridad HIGH","Todos los casos de soporte de Cobalto con prioridad HIGH"],"steps":[]}
+[PERF] {"trace": "77f75e389172", "stage": "conversation.save_total", "ms": 79.76, "outcome": "returned"}
+[PERF] {"trace": "77f75e389172", "stage": "request.total", "ms": 4582.52, "outcome": "returned"}
+[API] Orchestrator terminó. Status=clarification_required, tiempo=4.58s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:65326 - "POST /api/query HTTP/1.1" 200 OK

@@ -1,0 +1,151 @@
+{
+ "question": "¿Y de prioridad HIGH?",
+ "status": "clarification_required",
+ "answer": "¿Quieres añadir prioridad HIGH a los casos de Cobalto creados esta semana, o cambiar la selección para contar solo casos de Cobalto con prioridad HIGH?\n\n1. Casos de Cobalto creados esta semana y con prioridad HIGH\n2. Solo casos de Cobalto con prioridad HIGH",
+ "sources": [],
+ "evidence_sufficient": null,
+ "error": null,
+ "plan": {
+  "reasoning": "El alcance requiere una elección del usuario antes de ejecutar.",
+  "status": "clarification_required",
+  "message": "¿Quieres añadir prioridad HIGH a los casos de Cobalto creados esta semana, o cambiar la selección para contar solo casos de Cobalto con prioridad HIGH?",
+  "resolved_question": null,
+  "clarification_options": [
+   "Casos de Cobalto creados esta semana y con prioridad HIGH",
+   "Solo casos de Cobalto con prioridad HIGH"
+  ],
+  "steps": []
+ },
+ "steps": {},
+ "analysis_state": {
+  "scopes": [
+   {
+    "domain": "cobalto",
+    "entity": "support.cases",
+    "criteria": {
+     "population": {
+      "origin": "user",
+      "statement": "Casos de Cobalto.",
+      "evidence_quote": "casos de Cobalto"
+     },
+     "created_date": {
+      "origin": "user",
+      "statement": "Casos creados esta semana.",
+      "evidence_quote": "se crearon esta semana"
+     }
+    },
+    "scope_id": "cobalto_cases_created_this_week",
+    "selection_contract": {
+     "domain": "cobalto",
+     "entity": "support.cases",
+     "version": 1,
+     "bindings": {
+      "population": {
+       "binding": {
+        "key": "population",
+        "conditions": []
+       },
+       "criterion": {
+        "origin": "user",
+        "statement": "Casos de Cobalto."
+       }
+      },
+      "created_date": {
+       "binding": {
+        "key": "created_date",
+        "conditions": [
+         {
+          "kind": "column",
+          "column": "created_at",
+          "values": [],
+          "duration": null,
+          "operator": "eq",
+          "derivation": null,
+          "value_quote": "esta semana",
+          "value_source": "current_week"
+         }
+        ]
+       },
+       "criterion": {
+        "origin": "user",
+        "statement": "Casos creados esta semana."
+       }
+      }
+     }
+    }
+   }
+  ],
+  "request_mode": "new",
+  "execute_scope_ids": [
+   "cobalto_cases_created_this_week"
+  ]
+ },
+ "pending_clarification": {
+  "id": "0e63862a28064b39941cdceefc0e398b",
+  "stage": "choose",
+  "original_question": "¿Y de prioridad HIGH?",
+  "message": "¿Quieres añadir prioridad HIGH a los casos de Cobalto creados esta semana, o cambiar la selección para contar solo casos de Cobalto con prioridad HIGH?",
+  "options": [
+   "Casos de Cobalto creados esta semana y con prioridad HIGH",
+   "Solo casos de Cobalto con prioridad HIGH"
+  ],
+  "reference_focus": {
+   "question": "¿Cuántos casos de Cobalto se crearon esta semana?",
+   "executions": [
+    {
+     "tool": "sql_query",
+     "domain": "cobalto",
+     "source": "postgresql",
+     "entity_kind": "sql_records",
+     "filters": null,
+     "documentary_query": null,
+     "applied_criteria": null,
+     "requested_selection": {
+      "filters": [],
+      "status": null,
+      "priority": null,
+      "group": null
+     }
+    }
+   ],
+   "result_populations": [
+    {
+     "tool": "sql_query",
+     "domain": "cobalto",
+     "entity": "support.cases",
+     "scope_id": "cobalto_cases_created_this_week",
+     "criteria": {
+      "population": {
+       "origin": "user",
+       "statement": "Casos de Cobalto."
+      },
+      "created_date": {
+       "origin": "user",
+       "statement": "Casos creados esta semana."
+      }
+     },
+     "applied_criteria": null,
+     "criteria_combination": "all_of",
+     "retrieved_rows_complete": true,
+     "previous_turn_step": "step_1"
+    }
+   ]
+  }
+ },
+ "clarification": {
+  "id": "0e63862a28064b39941cdceefc0e398b",
+  "message": "¿Quieres añadir prioridad HIGH a los casos de Cobalto creados esta semana, o cambiar la selección para contar solo casos de Cobalto con prioridad HIGH?",
+  "stage": "choose",
+  "options": [
+   {
+    "id": "1",
+    "label": "Casos de Cobalto creados esta semana y con prioridad HIGH"
+   },
+   {
+    "id": "2",
+    "label": "Solo casos de Cobalto con prioridad HIGH"
+   }
+  ],
+  "accepts_free_text": true
+ }
+}

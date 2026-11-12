@@ -1,0 +1,186 @@
+{
+ "question": "¿Cuántas facturas de Atlas están en estado rechazado?",
+ "plan": {
+  "reasoning": "La pregunta se refiere explícitamente al proyecto Atlas y solicita un conteo de facturas por estado operativo, por lo que corresponde consultar PostgreSQL sobre la entidad public.invoices en el dominio atlas. No se requiere información documental ni Monday.",
+  "status": "ready",
+  "message": null,
+  "resolved_question": null,
+  "clarification_options": [],
+  "steps": [
+   {
+    "step_id": "step_1",
+    "analysis_scope_id": "atlas.invoices",
+    "user_fragment": "¿Cuántas facturas de Atlas están en estado rechazado?",
+    "preparation_error": null,
+    "tool": "sql_query",
+    "domain": "atlas",
+    "query": "¿Cuántas facturas de Atlas están en estado rechazado?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"atlas.invoices\", \"domain\": \"atlas\", \"entity\": \"public.invoices\", \"criteria\": {\"population\": {\"statement\": \"Facturas electrónicas procesadas por Atlas en estado rechazado.\", \"origin\": \"user\", \"evidence_quote\": \"¿Cuántas facturas de Atlas están en estado rechazado?\"}, \"status\": {\"statement\": \"Estado rechazado.\", \"origin\": \"user\", \"evidence_quote\": \"en estado rechazado\"}}}",
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [],
+    "depends_on": []
+   }
+  ]
+ },
+ "steps": {
+  "step_1": {
+   "step_id": "step_1",
+   "tool": "sql_query",
+   "domain": "atlas",
+   "query": "¿Cuántas facturas de Atlas están en estado rechazado?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"atlas.invoices\", \"domain\": \"atlas\", \"entity\": \"public.invoices\", \"criteria\": {\"population\": {\"statement\": \"Facturas electrónicas procesadas por Atlas en estado rechazado.\", \"origin\": \"user\", \"evidence_quote\": \"¿Cuántas facturas de Atlas están en estado rechazado?\"}, \"status\": {\"statement\": \"Estado rechazado.\", \"origin\": \"user\", \"evidence_quote\": \"en estado rechazado\"}}}",
+   "depends_on": [],
+   "status": "success",
+   "result": {
+    "source": "postgresql",
+    "domain": "atlas",
+    "question": "¿Cuántas facturas de Atlas están en estado rechazado?\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"atlas.invoices\", \"domain\": \"atlas\", \"entity\": \"public.invoices\", \"criteria\": {\"population\": {\"statement\": \"Facturas electrónicas procesadas por Atlas en estado rechazado.\", \"origin\": \"user\", \"evidence_quote\": \"¿Cuántas facturas de Atlas están en estado rechazado?\"}, \"status\": {\"statement\": \"Estado rechazado.\", \"origin\": \"user\", \"evidence_quote\": \"en estado rechazado\"}}}",
+    "generated_sql": "SELECT COUNT(*) AS count\nFROM public.invoices\nWHERE (\"status\" = 'REJECTED');",
+    "selection_contract": {
+     "version": 1,
+     "domain": "atlas",
+     "entity": "public.invoices",
+     "bindings": {
+      "population": {
+       "criterion": {
+        "statement": "Facturas electrónicas procesadas por Atlas en estado rechazado.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "population",
+        "conditions": []
+       }
+      },
+      "status": {
+       "criterion": {
+        "statement": "Estado rechazado.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "status",
+        "conditions": [
+         {
+          "kind": "column",
+          "column": "status",
+          "duration": null,
+          "operator": "eq",
+          "values": [
+           "REJECTED"
+          ],
+          "value_quote": "Estado rechazado.",
+          "value_source": "literal",
+          "derivation": null
+         }
+        ]
+       }
+      }
+     }
+    },
+    "original_sql": "",
+    "sql_repaired": false,
+    "repair_error": null,
+    "declared_tables": [
+     "public.invoices"
+    ],
+    "validated_tables": [
+     "public.invoices"
+    ],
+    "explanation": "Operación count sobre public.invoices (Facturas electrónicas procesadas por Atlas en estado rechazado.). Criterios aplicados: Estado rechazado.",
+    "columns": [
+     "count"
+    ],
+    "rows": [
+     {
+      "count": 12
+     }
+    ],
+    "row_count": 1,
+    "returned_row_count": 1,
+    "total_row_count": 1,
+    "truncated": false
+   },
+   "error": null
+  }
+ },
+ "answer": "Hay **12 facturas** de Atlas en estado rechazado.\n\n**Criterios aplicados**\n\n- **Registros de Atlas:**\n  - Estado: REJECTED",
+ "sources": [
+  {
+   "source": "postgresql",
+   "title": "public.invoices",
+   "reference": "public.invoices",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "status": "success",
+ "error": null,
+ "insufficiency_causes": [],
+ "context_reliable": true,
+ "analysis_state": {
+  "request_mode": "new",
+  "scopes": [
+   {
+    "scope_id": "atlas.invoices",
+    "domain": "atlas",
+    "entity": "public.invoices",
+    "criteria": {
+     "population": {
+      "statement": "Facturas electrónicas procesadas por Atlas en estado rechazado.",
+      "origin": "user",
+      "evidence_quote": "¿Cuántas facturas de Atlas están en estado rechazado?"
+     },
+     "status": {
+      "statement": "Estado rechazado.",
+      "origin": "user",
+      "evidence_quote": "en estado rechazado"
+     }
+    },
+    "selection_contract": {
+     "version": 1,
+     "domain": "atlas",
+     "entity": "public.invoices",
+     "bindings": {
+      "population": {
+       "criterion": {
+        "statement": "Facturas electrónicas procesadas por Atlas en estado rechazado.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "population",
+        "conditions": []
+       }
+      },
+      "status": {
+       "criterion": {
+        "statement": "Estado rechazado.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "status",
+        "conditions": [
+         {
+          "kind": "column",
+          "column": "status",
+          "duration": null,
+          "operator": "eq",
+          "values": [
+           "REJECTED"
+          ],
+          "value_quote": "Estado rechazado.",
+          "value_source": "literal",
+          "derivation": null
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  ],
+  "execute_scope_ids": [
+   "atlas.invoices"
+  ]
+ },
+ "resolved_question": "¿Cuántas facturas de Atlas están en estado rechazado?",
+ "pending_clarification": null
+}

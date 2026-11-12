@@ -1,0 +1,49 @@
+conexion UTC
+[PERF] {"trace": "38b57e1279e4", "stage": "sql.schema_total", "ms": 1655.27, "outcome": "returned"}
+[PERF] {"trace": "9a5fa5e38f43", "stage": "sql.compile", "ms": 3.57, "outcome": "returned"}
+   OK before_current_day None 2026-11-12 filas_generadas True recuento 40
+[PERF] {"trace": "8f9c5bf93d9b", "stage": "sql.schema_total", "ms": 1563.88, "outcome": "returned"}
+[PERF] {"trace": "0dcb8d8877d9", "stage": "sql.compile", "ms": 1.17, "outcome": "returned"}
+   OK current_day 2026-11-12 2026-11-13 filas_generadas True recuento 0
+[PERF] {"trace": "bf42e2c99a33", "stage": "sql.schema_total", "ms": 1612.58, "outcome": "returned"}
+[PERF] {"trace": "663a5d2dda5b", "stage": "sql.compile", "ms": 0.87, "outcome": "returned"}
+   OK previous_day 2026-11-11 2026-11-12 filas_generadas True recuento 0
+[PERF] {"trace": "42aba9610add", "stage": "sql.schema_total", "ms": 1545.21, "outcome": "returned"}
+[PERF] {"trace": "f937e271640d", "stage": "sql.compile", "ms": 1.01, "outcome": "returned"}
+   OK current_week 2026-11-09 2026-11-16 filas_generadas True recuento 0
+[PERF] {"trace": "30e56769501e", "stage": "sql.schema_total", "ms": 1550.48, "outcome": "returned"}
+[PERF] {"trace": "9779423c7d36", "stage": "sql.compile", "ms": 1.58, "outcome": "returned"}
+   OK last_seven_days 2026-11-06 2026-11-13 filas_generadas True recuento 0
+conexion America/Lima
+[PERF] {"trace": "17368944aff9", "stage": "sql.schema_total", "ms": 1581.94, "outcome": "returned"}
+[PERF] {"trace": "68d25822bd66", "stage": "sql.compile", "ms": 0.84, "outcome": "returned"}
+   OK before_current_day None 2026-11-12 filas_generadas True recuento 40
+[PERF] {"trace": "0975ea898759", "stage": "sql.schema_total", "ms": 1620.97, "outcome": "returned"}
+[PERF] {"trace": "a781dfc69920", "stage": "sql.compile", "ms": 0.82, "outcome": "returned"}
+   OK current_day 2026-11-12 2026-11-13 filas_generadas True recuento 0
+[PERF] {"trace": "2bb22cf68c7a", "stage": "sql.schema_total", "ms": 1593.99, "outcome": "returned"}
+[PERF] {"trace": "557f35aa2585", "stage": "sql.compile", "ms": 0.94, "outcome": "returned"}
+   OK previous_day 2026-11-11 2026-11-12 filas_generadas True recuento 0
+[PERF] {"trace": "7350cdbe62ee", "stage": "sql.schema_total", "ms": 1524.11, "outcome": "returned"}
+[PERF] {"trace": "b2e412202967", "stage": "sql.compile", "ms": 0.95, "outcome": "returned"}
+   OK current_week 2026-11-09 2026-11-16 filas_generadas True recuento 0
+[PERF] {"trace": "41506ee7a138", "stage": "sql.schema_total", "ms": 1658.34, "outcome": "returned"}
+[PERF] {"trace": "033abd81d463", "stage": "sql.compile", "ms": 1.1, "outcome": "returned"}
+   OK last_seven_days 2026-11-06 2026-11-13 filas_generadas True recuento 0
+conexion Pacific/Kiritimati
+[PERF] {"trace": "47793de8b823", "stage": "sql.schema_total", "ms": 1629.13, "outcome": "returned"}
+[PERF] {"trace": "014cef38da89", "stage": "sql.compile", "ms": 0.98, "outcome": "returned"}
+   OK before_current_day None 2026-11-12 filas_generadas True recuento 40
+[PERF] {"trace": "f3e49facae9c", "stage": "sql.schema_total", "ms": 1664.93, "outcome": "returned"}
+[PERF] {"trace": "9817cf6d3184", "stage": "sql.compile", "ms": 0.83, "outcome": "returned"}
+   OK current_day 2026-11-12 2026-11-13 filas_generadas True recuento 0
+[PERF] {"trace": "c59eb5255ab5", "stage": "sql.schema_total", "ms": 1661.58, "outcome": "returned"}
+[PERF] {"trace": "64ac78e4b8d0", "stage": "sql.compile", "ms": 0.9, "outcome": "returned"}
+   OK previous_day 2026-11-11 2026-11-12 filas_generadas True recuento 0
+[PERF] {"trace": "8a3bec9579cd", "stage": "sql.schema_total", "ms": 1602.59, "outcome": "returned"}
+[PERF] {"trace": "b393593e02a1", "stage": "sql.compile", "ms": 0.88, "outcome": "returned"}
+   OK current_week 2026-11-09 2026-11-16 filas_generadas True recuento 0
+[PERF] {"trace": "353e695bf8fb", "stage": "sql.schema_total", "ms": 1516.17, "outcome": "returned"}
+[PERF] {"trace": "f6b63070bc6d", "stage": "sql.compile", "ms": 1.11, "outcome": "returned"}
+   OK last_seven_days 2026-11-06 2026-11-13 filas_generadas True recuento 0
+RESULTADO: CUMPLE

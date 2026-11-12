@@ -1,0 +1,27 @@
+{
+ "question": "¿Y de prioridad HIGH?",
+ "status": "clarification_required",
+ "answer": "¿Quieres añadir prioridad HIGH a los casos de Cobalto creados antes de hoy, o cambiar el alcance a casos de prioridad HIGH sin la restricción de fecha?\n\n1. Casos de Cobalto creados antes de hoy y de prioridad HIGH\n2. Casos de Cobalto de prioridad HIGH sin restricción de fecha",
+ "sources": [],
+ "evidence_sufficient": null,
+ "error": null,
+ "conversation_id": "4e39b836-a975-4086-b2e3-0ade707e389f",
+ "clarification": {
+  "id": "84d923c4c15e4704afcabe1719cced90",
+  "message": "¿Quieres añadir prioridad HIGH a los casos de Cobalto creados antes de hoy, o cambiar el alcance a casos de prioridad HIGH sin la restricción de fecha?",
+  "stage": "choose",
+  "options": [
+   {
+    "id": "1",
+    "label": "Casos de Cobalto creados antes de hoy y de prioridad HIGH"
+   },
+   {
+    "id": "2",
+    "label": "Casos de Cobalto de prioridad HIGH sin restricción de fecha"
+   }
+  ],
+  "accepts_free_text": true
+ },
+ "request_id": null,
+ "project": null
+}

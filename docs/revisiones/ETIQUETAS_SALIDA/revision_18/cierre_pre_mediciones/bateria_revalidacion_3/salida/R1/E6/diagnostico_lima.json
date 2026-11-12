@@ -1,0 +1,16 @@
+{
+ "nota": "SQL aislado con la sesión en Lima: no es un fallo del flujo soportado, cuyo ejecutor fija UTC.",
+ "sql_aislado_lima": {
+  "matriz_agree": null,
+  "complementos_agree": null,
+  "identidad": null
+ },
+ "criterios_originales_dos_zonas": {
+  "matriz_30_30_ambas_zonas": null,
+  "complementos_7_7_ambas_zonas": null,
+  "identidad_preservada_ambas_zonas": null,
+  "contraejemplos_e2_todos": null
+ },
+ "contraejemplos_e2_en_su_zona": null,
+ "contraejemplos_e2_contrato_utc": {}
+}

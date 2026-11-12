@@ -1,0 +1,19 @@
+{
+ "question": "Muéstrame 5 facturas de Atlas que no estén rechazadas, con su número y su estado.",
+ "status": "success",
+ "answer": "Facturas de Atlas no rechazadas:\n\n- **INV-1001** — PROCESSED\n- **INV-1002** — PROCESSED\n- **INV-1004** — PENDING\n- **INV-1006** — PROCESSED\n- **INV-1007** — PROCESSED\n\n**Criterios aplicados**\n\n- **Registros de Atlas:**\n  - Estado: distinto de REJECTED",
+ "sources": [
+  {
+   "source": "postgresql",
+   "title": "public.invoices",
+   "reference": "public.invoices",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "error": null,
+ "conversation_id": "cf0f717c-c62e-4468-bf5b-293b0cba0760",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

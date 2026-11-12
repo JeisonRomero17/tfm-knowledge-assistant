@@ -1,0 +1,46 @@
+{
+ "sql": "SELECT \"agente_asignado\" AS etiqueta, \"casos_con_sla_incumplido\" AS recuento\nFROM (\nWITH evaluados AS ( SELECT c . assigned_agent_id , (CASE WHEN (c . status IN ( 'OPEN' , 'IN_PROGRESS' ) AND c . created_at IS NOT NULL AND c . created_at <= ( CURRENT_TIMESTAMP AT TIME ZONE 'UTC' )) THEN (( CURRENT_TIMESTAMP AT TIME ZONE 'UTC' ) - c . created_at) WHEN (c . status = 'CLOSED' AND c . created_at IS NOT NULL AND c . closed_at IS NOT NULL AND c . closed_at >= c . created_at AND c . created_at <= ( CURRENT_TIMESTAMP AT TIME ZONE 'UTC' ) AND c . closed_at <= ( CURRENT_TIMESTAMP AT TIME ZONE 'UTC' )) THEN (c . closed_at - c . created_at) ELSE NULL END) AS tiempo_transcurrido , (CASE WHEN (c . priority = 'CRITICAL') THEN (INTERVAL '2 hours') WHEN (c . priority = 'HIGH') THEN (INTERVAL '8 hours') WHEN (c . priority = 'MEDIUM') THEN (INTERVAL '24 hours') WHEN (c . priority = 'LOW') THEN (INTERVAL '48 hours') ELSE NULL END) AS objetivo_sla FROM support . cases AS c WHERE c . priority = 'HIGH' ) SELECT (CASE WHEN (c . assigned_agent_id IS NULL) THEN ('Sin asignar') WHEN (c . assigned_agent_id IS NOT NULL) THEN (a . agent_name) ELSE NULL END) AS agente_asignado , COUNT ( * ) AS casos_con_sla_incumplido FROM evaluados AS c LEFT JOIN support . agents AS a ON a . agent_id = c . assigned_agent_id WHERE c . tiempo_transcurrido IS NOT NULL AND c . objetivo_sla IS NOT NULL AND c . tiempo_transcurrido > c . objetivo_sla GROUP BY c . assigned_agent_id , a . agent_name \n) AS resultado_e6",
+ "current_data": {
+  "executed_rows": [
+   {
+    "etiqueta": "Luis Mendoza",
+    "recuento": 4
+   },
+   {
+    "etiqueta": "Diego Salazar",
+    "recuento": 3
+   },
+   {
+    "etiqueta": "José Castro",
+    "recuento": 3
+   }
+  ],
+  "executed_by_label": {
+   "Luis Mendoza": 4,
+   "Diego Salazar": 3,
+   "José Castro": 3
+  },
+  "reference_by_label": {
+   "Luis Mendoza": 4,
+   "Diego Salazar": 3,
+   "José Castro": 3
+  },
+  "equal": true,
+  "reference_t_ref": "2026-11-12 01:24:18.516504+00",
+  "open_cases_near_threshold": 0,
+  "high_without_agent": 0
+ },
+ "matrix": {
+  "t_ref": "2026-10-29 12:00:00+00",
+  "UTC": {
+   "agree": 30,
+   "cases": 30,
+   "disagreements": []
+  },
+  "America/Lima": {
+   "agree": 30,
+   "cases": 30,
+   "disagreements": []
+  }
+ }
+}

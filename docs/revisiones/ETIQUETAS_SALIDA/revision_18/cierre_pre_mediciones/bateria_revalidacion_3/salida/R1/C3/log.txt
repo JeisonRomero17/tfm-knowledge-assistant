@@ -1,0 +1,39 @@
+[API] Solicitud recibida: ¿Qué tareas del proyecto Boreal tienen prioridad Alta?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.42s, Status=200
+[CATALOG] Monday: 1.42s, proyectos=5
+[CATALOG] Confluence: 2.81s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.81s, dominios=5
+[ORCH] Catálogo obtenido en 2.81s. Proyectos=5
+[PERF] {"trace": "043752a1e6c5", "stage": "conversation.load", "ms": 50.16, "outcome": "returned"}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 1.96s
+[PLANNER] Metadata Monday solicitada: ['boreal']
+[MONDAY HTTP] Duración=1.60s, Status=200
+[PLANNER] Metadata Monday para replanificación: 1.61s
+[PLANNER] OpenAI replanificación: 2.14s
+[ORCH] Planner terminó en 5.76s. Status=ready
+[ORCH] Plan generado: {"reasoning":"La pregunta se refiere a tareas del proyecto Boreal y solicita filtrarlas por una prioridad concreta. En el catálogo Boreal dispone de Monday, por lo que corresponde usar monday_search con el dominio boreal. La columna aplicable es Prioridad y no se requiere otro filtro ni otra herramienta.","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":null,"preparation_error":null,"tool":"monday_search","domain":"boreal","query":null,"status":null,"priority":null,"group":null,"filters":[{"column_name":"Prioridad","requested_term":"Alta"}],"depends_on":[]}]}
+[PERF] {"trace": "043752a1e6c5", "stage": "state.prepare_total", "ms": 0.02, "outcome": "returned"}
+[ANALYSIS STATE] {"execute_scope_ids": []}
+[ORCH] Validator terminó en 0.0001s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=monday_search, domain=boreal
+[MONDAY HTTP] Duración=2.00s, Status=200
+[MONDAY SEARCH] get_board: 2.00s
+[MONDAY SEARCH] Items recuperados: 5, coincidencias: 3
+[ORCH] Step=step_1, tool=monday_search terminó en 2.00s. Status=success
+[ORCH] Iniciando Synthesis...
+[RESULT SIZE] {"step_id": "step_1", "tool": "monday_search", "domain": "boreal", "result_summary": {"measures": "population_matches", "unit": "elementos", "returned_count": 3, "total_count": 3, "total_known": true, "truncated": false, "metadata_consistent": true}}
+[SYNTHESIS DIAG] {"evidence": [{"evidence_id": "step_1_monday_1", "tool": "monday_search", "empty_result": false, "chunk_id": null}, {"evidence_id": "step_1_monday_2", "tool": "monday_search", "empty_result": false, "chunk_id": null}, {"evidence_id": "step_1_monday_3", "tool": "monday_search", "empty_result": false, "chunk_id": null}]}
+[SYNTHESIS DIAG] {"evidence_sufficient": true, "used_evidence_ids": ["step_1_monday_1", "step_1_monday_2", "step_1_monday_3"]}
+[SYNTHESIS SUFFICIENCY] {"model": true, "final": true, "causes": [], "operations": [{"request_quote": "¿Qué tareas del proyecto Boreal tienen prioridad Alta?", "evidence_ids": ["step_1_monday_1", "step_1_monday_2", "step_1_monday_3"], "requires_full_tool_result": true, "resolved": true}]}
+[ORCH] Synthesis terminó en 3.69s
+[ORCH] Consulta completa en 14.32s
+[PERF] {"trace": "043752a1e6c5", "stage": "conversation.save_total", "ms": 60.04, "outcome": "returned"}
+[PERF] {"trace": "043752a1e6c5", "stage": "request.total", "ms": 14376.53, "outcome": "returned"}
+[API] Orchestrator terminó. Status=success, tiempo=14.38s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:63843 - "POST /api/query HTTP/1.1" 200 OK

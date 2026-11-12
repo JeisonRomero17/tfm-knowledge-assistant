@@ -1,0 +1,19 @@
+{
+ "question": "Contar los casos creados antes de hoy con prioridad HIGH",
+ "status": "success",
+ "answer": "Hay **10 casos** de Cobalto creados antes de hoy con prioridad HIGH.\n\n**Criterios aplicados**\n\n- **Registros de Cobalto:**\n  - created_at, antes de hoy: anterior a 2026-11-12 00:00 UTC (excluido)\n  - Prioridad: HIGH\n- **Referencia temporal:** 2026-11-12 01:19:55 UTC, instante de esta consulta. Las funciones de fecha y hora actuales se evaluaron con la sesión en UTC.\n- **Día actual usado en la consulta:** 2026-11-12 (día UTC de esta transacción).",
+ "sources": [
+  {
+   "source": "postgresql",
+   "title": "support.cases",
+   "reference": "support.cases",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "error": null,
+ "conversation_id": "75e31683-c205-498f-9cd2-67f92c66d010",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

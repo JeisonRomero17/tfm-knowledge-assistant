@@ -1,0 +1,18 @@
+[API] Solicitud recibida: ¿Y de prioridad HIGH?
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.48s, Status=200
+[CATALOG] Monday: 1.48s, proyectos=5
+[CATALOG] Confluence: 2.43s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.43s, dominios=5
+[ORCH] Catálogo obtenido en 2.43s. Proyectos=5
+[PERF] {"trace": "7dde64fcbe28", "stage": "conversation.load", "ms": 62.94, "outcome": "returned"}
+[SCOPE REVIEW] {"seconds": 2.178, "intent": "change_selection", "basis": "implicit", "evidence_quote": "¿Y de prioridad HIGH?", "entity_quote": "", "project_quote": "", "source_quote": "", "filter_instruction": "set", "filter_target_status": "ambiguous", "filter_target_scope_id": null, "filter_target_keys": [], "filter_absence_confirmed": false, "message": "¿Quieres añadir prioridad HIGH a los casos de Cobalto creados esta semana, o cambiar la selección para contar solo casos de Cobalto con prioridad HIGH?", "options": ["Casos de Cobalto creados esta semana y con prioridad HIGH", "Solo casos de Cobalto con prioridad HIGH"]}
+[ORCH] Planner terminó en 2.24s. Status=clarification_required
+[ORCH] Plan generado: {"reasoning":"El alcance requiere una elección del usuario antes de ejecutar.","status":"clarification_required","message":"¿Quieres añadir prioridad HIGH a los casos de Cobalto creados esta semana, o cambiar la selección para contar solo casos de Cobalto con prioridad HIGH?","resolved_question":null,"clarification_options":["Casos de Cobalto creados esta semana y con prioridad HIGH","Solo casos de Cobalto con prioridad HIGH"],"steps":[]}
+[PERF] {"trace": "7dde64fcbe28", "stage": "conversation.save_total", "ms": 43.99, "outcome": "returned"}
+[PERF] {"trace": "7dde64fcbe28", "stage": "request.total", "ms": 4721.49, "outcome": "returned"}
+[API] Orchestrator terminó. Status=clarification_required, tiempo=4.72s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:63307 - "POST /api/query HTTP/1.1" 200 OK

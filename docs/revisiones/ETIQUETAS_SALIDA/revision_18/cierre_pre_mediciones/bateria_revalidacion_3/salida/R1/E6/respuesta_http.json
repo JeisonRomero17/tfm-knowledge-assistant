@@ -1,0 +1,73 @@
+{
+ "question": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+ "status": "success",
+ "answer": "En Cobalto, un caso de prioridad **HIGH incumple el SLA cuando el tiempo transcurrido supera estrictamente las 8 horas corridas**. Si es exactamente igual al objetivo, no hay incumplimiento.\n\nEl cálculo documentado es:\n- **OPEN o IN_PROGRESS:** desde la creación hasta el instante de referencia de la consulta, único para todos los casos evaluados. La fecha de cierre no interviene, aunque tenga valor.\n- **CLOSED:** desde la creación hasta el cierre.\n- Las fechas se interpretan en UTC y la duración se compara con su precisión exacta, sin truncar ni redondear. La última actualización no detiene ni reinicia el plazo ni sustituye las fechas necesarias.\n- Si faltan fechas necesarias, la duración es negativa o, en un caso cerrado, la creación o el cierre son posteriores al instante de referencia, el cumplimiento queda indeterminado. También queda indeterminado para RESOLVED, otros estados sin regla definida o casos sin estado. Los casos indeterminados no se cuentan como cumplidos ni como incumplidos.\n\n**Agente asignado:** la documentación indica que el caso se asigna a un agente antes de iniciar la atención, pero no define en la evidencia recuperada el criterio para seleccionar o considerar a ese agente.\n\n---\n\n**Información pendiente**\n\nNo fue posible obtener la siguiente información. Los resultados anteriores corresponden a las consultas que sí pudieron completarse.\n\n**PostgreSQL · Proyecto: cobalto**\n\n- **Consulta pendiente:** Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».\n- **Motivo:** Ocurrió un error al ejecutar la consulta. No se pudo determinar una causa más específica.",
+ "sources": [
+  {
+   "source": "confluence",
+   "title": "Cobalto - Gestión de SLA",
+   "reference": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA",
+   "metadata": {
+    "chunk_id": "confluence_524330_0000",
+    "section": null,
+    "content_type": "page_text",
+    "retrieval_method": "semantic"
+   }
+  },
+  {
+   "source": "confluence",
+   "title": "Cobalto - Gestión de SLA",
+   "reference": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA",
+   "metadata": {
+    "chunk_id": "confluence_524330_0001",
+    "section": "Cálculo del cumplimiento del SLA",
+    "content_type": "page_text",
+    "retrieval_method": "semantic"
+   }
+  },
+  {
+   "source": "confluence",
+   "title": "Cobalto - Gestión de SLA",
+   "reference": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/524330/Cobalto+-+Gesti+n+de+SLA",
+   "metadata": {
+    "chunk_id": "confluence_524330_0002",
+    "section": "Cálculo del cumplimiento del SLA",
+    "content_type": "page_text",
+    "retrieval_method": "semantic"
+   }
+  },
+  {
+   "source": "confluence",
+   "title": "Cobalto - Gestión de solicitudes",
+   "reference": "https://pucp-team-bln17znw.atlassian.net/wiki/spaces/NOVACORP/pages/295216/Cobalto+-+Gesti+n+de+solicitudes",
+   "metadata": {
+    "chunk_id": "confluence_295216_0001",
+    "section": "Flujo general",
+    "content_type": "page_text",
+    "retrieval_method": "semantic"
+   }
+  }
+ ],
+ "evidence_sufficient": false,
+ "error": {
+  "type": "partial_tool_failure",
+  "message": "La respuesta es parcial porque fallaron algunas consultas.",
+  "details": [
+   {
+    "step_id": "step_2",
+    "tool": "sql_query",
+    "source": "PostgreSQL",
+    "domain": "cobalto",
+    "query": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+    "type": "tool_execution_error",
+    "message": "Ocurrió un error al ejecutar la consulta. No se pudo determinar una causa más específica.",
+    "retryable": false,
+    "service": null
+   }
+  ]
+ },
+ "conversation_id": "58a78730-b050-4751-809f-b8770506e613",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

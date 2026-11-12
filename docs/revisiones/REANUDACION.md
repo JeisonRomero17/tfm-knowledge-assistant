@@ -786,7 +786,12 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    - Las referencias inexistentes o posteriores siguen bloqueando.
    - Cadena 1669/0 y mutantes 16/16.
    **Tercera revalidación congelada, no ejecutada:** sobre `90197e7` (registrada en `be9a949`); la de `874d910` se conserva en `congelado_874d910/`.
-   **Siguiente paso:** autorización de la tercera revalidación. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
+   **Tercera revalidación ejecutada (2026-11-12), completa:** 50/51 (44 directos y 6 tras aclaración), 3,59 USD.
+   - P1, P3b, P6, P7 y P8 en 3/3.
+   - Único fallo: E6 en R1, por la limitación documental conocida (comparación con un CASE de objetivos; `null_propagation` unknown).
+   - La corrección del planificador no se activó.
+   - Detalle en `.../bateria_revalidacion_3/RESULTADO.md`.
+   **Siguiente paso:** decisión del usuario. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
 
 ## Reglas de trabajo vigentes
 

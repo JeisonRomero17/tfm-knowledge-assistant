@@ -1,0 +1,227 @@
+{
+ "question": "Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.",
+ "plan": {
+  "reasoning": "La solicitud corresponde a una consulta operativa sobre registros de facturas del proyecto Atlas en PostgreSQL. Pide un listado de 3 facturas creadas antes de hoy con número y estado, por lo que basta con una sola consulta SQL para la entidad public.invoices. No requiere documentación ni Monday, y no hay dependencias previas.",
+  "status": "ready",
+  "message": null,
+  "resolved_question": null,
+  "clarification_options": [],
+  "steps": [
+   {
+    "step_id": "step_1",
+    "analysis_scope_id": "atlas.invoices",
+    "user_fragment": "Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.",
+    "preparation_error": null,
+    "tool": "sql_query",
+    "domain": "atlas",
+    "query": "Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"atlas.invoices\", \"domain\": \"atlas\", \"entity\": \"public.invoices\", \"criteria\": {\"population\": {\"statement\": \"Facturas de Atlas.\", \"origin\": \"user\", \"evidence_quote\": \"facturas de Atlas\"}, \"date_scope\": {\"statement\": \"Creadas antes de hoy.\", \"origin\": \"user\", \"evidence_quote\": \"antes de hoy\"}}}",
+    "status": null,
+    "priority": null,
+    "group": null,
+    "filters": [],
+    "depends_on": []
+   }
+  ]
+ },
+ "steps": {
+  "step_1": {
+   "step_id": "step_1",
+   "tool": "sql_query",
+   "domain": "atlas",
+   "query": "Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"atlas.invoices\", \"domain\": \"atlas\", \"entity\": \"public.invoices\", \"criteria\": {\"population\": {\"statement\": \"Facturas de Atlas.\", \"origin\": \"user\", \"evidence_quote\": \"facturas de Atlas\"}, \"date_scope\": {\"statement\": \"Creadas antes de hoy.\", \"origin\": \"user\", \"evidence_quote\": \"antes de hoy\"}}}",
+   "depends_on": [],
+   "status": "success",
+   "result": {
+    "source": "postgresql",
+    "domain": "atlas",
+    "question": "Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.\n\nCRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:\nAplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.\n{\"scope_id\": \"atlas.invoices\", \"domain\": \"atlas\", \"entity\": \"public.invoices\", \"criteria\": {\"population\": {\"statement\": \"Facturas de Atlas.\", \"origin\": \"user\", \"evidence_quote\": \"facturas de Atlas\"}, \"date_scope\": {\"statement\": \"Creadas antes de hoy.\", \"origin\": \"user\", \"evidence_quote\": \"antes de hoy\"}}}",
+    "generated_sql": "SELECT \"invoice_number\", \"status\"\nFROM public.invoices\nWHERE (\"created_at\" < CURRENT_DATE)\nLIMIT 3;",
+    "selection_contract": {
+     "version": 1,
+     "domain": "atlas",
+     "entity": "public.invoices",
+     "bindings": {
+      "population": {
+       "criterion": {
+        "statement": "Facturas de Atlas.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "population",
+        "conditions": []
+       }
+      },
+      "date_scope": {
+       "criterion": {
+        "statement": "Creadas antes de hoy.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "date_scope",
+        "conditions": [
+         {
+          "kind": "column",
+          "column": "created_at",
+          "duration": null,
+          "operator": "lt",
+          "values": [],
+          "value_quote": "antes de hoy",
+          "value_source": "before_current_day",
+          "derivation": null
+         }
+        ]
+       }
+      }
+     }
+    },
+    "original_sql": "",
+    "sql_repaired": false,
+    "repair_error": null,
+    "declared_tables": [
+     "public.invoices"
+    ],
+    "validated_tables": [
+     "public.invoices"
+    ],
+    "explanation": "Operación list sobre public.invoices (Facturas de Atlas.). Criterios aplicados: Creadas antes de hoy.",
+    "columns": [
+     "invoice_number",
+     "status"
+    ],
+    "rows": [
+     {
+      "invoice_number": "INV-1001",
+      "status": "PROCESSED"
+     },
+     {
+      "invoice_number": "INV-1002",
+      "status": "PROCESSED"
+     },
+     {
+      "invoice_number": "INV-1003",
+      "status": "REJECTED"
+     }
+    ],
+    "row_count": 3,
+    "returned_row_count": 3,
+    "total_row_count": 3,
+    "truncated": false,
+    "temporal_reference": {
+     "instant_utc": "2026-11-12T01:31:25.817308Z",
+     "session_time_zone": "UTC",
+     "zones_applied_by_sql": [],
+     "day_basis": "utc_transaction_day",
+     "transaction_day_utc": "2026-11-12",
+     "relative_bounds": [
+      {
+       "key": "date_scope",
+       "column": "created_at",
+       "period": "before_current_day",
+       "lower": null,
+       "upper": "CURRENT_DATE",
+       "from": null,
+       "to": "2026-11-12"
+      }
+     ],
+     "day_verified": true,
+     "columns_without_documented_zone": [
+      "public.invoices.created_at"
+     ],
+     "schema_available": true
+    }
+   },
+   "error": null
+  }
+ },
+ "answer": "- **INV-1001** — Estado: PROCESSED.\n- **INV-1002** — Estado: PROCESSED.\n- **INV-1003** — Estado: REJECTED.\n\n**Criterios aplicados**\n\n- **Registros de Atlas:**\n  - created_at, antes de hoy: anterior a 2026-11-12 00:00 UTC (excluido)\n- **Referencia temporal:** 2026-11-12 01:31:25 UTC, instante de esta consulta. Las funciones de fecha y hora actuales se evaluaron con la sesión en UTC.\n- **Día actual usado en la consulta:** 2026-11-12 (día UTC de esta transacción).\n- **Sin zona documentada:** public.invoices.created_at. PostgreSQL las compara con el instante actual convirtiendo el valor almacenado con la zona de la sesión (UTC). Si el dato corresponde a otra zona, el resultado puede desplazarse.",
+ "sources": [
+  {
+   "source": "postgresql",
+   "title": "public.invoices",
+   "reference": "public.invoices",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "status": "success",
+ "error": null,
+ "insufficiency_causes": [],
+ "context_reliable": true,
+ "analysis_state": {
+  "request_mode": "new",
+  "scopes": [
+   {
+    "scope_id": "atlas.invoices",
+    "domain": "atlas",
+    "entity": "public.invoices",
+    "criteria": {
+     "population": {
+      "statement": "Facturas de Atlas.",
+      "origin": "user",
+      "evidence_quote": "facturas de Atlas"
+     },
+     "date_scope": {
+      "statement": "Creadas antes de hoy.",
+      "origin": "user",
+      "evidence_quote": "antes de hoy"
+     }
+    },
+    "selection_contract": {
+     "version": 1,
+     "domain": "atlas",
+     "entity": "public.invoices",
+     "bindings": {
+      "population": {
+       "criterion": {
+        "statement": "Facturas de Atlas.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "population",
+        "conditions": []
+       }
+      },
+      "date_scope": {
+       "criterion": {
+        "statement": "Creadas antes de hoy.",
+        "origin": "user"
+       },
+       "binding": {
+        "key": "date_scope",
+        "conditions": [
+         {
+          "kind": "column",
+          "column": "created_at",
+          "duration": null,
+          "operator": "lt",
+          "values": [],
+          "value_quote": "antes de hoy",
+          "value_source": "before_current_day",
+          "derivation": null
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  ],
+  "execute_scope_ids": [
+   "atlas.invoices"
+  ],
+  "request_output": {
+   "atlas.invoices": {
+    "output_columns": {
+     "statement": "Mostrar el número y el estado de cada factura.",
+     "evidence_quote": "con su número y su estado"
+    },
+    "limit": {
+     "statement": "Mostrar 3 facturas.",
+     "evidence_quote": "Muéstrame 3 facturas"
+    }
+   }
+  }
+ },
+ "resolved_question": "Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.",
+ "pending_clarification": null
+}

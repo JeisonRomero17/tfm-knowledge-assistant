@@ -1,0 +1,19 @@
+{
+ "question": "Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.",
+ "status": "success",
+ "answer": "Facturas de Atlas creadas antes de hoy:\n\n- **INV-1001** — Estado: PROCESSED.\n- **INV-1002** — Estado: PROCESSED.\n- **INV-1003** — Estado: REJECTED.\n\n**Criterios aplicados**\n\n- **Registros de Atlas:**\n  - created_at, antes de hoy: anterior a 2026-11-12 00:00 UTC (excluido)\n- **Referencia temporal:** 2026-11-12 01:20:20 UTC, instante de esta consulta. Las funciones de fecha y hora actuales se evaluaron con la sesión en UTC.\n- **Día actual usado en la consulta:** 2026-11-12 (día UTC de esta transacción).\n- **Sin zona documentada:** public.invoices.created_at. PostgreSQL las compara con el instante actual convirtiendo el valor almacenado con la zona de la sesión (UTC). Si el dato corresponde a otra zona, el resultado puede desplazarse.",
+ "sources": [
+  {
+   "source": "postgresql",
+   "title": "public.invoices",
+   "reference": "public.invoices",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "error": null,
+ "conversation_id": "05ebdd84-b493-44b0-8763-b5311bbef93b",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}

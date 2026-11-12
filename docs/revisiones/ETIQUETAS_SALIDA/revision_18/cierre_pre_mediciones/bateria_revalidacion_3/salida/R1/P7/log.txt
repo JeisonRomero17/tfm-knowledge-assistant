@@ -1,0 +1,71 @@
+[API] Solicitud recibida: Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.
+[API] Iniciando Orchestrator...
+[ORCH] Iniciando Planner...
+[MONDAY HTTP] Duración=1.47s, Status=200
+[CATALOG] Monday: 1.47s, proyectos=5
+[CATALOG] Confluence: 2.56s, proyectos=3
+[CATALOG] PostgreSQL Registry: 0.00s, proyectos=3
+[CATALOG] TOTAL: 2.56s, dominios=5
+[ORCH] Catálogo obtenido en 2.56s. Proyectos=5
+[PERF] {"trace": "18bb0506481e", "stage": "conversation.load", "ms": 38.09, "outcome": "returned"}
+[PLANNER] Metadata Monday diferida.
+[PLANNER] Metadata Monday: 0.00s
+[PLANNER] OpenAI responses.parse: 2.44s
+[ORCH] Planner terminó en 2.48s. Status=ready
+[ORCH] Plan generado: {"reasoning":"La consulta pide listar registros operacionales de Atlas (facturas) con un filtro temporal y seleccionar campos específicos. Corresponde a PostgreSQL sobre public.invoices en el dominio atlas. No requiere documentación ni Monday. No hay ambigüedad suficiente para pedir aclaración.","status":"ready","message":null,"resolved_question":null,"clarification_options":[],"steps":[{"step_id":"step_1","analysis_scope_id":null,"user_fragment":"Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.","preparation_error":null,"tool":"sql_query","domain":"atlas","query":"Listar 3 facturas de Atlas creadas antes de hoy, incluyendo su número y su estado.","status":null,"priority":null,"group":null,"filters":[],"depends_on":[]}]}
+[CONTEXT] Fragmento SQL validado: step=step_1 source=resolved_question
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"atlas.invoices","domain":"atlas","entity":"public.invoices","changes":[{"action":"set","key":"population","statement":"Facturas electrónicas de Atlas creadas antes de hoy.","origin":"user","evidence_quote":"facturas de Atlas creadas antes de hoy","kind":"membership"},{"action":"set","key":"output_columns","statement":"Número y estado de la factura.","origin":"user","evidence_quote":"con su número y su estado","kind":"output"},{"action":"set","key":"limit","statement":"Mostrar 3 facturas.","origin":"user","evidence_quote":"Muéstrame 3 facturas de Atlas","kind":"output"}]}],"execute_scope_ids":["atlas.invoices"]}
+[ANALYSIS STATE] Cambio rechazado; un intento de corrección: La pregunta indica «antes de hoy», pero ese periodo no quedó en los criterios de la selección. No se ejecuta la consulta para no publicar un resultado sin ese periodo.
+[ANALYSIS STATE] Decisión: {"mode":"new","message":null,"scopes":[{"scope_id":"atlas.invoices","domain":"atlas","entity":"public.invoices","changes":[{"action":"set","key":"population","statement":"Facturas electrónicas de Atlas.","origin":"user","evidence_quote":"Facturas de Atlas","kind":"membership"},{"action":"set","key":"date_filter","statement":"Facturas creadas antes de hoy.","origin":"user","evidence_quote":"creadas antes de hoy","kind":"membership"},{"action":"set","key":"output_columns","statement":"Número y estado de la factura.","origin":"user","evidence_quote":"con su número y su estado","kind":"output"},{"action":"set","key":"limit","statement":"Mostrar 3 facturas.","origin":"user","evidence_quote":"Muéstrame 3 facturas de Atlas","kind":"output"}]}],"execute_scope_ids":["atlas.invoices"]}
+[ANALYSIS STATE] Revisión: {"valid":true,"errors":[],"criterion_checks":[{"scope_id":"atlas.invoices","key":"population","status":"satisfied","reason":"La población 'Facturas electrónicas de Atlas.' restringe correctamente a las facturas del dominio Atlas; coincide con 'facturas de Atlas' y la entidad disponible public.invoices."},{"scope_id":"atlas.invoices","key":"date_filter","status":"satisfied","reason":"'Facturas creadas antes de hoy.' restringe correctamente la selección solicitada por 'creadas antes de hoy'. Es un criterio de pertenencia temporal acreditado por current_question."}],"defects":[],"population_composition":"base_only","normalization_preserves_selection":true,"population_issues":[]}
+[PERF] {"trace": "18bb0506481e", "stage": "state.review", "ms": 2366.8, "outcome": "returned"}
+[PERF] {"trace": "18bb0506481e", "stage": "state.resolve_total", "ms": 6494.35, "outcome": "returned"}
+[PERF] {"trace": "18bb0506481e", "stage": "state.prepare_total", "ms": 6495.72, "outcome": "returned"}
+[ANALYSIS STATE] {"request_mode": "new", "scopes": [{"scope_id": "atlas.invoices", "domain": "atlas", "entity": "public.invoices", "criteria": {"population": {"statement": "Facturas electrónicas de Atlas.", "origin": "user", "evidence_quote": "facturas de Atlas"}, "date_filter": {"statement": "Facturas creadas antes de hoy.", "origin": "user", "evidence_quote": "creadas antes de hoy"}}}], "execute_scope_ids": ["atlas.invoices"], "request_output": {"atlas.invoices": {"output_columns": {"statement": "Número y estado de la factura.", "evidence_quote": "con su número y su estado"}, "limit": {"statement": "Mostrar 3 facturas.", "evidence_quote": "Muéstrame 3 facturas de Atlas"}}}}
+[ORCH] Validator terminó en 0.0001s. Valid=True
+[ORCH] Ejecutando step=step_1, tool=sql_query, domain=atlas
+[SQL ENTRADA] step=step_1 domain=atlas question=Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.
+
+CRITERIOS VIGENTES INCORPORADOS POR EL BACKEND:
+Aplica todos estos criterios. Si la descripción del paso los contradice, estos criterios prevalecen. origin=documentation indica que hace falta respaldo documental, no acredita ningún valor. Usa la evidencia de las dependencias actuales o, si se incluye documentation_evidence, esa evidencia histórica del mismo análisis. No afirmes haberla verificado nuevamente. origin=user identifica el criterio del usuario para este análisis. Si falta un valor o regla indispensable, no inventes sustitutos: declara la consulta no respondible.
+{"scope_id": "atlas.invoices", "domain": "atlas", "entity": "public.invoices", "criteria": {"population": {"statement": "Facturas electrónicas de Atlas.", "origin": "user", "evidence_quote": "facturas de Atlas"}, "date_filter": {"statement": "Facturas creadas antes de hoy.", "origin": "user", "evidence_quote": "creadas antes de hoy"}}}
+[SQL SCHEMA CACHE] miss domain=atlas
+[PERF] {"trace": "18bb0506481e", "stage": "sql.schema_total", "ms": 1727.8, "outcome": "returned"}
+[SQL CONTEXTO DEPENDENCIAS] None
+[SQL SCHEMA CACHE] hit domain=atlas
+[PERF] {"trace": "18bb0506481e", "stage": "sql.schema_total", "ms": 0.3, "outcome": "returned"}
+[PERF] {"trace": "18bb0506481e", "stage": "sql.predicate_review", "ms": 0.01, "outcome": "returned"}
+[SQL OUTPUT PLAN] {"count_target":"none","operation":"list","fields":[{"request_span":{"from_word":11,"to_word":11},"request_quote":"número","columns":["public.invoices.invoice_number"],"resolved":true,"derivation":"none","request_kind":"requested"},{"request_span":{"from_word":14,"to_word":14},"request_quote":"estado.","columns":["public.invoices.status"],"resolved":true,"derivation":"none","request_kind":"requested"}],"unsupported_features":[],"explanation":"Se pide un listado de 3 facturas creadas antes de hoy, mostrando su número y su estado. El filtro temporal y la restricción a facturas de Atlas pertenecen al alcance, no a campos de salida.","ordering":{"kind":"none_by_interpretation","evidence":[],"rationale":"La petición fija una cantidad ('3') pero no especifica orden de presentación ni un criterio para elegir cuáles tres."}}
+[PERF] {"trace": "18bb0506481e", "stage": "sql.output_plan", "ms": 1921.8, "outcome": "returned"}
+[SQL ORDERING DECISION] {"declared": "none_by_interpretation", "effective": "none_by_interpretation", "basis": "llm_interpretation", "evidence": [], "consistency_checks": {"ordering_terms_in_question": [], "ordering_terms_in_current_output": [], "previous_request_output": false, "context_available": true}, "demoted_reason": null}
+[SQL GENERATION MODE] structured
+[PERF] {"trace": "18bb0506481e", "stage": "sql.generate", "ms": 6997.37, "outcome": "returned"}
+[SQL SCHEMA CACHE] hit domain=atlas
+[PERF] {"trace": "18bb0506481e", "stage": "sql.schema_total", "ms": 0.64, "outcome": "returned"}
+[SQL STRUCTURED INPUT] {"domain": "atlas", "query": {"operation": "list", "columns": ["invoice_number", "status"], "order_by": [], "criteria": [{"key": "population", "conditions": []}, {"key": "date_filter", "conditions": [{"kind": "column", "column": "created_at", "duration": null, "operator": "lt", "values": [], "value_quote": "antes de hoy", "value_source": "before_current_day", "derivation": null}]}], "limit": 3}}
+[PERF] {"trace": "18bb0506481e", "stage": "sql.compile", "ms": 1.74, "outcome": "returned"}
+[SQL STRUCTURED] SELECT "invoice_number", "status"
+FROM public.invoices
+WHERE ("created_at" < CURRENT_DATE)
+LIMIT 3;
+[SQL OPERATION REVIEW] {"valid":true,"errors":[],"aspect_checks":[{"aspect":"identity_merge","status":"not_applicable","reason":"No hay GROUP BY ni agregación por identidad de entidad."},{"aspect":"requested_entity","status":"not_applicable","reason":"No hay agrupación por otra entidad ni nivel distinto."},{"aspect":"output_fields","status":"satisfied","reason":"La salida pide el número y el estado de la factura, y el SELECT proyecta invoice_number y status."},{"aspect":"cardinality","status":"satisfied","reason":"No hay JOINs ni construcciones que multipliquen filas; LIMIT 3 solo recorta el resultado."},{"aspect":"selection","status":"satisfied","reason":"La población queda restringida a facturas de Atlas creadas antes de hoy mediante FROM public.invoices y WHERE created_at < CURRENT_DATE."},{"aspect":"ordering","status":"not_applicable","reason":"No se pidió un orden explícito y no hay ORDER BY."},{"aspect":"presentation","status":"satisfied","reason":"No hay problemas de etiquetas o formato de salida."},{"aspect":"operation","status":"satisfied","reason":"La operación es un listado con límite, coherente con la petición de mostrar 3 facturas."},{"aspect":"schema","status":"satisfied","reason":"Las tablas y columnas usadas existen en el esquema autorizado."},{"aspect":"other","status":"satisfied","reason":"No se observan restricciones adicionales sin respaldo en los criterios autorizados."}],"issues":[],"grouping_kind":"none","entity_grouping_checks":[]}
+[PERF] {"trace": "18bb0506481e", "stage": "sql.operation_review", "ms": 3295.88, "outcome": "returned"}
+[PERF] {"trace": "18bb0506481e", "stage": "sql.database_total", "ms": 50.48, "outcome": "returned"}
+[SQL SCHEMA CACHE] hit domain=atlas
+[PERF] {"trace": "18bb0506481e", "stage": "sql.schema_total", "ms": 0.38, "outcome": "returned"}
+[PERF] {"trace": "18bb0506481e", "stage": "sql.checked_attempt", "ms": 3352.03, "outcome": "returned"}
+[SQL DIAGNOSTICO] {"step_id": "step_1", "domain": "atlas", "generated_sql": "SELECT \"invoice_number\", \"status\"\nFROM public.invoices\nWHERE (\"created_at\" < CURRENT_DATE)\nLIMIT 3;", "sql_repaired": false, "explanation": "Operación list sobre public.invoices (Facturas electrónicas de Atlas.). Criterios aplicados: Facturas creadas antes de hoy.", "columns": ["invoice_number", "status"], "rows": [{"invoice_number": "INV-1001", "status": "PROCESSED"}, {"invoice_number": "INV-1002", "status": "PROCESSED"}, {"invoice_number": "INV-1003", "status": "REJECTED"}]}
+[ORCH] Step=step_1, tool=sql_query terminó en 10.35s. Status=success
+[ORCH] Iniciando Synthesis...
+[RESULT SIZE] {"step_id": "step_1", "tool": "sql_query", "domain": "atlas", "result_summary": {"measures": "result_rows", "unit": "filas del resultado", "returned_count": 3, "total_count": 3, "total_known": true, "truncated": false, "metadata_consistent": true}}
+[SYNTHESIS DIAG] {"evidence": [{"evidence_id": "step_1_sql", "tool": "sql_query", "empty_result": false, "chunk_id": null}]}
+[SYNTHESIS DIAG] {"evidence_sufficient": true, "used_evidence_ids": ["step_1_sql"]}
+[SYNTHESIS VALUE BINDING] {"clases": {"vinculado": 3}, "contradicciones": 0, "no_comprobados": 0}
+[SYNTHESIS SUFFICIENCY] {"model": true, "final": true, "causes": [], "operations": [{"request_quote": "Muéstrame 3 facturas de Atlas creadas antes de hoy, con su número y su estado.", "evidence_ids": ["step_1_sql"], "requires_full_tool_result": false, "resolved": true}]}
+[ORCH] Synthesis terminó en 4.43s
+[ORCH] Consulta completa en 26.33s
+[PERF] {"trace": "18bb0506481e", "stage": "conversation.save_total", "ms": 63.92, "outcome": "returned"}
+[PERF] {"trace": "18bb0506481e", "stage": "request.total", "ms": 26390.12, "outcome": "returned"}
+[API] Orchestrator terminó. Status=success, tiempo=26.39s
+[API] Respuesta validada correctamente.
+INFO:     127.0.0.1:63539 - "POST /api/query HTTP/1.1" 200 OK

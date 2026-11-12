@@ -1,0 +1,19 @@
+{
+ "question": "Contar los casos creados esta semana con prioridad HIGH",
+ "status": "success",
+ "answer": "Hay **0 casos** de Cobalto creados esta semana con prioridad HIGH.\n\n**Criterios aplicados**\n\n- **Registros de Cobalto:**\n  - created_at, esta semana: desde 2026-11-09 00:00 UTC (incluido) hasta 2026-11-16 00:00 UTC (excluido)\n  - Prioridad: HIGH\n- **Referencia temporal:** 2026-11-12 01:18:41 UTC, instante de esta consulta. Las funciones de fecha y hora actuales se evaluaron con la sesión en UTC.\n- **Día actual usado en la consulta:** 2026-11-12 (día UTC de esta transacción).",
+ "sources": [
+  {
+   "source": "postgresql",
+   "title": "support.cases",
+   "reference": "support.cases",
+   "metadata": {}
+  }
+ ],
+ "evidence_sufficient": true,
+ "error": null,
+ "conversation_id": "e9ab8608-2e24-4bb2-b774-9d1fd78b71c3",
+ "clarification": null,
+ "request_id": null,
+ "project": null
+}
