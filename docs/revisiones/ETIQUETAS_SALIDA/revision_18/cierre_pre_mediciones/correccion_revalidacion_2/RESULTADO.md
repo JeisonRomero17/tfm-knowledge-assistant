@@ -113,6 +113,39 @@ Aquí no alteró el resultado: el generador y el revisor se guiaron por la pregu
 
 **Lo que ni siquiera esa guarda garantiza:** que una referencia inválida no fuera la señal de un **paso que falta** (por ejemplo, una recuperación documental olvidada). La corrección no puede añadir pasos. En ese caso, el plan corregido se ejecuta sin ese paso, y solo lo detienen las guardas posteriores: la documental del punto 3, la del periodo perdido y las revisiones de SQL. Fuera de ellas no hay garantía. Si se prefiere la máxima prudencia, la alternativa es aceptar la corrección solo cuando el plan tenga un único paso; ahí no puede faltar una dependencia entre pasos.
 
+## Guarda de dependencias válidas (`referencia_r19`, 2026-11-12)
+
+Cierra el hueco descrito en la sección anterior. La corrección del planificador queda así:
+
+| Regla | Comportamiento |
+|---|---|
+| Errores corregibles | **Solo autodependencias**, sin ningún otro problema de identidad (`correctable_identity_error`) |
+| Referencias a pasos inexistentes o posteriores | **Siguen bloqueando sin llamada** (`not_correctable`): pueden indicar un paso omitido o un orden incorrecto |
+| Identificadores vacíos o repetidos en el plan original | Bloquean sin llamada: la correspondencia entre pasos no sería inequívoca |
+| Contenido y orden de los pasos | Iguales (`identity_only_change`): no se añaden, quitan ni reordenan pasos |
+| Dependencias válidas | **Se conservan exactamente**, verificadas por el **paso al que apuntan** (posición), aunque cambien los identificadores. No se pueden quitar, añadir ni redirigir (`preserves_valid_dependencies`) |
+| Identificadores de la corrección | Únicos y no vacíos. Cada dependencia nombra exactamente un paso anterior; si no, se rechaza (`rejected_dependencies`) |
+| Resultado | Solo se retiran autodependencias. Si la corrección no cumple todo lo anterior, se devuelve el plan original y el orquestador lo bloquea |
+
+Por qué así se conserva la información: una autodependencia nunca puede entregar un resultado, porque un paso no recibe el suyo. Todas las demás dependencias del plan original llegan intactas al plan corregido, y por eso no se pierde ningún resultado que la ejecución pudiera entregar.
+
+**Lo que esta guarda no acredita:** que el plan tenga toda la información necesaria. Un plan de un único paso tampoco lo demuestra. Siguen actuando las guardas posteriores, sin cambios:
+- la de evidencia documental (`bind_analysis_criteria`): un criterio documental sin `rag_search` ni evidencia guardada se rechaza, y la prueba lo comprueba con un plan corregido de un paso;
+- la de conservación de criterios y periodos;
+- las revisiones de SQL.
+
+**Pruebas (`verificar_dependencias_plan.py`, 15):**
+- **Conservación:** se conserva la dependencia SQL → RAG; si la corrección la pierde, se rechaza; si añade o redirige una dependencia, también.
+- **Renombrado:** se acepta un renombrado completo y un intercambio de nombres que mantiene el paso destino; se rechaza un renombrado que apunta a otro paso.
+- **Ambigüedad:** se rechazan los identificadores repetidos o vacíos en la corrección; en el plan original, bloquean sin llamada.
+- **Referencias no acreditadas:** una referencia a un paso inexistente, una a uno posterior, o una mezcla con autodependencia, bloquean sin llamada.
+- **Guarda documental:** sigue actuando sobre un plan corregido de un paso.
+- **Conservación de la evidencia real:** de los más de 100 planes listos grabados en las tres ejecuciones, solo son corregibles las tres autodependencias registradas (P3b R3 de la batería; P6 R1 y R3 de la segunda revalidación).
+
+**Regresión:** 1668 pruebas, 37 omitidas, 0 fallos. Mutantes de la guarda: `correccion_bateria/mutantes_dependencias_resultado.txt`.
+
+**Impacto en llamadas (definitivo):** como máximo **una llamada más por petición**, y solo ante una autodependencia sin otros errores (`gpt-5.4-mini`, unos 0,0015–0,003 USD y 2–3 s). En la batería se esperan 2–4 llamadas (unos 0,01 USD y unos 10 s). La cota teórica sigue siendo ≤ 75 llamadas, ≤ 0,23 USD y ≤ 4 min.
+
 ## Límites
 
 - **Sin validación real.** El revisor puede seguir equivocándose con el periodo aunque lo reciba acreditado, y entonces bloquea. Una corrección del plan puede seguir siendo inválida, y entonces se detiene.
@@ -121,7 +154,7 @@ Aquí no alteró el resultado: el generador y el revisor se guiaron por la pregu
 
 ## Congelación y propuesta de revalidación
 
-- **Tercera revalidación:** `bateria_revalidacion_3/`, con el código en `referencia_r18` (3 ficheros respecto de r17: `analysis_state_service.py`, `structured_sql_service.py` y `planner_service.py`). Mismos 17 casos, preguntas, referencias, criterios y 3 rondas.
+- **Tercera revalidación:** `bateria_revalidacion_3/`. La congelación vigente es la de `90197e7`, con el código en `referencia_r19`, que solo cambia `planner_service.py` respecto de r18. La congelación anterior, sobre `874d910` con r18, se conserva en `congelado_874d910/`. Mismos 17 casos, preguntas, referencias, criterios y 3 rondas.
 - **Límites:** 5,50 USD, 75 peticiones y 600 intentos en total; 3,00 USD y 200 intentos por ronda.
 - **Coste previsto:** unos 3,1–3,4 USD. La segunda revalidación costó 3,06 USD; se añaden las correcciones del plan (unos 0,01 USD) y los tokens del periodo acreditado en las revisiones del estado con periodo (insignificantes).
 - **Requisitos:** saldo en OpenAI de al menos 6 USD, y empezar con más de 1 h 40 min hasta las 00:00 UTC, para que las tres rondas puedan arrancar con el margen de 60 minutos.

@@ -118,6 +118,14 @@ class DependenciasAmbiguasTests(unittest.TestCase):
         self.assertIn('"outcome": "rejected_dependencies"', log)
         self.assertIs(result, plan)
 
+    def test_an_invalid_reference_left_by_the_correction_is_rejected_by_the_guard(self):
+        plan = dp_plan(RAG, {**SQL, 'depends_on': ['step_1', 'step_2']})
+        for name, depends_on in (('inexistente', ['step_1', 'step_9']), ('posterior', ['step_1', 'step_3'])):
+            reply = dp_plan(RAG, {**SQL, 'depends_on': depends_on}, MONDAY) if name == 'posterior' else dp_plan(RAG, {**SQL, 'depends_on': depends_on})
+            with self.subTest(referencia=name):
+                result, _, log = dp_correct(plan if name != 'posterior' else dp_plan(RAG, {**SQL, 'depends_on': ['step_1', 'step_2']}, MONDAY), reply)
+                self.assertIn('"outcome": "rejected_dependencies"', log)
+
     def test_empty_ids_in_the_correction_are_rejected(self):
         plan = dp_plan(RAG, {**SQL, 'depends_on': ['step_1', 'step_2']})
         empty = dp_plan(RAG | {'step_id': ' '}, {**SQL, 'depends_on': [' ']})

@@ -1,0 +1,19 @@
+REF 90197e7
+BASE 0 Ran 23 tests in 0.624s OK
+DETECTADO | sin corrección del plan | Ran 23 tests in 0.179s FAILED (failures=1)
+DETECTADO | plan válido con llamada | Ran 23 tests in 0.478s FAILED (errors=2)
+DETECTADO | cualquier error es corregible | Ran 23 tests in 0.178s FAILED (failures=5)
+DETECTADO | referencias inválidas corregibles | Ran 23 tests in 0.187s FAILED (failures=1)
+DETECTADO | identificadores vacíos admitidos | Ran 23 tests in 0.190s FAILED (failures=2)
+DETECTADO | se acepta cualquier cambio | Ran 23 tests in 0.193s FAILED (failures=5)
+DETECTADO | cambios de pasos aceptados | Ran 23 tests in 0.214s FAILED (failures=2)
+DETECTADO | cambio de consulta aceptado | Ran 23 tests in 0.180s FAILED (failures=2)
+DETECTADO | cambio de pregunta resuelta aceptado | Ran 23 tests in 0.173s FAILED (failures=1)
+DETECTADO | sin guarda de dependencias válidas | Ran 23 tests in 0.204s FAILED (failures=7)
+DETECTADO | dependencias no comparadas | Ran 23 tests in 0.278s FAILED (failures=4)
+DETECTADO | autodependencia restante aceptada | Ran 23 tests in 0.177s FAILED (failures=1)
+SOBREVIVE | referencia inválida restante aceptada | Ran 23 tests in 0.178s OK
+DETECTADO | renombrado no tolerado | Ran 23 tests in 0.178s FAILED (failures=2)
+DETECTADO | el backend borra la autodependencia | Ran 23 tests in 0.180s FAILED (failures=6)
+DETECTADO | dependencias perdidas: se borran en el backend | Ran 23 tests in 0.185s FAILED (failures=6)
+sobreviven: ['referencia inválida restante aceptada']
