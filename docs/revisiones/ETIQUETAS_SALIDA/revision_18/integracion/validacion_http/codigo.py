@@ -1,6 +1,6 @@
 """Código y modelos de la validación por HTTP: backend idéntico a la referencia vigente y variables de modelo validadas.
 
-Referencia vigente: referencia_r18 (r17 + periodo acreditado para el revisor del estado, D10 con keys mixtas y corrección única de identidad del plan). referencia_r17 = r16 + revisor del estado tipado y citas por tramo del plan de salida. referencia_r16 = r15 + correcciones de los fallos de la batería de mediciones. referencia_r15 = r14 + coherencia del estado actual y salida de aclaración. referencia_r14 = r13 + cierre del flujo temporal. referencia_r13 = r12 + periodo sin key propia dentro de la corrección única. referencia_r12 = r11 + literales temporales explícitos y guarda del periodo perdido. referencia_r11 = r10 + periodos relativos. referencia_r10 = r9 + texto completo de «antes de hoy» en «Criterios aplicados». referencia_r9 = r8 + límite estructurado «antes de hoy». referencia_r8 = r7 + cierre previo a las mediciones. referencia_r7 = r6 + M1: propagación de NULL con INTERVAL literal. Las ejecuciones de salida/ y
+Referencia vigente: referencia_r19 (r18 + la corrección del plan solo ante autodependencias y conservando las dependencias válidas). referencia_r18 = (r17 + periodo acreditado para el revisor del estado, D10 con keys mixtas y corrección única de identidad del plan). referencia_r17 = r16 + revisor del estado tipado y citas por tramo del plan de salida. referencia_r16 = r15 + correcciones de los fallos de la batería de mediciones. referencia_r15 = r14 + coherencia del estado actual y salida de aclaración. referencia_r14 = r13 + cierre del flujo temporal. referencia_r13 = r12 + periodo sin key propia dentro de la corrección única. referencia_r12 = r11 + literales temporales explícitos y guarda del periodo perdido. referencia_r11 = r10 + periodos relativos. referencia_r10 = r9 + texto completo de «antes de hoy» en «Criterios aplicados». referencia_r9 = r8 + límite estructurado «antes de hoy». referencia_r8 = r7 + cierre previo a las mediciones. referencia_r7 = r6 + M1: propagación de NULL con INTERVAL literal. Las ejecuciones de salida/ y
 salida_h2h3/ se hicieron con referencia_r5 (commit ef3c529); salida_seguimiento_r6/, con referencia_r6 (commit c86ead4).
 
 Mismo criterio de huella que comprobar_e3.code_version: backend/app/**/*.py (sin copias « OLD») con los finales de
@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 
 INTEGRACION = Path(__file__).resolve().parents[1]
-REFERENCE = INTEGRACION / 'referencia_r18' / 'indice.json'
+REFERENCE = INTEGRACION / 'referencia_r19' / 'indice.json'
 CRLF, LF = chr(13) + chr(10), chr(10)
 
 

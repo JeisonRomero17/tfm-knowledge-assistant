@@ -791,7 +791,7 @@
  },
  "nota": "Las referencias no se copian aquí: se leen de la base activa y de Monday en solo lectura al congelar y se comprueban de nuevo al ejecutar.",
  "revalidacion": {
-  "referencia_de_codigo": "integracion/referencia_r18/indice.json",
+  "referencia_de_codigo": "integracion/referencia_r19/indice.json",
   "segunda_revalidacion": {
    "congelada_en": "2ea8102",
    "resultados_en": "7e65b18",

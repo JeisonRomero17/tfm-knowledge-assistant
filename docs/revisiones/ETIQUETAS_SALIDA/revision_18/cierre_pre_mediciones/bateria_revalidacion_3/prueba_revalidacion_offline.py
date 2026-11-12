@@ -42,7 +42,7 @@ class RevalidacionPropiaTests(unittest.TestCase):
         self.assertEqual(rev.eb.plan(), executed['plan'])
 
     def test_the_code_reference_is_r16(self):
-        self.assertEqual(rev.eb.vh.codigo.REFERENCE.parent.name, 'referencia_r18')
+        self.assertEqual(rev.eb.vh.codigo.REFERENCE.parent.name, 'referencia_r19')
         reference = json.loads(rev.eb.vh.codigo.REFERENCE.read_text(encoding='utf-8'))
         self.assertEqual(reference['code'], rev.eb.vh.codigo.backend_code())
 

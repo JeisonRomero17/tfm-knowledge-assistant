@@ -1,4 +1,4 @@
-"""Tercera revalidación de la batería de mediciones sobre referencia_r18. NO HACE LLAMADAS sin `ejecutar --autorizado`.
+"""Tercera revalidación de la batería de mediciones sobre referencia_r19. NO HACE LLAMADAS sin `ejecutar --autorizado`.
 
 Reutiliza sin modificarlo el ejecutor de la batería ejecutada (bateria_mediciones/ejecutar_bateria.py, congelado en f10781d y
 con resultados en f905ed1): mismos 17 casos, preguntas, resultados esperados, criterios, 3 rondas, límites, paradas y registro
@@ -42,7 +42,7 @@ def especificar():
     spec = _base_especificar()
     observed = json.loads(OBSERVED.read_text(encoding='utf-8'))
     spec['revalidacion'] = {
-        'referencia_de_codigo': 'integracion/referencia_r18/indice.json',
+        'referencia_de_codigo': 'integracion/referencia_r19/indice.json',
         'segunda_revalidacion': {'congelada_en': '2ea8102', 'resultados_en': '7e65b18', 'exitos': '47/51', 'coste_real_usd': 3.0625},
         'revalidacion_anterior': {'congelada_en': '8880be2', 'resultados_en': 'd951e72', 'estado': 'incompleta: detenida en R1 por insufficient_quota', 'coste_real_usd': 0.8627},
         'batería_anterior': {'congelada_en': 'f10781d', 'resultados_en': 'f905ed1', 'exitos': '45/51',
