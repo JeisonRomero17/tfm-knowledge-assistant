@@ -234,7 +234,9 @@ class Reval2P6CorreccionPlanTests(unittest.TestCase):
         plan = self.recorded()
         result, calls, log = self.correct(plan, self.fixed(plan))
         self.assertEqual(len(calls), 1)
-        self.assertIn('"outcome": "still_invalid"', log)
+        # Guarda de dependencias válidas (r18 revisada): repetir la autodependencia se rechaza antes de revalidar.
+        self.assertIn('"outcome": "rejected_dependencies"', log)
+        self.assertIs(result, plan)
         with self.assertRaises(ValueError):
             r2_om.OrchestratorService._normalize_plan_identity(result)
 

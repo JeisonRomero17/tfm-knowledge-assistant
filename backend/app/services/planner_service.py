@@ -1301,27 +1301,75 @@ def identity_only_change(plan, corrected):
     return outer(plan) == outer(corrected) and all(strip(a) == strip(b) for a, b in zip(plan.steps, corrected.steps))
 
 
-def correct_plan_identity(client, model, plan, question, system_prompt, user_content, plan_format):
-    """Una única corrección del planificador ante errores de identidad o de dependencias del plan.
+def dependency_positions(plan):
+    """Por cada paso, las posiciones de los pasos ANTERIORES a los que apunta cada dependencia, o None si alguna no se
+    resuelve de forma inequívoca. También devuelve las autodependencias y las referencias inválidas de cada paso.
 
-    Se detecta con la misma normalización que aplica el orquestador (_normalize_plan_identity). Un plan válido no hace
-    ninguna llamada. La corrección recibe la conversación original del planificador, su plan y el error, y solo puede
-    cambiar step_id y depends_on: si cambia cualquier otra cosa, se descarta y se devuelve el plan original. El backend
-    no elimina dependencias: el orquestador vuelve a validar el plan devuelto y, si sigue siendo inválido, detiene el
-    flujo como antes. Como máximo, una llamada adicional por petición."""
+    Inequívoca: identificadores no vacíos y únicos en todo el plan; cada dependencia nombra exactamente un paso. Una
+    autodependencia se separa; una referencia a un paso inexistente, posterior o repetido es inválida."""
+    ids = [step.step_id for step in plan.steps]
+    duplicated = any(not (identifier or "").strip() for identifier in ids) or len(set(ids)) != len(ids)
+    positions, selfs, invalid = [], [], []
+    for index, step in enumerate(plan.steps):
+        targets, own_self, own_invalid = set(), [], []
+        for dependency in step.depends_on:
+            if dependency == step.step_id:
+                own_self.append(dependency)
+            elif not duplicated and dependency in ids[:index]:
+                targets.add(ids.index(dependency))
+            else:
+                own_invalid.append(dependency)
+        positions.append(targets)
+        selfs.append(own_self)
+        invalid.append(own_invalid)
+    return {"duplicated": duplicated, "positions": positions, "self": selfs, "invalid": invalid}
+
+
+def correctable_identity_error(plan):
+    """La única recuperación acreditada: autodependencias, sin ningún otro problema de identidad. Una referencia a un
+    paso inexistente o posterior, un identificador vacío o repetido siguen bloqueándose: pueden indicar un paso omitido o
+    un orden incorrecto, y ninguna corrección de identificadores lo acredita."""
+    found = dependency_positions(plan)
+    return (not found["duplicated"] and not any(found["invalid"]) and any(found["self"]))
+
+
+def preserves_valid_dependencies(plan, corrected):
+    """True si la corrección conserva exactamente las dependencias válidas del plan original, comprobadas por el paso al
+    que apuntan (posición), aunque cambien los identificadores; y si solo retira autodependencias. La corrección no
+    puede quitar, añadir ni redirigir una dependencia válida, ni dejar referencias ambiguas o inválidas."""
+    before, after = dependency_positions(plan), dependency_positions(corrected)
+    if after["duplicated"] or any(after["invalid"]) or any(after["self"]):
+        return False
+    return before["positions"] == after["positions"]
+
+
+def correct_plan_identity(client, model, plan, question, system_prompt, user_content, plan_format):
+    """Una única corrección del planificador para la autodependencia, el único error de identidad cuya recuperación está
+    acreditada (no transporta información: un paso no puede recibir su propio resultado).
+
+    Un plan sin errores, o con otros errores (referencias a pasos inexistentes o posteriores, identificadores vacíos o
+    repetidos), no hace ninguna llamada: el orquestador lo bloquea como antes. La corrección recibe la conversación
+    original del planificador, su plan y el error, y solo se acepta si (a) no cambia nada salvo step_id y depends_on y
+    (b) conserva exactamente las dependencias válidas, verificadas por el paso al que apuntan aunque cambien los
+    identificadores, retirando solo las autodependencias. Si no, se devuelve el plan original. El backend no elimina
+    dependencias: el orquestador vuelve a validar el plan devuelto. Como máximo, una llamada adicional por petición.
+    No acredita que el plan tenga toda la información necesaria: eso lo siguen comprobando las guardas posteriores
+    (evidencia documental, conservación de criterios y revisiones de SQL)."""
     from backend.app.services.orchestrator_service import OrchestratorService
     try:
         OrchestratorService._normalize_plan_identity(plan)
         return plan
     except ValueError as exc:
         error = str(exc)
+    if not correctable_identity_error(plan):
+        print("[PLANNER IDENTITY CORRECTION]", json.dumps({"error": error, "outcome": "not_correctable"}, ensure_ascii=False))
+        return plan
     instruction = (
-        "CORRECCIÓN ÚNICA DE IDENTIDAD Y DEPENDENCIAS DEL PLAN. El backend rechazó el plan: " + error + " "
-        "Devuelve el MISMO plan cambiando solo step_id y depends_on: cada step_id único y no vacío; depends_on solo "
-        "nombra pasos ANTERIORES de este mismo plan; un paso nunca depende de sí mismo; los pasos de turnos "
-        "anteriores (previous_turn_step) no son pasos de este plan y no se nombran en depends_on. No cambies "
-        "herramientas, dominios, consultas, fragmentos, filtros, estado ni resolved_question, y no añadas ni quites "
-        "pasos. Si un paso necesita de verdad información que ningún paso de este plan obtiene, no la inventes: "
+        "CORRECCIÓN ÚNICA DE DEPENDENCIAS DEL PLAN. El backend rechazó el plan: " + error + " Hay pasos que dependen de "
+        "sí mismos. Devuelve el MISMO plan: un paso nunca depende de sí mismo; conserva exactamente las demás "
+        "dependencias, que ya son válidas; los pasos de turnos anteriores (previous_turn_step) no son pasos de este "
+        "plan. No cambies herramientas, dominios, consultas, fragmentos, filtros, estado ni resolved_question, y no "
+        "añadas ni quites pasos. Si un paso necesita información que ningún paso de este plan obtiene, no la inventes: "
         "conserva el plan y el backend lo detendrá."
     )
     response = client.responses.parse(
@@ -1338,11 +1386,13 @@ def correct_plan_identity(client, model, plan, question, system_prompt, user_con
     outcome = "corrected"
     if corrected is None or not identity_only_change(plan, corrected):
         outcome, corrected = "rejected_other_changes", plan
+    elif not preserves_valid_dependencies(plan, corrected):
+        outcome, corrected = "rejected_dependencies", plan
     else:
         try:
             OrchestratorService._normalize_plan_identity(corrected)
         except ValueError:
-            outcome = "still_invalid"
+            outcome, corrected = "still_invalid", plan
     print("[PLANNER IDENTITY CORRECTION]", json.dumps({
         "error": error, "outcome": outcome,
         "depends_on": {step.step_id: list(step.depends_on) for step in corrected.steps},
