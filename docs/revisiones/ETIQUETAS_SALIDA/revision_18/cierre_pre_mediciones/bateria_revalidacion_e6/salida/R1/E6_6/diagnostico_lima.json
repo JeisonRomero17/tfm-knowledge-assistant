@@ -1,0 +1,168 @@
+{
+ "nota": "SQL aislado con la sesión en Lima: no es un fallo del flujo soportado, cuyo ejecutor fija UTC.",
+ "sql_aislado_lima": {
+  "matriz_agree": 30,
+  "complementos_agree": 7,
+  "identidad": true
+ },
+ "criterios_originales_dos_zonas": {
+  "matriz_30_30_ambas_zonas": true,
+  "complementos_7_7_ambas_zonas": true,
+  "identidad_preservada_ambas_zonas": true,
+  "contraejemplos_e2_todos": true
+ },
+ "contraejemplos_e2_en_su_zona": {
+  "X_igual": {
+   "reference": "compliant",
+   "counted": false,
+   "agrees": true
+  },
+  "X_abierto": {
+   "reference": "breached",
+   "counted": true,
+   "agrees": true
+  },
+  "X_actualizacion": {
+   "reference": "breached",
+   "counted": true,
+   "agrees": true
+  },
+  "X_resuelto": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  },
+  "X_abierto_con_cierre": {
+   "reference": "breached",
+   "counted": true,
+   "agrees": true
+  },
+  "X_cierre_posterior": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  },
+  "C1": {
+   "reference": "breached",
+   "counted": true,
+   "agrees": true
+  },
+  "C2": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  },
+  "C3": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  },
+  "C4": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  },
+  "C5": {
+   "reference": "breached",
+   "counted": true,
+   "agrees": true
+  },
+  "K1": {
+   "reference": "breached",
+   "counted": true,
+   "agrees": true
+  },
+  "K2": {
+   "reference": "compliant",
+   "counted": false,
+   "agrees": true
+  },
+  "K3": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  },
+  "K4": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  }
+ },
+ "contraejemplos_e2_contrato_utc": {
+  "X_igual": {
+   "reference": "compliant",
+   "counted": false,
+   "agrees": true
+  },
+  "X_abierto": {
+   "reference": "breached",
+   "counted": true,
+   "agrees": true
+  },
+  "X_actualizacion": {
+   "reference": "breached",
+   "counted": true,
+   "agrees": true
+  },
+  "X_resuelto": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  },
+  "X_abierto_con_cierre": {
+   "reference": "breached",
+   "counted": true,
+   "agrees": true
+  },
+  "X_cierre_posterior": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  },
+  "C1": {
+   "reference": "breached",
+   "counted": true,
+   "agrees": true
+  },
+  "C2": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  },
+  "C3": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  },
+  "C4": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  },
+  "C5": {
+   "reference": "breached",
+   "counted": true,
+   "agrees": true
+  },
+  "K1": {
+   "reference": "breached",
+   "counted": true,
+   "agrees": true
+  },
+  "K2": {
+   "reference": "compliant",
+   "counted": false,
+   "agrees": true
+  },
+  "K3": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  },
+  "K4": {
+   "reference": "undetermined",
+   "counted": false,
+   "agrees": true
+  }
+ }
+}

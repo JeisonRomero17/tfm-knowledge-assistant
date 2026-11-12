@@ -798,7 +798,10 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    - Detalle y propuesta de revalidación (E6 × 6 y E3b × 1, límite 3,50 USD): `.../diagnostico_e6_reval3/RESULTADO.md`.
    - La corrección del planificador sigue sin validar en real (no se activó).
    - Mutantes: 15/16, más 1 equivalente documentado. Revalidación congelada sobre `b73f7b6` (`bateria_revalidacion_e6/`).
-   **Siguiente paso:** autorización de la revalidación congelada. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
+   **Revalidación E6 ejecutada (2026-11-12): 7/7** (E3b 1/1 y E6 6/6, sin reparaciones), 1,44 USD, 68 intentos.
+   - **La forma afectada no apareció** (3 booleanas con OR y 3 `CASE … > INTERVAL`): la comprobación de r20 no se activó y queda **sin validar en real**.
+   - Detalle en `.../bateria_revalidacion_e6/RESULTADO.md`.
+   **Siguiente paso:** decisión del usuario. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
 
 ## Reglas de trabajo vigentes
 

@@ -1,0 +1,293 @@
+{
+ "ledger": {
+  "cost_usd": 1.440861,
+  "attempts": 68,
+  "requests": 7,
+  "phases": [
+   {
+    "phase": "R1",
+    "limits": {
+     "budget_usd": 3.5,
+     "max_attempts": 110
+    },
+    "cost_usd": 1.440861,
+    "attempts": 68,
+    "sdk_retries": 0,
+    "refused": 0
+   }
+  ]
+ },
+ "stopped": null,
+ "casos": {
+  "R1/E3b": {
+   "resultado": "pasa_directa",
+   "segundos": 36.0,
+   "coste_usd": 0.08662,
+   "llamadas": 8,
+   "criterios_fallidos": [],
+   "reparaciones_sql": 0,
+   "reparacion_fallida": false,
+   "revisiones_de_operacion": [
+    true
+   ],
+   "revisiones_documentales": []
+  },
+  "R1/E6_1": {
+   "resultado": "pasa_directa",
+   "segundos": 102.7,
+   "coste_usd": 0.22336,
+   "llamadas": 10,
+   "criterios_fallidos": [],
+   "reparaciones_sql": 0,
+   "reparacion_fallida": false,
+   "revisiones_de_operacion": [
+    true
+   ],
+   "revisiones_documentales": [
+    {
+     "sql_errors": 0,
+     "review_errors": 0
+    }
+   ],
+   "candidatos_revision_documental": [
+    {
+     "candidato": "sql-e60973f19a302b01",
+     "forma": "sin_contexto",
+     "compara_con_case": false,
+     "null_propagation": null
+    }
+   ],
+   "aparecio_comparacion_con_case": false,
+   "comprobacion_nueva_activada": false,
+   "condiciones_indeterminadas": 0,
+   "negaciones_documentales": 0,
+   "contraste_v6": {
+    "datos_actuales_iguales": true,
+    "matriz_utc": 30
+   }
+  },
+  "R1/E6_2": {
+   "resultado": "pasa_directa",
+   "segundos": 114.0,
+   "coste_usd": 0.24201,
+   "llamadas": 10,
+   "criterios_fallidos": [],
+   "reparaciones_sql": 0,
+   "reparacion_fallida": false,
+   "revisiones_de_operacion": [
+    true
+   ],
+   "revisiones_documentales": [
+    {
+     "sql_errors": 0,
+     "review_errors": 0
+    }
+   ],
+   "candidatos_revision_documental": [
+    {
+     "candidato": "sql-160a11f237a7c1c7",
+     "forma": "constante_simple",
+     "compara_con_case": false,
+     "null_propagation": {
+      "status": "verified",
+      "branch_columns": [
+       [
+        "c.created_at"
+       ],
+       [
+        "c.closed_at",
+        "c.created_at"
+       ]
+      ],
+      "uses": 1,
+      "compared_with": [
+       "interval_literal"
+      ],
+      "residual_excluded": true,
+      "branch_columns_used_elsewhere": [
+       "created_at"
+      ]
+     }
+    }
+   ],
+   "aparecio_comparacion_con_case": false,
+   "comprobacion_nueva_activada": false,
+   "condiciones_indeterminadas": 0,
+   "negaciones_documentales": 0,
+   "contraste_v6": {
+    "datos_actuales_iguales": true,
+    "matriz_utc": 30
+   }
+  },
+  "R1/E6_3": {
+   "resultado": "pasa_directa",
+   "segundos": 106.5,
+   "coste_usd": 0.223423,
+   "llamadas": 10,
+   "criterios_fallidos": [],
+   "reparaciones_sql": 0,
+   "reparacion_fallida": false,
+   "revisiones_de_operacion": [
+    true
+   ],
+   "revisiones_documentales": [
+    {
+     "sql_errors": 0,
+     "review_errors": 0
+    }
+   ],
+   "candidatos_revision_documental": [
+    {
+     "candidato": "sql-8c23f8930b610205",
+     "forma": "sin_contexto",
+     "compara_con_case": false,
+     "null_propagation": null
+    }
+   ],
+   "aparecio_comparacion_con_case": false,
+   "comprobacion_nueva_activada": false,
+   "condiciones_indeterminadas": 0,
+   "negaciones_documentales": 0,
+   "contraste_v6": {
+    "datos_actuales_iguales": true,
+    "matriz_utc": 30
+   }
+  },
+  "R1/E6_4": {
+   "resultado": "pasa_directa",
+   "segundos": 124.3,
+   "coste_usd": 0.222731,
+   "llamadas": 10,
+   "criterios_fallidos": [],
+   "reparaciones_sql": 0,
+   "reparacion_fallida": false,
+   "revisiones_de_operacion": [
+    true
+   ],
+   "revisiones_documentales": [
+    {
+     "sql_errors": 0,
+     "review_errors": 0
+    }
+   ],
+   "candidatos_revision_documental": [
+    {
+     "candidato": "sql-4c1a9484ef48374f",
+     "forma": "constante_simple",
+     "compara_con_case": false,
+     "null_propagation": {
+      "status": "verified",
+      "branch_columns": [
+       [
+        "c.created_at"
+       ],
+       [
+        "c.closed_at",
+        "c.created_at"
+       ]
+      ],
+      "uses": 1,
+      "compared_with": [
+       "interval_literal"
+      ],
+      "residual_excluded": true,
+      "branch_columns_used_elsewhere": []
+     }
+    }
+   ],
+   "aparecio_comparacion_con_case": false,
+   "comprobacion_nueva_activada": false,
+   "condiciones_indeterminadas": 0,
+   "negaciones_documentales": 0,
+   "contraste_v6": {
+    "datos_actuales_iguales": true,
+    "matriz_utc": 30
+   }
+  },
+  "R1/E6_5": {
+   "resultado": "pasa_directa",
+   "segundos": 116.0,
+   "coste_usd": 0.220299,
+   "llamadas": 10,
+   "criterios_fallidos": [],
+   "reparaciones_sql": 0,
+   "reparacion_fallida": false,
+   "revisiones_de_operacion": [
+    true
+   ],
+   "revisiones_documentales": [
+    {
+     "sql_errors": 0,
+     "review_errors": 0
+    }
+   ],
+   "candidatos_revision_documental": [
+    {
+     "candidato": "sql-cadf1f1d54693799",
+     "forma": "constante_simple",
+     "compara_con_case": false,
+     "null_propagation": {
+      "status": "verified",
+      "branch_columns": [
+       [
+        "c.created_at"
+       ],
+       [
+        "c.closed_at",
+        "c.created_at"
+       ]
+      ],
+      "uses": 1,
+      "compared_with": [
+       "interval_literal"
+      ],
+      "residual_excluded": true,
+      "branch_columns_used_elsewhere": []
+     }
+    }
+   ],
+   "aparecio_comparacion_con_case": false,
+   "comprobacion_nueva_activada": false,
+   "condiciones_indeterminadas": 0,
+   "negaciones_documentales": 0,
+   "contraste_v6": {
+    "datos_actuales_iguales": true,
+    "matriz_utc": 30
+   }
+  },
+  "R1/E6_6": {
+   "resultado": "pasa_directa",
+   "segundos": 107.2,
+   "coste_usd": 0.222418,
+   "llamadas": 10,
+   "criterios_fallidos": [],
+   "reparaciones_sql": 0,
+   "reparacion_fallida": false,
+   "revisiones_de_operacion": [
+    true
+   ],
+   "revisiones_documentales": [
+    {
+     "sql_errors": 0,
+     "review_errors": 0
+    }
+   ],
+   "candidatos_revision_documental": [
+    {
+     "candidato": "sql-25781b8c56c7cdee",
+     "forma": "sin_contexto",
+     "compara_con_case": false,
+     "null_propagation": null
+    }
+   ],
+   "aparecio_comparacion_con_case": false,
+   "comprobacion_nueva_activada": false,
+   "condiciones_indeterminadas": 0,
+   "negaciones_documentales": 0,
+   "contraste_v6": {
+    "datos_actuales_iguales": true,
+    "matriz_utc": 30
+   }
+  }
+ }
+}
