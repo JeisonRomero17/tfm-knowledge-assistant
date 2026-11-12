@@ -1,6 +1,6 @@
 # Cierre de la revisión 18
 
-> **Cierre del alcance de mediciones (2026-11-12):** ver `CIERRE_ALCANCE.md`. Versión candidata `referencia_r20`, pendiente de aprobación, fusión y etiqueta.
+> **Cierre del alcance de mediciones (2026-11-12):** ver `CIERRE_ALCANCE.md`. Versión final `referencia_r20`, aprobada y etiquetada como `prototipo-r18-r20`.
 
 ## 0. Estado final (2026-11-06): integrada, versión vigente referencia_r7
 

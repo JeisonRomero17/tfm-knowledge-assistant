@@ -801,8 +801,10 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    **Revalidación E6 ejecutada (2026-11-12): 7/7** (E3b 1/1 y E6 6/6, sin reparaciones), 1,44 USD, 68 intentos.
    - **La forma afectada no apareció** (3 booleanas con OR y 3 `CASE … > INTERVAL`): la comprobación de r20 no se activó y queda **sin validar en real**.
    - Detalle en `.../bateria_revalidacion_e6/RESULTADO.md`.
-   **Cierre del alcance:** `revision_18/CIERRE_ALCANCE.md`, en `6992fb0`. Versión candidata `referencia_r20`, con la evidencia separada por versión.
-   **Siguiente paso:** aprobación del cierre, y después fusión, etiqueta y push. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
+   **Cierre del alcance aprobado (2026-11-12):** `revision_18/CIERRE_ALCANCE.md`. Versión final `referencia_r20`, con la evidencia separada por versión.
+   - El commit final del cierre se fusiona por avance rápido en `main` y se etiqueta como `prototipo-r18-r20` (anotada); `prototipo-r18-r7` se conserva.
+   - Solo se publican `main` y esa etiqueta en origin; las demás ramas quedan locales.
+   **Siguiente paso:** mediciones del TFM con `prototipo-r18-r20`, arrancando con las 8 variables validadas y `verificar_arranque.py`.
 
 ## Reglas de trabajo vigentes
 

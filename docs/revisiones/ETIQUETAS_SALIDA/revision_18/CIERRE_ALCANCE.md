@@ -1,15 +1,15 @@
-# Cierre del alcance acordado: versión candidata para las mediciones del TFM
+# Cierre del alcance acordado: versión final para las mediciones del TFM
 
-Fecha: 2026-11-12. Documento sin cambios funcionales ni llamadas de pago. La evidencia de `45d3c88` y de los commits anteriores no se modifica. **Pendiente de tu decisión: no se ha fusionado, etiquetado ni hecho push.**
+Fecha: 2026-11-12. Documento sin cambios funcionales ni llamadas de pago. La evidencia de `45d3c88` y de los commits anteriores no se modifica. **Aprobado por el usuario (2026-11-12) con las limitaciones documentadas.** El commit que contiene esta versión del documento es el final del cierre: se fusiona por avance rápido en `main` y se etiqueta como `prototipo-r18-r20` (etiqueta anotada; `prototipo-r18-r7` se conserva). Su hash completo figura en la etiqueta y en `REANUDACION.md`.
 
-## 1. Versión candidata
+## 1. Versión final
 
 | | |
 |---|---|
 | Código | **`referencia_r20`** (`integracion/referencia_r20/indice.json`): 79 ficheros (`backend/app/**` y `backend/main.py`). Huella del backend `7e8e2bad4644c16fbea198b654008aa39452892a5c7b44faada1a2f149feef14` |
 | Commit del código | **`afa2c80`**, el último cambio del backend. Desde entonces `backend/` no cambia (`git diff afa2c80 HEAD -- backend` vacío) |
-| Commit candidato para etiquetar | El commit que añade este documento, hijo directo de **`45d3c88`**: mismo código que `afa2c80`, con toda la evidencia y el cierre |
-| Rama | `correccion/bateria`. `main` (`397350c`) es antecesor: la fusión sería un avance rápido de 75 commits más este |
+| Commit etiquetado | El commit final del cierre (`prototipo-r18-r20`), descendiente de **`45d3c88`**: mismo código que `afa2c80`, con toda la evidencia y este cierre |
+| Rama | `correccion/bateria`. `main` (`397350c`) es antecesor: la fusión es un avance rápido |
 | Configuración de modelos | La validada (`LLM_PROFILE=validated`): extracción y comprobación de reglas, generación y reparación SQL y síntesis en `gpt-6.1-sol` con esfuerzo `medium`; el resto en `gpt-5.4-mini`. Las 8 variables van en el entorno del proceso, nunca en `.env` |
 | Estado de datos | Caché de reglas documentales de 4 páginas (295216, 524322, 524330 y 98518), comprobada en cada congelación. Sin seeds, migraciones ni sincronizaciones durante este alcance |
 | Regresión sin red | **1689 pruebas, 1652 correctas, 37 archivadas, 0 fallos** (hoja `verificar_propagacion_case_constantes.py`; igual con `run_all_verificar`) |
@@ -24,7 +24,7 @@ Fecha: 2026-11-12. Documento sin cambios funcionales ni llamadas de pago. La evi
 | r19 | Corrección del planificador: solo retira autodependencias y conserva las dependencias válidas (P6) | Mutantes 16/16 | **No se activó** (0 autodependencias en 54 planes) |
 | r20 | `null_propagation` frente a un CASE cerrado de constantes (E6) | 1689/0, mutantes 15/16 más 1 equivalente; SQL reales guardados | **No se activó** (0 de 6) |
 
-**Pendientes funcionales conocidos dentro del alcance: ninguno.** Las 17 preguntas de la batería pasan con r19 y E6 pasa con r20. Lo que queda abierto son limitaciones aceptadas (§5), no defectos pendientes de corregir.
+**No quedan pendientes funcionales conocidos dentro del alcance acordado.** En las ejecuciones evaluadas, las 17 preguntas de la batería pasaron con r19 (50 de 51) y E6 pasó con r20 (6 de 6). Lo que queda abierto son limitaciones aceptadas (§5).
 
 ## 3. Evidencia real, separada por versión
 
@@ -58,23 +58,23 @@ Ejecuciones anteriores de la rama, solo como historia: batería 45/51 (`f905ed1`
 | Limitación | Observado | Por qué es aceptable |
 |---|---|---|
 | **Latencia de E6** | r19: 114,7, 205,9 y 207,0 s (las dos últimas con reparación). r20: de 102,7 a 124,3 s, mediana de unos 110 s, sin reparaciones. Histórico r7: 82–90 s | Es el coste de la revisión documental por regla con `gpt-6.1-sol` (extracción en caché, comprobación en cada petición). Una reparación añade unos 90 s y 0,18 USD. M2 (salida compacta del revisor) queda fuera de alcance |
-| **Revisión errónea ocasional del revisor de operación (E3b)** | 1 de 3 en r19: marcó `requested_entity` como defecto con un motivo que dice que no lo hay. La única reparación lo resolvió (unos 13 s). 0 de 1 en r20 | Limitación de eficiencia, no de corrección: una reparación innecesaria, sin respuesta errónea. La coherencia tipada no lee el texto del motivo |
-| **Falso rechazo documental de E6** | Forma CASE frente a CASE: 3 de 9 ejecuciones antes de r20, 1 terminó en fallo; con r20 queda sin activar | r20 lo cubre para el CASE de constantes. Otras formas (CASE anidado, alias en CTE, comparación con columnas) siguen `unknown` y pueden pedir una reparación o fallar de forma controlada, nunca aceptando datos erróneos |
-| **Dependencia del LLM en las revisiones** | La aceptación documental depende del revisor | Por diseño: el backend valida contratos y referencias, y ante duda bloquea. No se ha publicado ninguna respuesta con datos erróneos en las baterías |
+| **Revisión errónea ocasional del revisor de operación (E3b)** | 1 de 3 en r19: marcó `requested_entity` como defecto con un motivo que dice que no lo hay. La única reparación lo resolvió (unos 13 s). 0 de 1 en r20 | Limitación de eficiencia: una reparación innecesaria. En la ejecución observada, la respuesta final fue correcta según el evaluador. La coherencia tipada no lee el texto del motivo |
+| **Falso rechazo documental de E6** | Forma CASE frente a CASE: 3 de 9 ejecuciones antes de r20, 1 terminó en fallo; con r20 queda sin activar | r20 lo cubre para el CASE de constantes. Otras formas (CASE anidado, alias en CTE, comparación con columnas) siguen `unknown` y pueden pedir una reparación o fallar. En las ejecuciones evaluadas, esos casos terminaron en una reparación aceptada o en un fallo controlado, sin publicar datos incorrectos según el evaluador; es una observación, no una garantía |
+| **Dependencia del LLM en las revisiones** | La aceptación documental depende del revisor | El backend valida contratos y referencias y, ante duda, bloquea; pero la decisión documental depende del revisor, que puede equivocarse en ambos sentidos. En las ejecuciones evaluadas (las baterías de este alcance y la revalidación de r20), los evaluadores no detectaron ninguna respuesta publicada con datos incorrectos. Es lo observado, no una garantía para toda ejecución |
 | **Pocas ejecuciones por caso** | 3 rondas por caso; E6 9 + 6 | Señales, no tasas: la variabilidad es precisamente lo que medirá el TFM |
 | Otras ya registradas en `CIERRE.md` | Vínculo valor-fila limitado, columnas sin zona documentada, «antes de hoy» como único límite relativo de la vía estructurada, catálogo (errores GraphQL con HTTP 200, `dict(ProjectCatalog)`), D14 sin navegador real | Documentadas y fuera del alcance acordado |
 
 ### Pendientes que impiden cerrar
 
-**Ninguno funcional.** Solo quedan las decisiones de versión del §6.
+**No quedan pendientes funcionales conocidos dentro del alcance acordado.** Solo quedaban las decisiones de versión del §6, aprobadas.
 
 **Nota sobre las pruebas offline históricas:** el control de congelación de las pruebas offline de `bateria_mediciones/` y de `bateria_revalidacion_3/` falla ahora, porque su código congelado (f10781d y r19) ya no es el actual. Es el comportamiento esperado de una congelación histórica, igual que con las revalidaciones anteriores; esos ficheros se conservan intactos como evidencia.
 
-## 6. Lo único que falta para guardar la versión final y usarla en las mediciones
+## 6. Pasos para guardar la versión final y usarla en las mediciones
 
-1. **Tu aprobación de la versión candidata** de este documento.
+1. **Aprobación** de este cierre: hecha (2026-11-12).
 2. **Fusionar** `correccion/bateria` en `main` por avance rápido (sin conflictos: `main` es antecesor).
-3. **Etiquetar** el commit candidato. Por ejemplo, `prototipo-r18-r20`, con el mensaje «referencia_r20: batería r19 50/51; revalidación r20 E6 6/6 y E3b 1/1». `prototipo-r18-r7` se conserva.
+3. **Etiquetar** el commit final como `prototipo-r18-r20` (anotada), con el mensaje «referencia_r20: batería r19 50/51; revalidación r20 E6 6/6 y E3b 1/1». `prototipo-r18-r7` se conserva.
 4. **Push** de `main` y de la etiqueta, si quieres publicarlas (`origin/main` está en `aedfe54`).
 5. **Al empezar cada sesión de mediciones:** arrancar con las 8 variables validadas en el proceso y comprobarlo con `integracion/prueba_frontend/verificar_arranque.py`, que ya exige `referencia_r20`. Las mediciones se congelan con el ejecutor de la batería, que comprueba código, modelos, reglas, referencias, puerto y zona antes de gastar.
 
