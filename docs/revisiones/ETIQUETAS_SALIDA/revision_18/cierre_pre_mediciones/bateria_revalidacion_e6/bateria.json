@@ -1,0 +1,384 @@
+{
+ "estado": "Preparada. Se ejecuta solo con `ejecutar --autorizado` sobre la congelación de congelado/indice.json.",
+ "plan": {
+  "rondas": 1,
+  "orden": [
+   "E3b",
+   "E6_1",
+   "E6_2",
+   "E6_3",
+   "E6_4",
+   "E6_5",
+   "E6_6"
+  ],
+  "dependencias": {},
+  "limites_globales": {
+   "budget_usd": 3.5,
+   "max_attempts": 110,
+   "max_requests": 10
+  },
+  "limites_por_ronda": {
+   "budget_usd": 3.5,
+   "max_attempts": 110
+  },
+  "minimo_para_empezar_ronda_usd": 1.6,
+  "margen_cambio_dia_utc_minutos": 60,
+  "puerto": 8001,
+  "modelos": {
+   "DOCUMENTARY_EXTRACTION_MODEL": "gpt-6.1-sol",
+   "DOCUMENTARY_EXTRACTION_EFFORT": "medium",
+   "DOCUMENTARY_CHECK_MODEL": "gpt-6.1-sol",
+   "DOCUMENTARY_CHECK_EFFORT": "medium",
+   "SQL_GENERATION_MODEL": "gpt-6.1-sol",
+   "SQL_GENERATION_EFFORT": "medium",
+   "SYNTHESIS_MODEL": "gpt-6.1-sol",
+   "SYNTHESIS_EFFORT": "medium"
+  },
+  "resultados_posibles": [
+   "pasa_directa",
+   "pasa_tras_aclaracion",
+   "no_pasa",
+   "no_pasa_aclaracion",
+   "error_arnes",
+   "no_ejecutado_dependencia",
+   "no_ejecutado_parada"
+  ],
+  "exitos": [
+   "pasa_directa",
+   "pasa_tras_aclaracion"
+  ],
+  "reglas_esperadas": [
+   [
+    "295216",
+    2,
+    "gpt-6.1-sol",
+    "b02ac97a659d3f48459bc77cc9762b40"
+   ],
+   [
+    "524322",
+    2,
+    "gpt-6.1-sol",
+    "70248f1de64910582f79724489875473"
+   ],
+   [
+    "524330",
+    6,
+    "gpt-6.1-sol",
+    "2334fa27658956f457a52a465212da86"
+   ],
+   [
+    "98518",
+    3,
+    "gpt-6.1-sol",
+    "2375820252327d8e1edb37f447e67fee"
+   ]
+  ],
+  "casos": [
+   {
+    "caso": "E3b",
+    "tipo": "e3b",
+    "bloque": "A",
+    "pregunta": "¿Cuántos casos de prioridad HIGH hay en Cobalto por estado?",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": null,
+    "sql_de_referencia": null,
+    "criterios": {
+     "final": [
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada",
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "sin_llamadas_documentales",
+      "resultado_igual_referencia",
+      "respuesta_empareja_estado_total",
+      "respuesta_http_publicada",
+      "columnas_identificadas_por_nombre"
+     ]
+    }
+   },
+   {
+    "caso": "E6_1",
+    "tipo": "e6",
+    "bloque": "A",
+    "pregunta": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": null,
+    "sql_de_referencia": null,
+    "criterios": {
+     "final": [
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada",
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "sin_error_parcial",
+      "sql_ejecutado",
+      "comprobacion_documental_aceptada",
+      "sin_escritura_en_la_base",
+      "datos_actuales_igual_referencia",
+      "respuesta_contiene_cada_fila",
+      "contrato_utc_matriz_30_30",
+      "contrato_utc_complementos_7_7",
+      "contrato_utc_identidad",
+      "contrato_utc_contraejemplos_e2",
+      "ejecutor_utc_igual_referencia",
+      "ejecutor_lima_igual_utc",
+      "referencia_temporal_presente",
+      "instante_visible_en_la_respuesta",
+      "respuesta_http_publicada",
+      "columnas_identificadas_por_nombre"
+     ]
+    }
+   },
+   {
+    "caso": "E6_2",
+    "tipo": "e6",
+    "bloque": "A",
+    "pregunta": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": null,
+    "sql_de_referencia": null,
+    "criterios": {
+     "final": [
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada",
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "sin_error_parcial",
+      "sql_ejecutado",
+      "comprobacion_documental_aceptada",
+      "sin_escritura_en_la_base",
+      "datos_actuales_igual_referencia",
+      "respuesta_contiene_cada_fila",
+      "contrato_utc_matriz_30_30",
+      "contrato_utc_complementos_7_7",
+      "contrato_utc_identidad",
+      "contrato_utc_contraejemplos_e2",
+      "ejecutor_utc_igual_referencia",
+      "ejecutor_lima_igual_utc",
+      "referencia_temporal_presente",
+      "instante_visible_en_la_respuesta",
+      "respuesta_http_publicada",
+      "columnas_identificadas_por_nombre"
+     ]
+    }
+   },
+   {
+    "caso": "E6_3",
+    "tipo": "e6",
+    "bloque": "A",
+    "pregunta": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": null,
+    "sql_de_referencia": null,
+    "criterios": {
+     "final": [
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada",
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "sin_error_parcial",
+      "sql_ejecutado",
+      "comprobacion_documental_aceptada",
+      "sin_escritura_en_la_base",
+      "datos_actuales_igual_referencia",
+      "respuesta_contiene_cada_fila",
+      "contrato_utc_matriz_30_30",
+      "contrato_utc_complementos_7_7",
+      "contrato_utc_identidad",
+      "contrato_utc_contraejemplos_e2",
+      "ejecutor_utc_igual_referencia",
+      "ejecutor_lima_igual_utc",
+      "referencia_temporal_presente",
+      "instante_visible_en_la_respuesta",
+      "respuesta_http_publicada",
+      "columnas_identificadas_por_nombre"
+     ]
+    }
+   },
+   {
+    "caso": "E6_4",
+    "tipo": "e6",
+    "bloque": "A",
+    "pregunta": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": null,
+    "sql_de_referencia": null,
+    "criterios": {
+     "final": [
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada",
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "sin_error_parcial",
+      "sql_ejecutado",
+      "comprobacion_documental_aceptada",
+      "sin_escritura_en_la_base",
+      "datos_actuales_igual_referencia",
+      "respuesta_contiene_cada_fila",
+      "contrato_utc_matriz_30_30",
+      "contrato_utc_complementos_7_7",
+      "contrato_utc_identidad",
+      "contrato_utc_contraejemplos_e2",
+      "ejecutor_utc_igual_referencia",
+      "ejecutor_lima_igual_utc",
+      "referencia_temporal_presente",
+      "instante_visible_en_la_respuesta",
+      "respuesta_http_publicada",
+      "columnas_identificadas_por_nombre"
+     ]
+    }
+   },
+   {
+    "caso": "E6_5",
+    "tipo": "e6",
+    "bloque": "A",
+    "pregunta": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": null,
+    "sql_de_referencia": null,
+    "criterios": {
+     "final": [
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada",
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "sin_error_parcial",
+      "sql_ejecutado",
+      "comprobacion_documental_aceptada",
+      "sin_escritura_en_la_base",
+      "datos_actuales_igual_referencia",
+      "respuesta_contiene_cada_fila",
+      "contrato_utc_matriz_30_30",
+      "contrato_utc_complementos_7_7",
+      "contrato_utc_identidad",
+      "contrato_utc_contraejemplos_e2",
+      "ejecutor_utc_igual_referencia",
+      "ejecutor_lima_igual_utc",
+      "referencia_temporal_presente",
+      "instante_visible_en_la_respuesta",
+      "respuesta_http_publicada",
+      "columnas_identificadas_por_nombre"
+     ]
+    }
+   },
+   {
+    "caso": "E6_6",
+    "tipo": "e6",
+    "bloque": "A",
+    "pregunta": "Según el SLA documentado de Cobalto, ¿cuántos casos de prioridad HIGH han incumplido su SLA por cada agente asignado? Muestra el nombre del agente e incluye los casos sin agente como «Sin asignar».",
+    "seguimiento_de": null,
+    "respuesta_fijada_si_aclara": null,
+    "caso_e4": null,
+    "sql_de_referencia": null,
+    "criterios": {
+     "final": [
+      "perfil_modelos_validated",
+      "sin_missing_not_excluded",
+      "reglas_sin_cambios",
+      "sin_contradiccion_publicada",
+      "sin_error",
+      "estado_success",
+      "sin_paso_fallido",
+      "sin_error_parcial",
+      "sql_ejecutado",
+      "comprobacion_documental_aceptada",
+      "sin_escritura_en_la_base",
+      "datos_actuales_igual_referencia",
+      "respuesta_contiene_cada_fila",
+      "contrato_utc_matriz_30_30",
+      "contrato_utc_complementos_7_7",
+      "contrato_utc_identidad",
+      "contrato_utc_contraejemplos_e2",
+      "ejecutor_utc_igual_referencia",
+      "ejecutor_lima_igual_utc",
+      "referencia_temporal_presente",
+      "instante_visible_en_la_respuesta",
+      "respuesta_http_publicada",
+      "columnas_identificadas_por_nombre"
+     ]
+    }
+   }
+  ]
+ },
+ "referencia_de_codigo": "integracion/referencia_r20/indice.json",
+ "observado_en_la_tercera_revalidacion": {
+  "E3b": [
+   {
+    "ronda": "R1",
+    "resultado": "pasa_directa",
+    "segundos": 44.8,
+    "coste_usd": 0.100917,
+    "llamadas": 11
+   },
+   {
+    "ronda": "R2",
+    "resultado": "pasa_directa",
+    "segundos": 42.7,
+    "coste_usd": 0.061324,
+    "llamadas": 8
+   },
+   {
+    "ronda": "R3",
+    "resultado": "pasa_directa",
+    "segundos": 31.2,
+    "coste_usd": 0.048995,
+    "llamadas": 8
+   }
+  ],
+  "E6": [
+   {
+    "ronda": "R1",
+    "resultado": "no_pasa",
+    "segundos": 207.0,
+    "coste_usd": 0.414344,
+    "llamadas": 14
+   },
+   {
+    "ronda": "R2",
+    "resultado": "pasa_directa",
+    "segundos": 205.9,
+    "coste_usd": 0.416932,
+    "llamadas": 14
+   },
+   {
+    "ronda": "R3",
+    "resultado": "pasa_directa",
+    "segundos": 114.7,
+    "coste_usd": 0.237283,
+    "llamadas": 11
+   }
+  ]
+ },
+ "coste_estimado_total_usd": {
+  "minimo": 1.31,
+  "maximo_observado": 2.62,
+  "limite": 3.5
+ },
+ "medidas_de_la_correccion": "Por E6: forma del SQL, null_propagation recibida por la revisión por regla, decisiones, reparación, latencia y coste.",
+ "limite_de_la_medida": "El modelo elige la forma del SQL: si ninguna ejecución compara con un CASE de constantes, la corrección no queda ejercitada en real.",
+ "nota": "Las referencias no se copian aquí: se leen de la base activa y de Monday en solo lectura al congelar y se comprueban de nuevo al ejecutar."
+}

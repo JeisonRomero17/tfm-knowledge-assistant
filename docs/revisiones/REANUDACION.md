@@ -797,7 +797,8 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    - Regresión: 1687 pruebas, 37 omitidas, 0 fallos.
    - Detalle y propuesta de revalidación (E6 × 6 y E3b × 1, límite 3,50 USD): `.../diagnostico_e6_reval3/RESULTADO.md`.
    - La corrección del planificador sigue sin validar en real (no se activó).
-   **Siguiente paso:** autorización de la propuesta de revalidación. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
+   - Mutantes: 15/16, más 1 equivalente documentado. Revalidación congelada sobre `b73f7b6` (`bateria_revalidacion_e6/`).
+   **Siguiente paso:** autorización de la revalidación congelada. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
 
 ## Reglas de trabajo vigentes
 

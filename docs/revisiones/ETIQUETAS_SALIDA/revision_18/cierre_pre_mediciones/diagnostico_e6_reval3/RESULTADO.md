@@ -60,7 +60,7 @@ El resto no cambia: rama estricta frente a NULL, residuo NULL y uso en una conju
 
 ## 4. Pruebas
 
-`verificar_propagacion_case_constantes.py`, encadenada a `verificar_dependencias_plan.py`, con 18 pruebas en 4 clases nuevas:
+`verificar_propagacion_case_constantes.py`, encadenada a `verificar_dependencias_plan.py`, con 20 pruebas en 4 clases nuevas:
 - **Reproducción:** las dos peticiones grabadas de R1 recibieron `unknown` (iguales a lo que da r19) y ahora son `verified`. Los ficheros de `sql/` son los candidatos revisados. Las 5 formas grabadas pasan a `verified`.
 - **Positivas:** los 7 operadores, el CASE a la izquierda y entre paréntesis (simples y dobles), `IS TRUE`, la nulabilidad (sin ELSE, ELSE NULL, ELSE constante) y el CASE de números. Una prueba comprueba que el hecho no acredita las constantes ni las condiciones WHEN: se verifica también con constantes erróneas.
 - **Negativas:** 16 operandos fuera de la forma, 5 contextos fuera de un WHERE positivo, ramas no estrictas, residuo no nulo y CASE de valores frente a CASE de valores.
@@ -72,11 +72,23 @@ El resto no cambia: rama estricta frente a NULL, residuo NULL y uso en una conju
   - la semántica de PostgreSQL registrada;
   - las salidas con constante simple son idénticas a r19, sin la clave nueva.
 
-**Regresión:** cadena y `run_all_verificar`: 1687 pruebas, 37 omitidas, 0 fallos.
+**Regresión:** cadena y `run_all_verificar`: 1689 pruebas, 37 omitidas, 0 fallos.
 
-**Mutantes** (`mutantes_case_constantes.py` sobre `afa2c80`, con las 4 clases nuevas más `PropagacionNullIntervaloTests`): MUTANTES_PENDIENTE.
+**Mutantes** (`mutantes_case_constantes.py`, con las 4 clases nuevas más `PropagacionNullIntervaloTests`; uno a uno sobre una copia exportada, base sin mutar en verde):
+- **Primera tanda, sobre `afa2c80`:** 14 de 16 detectados (`mutantes_case_constantes_resultado_afa2c80.txt`). Sobrevivieron dos:
+  - «paréntesis de apertura sin comprobar»: era un **hueco real**. Con SQL desequilibrado (`AND - CASE … END) < (…)`, `AND NOT CASE … END) < (…)`), el mutante daba `verified` sobre un tramo mal delimitado. Se añadió la prueba `test_compared_case_on_the_left_needs_its_own_opening_parentheses`.
+  - «CASE anidado aceptado»: es un **mutante equivalente**. Todo CASE anidado tiene su propio THEN dentro del CASE exterior, y el tramo que examina la comprobación de resultados siempre incluye el END interno, así que nunca es una sola constante. La guarda explícita se conserva como defensa, documentada en `test_nested_case_in_a_when_condition_stays_unknown`.
+- **Segunda tanda, sobre `b73f7b6`:** **15 de 16 detectados**, y solo sobrevive el mutante equivalente (`mutantes_case_constantes_resultado.txt`).
 
-## 5. Propuesta de revalidación (no ejecutada; requiere autorización)
+## 5. Propuesta de revalidación (congelada, no ejecutada; requiere autorización)
+
+**Congelación:** `bateria_revalidacion_e6/congelado/indice.json`, sobre el commit **`b73f7b6`**, a las 2026-11-12 02:53 UTC.
+- Código idéntico a `referencia_r20` y reglas guardadas como las esperadas (4 páginas).
+- Referencias, leídas en solo lectura de la base activa y de Monday: E6 Luis Mendoza 4, Diego Salazar 3, José Castro 3; E3b CLOSED 2, IN_PROGRESS 4, OPEN 4.
+- El ejecutor `bateria_revalidacion_e6/ejecutar_revalidacion.py` reutiliza sin cambios el de la batería.
+- Pruebas offline: 13, 0 fallos.
+- Especificación en `bateria.json`.
+- Se ejecuta solo con `ejecutar --autorizado`.
 
 **Casos.** Solo cambia un hecho consultivo, y en los 66 SQL grabados de todos los casos no cambia nada fuera de E6. E6 es además el único caso de la batería con criterio documental. Por eso la propuesta se centra en E6. Como control barato de que la ruta de revisión de operación no cambia, se añade E3b (SQL agrupado sin documentación).
 
