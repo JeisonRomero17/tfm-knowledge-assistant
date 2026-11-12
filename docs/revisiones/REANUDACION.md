@@ -781,7 +781,12 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    - P6: corrección única de identidad del plan, como máximo una llamada.
    - Cadena 1653/0 y mutantes 17/17. Registro en `.../correccion_revalidacion_2/RESULTADO.md`.
    **Tercera revalidación congelada, no ejecutada:** `.../bateria_revalidacion_3/congelado/indice.json` sobre `874d910`.
-   **Pendiente antes de ejecutar:** decidir la guarda que conserva las dependencias válidas en la corrección del plan, que obligaría a congelar de nuevo. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
+   **Guarda de dependencias válidas (2026-11-12), `referencia_r19`:**
+   - La corrección del plan solo se intenta ante autodependencias y conserva exactamente las dependencias válidas por el paso al que apuntan.
+   - Las referencias inexistentes o posteriores siguen bloqueando.
+   - Cadena 1669/0 y mutantes 16/16.
+   **Tercera revalidación congelada, no ejecutada:** sobre `90197e7` (registrada en `be9a949`); la de `874d910` se conserva en `congelado_874d910/`.
+   **Siguiente paso:** autorización de la tercera revalidación. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
 
 ## Reglas de trabajo vigentes
 

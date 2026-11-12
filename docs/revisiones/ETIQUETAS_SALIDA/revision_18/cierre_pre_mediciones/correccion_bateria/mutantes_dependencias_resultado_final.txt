@@ -1,0 +1,19 @@
+REF 8be70ef
+BASE 0 Ran 24 tests in 0.432s OK
+DETECTADO | sin corrección del plan | Ran 24 tests in 0.277s FAILED (failures=1)
+DETECTADO | plan válido con llamada | Ran 24 tests in 0.259s FAILED (errors=2)
+DETECTADO | cualquier error es corregible | Ran 24 tests in 0.187s FAILED (failures=5)
+DETECTADO | referencias inválidas corregibles | Ran 24 tests in 0.185s FAILED (failures=1)
+DETECTADO | identificadores vacíos admitidos | Ran 24 tests in 0.173s FAILED (failures=2)
+DETECTADO | se acepta cualquier cambio | Ran 24 tests in 0.174s FAILED (failures=5)
+DETECTADO | cambios de pasos aceptados | Ran 24 tests in 0.193s FAILED (failures=2)
+DETECTADO | cambio de consulta aceptado | Ran 24 tests in 0.173s FAILED (failures=2)
+DETECTADO | cambio de pregunta resuelta aceptado | Ran 24 tests in 0.183s FAILED (failures=1)
+DETECTADO | sin guarda de dependencias válidas | Ran 24 tests in 0.205s FAILED (failures=9)
+DETECTADO | dependencias no comparadas | Ran 24 tests in 0.254s FAILED (failures=4)
+DETECTADO | autodependencia restante aceptada | Ran 24 tests in 0.229s FAILED (failures=1)
+DETECTADO | referencia inválida restante aceptada | Ran 24 tests in 0.265s FAILED (failures=2)
+DETECTADO | renombrado no tolerado | Ran 24 tests in 0.240s FAILED (failures=2)
+DETECTADO | el backend borra la autodependencia | Ran 24 tests in 0.227s FAILED (failures=6)
+DETECTADO | dependencias perdidas: se borran en el backend | Ran 24 tests in 0.179s FAILED (failures=6)
+sobreviven: []

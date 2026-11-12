@@ -134,7 +134,7 @@ Por qué así se conserva la información: una autodependencia nunca puede entre
 - la de conservación de criterios y periodos;
 - las revisiones de SQL.
 
-**Pruebas (`verificar_dependencias_plan.py`, 15):**
+**Pruebas (`verificar_dependencias_plan.py`, 16):**
 - **Conservación:** se conserva la dependencia SQL → RAG; si la corrección la pierde, se rechaza; si añade o redirige una dependencia, también.
 - **Renombrado:** se acepta un renombrado completo y un intercambio de nombres que mantiene el paso destino; se rechaza un renombrado que apunta a otro paso.
 - **Ambigüedad:** se rechazan los identificadores repetidos o vacíos en la corrección; en el plan original, bloquean sin llamada.
@@ -142,7 +142,13 @@ Por qué así se conserva la información: una autodependencia nunca puede entre
 - **Guarda documental:** sigue actuando sobre un plan corregido de un paso.
 - **Conservación de la evidencia real:** de los más de 100 planes listos grabados en las tres ejecuciones, solo son corregibles las tres autodependencias registradas (P3b R3 de la batería; P6 R1 y R3 de la segunda revalidación).
 
-**Regresión:** 1668 pruebas, 37 omitidas, 0 fallos. Mutantes de la guarda: `correccion_bateria/mutantes_dependencias_resultado.txt`.
+**Regresión:** 1669 pruebas, 37 omitidas, 0 fallos.
+
+**Mutantes de la guarda:**
+- Primera tanda, sobre `90197e7`: 15 de 16 (`mutantes_dependencias_resultado.txt`). Sobrevivió «referencia inválida restante aceptada»: la revalidación del orquestador ya la rechazaba, pero ninguna prueba fijaba que la detecte la guarda propia. Se añadió la prueba.
+- **Tanda final, sobre `8be70ef`: 16 de 16 detectados** (`mutantes_dependencias_resultado_final.txt`).
+
+**Congelación vigente:** `bateria_revalidacion_3/congelado/indice.json` sobre `90197e7` (registrada en `be9a949`), con el backend en `referencia_r19`. Los commits posteriores solo añaden pruebas y registros, que no forman parte de lo congelado; la prueba de coherencia de la congelación sigue pasando (32/0).
 
 **Impacto en llamadas (definitivo):** como máximo **una llamada más por petición**, y solo ante una autodependencia sin otros errores (`gpt-5.4-mini`, unos 0,0015–0,003 USD y 2–3 s). En la batería se esperan 2–4 llamadas (unos 0,01 USD y unos 10 s). La cota teórica sigue siendo ≤ 75 llamadas, ≤ 0,23 USD y ≤ 4 min.
 
