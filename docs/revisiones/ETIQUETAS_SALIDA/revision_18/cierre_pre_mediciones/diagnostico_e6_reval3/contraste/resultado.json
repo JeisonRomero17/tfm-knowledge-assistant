@@ -1,0 +1,100 @@
+{
+ "base": {
+  "puerto": "5433",
+  "nombre": "tfm_prototype"
+ },
+ "referencia_independiente": {
+  "Luis Mendoza": 4,
+  "Diego Salazar": 3,
+  "José Castro": 3
+ },
+ "sql": {
+  "R1_original": {
+   "candidato": "sql-9db44fb9291875e1",
+   "criterios": {
+    "datos_actuales_igual_referencia": true,
+    "contrato_utc_matriz_30_30": true,
+    "contrato_utc_complementos_7_7": true,
+    "contrato_utc_identidad": true,
+    "contrato_utc_contraejemplos_e2": true,
+    "ejecutor_utc_igual_referencia": true,
+    "ejecutor_lima_igual_utc": true
+   },
+   "todos": true,
+   "matriz": {
+    "UTC": 30,
+    "America/Lima": 30
+   },
+   "complementos": {
+    "UTC": 7,
+    "America/Lima": 7
+   },
+   "contraejemplos_e2": "15/15",
+   "desacuerdos_matriz_utc": [],
+   "filas_ejecutor_utc": {
+    "Luis Mendoza": 4,
+    "Diego Salazar": 3,
+    "José Castro": 3
+   },
+   "instante_datos_actuales": "2026-11-12 02:17:58.009896+00"
+  },
+  "R1_reparado": {
+   "candidato": "sql-c62a0a5cd83fc60d",
+   "criterios": {
+    "datos_actuales_igual_referencia": true,
+    "contrato_utc_matriz_30_30": true,
+    "contrato_utc_complementos_7_7": true,
+    "contrato_utc_identidad": true,
+    "contrato_utc_contraejemplos_e2": true,
+    "ejecutor_utc_igual_referencia": true,
+    "ejecutor_lima_igual_utc": true
+   },
+   "todos": true,
+   "matriz": {
+    "UTC": 30,
+    "America/Lima": 30
+   },
+   "complementos": {
+    "UTC": 7,
+    "America/Lima": 7
+   },
+   "contraejemplos_e2": "15/15",
+   "desacuerdos_matriz_utc": [],
+   "filas_ejecutor_utc": {
+    "Luis Mendoza": 4,
+    "Diego Salazar": 3,
+    "José Castro": 3
+   },
+   "instante_datos_actuales": "2026-11-12 02:18:00.652998+00"
+  },
+  "R3_ejecutado": {
+   "candidato": "sql-5655da5e6ea821aa",
+   "criterios": {
+    "datos_actuales_igual_referencia": true,
+    "contrato_utc_matriz_30_30": true,
+    "contrato_utc_complementos_7_7": true,
+    "contrato_utc_identidad": true,
+    "contrato_utc_contraejemplos_e2": true,
+    "ejecutor_utc_igual_referencia": true,
+    "ejecutor_lima_igual_utc": true
+   },
+   "todos": true,
+   "matriz": {
+    "UTC": 30,
+    "America/Lima": 30
+   },
+   "complementos": {
+    "UTC": 7,
+    "America/Lima": 7
+   },
+   "contraejemplos_e2": "15/15",
+   "desacuerdos_matriz_utc": [],
+   "filas_ejecutor_utc": {
+    "Luis Mendoza": 4,
+    "Diego Salazar": 3,
+    "José Castro": 3
+   },
+   "instante_datos_actuales": "2026-11-12 02:18:02.805295+00"
+  }
+ }
+}
