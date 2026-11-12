@@ -245,6 +245,26 @@ class CaseConstantesNegativasTests(unittest.TestCase):
                 self.assertEqual(prop['status'], 'unknown', prop)
                 self.assertNotIn('residual_excluded', prop)
 
+    def test_compared_case_on_the_left_needs_its_own_opening_parentheses(self):
+        """Mutante superviviente «paréntesis de apertura sin comprobar»: con un `)` tras el END que no abre ningún paréntesis
+        justo antes del CASE, el tramo estaría mal delimitado; sigue unknown. Una llamada a función tampoco es un CASE de
+        constantes."""
+        for use in (f"- CASE WHEN c.priority = 'HIGH' THEN INTERVAL '8 hours' END) < {CC_ELAPSED}",
+                    f"NOT CASE WHEN c.priority = 'HIGH' THEN INTERVAL '8 hours' END) < {CC_ELAPSED}",
+                    f"abs(CASE WHEN c.priority = 'HIGH' THEN 1 END) < {CC_ELAPSED}"):
+            with self.subTest(use):
+                prop = cc_propagation(CC_BASE.format(use=use))
+                self.assertIsNotNone(prop)
+                self.assertEqual(prop['status'], 'unknown', prop)
+
+    def test_nested_case_in_a_when_condition_stays_unknown(self):
+        """El CASE anidado queda fuera también en una condición WHEN. La guarda explícita es redundante con la comprobación
+        de resultados (el THEN interno arrastra su END y nunca es una sola constante): mutante equivalente, documentado."""
+        for use in (f"{CC_ELAPSED} > CASE WHEN (CASE WHEN c.status = 'OPEN' THEN true END) THEN INTERVAL '8 hours' END",
+                    f"{CC_ELAPSED} > CASE WHEN (CASE WHEN c.status = 'OPEN' THEN 1 END) = 1 THEN 28800 END"):
+            with self.subTest(use):
+                self.assertEqual(cc_propagation(CC_BASE.format(use=use))['status'], 'unknown')
+
     def test_contexts_outside_a_positive_where_stay_unknown(self):
         unsupported = {
             'NOT': f"NOT ({CC_ELAPSED} > {CC_TARGET})",

@@ -791,7 +791,13 @@ Estado a 2026-10-31. El estado completo de cada hallazgo está en
    - Único fallo: E6 en R1, por la limitación documental conocida (comparación con un CASE de objetivos; `null_propagation` unknown).
    - La corrección del planificador no se activó.
    - Detalle en `.../bateria_revalidacion_3/RESULTADO.md`.
-   **Siguiente paso:** decisión del usuario. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
+   **E6 R1, diagnóstico y corrección offline (`referencia_r20`, 2026-11-12):**
+   - Falso rechazo: el SQL original y el reparado coinciden con la referencia v6 (matriz 30/30, complementos 7/7, E2 15/15).
+   - Corrección: `null_propagation` acepta como operando comparado un CASE cerrado de constantes; prompts y decisiones sin cambios.
+   - Regresión: 1687 pruebas, 37 omitidas, 0 fallos.
+   - Detalle y propuesta de revalidación (E6 × 6 y E3b × 1, límite 3,50 USD): `.../diagnostico_e6_reval3/RESULTADO.md`.
+   - La corrección del planificador sigue sin validar en real (no se activó).
+   **Siguiente paso:** autorización de la propuesta de revalidación. Sin fusión ni etiqueta; `prototipo-r18-r7` intacta.
 
 ## Reglas de trabajo vigentes
 

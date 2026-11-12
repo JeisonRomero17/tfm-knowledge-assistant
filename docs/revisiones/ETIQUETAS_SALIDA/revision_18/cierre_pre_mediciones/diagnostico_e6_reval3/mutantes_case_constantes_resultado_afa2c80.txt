@@ -1,0 +1,19 @@
+REF afa2c80
+BASE 0 Ran 27 tests in 1.991s OK
+DETECTADO | sin CASE comparado a la derecha | Ran 27 tests in 1.709s FAILED (failures=19, errors=1)
+DETECTADO | sin CASE comparado a la izquierda | Ran 27 tests in 1.697s FAILED (failures=2)
+DETECTADO | no se pasan los CASE del SQL | Ran 27 tests in 2.486s FAILED (failures=21, errors=1)
+SOBREVIVE | CASE anidado aceptado | Ran 27 tests in 1.684s OK
+DETECTADO | subconsulta aceptada | Ran 27 tests in 1.902s FAILED (failures=1)
+DETECTADO | tipos mezclados aceptados | Ran 27 tests in 1.687s FAILED (failures=2)
+DETECTADO | resultado con más que una constante | Ran 27 tests in 1.775s FAILED (failures=2)
+DETECTADO | residuo no comprobado | Ran 27 tests in 1.721s FAILED (failures=3)
+DETECTADO | nunca puede ser NULL | Ran 27 tests in 1.743s FAILED (failures=19, errors=1)
+DETECTADO | sin ELSE no cuenta como NULL | Ran 27 tests in 1.820s FAILED (failures=2, errors=1)
+DETECTADO | paréntesis de cierre sin comprobar | Ran 27 tests in 1.954s FAILED (failures=1)
+SOBREVIVE | paréntesis de apertura sin comprobar | Ran 27 tests in 1.872s OK
+DETECTADO | nulabilidad perdida a la derecha | Ran 27 tests in 1.958s FAILED (failures=15)
+DETECTADO | sin clave de nulabilidad | Ran 27 tests in 1.882s FAILED (failures=1, errors=19)
+DETECTADO | clave de nulabilidad siempre | Ran 27 tests in 1.602s FAILED (failures=4)
+DETECTADO | tipo del CASE sin distinguir | Ran 27 tests in 1.583s FAILED (failures=18, errors=4)
+sobreviven: ['CASE anidado aceptado', 'paréntesis de apertura sin comprobar']

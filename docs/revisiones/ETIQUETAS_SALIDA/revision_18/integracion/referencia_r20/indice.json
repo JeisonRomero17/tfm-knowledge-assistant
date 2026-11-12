@@ -97,6 +97,6 @@
   "SYNTHESIS_MODEL": "gpt-6.1-sol"
  },
  "registro": "cierre_pre_mediciones/diagnostico_e6_reval3/RESULTADO.md",
- "regresion": "1687 / 1650 / 37 / 0 (verificar_propagacion_case_constantes.py)",
+ "regresion": "1689 / 1652 / 37 / 0 (verificar_propagacion_case_constantes.py)",
  "validacion_real": "pendiente: propuesta de revalidación centrada en E6, sin autorizar"
 }
